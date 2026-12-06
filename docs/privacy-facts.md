@@ -27,12 +27,12 @@ The page is `site/privacy.json`, public at artosia.matsuokengo.com/privacy/. Eac
 | Plain web traffic, not encrypted | `server.rs:1,112-132` (HTTP/1.1 over `std::net`) |
 | Direct download's firewall rule allows the local subnet only | `artosia/src/firewall.rs:98` (`remoteip=localsubnet`) |
 | Microphone only while Listen is on; Listen off at each start | `actions.rs:1059-1090`; the only caller of `set_listening(true)` from the window is `ui/sheets.rs:861`, none at start in `main.rs` |
-| Mic or system sound; level, tempo, words | `docs/recordings.md` row `about.json`, `.claude/rules/listen.md` |
+| Mic or system sound; level, tempo, words | `docs/recordings.md` row `about.json`, `artosia-listen/README.md` (`SYSTEM_AUDIO`) |
 | Words read on the computer, model in the library folder, nothing sent | `artosia-listen/README.md:12-15` (whisper.cpp), `speech_model.rs:71-73` (`<library>/models`); `artosia-listen` has no `ureq` |
 | Never shown on the projector by itself | `actions.rs:1057-1058` |
 | Keep recordings off until switched on; lit mark; what is saved and not; never sent | `state.rs:184` (`keep_recordings: false`), `recordings.rs:157-161`, `docs/recordings.md` "What is kept, and what is not"; `recordings.rs` has no network call |
 | Folder: library `recordings` or a picked one; 1 GB limit, oldest first; pack, move, delete | `recordings.rs:138-143`, `docs/recordings.md` "The limit" and the first table |
-| Camera is a background, drawn on screen and in the preview | `artosia-video/src/camera.rs:1-3`, `.claude/rules/output.md` (the 256-pixel preview) |
+| Camera is a background, drawn on screen and in the preview | `artosia-video/src/camera.rs:1-3`, `docs/output.md` "The operator's pictures show the video" (the 256-pixel preview) |
 | Stream recording saves a video in the library folder | `actions.rs:1027-1031` (`<library>/recordings/service-....mp4`) |
 | Library locations: direct `%APPDATA%\artosia`, Store `Documents\Artosia` | `data.rs:30-67`, `artosia-setup/src/places.rs:58-60`, `docs/store.md` row 3 |
 | Library is one database plus folders | `artosia-core/src/store.rs:90-131` (SQLite), `bibles.rs:337` (`bibles`), `backdrops.rs` media folder, `speech_model.rs:72` |

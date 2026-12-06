@@ -14,10 +14,12 @@ The rule files in `.claude/rules/` and `CLAUDE.md` say what holds and why. The d
 | `remote.md` (the phone remote) | 2026-11-11 |
 | `site.md` (the homepage) | 2026-11-11 |
 | `setup.md` (the setup program) | 2026-11-12 |
-| `store.md` (the Microsoft Store edition) | 2026-11-12 |
+| `store.md` (the Microsoft Store edition) | 2026-11-12, removed 2026-12-07: [store.md](store.md) and the packaging script's own warning carry it |
 | `stream.md` (the streaming program) | 2026-11-13 |
 
 ## Incidents told nowhere else
+
+Some of these rules are no longer in a rule file: the audit of 2026-12-07 took out each line that the code's own comment, a test or the linked account already carries. The incidents stand.
 
 - **Check a screen by rendering it.** The owner's call, 2026-11-10.
 - **A RAM number counts only if the video was proven to loop.** Reported by the owner, 2026-10-06: a WPF test was measured after its video had silently stopped ([spikes/SPEC.md](../spikes/SPEC.md)).
