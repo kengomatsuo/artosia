@@ -38,9 +38,6 @@ It is authoritative; update it (and this file's headlines) whenever a decision c
 
 ## Hard rules
 
-- **CHECK A SCREEN BY RENDERING IT, NEVER BY READING THE CODE (Rune headless).**
-  `cargo run -p artosia -- --snap out.png` renders without a window; Rune's README documents
-  `--scene`, element-tree dumps and scripted input.
 - **A RAM NUMBER COUNTS ONLY IF THE VIDEO WAS PROVEN TO LOOP.**
   A video can stop silently, and a number taken after that measures nothing playing. Log the playback position
   and check it wraps twice before measuring. Full account: [spikes/SPEC.md](spikes/SPEC.md).
