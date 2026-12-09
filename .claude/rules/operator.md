@@ -3,27 +3,17 @@ paths:
   - "crates/artosia/**"
 ---
 
-# The operator window
-
-- **MAIN-WINDOW BUTTONS NEVER TAKE KEYBOARD FOCUS (`crates/artosia/src/ui/widgets.rs`, `Btn`).** Rune presses the focused control on Space, and Space must always mean "next slide"; dialogs and editors ask for focus with `.focusable()`. Full account: [docs/operator.md](../../docs/operator.md)
-- **EVERYTHING A POINTER CAN DO, KEYS CAN DO: A FOCUSED BUTTON TAKES ENTER AS WELL AS SPACE, EVERY MENU ACTION IS ALSO A COMMAND IN SEARCH, AND A LIST IS ONE TAB STOP (`ui/widgets.rs` `enter_key`, `palette.rs`).** Full account: [docs/operator.md](../../docs/operator.md)
-- **NO DIALOG ENDS IN HALF A ROW: PARTS BEFORE SCROLLING, AND A FADE WHERE SOMETHING MUST SCROLL (`ui/sheets.rs`, `theme::size::FADE`).** Full account: [docs/ux-principles.md](../../docs/ux-principles.md)
-- **A REASON SHOWN TO A VOLUNTEER IS A STRING, NEVER A LIBRARY'S OWN ERROR TEXT (`crates/artosia/src/why.rs`).** Full account: [docs/i18n/README.md](../../docs/i18n/README.md)
-- **A STRING A VOLUNTEER READS HAS ITS ENGLISH IN `strings.rs` AND A BRIEF IN `docs/i18n/brief.json`; INDONESIAN, LIKE EVERY LATER LANGUAGE, IS A TABLE WRITTEN FROM THE BRIEFS BY A WRITER WHO NEVER SEES THE ENGLISH (`docs/i18n/id.json`, `languages.rs`).** A language written from the English reads as transliterated English. A new text gets its brief first (`tools/check-brief.py`), key names are drawn and never translated, and a test holds the table to its briefs. Full account: [docs/i18n/README.md](../../docs/i18n/README.md)
-- **A KEY CAP IS DRAWN AS THIS COMPUTER'S KEYBOARD PRINTS IT: ON A MAC `Ctrl` IS ⌘, ⌃ ONLY WITH TAB, AND RETURN AND DELETE ARE APPLE'S OWN MARKS (`ui/widgets.rs` `printed_key`).** The strings keep naming keys as a Windows keyboard does, and one function turns them. Full account: [docs/macos.md](../../docs/macos.md)
-- **NO REAL SONG LYRICS IN THE REPOSITORY.** Practice songs and test text are written for Artosia; the church's library stays in gitignored `fixtures/`. Full account: [docs/operator.md](../../docs/operator.md)
-- **A CHURCH'S OWN FILES (BULLETIN, BIRTHDAY LIST) NEVER ENTER THE REPOSITORY.** They hold names, birthdays and gifts; tests build their own files. Full account: [docs/operator.md](../../docs/operator.md)
-- **A REMOVAL OFFERS UNDO IN A TOAST; RED MEANS LIVE AND YELLOW MEANS HIDDEN OR WARNING.** Full account: [docs/operator.md](../../docs/operator.md)
-- **A TEXT FIELD'S `on_edit` ACCESSOR NEVER CREATES STATE (`ui/editor.rs`, `edit_of`).** A field hears its own blur after its screen closed, so an accessor that makes a fresh editor reopens an empty "New song" over the song just saved. Full account: [docs/operator.md](../../docs/operator.md)
-- **A NEW SCREEN IS RENDERED IN INDONESIAN TOO (`--indonesian`), BECAUSE ITS WORDS ARE LONGER AND CLIP A LAYOUT DRAWN FOR ENGLISH.** Full account: [docs/operator.md](../../docs/operator.md)
-- **A CLICK IN PREVIEW, ON A PLAN ROW OR ON A SEARCH RESULT NEVER REACHES THE PROJECTOR, AND AN OFFER OR A DROPPED FILE ONLY EVER FILLS PREVIEW OR THE LIBRARY (`state.rs` `select_at`, `suggest.rs`).** Preview is the safe place to prepare, and a misheard word or a stray click must not reach the room. Full account: [docs/operator.md](../../docs/operator.md)
-- **TILES OF ONE ROW ARE ONE SIZE TAKEN FROM THE STRIP, NEVER FROM A WORD; A STATE IS A LIT TILE NAMED BY WHAT IS TRUE; EVERY BUTTON HAS AN ICON AND PRINTS ITS KEY AS THE KEYBOARD DOES (`ui/widgets.rs` `Tile`, `keycaps`).** Full account: [docs/ux-principles.md](../../docs/ux-principles.md)
-- **DESIGN HOLDS WHAT THE PROJECTOR DRAWS AND SETTINGS HOLDS THE PROGRAM'S OWN; NOTHING THAT IS PART OF THE WORK GOES IN SETTINGS (`ui/sheets.rs` `looks`, `settings`).** Full account: [docs/ux-principles.md](../../docs/ux-principles.md)
-- **A VALUE WITH A SHAPE GETS THE CONTROL OF THAT SHAPE, NEVER A TEXT FIELD: A DAY OR A TIME IS PICKED FROM CHIPS, AND A COLOUR IN THE ONE PICKER OF `ui/colour.rs`.** Full account: [docs/ux-principles.md](../../docs/ux-principles.md)
-- **A KEY OR POINTER CHANGE IS ALSO PRESSED IN A REAL WINDOW WITH `tools/drive-window.ps1`.** A real window can drop a key release that every headless script passes. Full account: [docs/operator.md](../../docs/operator.md)
-- **A PLAN MAY CARRY ITS OWN LOOK AND ITS OWN SONG LANGUAGES, SO EVERY SCREEN READS `App::look()` AND `App::song_languages()`, NEVER THE SETTINGS (`plans.rs`, `Plan.look`, `Plan::languages`).** Full account: [docs/operator.md](../../docs/operator.md)
-- **NOTHING EVER SEEDS OR CLEARS A CHURCH'S LIBRARY: THE TOUR RUNS ON THE PRACTICE LIBRARY AND GIVES THE CHURCH'S OWN BACK UNCHANGED (`ui/tour.rs` `start_tour`, `App::church`).** Full account: [docs/operator.md](../../docs/operator.md)
-- **WHAT THE SEARCH LEARNS FROM USE IS NEVER RECORDED IN PRACTICE, IN A HEADLESS RUN OR WITH THE SWITCH OFF, AND NEVER HOLDS WHAT IS TYPED INTO A MESSAGE, A COUNTDOWN OR A STREAM KEY (`artosia-core/src/learn.rs`, `learning.rs`).** Full account: [docs/palette-suggestions.md](../../docs/palette-suggestions.md)
-- **RECORDINGS ARE OFF UNTIL A PERSON SWITCHES THEM ON, SHOW A LIT MARK WHILE THEY ARE KEPT, AND ARE NEVER SENT: THE FOLDER IS HANDED OVER AS ONE ZIP OR SITS IN A SYNCED DRIVE (`recordings.rs`, `ui/sheets.rs` `recordings_part`).** The log holds no device's name and no notice's title. Full account: [docs/recordings.md](../../docs/recordings.md)
-- **A SCREEN A LESSON POINTS AT THAT CHANGES GETS ITS CLIPS RECORDED AGAIN, AND `tools/check-lessons.py` WALKS EVERY LESSON TO ITS END; A BUTTON THAT FIRES A COMMAND DECLARES IT WITH `Btn::anchor` (`guide/`, `tools/record-guide.py`).** Full account: [docs/operator.md](../../docs/operator.md)
-- **AN ANNOUNCEMENT STYLE OR CARD-FILLING CHANGE IS CHECKED WITH `tools/notice-matrix.sh id` AND `en`, EVERY SHEET READ, BEFORE IT IS CALLED DONE (BDAYCHECK1).** The matrix shows defects that no scene shows. Full account: [docs/operator.md](../../docs/operator.md)
+- No real song lyrics and none of a church's own files (bulletin, birthday list) enter the repository; the church's library stays in gitignored `fixtures/`.
+- Nothing seeds or clears a church's library: the tour runs on the practice library and gives the church's own back unchanged (`ui/tour.rs`).
+- A click in preview, on a plan row or on a search result never reaches the projector, and an offer or a dropped file only fills preview or the library (`state.rs` `select_at`, `suggest.rs`).
+- Main-window buttons never take keyboard focus, because Rune presses the focused control on Space and Space means next slide; dialogs ask for focus with `.focusable()` (`ui/widgets.rs` `Btn`).
+- Every menu action is also a command in search (`palette.rs`).
+- A text field's `on_edit` accessor never creates state: a field hears its own blur after its screen closed, and a fresh editor there reopens an empty "New song" (`ui/editor.rs` `edit_of`).
+- Every screen reads `App::look()` and `App::song_languages()`, never the settings, because a plan can carry its own (`plans.rs`).
+- A volunteer-facing string has its English in `strings.rs` and a brief in `docs/i18n/brief.json`; every other language (`docs/i18n/<lang>.json`) is written from the briefs, never translated from the English (`tools/check-brief.py`).
+- Strings name keys as a Windows keyboard prints them; `ui/widgets.rs` `printed_key` turns them into Mac caps.
+- Search learning is never recorded in practice, headless or with the switch off, and never holds text typed into a message, a countdown or a stream key (`artosia-core/src/learn.rs`, `learning.rs`).
+- Recordings are off until a person switches them on, show a lit mark while kept, and are never sent anywhere (`recordings.rs`).
+- Headless runs can pass key handling that a real window drops; `tools/drive-window.ps1` presses keys in a real window.
+- Guide lessons point at buttons through `Btn::anchor`; `tools/check-lessons.py` walks every lesson and `tools/record-guide.py` re-records its clips.
+- `tools/notice-matrix.sh id|en` renders every announcement sheet.

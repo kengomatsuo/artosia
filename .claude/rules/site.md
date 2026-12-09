@@ -6,8 +6,6 @@ paths:
   - "tools/site-shots.sh"
 ---
 
-# The homepage
-
-- **THE HOMEPAGE WEARS MATSUOKENGO.COM'S LOOK FROM THAT SITE'S OWN FILES, AND EVERY PICTURE ON IT IS A RENDER OF THE REAL PROGRAM (`site/`, `tools/site-shots.sh`).** A screen that changes is rendered again, so the page never shows a screen that does not exist. The look binds the build of the page as approved; a design pass on the page decides its own, and may draw what a render cannot show. Full account: [docs/site.md](../../docs/site.md)
-- **A STRING IS WRITTEN IN `site/strings/`, NEVER IN `page.html`, AND EVERY OTHER LANGUAGE IS COMPOSED FROM `brief.json` BY ITS OWN WRITER WHO NEVER SEES THE ENGLISH.** The build stops on a missing, unused or unmatched key. Full account: [docs/site.md](../../docs/site.md)
-- **A BROWSER IS SENT TO ITS LANGUAGE BY THE RULE OF `crates/artosia-locale`, REPEATED IN `REDIRECT` OF `tools/build-site.py`.** A change to the rule changes both. Full account: [docs/site.md](../../docs/site.md)
+- The homepage (artosia.matsuokengo.com) takes matsuokengo.com's look from that site's files, and every picture of the program on it is a render of the real program (`tools/site-shots.sh`).
+- Strings live in `site/strings/`, never in `page.html`; each other language is written from `brief.json`, never translated from the English.
+- The language redirect repeats the rule of `crates/artosia-locale` in `REDIRECT` of `tools/build-site.py`; the two change together.
