@@ -294,6 +294,11 @@ impl App {
     /// Undo: the last committed edit, or the second slide taken away again (N1).
     pub fn notice_undo(&mut self) {
         self.notice_end_edit();
+        // The last thing done is what Undo takes back, whichever of the two buttons is pressed.
+        if self.toast.as_ref().is_some_and(|toast| matches!(toast.undo, Some(Undo::Restyled { .. }))) {
+            self.undo();
+            return;
+        }
         let Some(step) = self.notices.as_mut().and_then(|form| form.slide.undo.pop()) else { return };
         let Some(now) = self.notice_snapshot() else { return };
         match step {
@@ -692,7 +697,7 @@ mod tests {
         let before = app.look().notice_style;
         app.notice_apply(Target::Plan);
         assert_eq!(app.look().notice_style, NoticeStyle::Neon);
-        app.undo();
-        assert_eq!(app.look().notice_style, before);
+        app.notice_undo();
+        assert_eq!(app.look().notice_style, before, "the page's own Undo takes back the same thing as the message's");
     }
 }
