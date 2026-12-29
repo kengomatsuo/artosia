@@ -2011,6 +2011,16 @@
   "back": "New announcement",
   "why": "Wide button."
  },
+ "BTN_ADD": {
+  "text": "Añadir",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "El anuncio no se pudo guardar en esta computadora",
+  "back": "The announcement could not be saved on this computer",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "Detalles",
   "back": "Details",
@@ -2031,30 +2041,10 @@
   "back": "Seconds per announcement",
   "why": "Makes the numbers read as seconds."
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "Usar una plantilla",
-  "back": "Use a template",
-  "why": "Plantilla is the word."
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "Desde archivo",
   "back": "From a file",
   "why": "Short phrase."
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "Origen del texto",
-  "back": "Origin of the text",
-  "why": "Form-label register."
- },
- "FILL_WEEK": {
-  "text": "Cumpleaños de la semana",
-  "back": "Birthdays of the week",
-  "why": "A phrase."
- },
- "FILL_MONTH": {
-  "text": "Cumpleaños del mes",
-  "back": "Birthdays of the month",
-  "why": "A phrase."
  },
  "ANNOUNCEMENT_PICTURE": {
   "text": "Imagen",
@@ -2224,11 +2214,6 @@
   "back": "How it will look",
   "why": "A phrase."
  },
- "FILL_PASSAGE": {
-  "text": "Pasaje de la Biblia",
-  "back": "Passage of the Bible",
-  "why": "Same as the plan menu item."
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "Pasaje",
   "back": "Passage",
@@ -2367,20 +2352,6 @@
   "text": "Escribe aquí los nombres de la semana",
   "back": "Write here the names of the week",
   "why": "Instruction to the editor."
- },
- "announcements": {
-  "text": {
-   "zero": "Aún no hay anuncios",
-   "one": "{count} anuncio",
-   "other": "{count} anuncios"
-  },
-  "back": "No announcements yet / {count} announcement(s)",
-  "why": "Zero is a full statement."
- },
- "seconds_short": {
-  "text": "{seconds} s",
-  "back": "{seconds} s",
-  "why": "Abbreviation of segundos."
  },
  "KEYS_TITLE": {
   "text": "Atajos de teclado",
@@ -3481,11 +3452,6 @@
   "back": "{passage} or a few words of the verse",
   "why": "Example first."
  },
- "NOTICE_SAVED": {
-  "text": "Anuncio guardado",
-  "back": "Announcement saved",
-  "why": "Pairs with Canto guardado."
- },
  "BTN_START_HERE": {
   "text": "Empezar aquí",
   "back": "Start here",
@@ -3840,16 +3806,6 @@
   "text": "Ofrendas",
   "back": "Offerings",
   "why": "What evangelical churches collect."
- },
- "TAB_TEMPLATES": {
-  "text": "Plantillas",
-  "back": "Templates",
-  "why": "Matches existing Usar una plantilla."
- },
- "HINT_TABS": {
-  "text": "Cambiar de ventana",
-  "back": "Change window",
-  "why": "Ventana is the table's window word."
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "Ir a la ventana siguiente (con PgUp, a la anterior)",
@@ -4619,16 +4575,6 @@
   "back": "An offering with its date, destination and amount",
   "why": "Reuses Ofrendas/anuncio; destino avoids the word for background"
  },
- "FILL_OFFERINGS": {
-  "text": "Ofrendas del último día, por destino",
-  "back": "Offerings of the last day, by destination",
-  "why": "Reuses Ofrendas/anuncio; destino avoids the word for background"
- },
- "FILL_TRANSFER": {
-  "text": "Cuenta para transferir",
-  "back": "Account to transfer to",
-  "why": "Reuses Ofrendas/anuncio; destino avoids the word for background"
- },
  "giving_count": {
   "text": {
    "one": "ofrenda",
@@ -4712,20 +4658,10 @@
   "back": "Shows only the text you type",
   "why": "Says what it shows."
  },
- "TPL_HEADING": {
-  "text": "Tipo",
-  "back": "Kind",
-  "why": "One word."
- },
  "TPL_STYLE": {
   "text": "Estilo",
   "back": "Style",
   "why": "One word."
- },
- "TPL_SEE_ALL": {
-  "text": "Ver todas las plantillas",
-  "back": "See all templates",
-  "why": "Plantilla as the tab."
  },
  "STYLE_HAIRLINE": {
   "text": "Línea fina",
@@ -4787,40 +4723,10 @@
   "back": "Nobody has a birthday on those days",
   "why": "One sentence."
  },
- "TPL_GALLERY": {
-  "text": "Plantillas de anuncios",
-  "back": "Templates of announcements",
-  "why": "Window heading."
- },
- "TPL_GALLERY_NOTE": {
-  "text": "Cada diapositiva usa los datos reales de la iglesia",
-  "back": "Each slide uses the church's real data",
-  "why": "Says they are not samples."
- },
- "TPL_ALL": {
-  "text": "Todas las plantillas",
-  "back": "All templates",
-  "why": "Every kind."
- },
- "STYLE_ALL": {
-  "text": "Todos",
-  "back": "All",
-  "why": "One word."
- },
- "TPL_USE": {
-  "text": "Usar plantilla",
-  "back": "Use template",
-  "why": "Verb first."
- },
  "TPL_APPLY": {
   "text": "Aplicar el estilo a",
   "back": "Apply the style to",
   "why": "Ends where the switch begins."
- },
- "TPL_APPLY_SLIDE": {
-  "text": "Solo este anuncio",
-  "back": "Only this announcement",
-  "why": "The one open last."
  },
  "TPL_APPLY_ALL": {
   "text": "Todos los anuncios",
@@ -5163,11 +5069,6 @@
   "back": "Keeps the offerings with their amount. The total adds itself for the announcement.",
   "why": "Ofrendas as in the table"
  },
- "HELP_TEMPLATES": {
-  "text": "Anuncios listos en varios estilos, que se llenan solos con el calendario, los miembros y las ofrendas.",
-  "back": "Ready announcements in several styles, which fill themselves from the calendar, the members and the offerings.",
-  "why": "Tab words"
- },
  "GUIDE_CAL_NEW": {
   "text": "Pulsa el botón marcado para agregar un evento",
   "back": "Press the marked button to add an event",
@@ -5199,13 +5100,13 @@
   "why": "Short"
  },
  "GUIDE_TPL_USE": {
-  "text": "Pulsa Usar plantilla en la que más te guste",
-  "back": "Press Use template on the one you like most",
-  "why": "Names TPL_USE exactly"
+  "text": "Pulsa el tipo que necesites",
+  "back": "Press the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "La plantilla pasa a ser un anuncio que se llena solo.",
-  "back": "The template becomes an announcement that fills itself.",
+  "text": "Se llena solo con los datos de tu iglesia.",
+  "back": "It fills itself with your church's data.",
   "why": "One sentence"
  },
  "guide_open_tab": {
@@ -6021,16 +5922,6 @@
   "back": "Creates a slide right after",
   "why": "Says what the button does; 34 of 38."
  },
- "EDIT_NOT_SAVED": {
-  "text": "Sin guardar",
-  "back": "Not saved",
-  "why": "Uses Guardar; 11 of 14."
- },
- "EDIT_CANT_SAVE": {
-  "text": "Elige qué hacer con el texto que no cabe",
-  "back": "Choose what to do with the text that does not fit",
-  "why": "Names the way out; 40 of 44."
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "Abrir Calendario",
   "back": "Open Calendar",
@@ -6090,26 +5981,6 @@
   "text": "Ajustes del anuncio",
   "back": "Settings of the announcement",
   "why": "Ajustes is the settings word; 19 of 24."
- },
- "EDIT_WORDS": {
-  "text": "Texto",
-  "back": "Text",
-  "why": "Texto is the slide words; 5 of 14."
- },
- "EDIT_MORE": {
-  "text": "Más ajustes",
-  "back": "More settings",
-  "why": "Says what the dots open; 11 of 12."
- },
- "EDIT_RAIL_OPEN": {
-  "text": "Abrir la lista de anuncios",
-  "back": "Open the list of announcements",
-  "why": "Plain verb and noun; 26 of 40."
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "Cerrar la lista de anuncios",
-  "back": "Close the list of announcements",
-  "why": "Pairs with the open name; 27 of 40."
  },
  "NOTICE_CONTINUED": {
   "text": "Se creó una diapositiva con el resto",

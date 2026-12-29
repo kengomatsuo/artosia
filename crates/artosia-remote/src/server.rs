@@ -11,6 +11,10 @@ use std::time::{Duration, Instant};
 
 pub const PAGE: &str = include_str!("page.html");
 
+/// The operator window's face, so the phone reads as the same program without the internet.
+const FONT_WORDS: &[u8] = include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-500.ttf");
+const FONT_STRONG: &[u8] = include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-700.ttf");
+
 const MAX_HEAD: usize = 16 * 1024;
 const MAX_BODY: usize = 4 * 1024;
 const REQUEST_DEADLINE: Duration = Duration::from_secs(10);
@@ -166,8 +170,10 @@ fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
         503 => "Service Unavailable",
         _ => "Error",
     };
+    // Only the fonts stay on the phone: a page kept from an older version would speak to a newer computer.
+    let keep = if ctype == "font/ttf" { "max-age=604800" } else { "no-store" };
     let head = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: {keep}\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
         body.len()
     );
     let _ = stream.write_all(head.as_bytes());
@@ -434,11 +440,13 @@ pub fn handle(shared: &Shared, mut stream: TcpStream) {
     let level = if matches!(req.path.as_str(), "/api/state" | "/api/command") { authorize(shared, &req) } else { None };
     match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/") => respond(&mut stream, 200, "text/html; charset=utf-8", crate::languages::page().as_bytes()),
+        ("GET", "/font-500.ttf") => respond(&mut stream, 200, "font/ttf", FONT_WORDS),
+        ("GET", "/font-700.ttf") => respond(&mut stream, 200, "font/ttf", FONT_STRONG),
         ("POST", "/api/pair") => pair(shared, &mut stream, &req),
         ("GET", "/api/state") | ("POST", "/api/command") if level.is_none() => json_reply(&mut stream, 401, &json!({"error": "not paired"})),
         ("GET", "/api/state") => long_poll(shared, &mut stream, &req),
         ("POST", "/api/command") => command(shared, &mut stream, &req, level.unwrap_or_default()),
-        (_, "/" | "/api/pair" | "/api/state" | "/api/command") => respond(&mut stream, 405, "text/plain", b"method not allowed"),
+        (_, "/" | "/font-500.ttf" | "/font-700.ttf" | "/api/pair" | "/api/state" | "/api/command") => respond(&mut stream, 405, "text/plain", b"method not allowed"),
         _ => respond(&mut stream, 404, "text/plain", b"not found"),
     }
     let _ = stream.shutdown(Shutdown::Both);

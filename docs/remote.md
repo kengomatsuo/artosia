@@ -14,6 +14,13 @@ card per product. Four candidates were built as real pages on the example's data
 drawer**. The page copies **Proclaim Remote** (Faithlife's iOS remote), whole: its navigation, its page skeleton, its
 rows and its buttons. It is dark only, as picked.
 
+**Since 2026-12-29 (REWORK1)** the skeleton stays and the colours and corners are the operator window's: black, white
+and red, sections as solid plates in the colour they have on the computer, and the same face, served by the computer
+(`/font-500.ttf`, `/font-700.ttf`). Back and Next moved from the middle of the screen to just over the drawer, where the
+thumb rests; the room they left holds the next slide's words. The state fills the head (red while the room sees the slide,
+yellow with its reason while something hides it), the live plan item is a red row, the PIN is one row of four cells, and a
+phone on its side puts the keys beside the slide.
+
 **Why this product.** The first screen has to be Back and Next under a slide that reads at arm's length, with the
 rest one touch away and nothing to learn. Proclaim has no tab bar to hunt in: a top bar of a two-segment switch and
 two round buttons, the slide at full width, and a drawer that pulls up for the song's parts. The other three
@@ -46,12 +53,12 @@ unit word beside the minutes box.
 
 | Source | Page | Why |
 |---|---|---|
-| A yellow ring on the current slide | Blue in the drawer, red while the room sees it, yellow while something keeps it away | Red is what the room sees and yellow is hidden or a warning; yellow for the current slide would say hidden |
+| A yellow ring on the current slide | Red while the room sees it, yellow while something keeps it away | Red is what the room sees and yellow is hidden or a warning; yellow for the current slide would say hidden |
 | ON AIR and OFF AIR in tracked capitals | The live item carries a red Live pill; headings are the plan's own, in sentence case | No uppercase letter-spaced labels; the plan keeps its order |
 | A green LOCAL chip, then Follow over Control | A red Live pill, then Show over Not now on the picked row | The same stacking, with the words a volunteer needs |
 | Edit and Preview in the top segment | Live and Plan | The two things the page does first |
 | Thumbnails only in the drawer | Section buttons above the thumbnails | A song's parts are jumped to by name |
-| A disabled filled button dimmed | Grey with grey words | A dimmed blue still reads as pressable in a dim hall |
+| A disabled filled button dimmed | Grey with grey words | A dimmed white still reads as pressable in a dim hall |
 
 Red appears only for what the room sees: the ring and pill of the slide, the thumbnail of the live slide, the live row
 of the plan and the Live state button. Yellow is hidden or a warning: the state pill and ring while the words are cleared,

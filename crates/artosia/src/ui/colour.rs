@@ -12,7 +12,7 @@ use artosia_slides::notice::title_default;
 use rune::{Color, Cursor, Drag, El, Key, Phase, TextEdit, Tx, col, el, icon, row, text};
 use rune_kit::{Kit, TextInput};
 
-use super::sheets::setting;
+use super::sheets::field;
 use super::widgets::btn;
 use crate::state::App;
 use crate::strings as t;
@@ -284,7 +284,7 @@ fn swatch(k: &Kit, key: String, name: String, colour: [u8; 3], size: f32, on: bo
 }
 
 fn caption(k: &Kit, words: &str) -> El {
-    text(words.to_uppercase()).font(type_::TINY.tracking(0.8)).color(k.c.text_muted)
+    text(words.to_string()).font(type_::SMALL_STRONG).color(k.c.text_muted)
 }
 
 /// A setting row of a colour: the usual colours as squares, then More, which opens the picker
@@ -328,7 +328,7 @@ pub fn rows(s: &App, k: &Kit, target: ColourFor, label: &'static str, quick: &[(
         .child(text(t::COLOUR_MORE()).font(type_::BODY).color(k.c.text_base))
         .child(icon(if open { k.glyph.chevron_up } else { k.glyph.chevron_down }, 14.0).color(k.c.text_muted).a11y_hidden())
         .on_press(move |s: &mut App| s.toggle_colour(target));
-    let line = setting(k, label, row().grow(1.0).min_w(0.0).gap(space::S2).center_y().child(squares).child(more));
+    let line = field(k, label, row().w_full().gap(space::S2).center_y().child(squares).child(more));
     let mut out = vec![line];
     if open {
         out.push(panel(s, k, target, label));
@@ -389,9 +389,9 @@ fn panel(s: &App, k: &Kit, target: ColourFor, label: &'static str) -> El {
         .child(text(label).font(type_::TITLE).color(k.c.text_base).grow(1.0).truncate().min_w(0.0))
         .child(btn(t::BTN_CANCEL()).small().focusable().hint("Esc").build(k, |s, _| s.finish_colour(false)))
         .child(btn(t::COLOUR_USE()).small().primary().icon(&icons::CHECK).focusable().build(k, |s, _| s.finish_colour(true)).key("colour-use"));
-    // The samples and a colour of one's own side by side, as the mock draws them.
+    // The samples, and under them a colour of one's own: the inspector is one column.
     let own = col().gap(space::S2).child(caption(k, t::COLOUR_OWN())).child(row().gap(space::S3).child(shade(s, k)).child(hue(s))).child(dropper(s, k));
-    let pickers = row().w_full().gap(space::S5).child(col().gap(space::S2).child(caption(k, t::COLOUR_SAMPLES())).child(grid)).child(own);
+    let pickers = col().w_full().gap(space::S3).child(col().gap(space::S2).child(caption(k, t::COLOUR_SAMPLES())).child(grid)).child(own);
     let recent = &s.settings.recent_colours;
     let code = col()
         .w_full()
@@ -435,7 +435,7 @@ fn panel(s: &App, k: &Kit, target: ColourFor, label: &'static str) -> El {
         .px(space::S4)
         .py(space::S3)
         .gap(space::S3)
-        .radius(10.0)
+        .radius(k.radius.md)
         .fill(sf.raised)
         .border(1.0, sf.edge)
         .child(head)
@@ -447,8 +447,8 @@ fn panel(s: &App, k: &Kit, target: ColourFor, label: &'static str) -> El {
         .child(code)
 }
 
-/// The square's size: as high as the four rows of samples beside it.
-const SHADE: [f32; 2] = [170.0, 136.0];
+/// The square's size: with the hue strip as wide as the samples over it.
+const SHADE: [f32; 2] = [264.0, 136.0];
 
 /// Saturation left to right and value bottom to top, at the picker's hue. Arrows move the ring.
 fn shade(s: &App, k: &Kit) -> El {
@@ -497,7 +497,7 @@ fn hue(s: &App) -> El {
         .label(t::COLOUR_HUE())
         .range_value(f64::from(h), 0.0, 360.0)
         .size(20.0, SHADE[1])
-        .radius(10.0)
+        .radius(theme::kit().radius.md)
         .linear_gradient(std::f32::consts::PI, stops)
         .focusable(true)
         .cursor(Cursor::Pointer)

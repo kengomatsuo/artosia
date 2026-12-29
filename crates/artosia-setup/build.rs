@@ -7,6 +7,12 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
+    #[cfg(windows)]
+    windows_file();
+}
+
+#[cfg(windows)]
+fn windows_file() {
     // The linker stamps the build time into the file unless told not to; a setup that is kept the
     // same file across releases should also be the same bytes when built again.
     println!("cargo:rustc-link-arg-bins=/Brepro");

@@ -237,11 +237,12 @@ fn grid_button(s: &App, k: &Kit, index: usize, label: String, width: f32, color:
         .px(space::S2)
         .center()
         .radius(k.radius.md)
-        .fill(theme::tint_of(color, picked))
+        .fill(color)
+        .border(2.0, if picked { theme::accent() } else { rune::Color::TRANSPARENT })
         .hover(k.c.hover)
         .press(k.c.pressed)
         .cursor(Cursor::Pointer)
-        .child(text(label).font(type_::SMALL_STRONG).color(k.c.text_base).truncate())
+        .child(text(label).font(type_::SMALL_STRONG).color(theme::on(color)).truncate())
         .on_press(move |s: &mut App| {
             s.palette.picked = index;
             s.pick(Pick::Open);
@@ -333,7 +334,7 @@ fn song_preview(s: &App, k: &Kit, song: usize, line: Option<&artosia_core::searc
         }
         let mut block = col().key(format!("section-{at}")).gap(space::S1).child(row().child(tag_chip(&t::section_label(section.tag), color))).child(lines);
         if whole {
-            block = block.padding(space::S2).radius(k.radius.md).fill(theme::tint_of(color, false));
+            block = block.padding(space::S2).radius(k.radius.md).fill(k.c.layer_03);
         }
         out.push(block);
     }
@@ -347,7 +348,7 @@ fn preview(s: &App, k: &Kit) -> El {
     let mut body = col().key("preview-body").w_full().grow(1.0).min_h(0.0).padding(space::S5).gap(space::S3).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE);
     let wide = WIDTH - LIST - 2.0 * space::S5 - 1.0;
     let slide_preview = |state: &artosia_slides::frame::OutputState| {
-        el().size(wide, (wide * 9.0 / 16.0).round()).radius(k.radius.lg).clip_rounded(k.radius.lg).child(crate::ui::thumb(s, state, wide))
+        el().size(wide, s.slide_height(wide)).radius(k.radius.lg).clip_rounded(k.radius.lg).child(crate::ui::thumb(s, state, wide))
     };
     match hit {
         Hit::Song { song, line, reason, .. } => body = body.children(song_preview(s, k, *song, line.as_ref(), None, s.song_notes(*song, reason.as_ref()))),

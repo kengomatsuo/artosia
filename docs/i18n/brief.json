@@ -2415,43 +2415,6 @@
   "notes": "The church's own word for what is collected in a service."
  },
  {
-  "key": "TAB_TEMPLATES",
-  "kind": "const",
-  "screen": "Main window, the sixth of seven tabs under the title bar, an icon of four tiles and a word, about 100 points wide.",
-  "moment": "The person wants to pick a ready slide for an announcement.",
-  "role": "tab name",
-  "does": "Names the window that shows every ready announcement slide, each filled with this church's own data, in its seven styles.",
-  "budget": 12,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement",
-   "program_window"
-  ],
-  "notes": "One word."
- },
- {
-  "key": "HINT_TABS",
-  "kind": "const",
-  "screen": "Main window, the right end of the row of tabs under the title bar: key caps for Ctrl and Page Up, a small word for or, key caps for Ctrl and Page Down, then this phrase.",
-  "moment": "The person looks for a way to move between the windows without the mouse.",
-  "role": "key hint label",
-  "does": "Says that these keys go to the next or the previous window.",
-  "budget": 24,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "program_window",
-   "keyboard"
-  ],
-  "notes": "A short phrase after the key caps, like the other key hints."
- },
- {
   "key": "BTN_SETTINGS",
   "kind": "const",
   "screen": "Main window, top bar: from left to right the logo, a wide search box, then the icon-and-word buttons Design, Screens, Phone, Stream, Listen and Settings. A button is about 70 points wide. Last button, with a sliders icon. It is also the title of the dialog it opens.",
@@ -8837,6 +8800,40 @@
   "notes": "A wide button."
  },
  {
+  "key": "BTN_ADD",
+  "kind": "const",
+  "screen": "Announcements page, over the strip of slides at the left: the one filled button, a plus sign before its word.",
+  "moment": "The person wants one more announcement.",
+  "role": "button",
+  "does": "Opens the gallery a new card is picked from.",
+  "budget": 12,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement"
+  ],
+  "notes": "One word."
+ },
+ {
+  "key": "NOTICE_NOT_SAVED",
+  "kind": "const",
+  "screen": "A short message at the foot of the window, over the Announcements page.",
+  "moment": "The person changed an announcement and the computer could not write it, for example because its disk is full.",
+  "role": "message",
+  "does": "Tells the person that the last change to the announcement was not kept.",
+  "budget": 60,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement"
+  ],
+  "notes": "There is no Save button on this page, so this message is the only sign. No full stop."
+ },
+ {
   "key": "ANNOUNCEMENT_BODY",
   "kind": "const",
   "screen": "Announcements editor: it takes the place of the Preview pane. Top row: heading, an add-to-plan button, a loop button and Close. Left half: a New announcement button, the numbered list of cards (title and seconds each), an Import block and a row of ready-made starting points. Right half: a preview picture, then Title, Details, Seconds on screen, Fill in by itself and Picture. Small bold label over the larger text box under Title.",
@@ -8910,24 +8907,6 @@
   "notes": "A noun phrase that makes the numbers read as seconds."
  },
  {
-  "key": "ANNOUNCEMENT_START_FROM",
-  "kind": "const",
-  "screen": "Announcements editor: it takes the place of the Preview pane. Top row: heading, an add-to-plan button, a loop button and Close. Left half: a New announcement button, the numbered list of cards (title and seconds each), an Import block and a row of ready-made starting points. Right half: a preview picture, then Title, Details, Seconds on screen, Fill in by itself and Picture. Small bold heading over six buttons at the bottom of the left half.",
-  "moment": "The person wants a ready-made card to change.",
-  "role": "section heading",
-  "does": "Names the group of ready-made cards the person can begin from instead of an empty one.",
-  "budget": 22,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "announcement",
-   "card"
-  ],
-  "notes": "A phrase."
- },
- {
   "key": "ANNOUNCEMENT_BRING_IN",
   "kind": "const",
   "screen": "Announcements editor: it takes the place of the Preview pane. Top row: heading, an add-to-plan button, a loop button and Close. Left half: a New announcement button, the numbered list of cards (title and seconds each), an Import block and a row of ready-made starting points. Right half: a preview picture, then Title, Details, Seconds on screen, Fill in by itself and Picture. Small bold heading over two import buttons.",
@@ -8944,61 +8923,6 @@
    "import"
   ],
   "notes": "A short phrase."
- },
- {
-  "key": "ANNOUNCEMENT_FILL",
-  "kind": "const",
-  "screen": "Announcements editor: it takes the place of the Preview pane. Top row: heading, an add-to-plan button, a loop button and Close. Left half: a New announcement button, the numbered list of cards (title and seconds each), an Import block and a row of ready-made starting points. Right half: a preview picture, then Title, Details, Seconds on screen, Fill in by itself and Picture. Small bold heading over a four-way switch, over two rows.",
-  "moment": "The person wants the card's words to be written by the program from somewhere else.",
-  "role": "section heading",
-  "does": "Labels the choice of where the card's words come from: typed by hand, a Bible passage, this week's birthdays, this month's birthdays.",
-  "budget": 22,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "card",
-   "announcement",
-   "passage"
-  ],
-  "notes": "It must not say automatic, because the first choice is typing by hand. Plain speech: where the text comes from, the way a volunteer would ask it; nothing bookish."
- },
- {
-  "key": "FILL_WEEK",
-  "kind": "const",
-  "screen": "Announcements editor: it takes the place of the Preview pane. Top row: heading, an add-to-plan button, a loop button and Close. Left half: a New announcement button, the numbered list of cards (title and seconds each), an Import block and a row of ready-made starting points. Right half: a preview picture, then Title, Details, Seconds on screen, Fill in by itself and Picture. First option of the second fill row.",
-  "moment": "The person wants the card to list the people whose birthday falls in the current week.",
-  "role": "switch option",
-  "does": "Means the card lists the people whose birthdays are in the current week.",
-  "budget": 26,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "card",
-   "announcement"
-  ],
-  "notes": "A phrase."
- },
- {
-  "key": "FILL_MONTH",
-  "kind": "const",
-  "screen": "Announcements editor: it takes the place of the Preview pane. Top row: heading, an add-to-plan button, a loop button and Close. Left half: a New announcement button, the numbered list of cards (title and seconds each), an Import block and a row of ready-made starting points. Right half: a preview picture, then Title, Details, Seconds on screen, Fill in by itself and Picture. Second option of the second fill row.",
-  "moment": "The person wants the whole month.",
-  "role": "switch option",
-  "does": "Means the card lists the people whose birthdays are in the current month.",
-  "budget": 26,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "card",
-   "announcement"
-  ],
-  "notes": "A phrase."
  },
  {
   "key": "ANNOUNCEMENT_PICTURE",
@@ -9881,25 +9805,6 @@
   "notes": "A phrase."
  },
  {
-  "key": "FILL_PASSAGE",
-  "kind": "const",
-  "screen": "Announcements editor: it takes the place of the Preview pane. Top row: heading, an add-to-plan button, a loop button and Close. Left half: a New announcement button, the numbered list of cards (title and seconds each), an Import block and a row of ready-made starting points. Right half: a preview picture, then Title, Details, Seconds on screen, Fill in by itself and Picture. Second option of the first fill row.",
-  "moment": "The person wants the card to show the text of a Bible passage.",
-  "role": "switch option",
-  "does": "Means the card shows the words of a Bible passage taken from the Bible.",
-  "budget": 20,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "card",
-   "announcement",
-   "passage"
-  ],
-  "notes": "Same word as the plan menu's passage item."
- },
- {
   "key": "ANNOUNCEMENT_PASSAGE",
   "kind": "const",
   "screen": "Announcements editor: it takes the place of the Preview pane. Top row: heading, an add-to-plan button, a loop button and Close. Left half: a New announcement button, the numbered list of cards (title and seconds each), an Import block and a row of ready-made starting points. Right half: a preview picture, then Title, Details, Seconds on screen, Fill in by itself and Picture. Label over a text box that appears when fill by passage is on.",
@@ -10413,48 +10318,6 @@
    "card"
   ],
   "notes": "Made-up sample text for a card to be replaced. Use plausible times and customs of this church; do not keep anything from a real church."
- },
- {
-  "key": "announcements",
-  "kind": "sentence",
-  "screen": "Announcements editor, grey line under the list of cards.",
-  "moment": "The person looks at how many cards exist.",
-  "role": "counted noun",
-  "does": "Says how many announcements there are, including none.",
-  "budget": 30,
-  "variables": [],
-  "cases": [],
-  "counts": "count = number of announcements; forms for zero, one and many.",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "announcement",
-   "card"
-  ],
-  "notes": "The zero case is a full statement."
- },
- {
-  "key": "seconds_short",
-  "kind": "sentence",
-  "screen": "Announcements editor, grey text at the right of each card in the list.",
-  "moment": "Cards take turns, each for some seconds.",
-  "role": "unit",
-  "does": "Gives a duration in seconds in the shortest possible form.",
-  "budget": 8,
-  "variables": [
-   {
-    "name": "seconds",
-    "example": "10",
-    "meaning": "A number of seconds."
-   }
-  ],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "announcement",
-   "card"
-  ],
-  "notes": "A number and an abbreviation of seconds; tight."
  },
  {
   "key": "KEYS_TITLE",
@@ -14471,24 +14334,6 @@
   "notes": "The example comes first, then the alternative: a few words out of the verse. No full stop."
  },
  {
-  "key": "NOTICE_SAVED",
-  "kind": "const",
-  "screen": "A toast at the bottom of the main window, after the person pressed Save in the announcement editor.",
-  "moment": "The card was stored, and the person wants to know the press worked.",
-  "role": "toast",
-  "does": "Confirms that the announcement card has been stored.",
-  "budget": 26,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "announcement",
-   "card"
-  ],
-  "notes": "Two or three words, no full stop. The pair of the toast that confirms a song was stored."
- },
- {
   "key": "BTN_START_HERE",
   "kind": "const",
   "screen": "Main window, the title of the Preview pane, at its right: a small button with a play triangle, this text and the keys Ctrl M. It is lit blue while the song in Preview has a start mark at the highlighted slide.",
@@ -18398,42 +18243,6 @@
   "notes": "A line of detail under the name of an action."
  },
  {
-  "key": "FILL_OFFERINGS",
-  "kind": "const",
-  "screen": "Announcement editor, the list of what a card fills itself with: a few choices in rows of a switch.",
-  "moment": "The person chooses what the card writes itself from.",
-  "role": "choice label",
-  "does": "Makes the card list the funds and their sums for the newest day a gift was written down.",
-  "budget": 40,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "offering",
-   "announcement"
-  ],
-  "notes": "A label in a switch about 270 points wide."
- },
- {
-  "key": "FILL_TRANSFER",
-  "kind": "const",
-  "screen": "Announcement editor, the list of what a card fills itself with: a few choices in rows of a switch.",
-  "moment": "The person chooses what the card writes itself from.",
-  "role": "choice label",
-  "does": "Makes the card show the bank account for transfers.",
-  "budget": 24,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "transfer_account",
-   "announcement"
-  ],
-  "notes": "A label in a switch."
- },
- {
   "key": "SLIDE_CHURCH_NEWS",
   "kind": "const",
   "screen": "An announcement slide on the projector, seen by the whole room. A small line of capitals sits above the big title, sometimes followed by the church's own name after a dot.",
@@ -19000,24 +18809,6 @@
   "notes": "Under the template name, in grey, one line."
  },
  {
-  "key": "TPL_HEADING",
-  "kind": "const",
-  "screen": "Announcements window, opened beside the live pane. Left column: the numbered cards, then the templates as rows with an icon, a name and what each reads, a switch of seven styles and a button to see all templates. Right column: the slide as it will look, a small pill saying what it reads, then the data source, the window, the seconds on screen, the title, the title colour and the picture.",
-  "moment": "The person wants to change what kind of card this is.",
-  "role": "section heading",
-  "does": "Labels the list of ready slide kinds a card can be.",
-  "budget": 18,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement"
-  ],
-  "notes": "One word."
- },
- {
   "key": "TPL_STYLE",
   "kind": "const",
   "screen": "Announcements window, opened beside the live pane. Left column: the numbered cards, then the templates as rows with an icon, a name and what each reads, a switch of seven styles and a button to see all templates. Right column: the slide as it will look, a small pill saying what it reads, then the data source, the window, the seconds on screen, the title, the title colour and the picture. Also the heading over the style choices on the rail of the Templates window.",
@@ -19034,25 +18825,6 @@
    "announcement"
   ],
   "notes": "One word; the three ways are named in the next entries."
- },
- {
-  "key": "TPL_SEE_ALL",
-  "kind": "const",
-  "screen": "Announcements window, opened beside the live pane. Left column: the numbered cards, then the templates as rows with an icon, a name and what each reads, a switch of seven styles and a button to see all templates. Right column: the slide as it will look, a small pill saying what it reads, then the data source, the window, the seconds on screen, the title, the title colour and the picture.",
-  "moment": "The person wants to compare every ready slide before choosing.",
-  "role": "button",
-  "does": "Opens the window that shows every kind of announcement in each style.",
-  "budget": 30,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement",
-   "program_window"
-  ],
-  "notes": "A button under the style choices."
  },
  {
   "key": "STYLE_HAIRLINE",
@@ -19111,7 +18883,7 @@
  {
   "key": "STYLE_GREIGE",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of seven slide layouts.",
   "role": "choice label",
   "does": "Names the layout set like a printed order of service, on paper with a thin frame.",
@@ -19129,7 +18901,7 @@
  {
   "key": "STYLE_PILL",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of seven slide layouts.",
   "role": "choice label",
   "does": "Names the layout made of rounded shapes with a bold sticker, like a poster.",
@@ -19147,7 +18919,7 @@
  {
   "key": "STYLE_NEON",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of seven slide layouts.",
   "role": "choice label",
   "does": "Names the dark layout with glowing coloured outlines, for an evening.",
@@ -19165,7 +18937,7 @@
  {
   "key": "STYLE_SPLIT",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of seven slide layouts.",
   "role": "choice label",
   "does": "Names the layout cut in two halves, words on one side and the thing itself on the other.",
@@ -19183,7 +18955,7 @@
  {
   "key": "STYLE_SIMPLE",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of nine slide layouts.",
   "role": "choice label",
   "does": "Names the plain default layout on a white ground, the one a church with no taste in layouts keeps.",
@@ -19201,7 +18973,7 @@
  {
   "key": "STYLE_SIMPLE_DARK",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of nine slide layouts.",
   "role": "choice label",
   "does": "Names the same plain layout on a near black ground, for a dim hall.",
@@ -19219,7 +18991,7 @@
  {
   "key": "STYLE_SWISS_NUMERALS",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout that sets each day's number very large in a dark column, like a printed timetable poster.",
@@ -19236,7 +19008,7 @@
  {
   "key": "STYLE_SERIF_ITALIC",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the warm paper layout whose dates and amounts are set in a slanted book letter.",
@@ -19254,7 +19026,7 @@
  {
   "key": "STYLE_CIVIC_BOARD",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout drawn like a transit departure board: a dark header band, mono figures and an inverted row for what is special.",
@@ -19272,7 +19044,7 @@
  {
   "key": "STYLE_QUIET_TINT",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout set in one calm sans on a softly tinted ground, where a solid rounded pill marks whatever is special.",
@@ -19289,7 +19061,7 @@
  {
   "key": "STYLE_WARM",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout of soft rounded cards in one warm colour, with a cream plate under the offerings and faint arches above the title.",
@@ -19306,7 +19078,7 @@
  {
   "key": "STYLE_MAGAZINE",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout drawn like a printed magazine page, with a double rule under the masthead and a large serif headline.",
@@ -19323,7 +19095,7 @@
  {
   "key": "STYLE_LITURGY",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout drawn like a church's order of service: a deep robe colour inside a gold double frame, capital lettering and parchment strips for what is highlighted.",
@@ -19340,7 +19112,7 @@
  {
   "key": "STYLE_GLASS",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout that lays the church's own photograph under the whole slide, with every line of data on one frosted panel and a handwritten word as the title.",
@@ -19357,7 +19129,7 @@
  {
   "key": "STYLE_FIGURES",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout drawn as a ruled register, with big condensed numerals for dates, a colour per fund and the total as the largest thing.",
@@ -19374,7 +19146,7 @@
  {
   "key": "STYLE_DIAGONAL",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout whose heavy title sits on a coloured block cut at a slant, with white date tiles below and a slanted plate for the total.",
@@ -19391,7 +19163,7 @@
  {
   "key": "STYLE_GLOW",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout drawn on a dark colour gradient with one large, blurred glow of light behind the title and thin spaced capitals.",
@@ -19408,7 +19180,7 @@
  {
   "key": "STYLE_BLOCK",
   "kind": "const",
-  "screen": "Announcements window and Templates tab, in the switch of slide layouts and in the list of layouts on the left of the Templates tab.",
+  "screen": "Announcements page, under one of the small pictures of slide styles in the column at the right.",
   "moment": "The person picks one of the slide layouts.",
   "role": "choice label",
   "does": "Names the layout built from flat hard-edged blocks of colour, with a bright band for the title and big wide letters.",
@@ -19965,97 +19737,6 @@
   "notes": "Said in the slide's place, one sentence."
  },
  {
-  "key": "TPL_GALLERY",
-  "kind": "const",
-  "screen": "Templates window, the sixth tab. A rail on the left lists the kinds of announcement and the seven styles; the middle shows live slides of this church's own data in tiles, each with a name and a line under it; at the foot a switch says where to apply a style.",
-  "moment": "The person arrives to choose a ready announcement slide.",
-  "role": "window heading",
-  "does": "Titles the window that shows every kind of announcement drawn in each style.",
-  "budget": 30,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement",
-   "program_window"
-  ],
-  "notes": "Heading in large type."
- },
- {
-  "key": "TPL_GALLERY_NOTE",
-  "kind": "const",
-  "screen": "Templates window, the sixth tab. A rail on the left lists the kinds of announcement and the seven styles; the middle shows live slides of this church's own data in tiles, each with a name and a line under it; at the foot a switch says where to apply a style.",
-  "moment": "The person wonders whether the tiles are only examples.",
-  "role": "caption",
-  "does": "Tells that every tile shows the congregation's real information instead of invented samples.",
-  "budget": 60,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement"
-  ],
-  "notes": "Grey line beside the heading."
- },
- {
-  "key": "TPL_ALL",
-  "kind": "const",
-  "screen": "Templates window, the sixth tab. A rail on the left lists the kinds of announcement and the seven styles; the middle shows live slides of this church's own data in tiles, each with a name and a line under it; at the foot a switch says where to apply a style.",
-  "moment": "The person wants to see every kind of announcement.",
-  "role": "rail choice",
-  "does": "Shows tiles of every kind instead of one.",
-  "budget": 24,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement"
-  ],
-  "notes": "First row of the rail, with a folder icon."
- },
- {
-  "key": "STYLE_ALL",
-  "kind": "const",
-  "screen": "Templates window, the sixth tab. A rail on the left lists the kinds of announcement and the seven styles; the middle shows live slides of this church's own data in tiles, each with a name and a line under it; at the foot a switch says where to apply a style.",
-  "moment": "The person wants to see every layout.",
-  "role": "rail choice",
-  "does": "Shows tiles of every layout instead of one.",
-  "budget": 12,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement"
-  ],
-  "notes": "One word, the first choice under the style heading."
- },
- {
-  "key": "TPL_USE",
-  "kind": "const",
-  "screen": "Templates window, the sixth tab. A rail on the left lists the kinds of announcement and the seven styles; the middle shows live slides of this church's own data in tiles, each with a name and a line under it; at the foot a switch says where to apply a style.",
-  "moment": "The person has picked a tile and wants a card like it.",
-  "role": "button",
-  "does": "Adds a new announcement of this kind and layout, then opens it for editing.",
-  "budget": 24,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement"
-  ],
-  "notes": "Button on the picked tile, with a plus icon."
- },
- {
   "key": "TPL_APPLY",
   "kind": "const",
   "screen": "Templates window, the sixth tab. A rail on the left lists the kinds of announcement and the seven styles; the middle shows live slides of this church's own data in tiles, each with a name and a line under it; at the foot a switch says where to apply a style.",
@@ -20072,24 +19753,6 @@
    "announcement"
   ],
   "notes": "Label beside a three-way switch, so it ends where the switch begins."
- },
- {
-  "key": "TPL_APPLY_SLIDE",
-  "kind": "const",
-  "screen": "Templates window, the sixth tab. A rail on the left lists the kinds of announcement and the seven styles; the middle shows live slides of this church's own data in tiles, each with a name and a line under it; at the foot a switch says where to apply a style.",
-  "moment": "The person applies a layout.",
-  "role": "choice label",
-  "does": "Chooses only the announcement that was open last.",
-  "budget": 20,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement"
-  ],
-  "notes": "First part of the switch."
  },
  {
   "key": "TPL_APPLY_ALL",
@@ -20779,24 +20442,6 @@
   "notes": "One or two short sentences."
  },
  {
-  "key": "HELP_TEMPLATES",
-  "kind": "const",
-  "screen": "The help card of the Templates window, under the window's name; also the grey line of the guide's first step that opens that tab.",
-  "moment": "The person asked what the Templates window is for.",
-  "role": "explanation",
-  "does": "Says it stores prepared announcement slides in a few styles that fill themselves from the church's own data: the calendar, the member list and the offerings.",
-  "budget": 110,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide_template",
-   "announcement"
-  ],
-  "notes": "One or two short sentences."
- },
- {
   "key": "GUIDE_CAL_NEW",
   "kind": "const",
   "screen": "A guide bubble beside a button ringed in colour, the rest of the window dimmed. The ringed button is the Calendar window's button that adds a new event.",
@@ -20901,34 +20546,33 @@
  {
   "key": "GUIDE_TPL_USE",
   "kind": "const",
-  "screen": "A guide bubble beside a ringed Use button on one of the template tiles in the Templates window.",
-  "moment": "The guide waits for the person to press Use on a template.",
+  "screen": "A guide bubble beside the ringed first tile of the New announcement dialog, which shows six kinds of announcement as pictures: service schedule, birthdays, offering, offering transfer, verse of the week, plain text.",
+  "moment": "The person pressed Add; the guide waits for a press on one of the pictures.",
   "role": "headline of a guide step",
-  "does": "Tells the person to press Use on a template they like.",
+  "does": "Tells the person to press the kind of announcement they need.",
   "budget": 48,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "slide_template"
+   "announcement"
   ],
-  "notes": "Name the Use button with the word the program's table uses for it (TPL_USE) if present."
+  "notes": "Name no button: the picture itself is pressed."
  },
  {
   "key": "GUIDE_TPL_USE_MORE",
   "kind": "const",
-  "screen": "The grey line under the headline of the step that asks to press Use on a template.",
+  "screen": "The grey line under the headline of the step that asks to press a kind of announcement.",
   "moment": "The person reads what happens next.",
   "role": "explanation line of a guide step",
-  "does": "Says the chosen template turns into an announcement whose content fills itself.",
+  "does": "Says the new announcement fills itself from the church's own calendar, members and offerings.",
   "budget": 60,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "slide_template",
    "announcement"
   ],
   "notes": "One sentence."
@@ -23171,40 +22815,6 @@
   "notes": "A grey line beside the buttons; no full stop."
  },
  {
-  "key": "EDIT_NOT_SAVED",
-  "kind": "const",
-  "screen": "The bar under the slide, a small yellow pill beside the Save button.",
-  "moment": "Words on the slide were changed and not yet saved.",
-  "role": "status",
-  "does": "Says the changes made on the slide are not kept yet, until the person saves.",
-  "budget": 14,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "Plain, short, polite and familiar, one church volunteer to another; no jargon, no slang.",
-  "concepts": [
-   "announcement"
-  ],
-  "notes": "A state; yellow means a warning, never red."
- },
- {
-  "key": "EDIT_CANT_SAVE",
-  "kind": "const",
-  "screen": "The bar under the slide, in yellow beside the dimmed Show now and Save buttons.",
-  "moment": "The words do not fit and the person has not yet chosen what to do about it.",
-  "role": "reason",
-  "does": "Tells why Save waits: the person must first decide what happens to the words that do not fit.",
-  "budget": 44,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "Plain, short, polite and familiar, one church volunteer to another; no jargon, no slang.",
-  "concepts": [
-   "slide_words"
-  ],
-  "notes": "Names the way out in words, not an error code."
- },
- {
   "key": "EDIT_OPEN_CALENDAR",
   "kind": "const",
   "screen": "The strip above the slide and the head of the sheet under the slide, a button with an arrow leaving a square.",
@@ -23417,75 +23027,6 @@
    "slide_template"
   ],
   "notes": "Two words."
- },
- {
-  "key": "EDIT_WORDS",
-  "kind": "const",
-  "screen": "The heading of the sheet under the slide for an announcement style that has no parts to pick on the slide.",
-  "moment": "The person wants to change the words of a card whose style cannot be typed on directly.",
-  "role": "heading",
-  "does": "Heads the sheet where the card's title and details are typed when the slide itself cannot take them.",
-  "budget": 14,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "Plain, short, polite and familiar, one church volunteer to another; no jargon, no slang.",
-  "concepts": [
-   "announcement",
-   "slide_words"
-  ],
-  "notes": "One word."
- },
- {
-  "key": "EDIT_MORE",
-  "kind": "const",
-  "screen": "The last button of the small bar over a picked part of the slide, three dots.",
-  "moment": "The person looks for more settings of the card.",
-  "role": "button name",
-  "does": "Names the three-dots button that opens the card's other settings under the slide.",
-  "budget": 12,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "Plain, short, polite and familiar, one church volunteer to another; no jargon, no slang.",
-  "concepts": [
-   "announcement"
-  ],
-  "notes": "Only read by a screen reader and in a tip; one word."
- },
- {
-  "key": "EDIT_RAIL_OPEN",
-  "kind": "const",
-  "screen": "The narrow column of numbers left of the slide, the small button with an arrow at its top.",
-  "moment": "The person wants the full list of cards back beside the slide.",
-  "role": "button name",
-  "does": "Names the arrow button that opens the list of the announcements' names over the narrow column of numbers.",
-  "budget": 40,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "Plain, short, polite and familiar, one church volunteer to another; no jargon, no slang.",
-  "concepts": [
-   "announcement"
-  ],
-  "notes": "Only read by a screen reader and in a tip."
- },
- {
-  "key": "EDIT_RAIL_CLOSE",
-  "kind": "const",
-  "screen": "The list of announcements, the small arrow button beside New announcement.",
-  "moment": "The person has the full list open and wants the slide larger again.",
-  "role": "button name",
-  "does": "Names the arrow button that folds the list of the announcements' names back into the narrow column of numbers.",
-  "budget": 40,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "Plain, short, polite and familiar, one church volunteer to another; no jargon, no slang.",
-  "concepts": [
-   "announcement"
-  ],
-  "notes": "Only read by a screen reader and in a tip."
  },
  {
   "key": "NOTICE_CONTINUED",

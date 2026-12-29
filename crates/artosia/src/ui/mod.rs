@@ -8,12 +8,6 @@ mod calendar;
 pub(crate) mod colour;
 mod editor;
 mod languages;
-// UIOVER1: three directions of the overhaul, drawn only by the `mock-*` scenes.
-mod mock_a;
-mod mock_b;
-mod mock_c;
-// LYRICSEDIT1: three directions of the song editor, drawn only by the `lyrics-*` scenes.
-mod mock_lyrics;
 mod moving;
 pub(crate) mod onboard;
 pub(crate) mod live;
@@ -27,7 +21,7 @@ mod pptx_import;
 mod web_songs;
 mod scene;
 mod sheets;
-mod templates;
+mod gallery;
 pub use sheets::SETTINGS_FIRST;
 mod shell;
 mod slide_edit;
@@ -76,8 +70,13 @@ pub fn media(s: &App) -> Media<'_> {
     }
 }
 
-/// A screen state drawn small, with the slide's own picture when it has one.
+/// A screen state drawn small as the projector shows it, in the projector's own shape.
 pub fn thumb(s: &App, state: &artosia_slides::frame::OutputState, width: f32) -> El {
+    thumb_shaped(s, state, s.slide_shape(), width)
+}
+
+/// [`thumb`] in a shape of its own: a sheet being edited keeps the 16 by 9 its boxes are worked out in.
+pub fn thumb_shaped(s: &App, state: &artosia_slides::frame::OutputState, shape: (f32, f32), width: f32) -> El {
     let picture = state.slide.as_ref().filter(|slide| !slide.image.is_empty()).and_then(|slide| s.slide_pictures.get(&slide.image));
     let base = media(s);
     // A video or camera shows its newest frame from the projector; a still picture is the fallback.
@@ -100,27 +99,26 @@ pub fn thumb(s: &App, state: &artosia_slides::frame::OutputState, width: f32) ->
     let qris = state.slide.as_ref().filter(|slide| !slide.qris.is_empty()).and_then(|slide| s.slide_pictures.get(&slide.qris));
     let photo2 = state.slide.as_ref().filter(|slide| !slide.image2.is_empty()).and_then(|slide| s.slide_pictures.get(&slide.image2));
     let media = Media { slide: picture.map(|image| image.pixels()), qris: qris.map(|image| image.pixels()), photo2: photo2.map(|image| image.pixels()), picture: moving.or(scene).or(base.picture), item, ..base };
-    artosia_slides::audience::thumbnail(state, width, media, s.now)
+    artosia_slides::audience::thumbnail(state, shape, width, media, s.now)
 }
 
-pub(crate) fn topbar(s: &App, k: &Kit, insets: rune::ChromeInsets, wide: bool) -> El {
+/// The window's title band: the mark, the search in its middle as Spotify and Slack have it, and the
+/// clock. Everything else that stood here has its own place: the pages are in the rail, and what
+/// Artosia is connected to is in the bar at the foot, where its state is said too.
+pub(crate) fn topbar(s: &App, k: &Kit, insets: rune::ChromeInsets) -> El {
     let search = row()
         .key("search-button")
         .role("button")
         .label(t::SEARCH_PLACEHOLDER())
-        // A laptop's width leaves the search less room, so the buttons keep their words.
-        // The search box is the part that gives: a language with longer names for the six
-        // buttons narrows it, and never pushes Settings under the window's own buttons.
-        .w(if wide { 340.0 } else { 260.0 })
+        .w(420.0)
         .shrink()
         .min_w(150.0)
-        .h(34.0)
+        .h(30.0)
         .px(space::S3)
         .gap(space::S2)
         .center_y()
-        .radius(k.radius.lg)
+        .radius(k.radius.md)
         .fill(k.c.layer_02)
-        .border(1.0, k.c.border_base)
         .hover(k.c.hover)
         .press(k.c.pressed)
         .cursor(Cursor::Text)
@@ -129,7 +127,6 @@ pub(crate) fn topbar(s: &App, k: &Kit, insets: rune::ChromeInsets, wide: bool) -
         .child(spacer())
         .child(keycap(k, t::KEY_SEARCH(), false))
         .on_press(|s: &mut App| s.open_palette(Scope::All, ""));
-    let clock = text(artosia_slides::stage::wall_clock(s.now)).key("clock").font(type_::CLOCK).color(k.c.text_base);
     row()
         .key("topbar")
         .w_full()
@@ -139,40 +136,34 @@ pub(crate) fn topbar(s: &App, k: &Kit, insets: rune::ChromeInsets, wide: bool) -
         .window_drag()
         .pl(space::S4 + insets.leading)
         .pr(space::S4 + insets.trailing)
-        .gap(if wide { space::S3 } else { space::S2 })
+        .gap(space::S3)
         .center_y()
-        .fill(k.c.bg_base)
         .child(
             row()
-                .w(size::TOP_LEAD - space::S4 - space::S3)
+                .grow(1.0)
                 .gap(space::S2)
                 .center_y()
                 .child(icon(&icons::LOGO, 18.0).color(k.c.text_base).a11y_hidden())
                 .child(text(t::APP_NAME()).font(type_::TITLE).color(k.c.text_base)),
         )
         .child(search)
-        .child(spacer())
-        // A downloaded update stays findable here until it is installed (UPDATEASK1).
-        .children(s.update_waiting.as_ref().map(|_| btn(t::UPDATE_BUTTON()).icon(&icons::IMPORT).primary().build(k, |s, _| s.update_card = true).key("update-button")))
-        // Two groups: what Artosia is connected to, and the program's own settings, last, where
-        // a person looks for them. What the projector draws is the Design tab.
-        .child(btn(t::BTN_SCREENS()).icon(&icons::SCREEN).ghost().anchor(crate::palette::Command::Screens, crate::guide::Place::Bar).build(k, |s, _| s.sheet = Sheet::Screens))
-        .child(btn(t::BTN_PHONE()).icon(&icons::PHONE).ghost().anchor(crate::palette::Command::Remote, crate::guide::Place::Bar).build(k, |s, _| s.sheet = Sheet::Remote))
-        .child(btn(t::BTN_STREAM()).icon(&icons::STREAM).ghost().active(s.stream.is_some()).anchor(crate::palette::Command::Stream, crate::guide::Place::Bar).build(k, |s, _| s.open_stream()))
-        .child(btn(t::BTN_LISTEN()).icon(&icons::MIC).ghost().anchor(crate::palette::Command::Listen, crate::guide::Place::Bar).build(k, |s, _| s.open_listen()))
-        .child(el().w(1.0).h(20.0).fill(k.c.border_base).a11y_hidden())
-        .child(btn(t::BTN_SETTINGS()).icon(&icons::SLIDERS).ghost().anchor(crate::palette::Command::Settings, crate::guide::Place::Bar).build(k, |s, tx| {
-            s.sheet = Sheet::Settings;
-            tx.focus(SETTINGS_FIRST, false);
-        }))
-        // The clock gives way first: the taskbar has one.
-        .children(wide.then(|| el().w(space::S2)))
-        .children(wide.then_some(clock))
+        .child(
+            row()
+                .grow(1.0)
+                .gap(space::S3)
+                .center_y()
+                .child(spacer())
+                // A downloaded update stays findable here until it is installed (UPDATEASK1).
+                .children(s.update_waiting.as_ref().map(|_| btn(t::UPDATE_BUTTON()).icon(&icons::IMPORT).primary().build(k, |s, _| s.update_card = true).key("update-button")))
+                .child(text(artosia_slides::stage::wall_clock(s.now)).key("clock").font(type_::CLOCK).color(k.c.text_base)),
+        )
 }
 
-pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
+/// Whether the room's screen is being drawn: the colour of its lamp, and the words beside it.
+fn projector_says(s: &App, k: &Kit) -> (rune::Color, String) {
     let status = s.link.status();
-    let (dot, words): (rune::Color, String) = if let Some(problem) = &s.store_problem {
+    let on = || k.c.text_base;
+    if let Some(problem) = &s.store_problem {
         (theme::warn_ink(), t::library_in_memory(problem))
     } else if !s.link.is_started() {
         (k.c.text_faint, if s.folder.is_none() { t::OUTPUT_PRACTICE() } else { t::OUTPUT_OFF() }.to_string())
@@ -184,35 +175,41 @@ pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
         (theme::warn_ink(), t::OUTPUT_STARTING().to_string())
     } else {
         match status.audience {
-            Some(screen) => (rune::oklch(0.62, 0.17, 150.0), t::output_on_screen(screen + 1)),
-            None if s.settings.projector_here => (rune::oklch(0.62, 0.17, 150.0), t::OUTPUT_HERE().to_string()),
+            Some(screen) => (on(), t::output_on_screen(screen + 1)),
+            None if s.settings.projector_here => (on(), t::OUTPUT_HERE().to_string()),
             None => (k.c.text_faint, t::OUTPUT_NO_SCREEN().to_string()),
         }
-    };
+    }
+}
+
+/// The foot of the window: each thing Artosia is connected to, with what it is doing now. One press
+/// opens its page in Settings.
+pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
+    use crate::guide::Place;
+    use crate::palette::Command;
+    let status = s.link.status();
+    let (lamp, words) = projector_says(s, k);
     let mut bar = row()
         .key("statusbar")
         .w_full()
         .h(size::STATUS)
-        .px(space::S4)
-        .gap(space::S4)
+        .px(space::S2)
+        .gap(space::S2)
         .center_y()
-        .fill(k.c.bg_base)
+        .child(btn(t::BTN_SCREENS()).icon(&icons::SCREEN).small().ghost().anchor(Command::Screens, Place::Bar).build(k, |s, _| s.sheet = Sheet::Screens))
         .child(
             row()
                 .key("output-status")
-                .role("button")
-                .label(t::BTN_SCREENS())
-                .h(24.0)
-                .px(space::S1)
-                .radius(k.radius.sm)
-                .hover(k.c.hover)
-                .cursor(Cursor::Pointer)
-                .on_press(|s: &mut App| s.sheet = Sheet::Screens)
                 .gap(space::S2)
                 .center_y()
-                .child(el().size(8.0, 8.0).radius(4.0).fill(dot).a11y_hidden())
+                .min_w(0.0)
+                .pr(space::S3)
+                .child(el().size(8.0, 8.0).fill(lamp).a11y_hidden())
                 .child(text(words).font(type_::SMALL).color(k.c.text_muted).truncate()),
-        );
+        )
+        .child(btn(t::BTN_PHONE()).icon(&icons::PHONE).small().ghost().active(s.remote.is_some()).help(if s.remote.is_some() { t::REMOTE_ON() } else { t::BTN_PHONE() }).anchor(Command::Remote, Place::Bar).build(k, |s, _| s.sheet = Sheet::Remote))
+        .child(btn(t::BTN_STREAM()).icon(&icons::STREAM).small().ghost().active(s.stream.is_some()).anchor(Command::Stream, Place::Bar).build(k, |s, _| s.open_stream()))
+        .child(btn(t::BTN_LISTEN()).icon(&icons::MIC).small().ghost().active(s.listener.is_some()).anchor(Command::Listen, Place::Bar).build(k, |s, _| s.open_listen()));
     if let Some(error) = &status.media_error {
         bar = bar.child(text(crate::why::media_problem(error)).font(type_::SMALL).color(theme::warn_ink()).truncate());
     }
@@ -220,13 +217,10 @@ pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
     if let Some(only) = &s.only_language {
         bar = bar.child(text(t::only_language_showing(&crate::ui::languages::name_in_sentence(only))).font(type_::SMALL_STRONG).color(theme::warn_ink()).truncate().key("only-language-status"));
     }
-    if s.remote.is_some() {
-        bar = bar.child(text(t::REMOTE_ON()).font(type_::SMALL).color(k.c.text_muted));
-    }
     // Lit for as long as what is heard is being kept, and a press opens where that is switched.
     if s.recording() {
         bar = bar.child(
-            crate::ui::widgets::state_pill(t::REC_ON(), theme::accent(), rune::Color::WHITE)
+            crate::ui::widgets::state_pill(t::REC_ON(), theme::accent(), theme::on_accent())
                 .key("recording")
                 .role("button")
                 .label(t::REC_ON())
@@ -237,24 +231,22 @@ pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
                 }),
         );
     }
-    bar.child(spacer())
-        .children(key_hints(s, k))
-        .child(
-            row()
-                .key("keys-button")
-                .role("button")
-                .label(t::CMD_KEYS())
-                .h(24.0)
-                .px(space::S1)
-                .center_y()
-                .radius(k.radius.sm)
-                .hover(k.c.hover)
-                .cursor(Cursor::Pointer)
-                .gap(6.0)
-                .child(icon(&icons::KEYBOARD, 16.0).color(k.c.text_muted).a11y_hidden())
-                .child(key_hint(k, "?", t::HINT_KEYS()))
-                .on_press(|s: &mut App| s.sheet = Sheet::Keys),
-        )
+    bar.child(spacer()).children(key_hints(s, k)).child(
+        row()
+            .key("keys-button")
+            .role("button")
+            .label(t::CMD_KEYS())
+            .h(26.0)
+            .px(space::S2)
+            .center_y()
+            .radius(k.radius.md)
+            .hover(k.c.hover)
+            .cursor(Cursor::Pointer)
+            .gap(6.0)
+            .child(icon(&icons::KEYBOARD, 16.0).color(k.c.text_muted).a11y_hidden())
+            .child(key_hint(k, "?", t::HINT_KEYS()))
+            .on_press(|s: &mut App| s.sheet = Sheet::Keys),
+    )
 }
 
 /// What the keys do while Ctrl or Shift is held. A held key changes what the arrows mean, so
@@ -262,7 +254,7 @@ pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
 /// the control it presses (owner, 2026-11-11: a list of keys at the bottom "doesn't really
 /// help").
 fn key_hints(s: &App, k: &Kit) -> Vec<El> {
-    let held = |words: &str| crate::ui::widgets::state_pill(&crate::ui::widgets::held_key_words(words), theme::accent(), rune::Color::WHITE);
+    let held = |words: &str| crate::ui::widgets::state_pill(&crate::ui::widgets::held_key_words(words), theme::accent(), theme::on_accent());
     let live = s.live.is_some();
     if s.held_shift && !s.held_ctrl && live {
         return vec![held(t::HELD_SHIFT()), key_hint(k, "Up Down", t::HINT_PICK()), key_hint(k, "Shift", t::HINT_LET_GO()), key_hint(k, "Esc", t::HINT_CANCEL())];
@@ -299,17 +291,27 @@ pub(crate) fn toast(s: &App, k: &Kit) -> Option<El> {
     Some(body.anchored("statusbar", Side::Top, Align::Center, space::S3))
 }
 
-/// The window of the open tab, between the tabs and the status bar.
-fn window(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) -> El {
-    match s.tab {
-        Tab::Plan => shell::view(s, cx, k, layer),
-        Tab::Notices => shell::beside_live(s, cx, k, layer, announcements::view),
-        Tab::Look => sheets::design(s, cx, k, layer),
-        Tab::Calendar => calendar::view(s, cx, k, layer),
-        Tab::People => people::view(s, cx, k, layer),
-        Tab::Giving => giving::view(s, cx, k, layer),
-        Tab::Templates => templates::view(s, k),
-    }
+/// The open page, and under it what the room sees. The service's own page has Preview and Live, so
+/// there the bar would say it twice; everywhere else Next, Black and the projector's switch stay one
+/// press away.
+fn page(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) -> El {
+    // The first frame of a window is drawn before it has a size: a laptop's 1366 by 768.
+    let room = cx.layout_size("page").unwrap_or([1366.0 - size::RAIL, 768.0 - size::TOPBAR - size::STATUS]);
+    let body = if s.settings_page() {
+        sheets::settings_page(s, k, layer)
+    } else {
+        match s.tab {
+            Tab::Plan => shell::view(s, cx, k, layer),
+            Tab::Notices => announcements::view(s, k, [room[0], room[1] - live::BAR]),
+            Tab::Look => sheets::design(s, cx, k, layer),
+            Tab::Calendar => calendar::view(s, cx, k, layer),
+            Tab::People => people::view(s, cx, k, layer),
+            Tab::Giving => giving::view(s, cx, k, layer),
+        }
+    };
+    let panes = s.tab == Tab::Plan && !s.settings_page() && s.editor.is_none();
+    let body = col().w_full().grow(1.0).min_h(0.0).fill(theme::surf().work).child(body);
+    col().key("page").grow(1.0).min_w(0.0).h_full().min_h(0.0).child(body).children((!panes).then(|| live::bar(s, k)))
 }
 
 /// While files hover over the window: a ring round it and what a drop does, in its middle.
@@ -343,35 +345,21 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
         crate::state::Appearance::Dark => true,
     });
     t::set_language(&s.settings.language);
+    widgets::hold_keys(s.held_ctrl, s.held_shift);
     s.motion_reduced.store(cx.system_reduced_motion(), std::sync::atomic::Ordering::Relaxed);
     let k = theme::kit();
     crate::guide::anchors::begin_frame();
     cx.caption_color(k.c.text_base);
     let insets = cx.chrome_insets();
     let mut layer: Vec<El> = Vec::new();
-    if let Some((direction, page)) = s.mock {
-        let mut layer: Vec<El> = Vec::new();
-        let body = match direction {
-            'a' => mock_a::page(s, cx, k, page, &mut layer),
-            'b' => mock_b::page(s, cx, k, page, &mut layer),
-            'x' | 'y' | 'z' => mock_lyrics::page(s, cx, k, direction, page, &mut layer),
-            _ => mock_c::page(s, cx, k, page, &mut layer),
-        };
-        return rune_kit::root(body, layer);
-    }
     let sf = theme::surf();
-    let hline = || el().h(1.0).w_full().fill(sf.edge).a11y_hidden();
     let body = col()
         .key("window")
         .w_full()
         .h_full()
         .fill(sf.chrome)
-        .child(topbar(s, k, insets, cx.layout_size("window").map(|size| size[0]).unwrap_or(1366.0) >= 1560.0).fill(sf.chrome))
-        .child(hline())
-        .child(tabs::bar(s, k))
-        .child(hline())
-        .child(window(s, cx, k, &mut layer))
-        .child(hline())
+        .child(topbar(s, k, insets))
+        .child(row().w_full().grow(1.0).min_h(0.0).child(tabs::rail(s, k)).child(page(s, cx, k, &mut layer)))
         .child(statusbar(s, k).fill(if s.only_language.is_some() { theme::warn().alpha(0.22) } else { sf.chrome }))
         .on_paste(|s: &mut App, text: &str, _: &mut Tx| s.song_from_clipboard(text))
         // A drop anywhere is imported by what each file holds (GESTURES1).
@@ -387,6 +375,7 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
         palette::view(s, k, &mut layer);
     }
     sheets::view(s, k, &mut layer, cx.layout_size("window").map(|size| size[1]).unwrap_or(768.0));
+    gallery::view(s, k, &mut layer, cx.layout_size("window").map(|size| size[1]).unwrap_or(768.0));
     languages::picker(s, k, &mut layer);
     pptx_import::view(s, k, &mut layer, cx.layout_size("window").map(|size| size[1]).unwrap_or(768.0));
     web_songs::view(s, k, &mut layer);

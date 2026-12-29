@@ -317,6 +317,7 @@ impl App {
     /// Opens the Members tab on a list brought in from `path`, to confirm its columns.
     pub fn open_import(&mut self, path: &Path) {
         if let Some(import) = self.read_people(path) {
+            self.gallery = false;
             self.open_tab(Tab::People);
             self.members.import = Some(import);
         }

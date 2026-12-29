@@ -2011,6 +2011,16 @@
   "back": "New announcement",
   "why": "plain"
  },
+ "BTN_ADD": {
+  "text": "Ajouter",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "L'annonce n'a pas pu être enregistrée sur cet ordinateur",
+  "back": "The announcement could not be saved on this computer",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "Texte",
   "back": "Text",
@@ -2031,30 +2041,10 @@
   "back": "Seconds per announcement",
   "why": "reads as seconds"
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "Partir d'un modèle",
-  "back": "Start from a model",
-  "why": "phrase"
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "Importer",
   "back": "Import",
   "why": "short"
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "Source du texte",
-  "back": "Source of the text",
-  "why": "plain question turned into a label"
- },
- "FILL_WEEK": {
-  "text": "Anniversaires (semaine)",
-  "back": "Birthdays (week)",
-  "why": "fits 26"
- },
- "FILL_MONTH": {
-  "text": "Anniversaires (mois)",
-  "back": "Birthdays (month)",
-  "why": "pair"
  },
  "ANNOUNCEMENT_PICTURE": {
   "text": "Image",
@@ -2224,11 +2214,6 @@
   "back": "Preview of the announcement",
   "why": "phrase"
  },
- "FILL_PASSAGE": {
-  "text": "Passage de la Bible",
-  "back": "Passage of the Bible",
-  "why": "same as plan menu"
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "Référence",
   "back": "Reference",
@@ -2367,20 +2352,6 @@
   "text": "Écrivez ici les noms de la semaine",
   "back": "Write the names of the week here",
   "why": "instruction"
- },
- "announcements": {
-  "text": {
-   "zero": "Aucune annonce",
-   "one": "{count} annonce",
-   "other": "{count} annonces"
-  },
-  "back": "No announcement / N announcement(s)",
-  "why": "zero is a full statement"
- },
- "seconds_short": {
-  "text": "{seconds} s",
-  "back": "{seconds} s",
-  "why": "s is the unit symbol"
  },
  "KEYS_TITLE": {
   "text": "Raccourcis clavier",
@@ -3481,11 +3452,6 @@
   "back": "{passage}, or a few words of the verse",
   "why": "example first"
  },
- "NOTICE_SAVED": {
-  "text": "Annonce enregistrée",
-  "back": "Announcement saved",
-  "why": "pair with Chant enregistré"
- },
  "BTN_START_HERE": {
   "text": "Commencer ici",
   "back": "Begin here",
@@ -3843,16 +3809,6 @@
   "text": "Offrandes",
   "back": "Offerings",
   "why": "Church word for what is collected"
- },
- "TAB_TEMPLATES": {
-  "text": "Modèles",
-  "back": "Templates",
-  "why": "Plain"
- },
- "HINT_TABS": {
-  "text": "changer de fenêtre",
-  "back": "change window",
-  "why": "Short phrase after key caps"
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "Fenêtre suivante, avec PgUp la précédente",
@@ -4622,16 +4578,6 @@
   "back": "A row to write down an offering in detail",
   "why": "Detail line"
  },
- "FILL_OFFERINGS": {
-  "text": "Offrandes du dernier jour, par fonds",
-  "back": "Offerings of the last day, by fund",
-  "why": "Switch label"
- },
- "FILL_TRANSFER": {
-  "text": "Compte de virement",
-  "back": "Transfer account",
-  "why": "Same as the panel heading"
- },
  "giving_count": {
   "text": {
    "one": "offrande",
@@ -4715,20 +4661,10 @@
   "back": "Shows only the typed text",
   "why": "Nothing is read from a window"
  },
- "TPL_HEADING": {
-  "text": "Type",
-  "back": "Type",
-  "why": "One word"
- },
  "TPL_STYLE": {
   "text": "Style",
   "back": "Style",
   "why": "One word, three layouts"
- },
- "TPL_SEE_ALL": {
-  "text": "Voir tous les modèles",
-  "back": "See all templates",
-  "why": "Modèles is the tab name"
  },
  "STYLE_HAIRLINE": {
   "text": "Filet",
@@ -4790,40 +4726,10 @@
   "back": "No birthday in this period",
   "why": "One sentence"
  },
- "TPL_GALLERY": {
-  "text": "Modèles d'annonces",
-  "back": "Announcement templates",
-  "why": "Tab name plus the card name"
- },
- "TPL_GALLERY_NOTE": {
-  "text": "Chaque diapo montre les vraies données de l'église",
-  "back": "Every slide shows the church's real data",
-  "why": "diapo is the slide word"
- },
- "TPL_ALL": {
-  "text": "Tous les types",
-  "back": "All types",
-  "why": "Pairs with Type"
- },
- "STYLE_ALL": {
-  "text": "Tous",
-  "back": "All",
-  "why": "One word"
- },
- "TPL_USE": {
-  "text": "Ajouter une annonce",
-  "back": "Add an announcement",
-  "why": "Verb first"
- },
  "TPL_APPLY": {
   "text": "Appliquer le style à",
   "back": "Apply the style to",
   "why": "Ends where the switch begins"
- },
- "TPL_APPLY_SLIDE": {
-  "text": "La dernière ouverte",
-  "back": "The one opened last",
-  "why": "Reads after the label"
  },
  "TPL_APPLY_ALL": {
   "text": "Toutes les annonces",
@@ -5176,11 +5082,6 @@
   "back": "The offerings with their amounts. The total adds itself up for the announcement.",
   "why": "Offrandes as the tab word"
  },
- "HELP_TEMPLATES": {
-  "text": "Des annonces prêtes, en plusieurs styles, qui se remplissent avec les données de l'église.",
-  "back": "Ready announcements, in several styles, which fill themselves with the church's data.",
-  "why": "Budget forces dropping the window list"
- },
  "GUIDE_CAL_NEW": {
   "text": "Clique sur le bouton entouré pour un événement",
   "back": "Click the circled button for an event",
@@ -5212,13 +5113,13 @@
   "why": "Short"
  },
  "GUIDE_TPL_USE": {
-  "text": "Sur un modèle, clique sur Ajouter une annonce",
-  "back": "On a template, click Add an announcement",
-  "why": "Names the table's TPL_USE label"
+  "text": "Clique sur le type qu'il te faut",
+  "back": "Click the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "Le modèle devient une annonce qui se remplit seule.",
-  "back": "The template becomes an announcement that fills itself.",
+  "text": "Elle se remplit seule avec les données de ton église.",
+  "back": "It fills itself with your church's data.",
   "why": "One sentence"
  },
  "guide_open_tab": {
@@ -6043,16 +5944,6 @@
   "back": "Creates a slide just after this one",
   "why": "Reuses table words: annonce, diapo, texte, tab names"
  },
- "EDIT_NOT_SAVED": {
-  "text": "Non validé",
-  "back": "Not validated",
-  "why": "Reuses table words: annonce, diapo, texte, tab names"
- },
- "EDIT_CANT_SAVE": {
-  "text": "Traiter d'abord le texte qui ne tient pas",
-  "back": "Deal first with the text that does not fit",
-  "why": "Reuses table words: annonce, diapo, texte, tab names"
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "Aller au Calendrier",
   "back": "Go to Calendar",
@@ -6111,26 +6002,6 @@
  "EDIT_CARD_SETTINGS": {
   "text": "Réglages de l'annonce",
   "back": "Announcement settings",
-  "why": "Reuses table words: annonce, diapo, texte, tab names"
- },
- "EDIT_WORDS": {
-  "text": "Texte",
-  "back": "Text",
-  "why": "Reuses table words: annonce, diapo, texte, tab names"
- },
- "EDIT_MORE": {
-  "text": "Plus",
-  "back": "More",
-  "why": "Reuses table words: annonce, diapo, texte, tab names"
- },
- "EDIT_RAIL_OPEN": {
-  "text": "Ouvrir la liste des annonces",
-  "back": "Open the list of announcements",
-  "why": "Reuses table words: annonce, diapo, texte, tab names"
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "Fermer la liste des annonces",
-  "back": "Close the list of announcements",
   "why": "Reuses table words: annonce, diapo, texte, tab names"
  },
  "NOTICE_CONTINUED": {

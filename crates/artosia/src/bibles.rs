@@ -343,7 +343,7 @@ impl App {
     }
 
     pub fn open_bibles(&mut self) {
-        self.sheet = Sheet::Bibles;
+        self.open_sheet_over(Sheet::Bibles);
         // The first run's Bible page types into the same filter: the dialog opens on the whole list.
         if !self.desk.query.text.is_empty() {
             self.desk.query.replace_text("");

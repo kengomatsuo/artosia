@@ -1145,7 +1145,7 @@ impl App {
             },
             Command::NewAnnouncement => {
                 self.edit_announcements();
-                self.new_notice("", "");
+                self.gallery = true;
             }
             Command::Keys => self.sheet = Sheet::Keys,
             Command::Tour => self.start_tour(),

@@ -184,19 +184,19 @@ fn why(stanza: &Stanza) -> String {
     }
 }
 
-/// One stanza of the proposal: tinted where the words already have its mark, outlined where
+/// One stanza of the proposal: filled where the words already have its mark, outlined where
 /// pressing Mark would write it.
 fn stanza_chip(k: &Kit, at: usize, stanza: &Stanza) -> El {
     let color = group_color(tag_group(stanza.tag));
-    let ink = theme::ink_of(color);
     let written = !stanza.is_pending();
+    let ink = if written { theme::on(color) } else { theme::ink_of(color) };
     el().key(format!("mark-chip-{at}"))
         .px(space::S2)
         .min_w(32.0)
         .h(24.0)
         .center()
         .radius(k.radius.sm)
-        .fill(if written { theme::tint_of(color, true) } else { rune::Color::TRANSPARENT })
+        .fill(if written { color } else { rune::Color::TRANSPARENT })
         .border(1.0, ink.alpha(if written { 0.0 } else { 0.6 }))
         .help(why(stanza))
         .child(text(t::section_label(stanza.tag)).font(type_::SMALL_STRONG).color(ink))
@@ -206,7 +206,7 @@ fn stanza_chip(k: &Kit, at: usize, stanza: &Stanza) -> El {
 /// language changes nothing; the one the proposal chose is filled.
 fn kind_chip(k: &Kit, start: usize, kind: SectionKind, tag: Tag, chosen: bool) -> El {
     let color = group_color(tag_group(tag));
-    let ink = theme::ink_of(color);
+    let ink = if chosen { theme::on(color) } else { theme::ink_of(color) };
     let name = t::section_label(tag);
     row()
         .key(format!("mark-kind-{}", tag.short()))
@@ -217,7 +217,7 @@ fn kind_chip(k: &Kit, start: usize, kind: SectionKind, tag: Tag, chosen: bool) -
         .gap(4.0)
         .center()
         .radius(k.radius.sm)
-        .fill(if chosen { theme::tint_of(color, true) } else { rune::Color::TRANSPARENT })
+        .fill(if chosen { color } else { rune::Color::TRANSPARENT })
         .border(1.0, ink.alpha(if chosen { 0.0 } else { 0.5 }))
         .hover(k.c.hover)
         .cursor(Cursor::Pointer)
@@ -307,13 +307,12 @@ fn part_kind_chip(k: &Kit, index: usize, tag: Tag) -> El {
         .px(space::S3)
         .gap(space::S2)
         .center_y()
-        .radius(14.0)
-        .fill(theme::tint_of(color, true))
+        .radius(k.radius.md)
+        .fill(color)
         .hover(k.c.hover)
         .cursor(Cursor::Pointer)
-        .child(el().size(8.0, 8.0).radius(4.0).fill(color).a11y_hidden())
-        .child(text(t::section_label(tag)).font(type_::BODY_STRONG).color(theme::ink_of(color)))
-        .child(icon(k.glyph.chevron_down, 12.0).color(k.c.text_muted).a11y_hidden())
+        .child(text(t::section_label(tag)).font(type_::BODY_STRONG).color(theme::on(color)))
+        .child(icon(k.glyph.chevron_down, 12.0).color(theme::on(color)).a11y_hidden())
         .on_press(move |s: &mut App| {
             if let Some(editor) = s.editor.as_mut() {
                 editor.part_menu = if editor.part_menu == Some(index) { None } else { Some(index) };
@@ -337,12 +336,11 @@ fn kind_choices(k: &Kit, index: usize, current: Tag) -> El {
                 .px(space::S3)
                 .gap(space::S2)
                 .center_y()
-                .radius(14.0)
-                .fill(if chosen { theme::tint_of(color, true) } else { rune::Color::TRANSPARENT })
-                .border(1.0, color.alpha(0.6))
+                .radius(k.radius.md)
+                .fill(if chosen { theme::accent().alpha(0.3) } else { k.c.layer_03 })
                 .hover(k.c.hover)
                 .cursor(Cursor::Pointer)
-                .child(el().size(8.0, 8.0).radius(4.0).fill(color).a11y_hidden())
+                .child(el().size(10.0, 10.0).fill(color).a11y_hidden())
                 .child(text(kind_name(kind)).font(type_::SMALL_STRONG).color(k.c.text_base))
                 .on_press(move |s: &mut App| s.retag_part(index, kind)),
         );
@@ -355,7 +353,6 @@ fn kind_choices(k: &Kit, index: usize, current: Tag) -> El {
 #[allow(clippy::too_many_arguments)]
 fn part_card(s: &App, k: &Kit, index: usize, section: &Section, open: Option<&crate::parts::PartEdit>, menu: bool, slides: &[artosia_core::deck::Slide], count: usize, placeholder: &str) -> El {
     let tag = open.map(|part| part.tag).unwrap_or(section.tag);
-    let color = group_color(tag_group(tag));
     let grip = col().w(14.0).gap(3.0).pt(6.0).a11y_hidden().children((0..3).map(|_| row().gap(3.0).child(el().size(3.0, 3.0).radius(1.5).fill(k.c.text_faint)).child(el().size(3.0, 3.0).radius(1.5).fill(k.c.text_faint))));
     let header = row()
         .w_full()
@@ -388,7 +385,7 @@ fn part_card(s: &App, k: &Kit, index: usize, section: &Section, open: Option<&cr
             let mut number = 0usize;
             for (at, group) in section.groups().iter().enumerate() {
                 if at > 0 {
-                    let dash = || el().h(1.0).grow(1.0).border(1.0, color.alpha(0.5)).border_dash(4.0, 4.0).a11y_hidden();
+                    let dash = || el().h(1.0).grow(1.0).border(1.0, k.c.border_strong).border_dash(4.0, 4.0).a11y_hidden();
                     lines = lines.child(row().w_full().gap(space::S2).center_y().py(2.0).child(dash()).child(text((at + 1).to_string()).font(type_::TINY).color(k.c.text_faint)).child(dash()));
                 }
                 for line in group.iter() {
@@ -412,16 +409,16 @@ fn part_card(s: &App, k: &Kit, index: usize, section: &Section, open: Option<&cr
     }
     for slide in slides {
         let state = s.preview_state(Some(slide.clone()));
-        thumbs = thumbs.child(el().size(THUMB, (THUMB * 9.0 / 16.0).round()).radius(4.0).clip_rounded(4.0).border(1.0, color.alpha(0.7)).child(crate::ui::thumb(s, &state, THUMB)));
+        thumbs = thumbs.child(el().size(THUMB, s.slide_height(THUMB)).child(crate::ui::thumb(s, &state, THUMB)));
     }
     let mut card = col()
         .key(format!("part-{index}"))
         .w_full()
         .gap(space::S2)
         .padding(space::S3)
-        .radius(10.0)
-        .fill(color.alpha(0.08))
-        .border(if open.is_some() { 2.0 } else { 1.0 }, if open.is_some() { color } else { color.alpha(0.35) })
+        .radius(k.radius.md)
+        .fill(theme::surf().raised)
+        .border(2.0, if open.is_some() { theme::accent() } else { rune::Color::TRANSPARENT })
         .child(header);
     if menu {
         card = card.child(kind_choices(k, index, tag));
@@ -442,11 +439,11 @@ fn new_part_tile(k: &Kit) -> El {
                 .px(space::S3)
                 .gap(space::S2)
                 .center_y()
-                .radius(15.0)
-                .border(1.0, color.alpha(0.6))
+                .radius(k.radius.md)
+                .fill(k.c.layer_03)
                 .hover(k.c.hover)
                 .cursor(Cursor::Pointer)
-                .child(el().size(8.0, 8.0).radius(4.0).fill(color).a11y_hidden())
+                .child(el().size(10.0, 10.0).fill(color).a11y_hidden())
                 .child(text(section_name(kind)).font(type_::SMALL_STRONG).color(k.c.text_base))
                 .on_press(move |s: &mut App| s.add_part(kind)),
         );
@@ -457,7 +454,7 @@ fn new_part_tile(k: &Kit) -> El {
         .padding(space::S3)
         .gap(space::S3)
         .center_y()
-        .radius(10.0)
+        .radius(k.radius.md)
         .border(1.0, k.c.border_strong)
         .border_dash(6.0, 4.0)
         .child(icon(&icons::PLUS, 16.0).color(k.c.text_muted).a11y_hidden())
@@ -497,16 +494,14 @@ fn cards(s: &App, k: &Kit, editor: &Editor) -> El {
         None if sections.is_empty() => {
             // An empty song waits with its first verse, written on the first press.
             let first = Tag::new(SectionKind::Verse, 1);
-            let color = group_color(tag_group(first));
             stack = stack.child(
                 col()
                     .key("part-first")
                     .w_full()
                     .gap(space::S2)
                     .padding(space::S3)
-                    .radius(10.0)
-                    .fill(color.alpha(0.08))
-                    .border(1.0, color.alpha(0.35))
+                    .radius(k.radius.md)
+                    .fill(theme::surf().raised)
                     .role("button")
                     .label(t::START_NEW_DETAIL())
                     .cursor(Cursor::Text)
@@ -549,15 +544,14 @@ fn order_strip(s: &App, k: &Kit, editor: &Editor) -> El {
             .px(space::S2)
             .gap(4.0)
             .center_y()
-            .radius(6.0)
-            .fill(theme::tint_of(color, true))
-            .border(1.0, color.alpha(0.6))
+            .radius(k.radius.sm)
+            .fill(color)
             .hover(k.c.hover)
             .cursor(Cursor::Pointer)
-            .child(text(t::section_label(tag)).font(type_::SMALL_STRONG).color(theme::ink_of(color)).truncate().min_w(0.0))
+            .child(text(t::section_label(tag)).font(type_::SMALL_STRONG).color(theme::on(color)).truncate().min_w(0.0))
             .on_press(move |s: &mut App| s.order_remove(at));
         if times > 1 {
-            chip = chip.child(text(format!("\u{00d7}{times}")).font(type_::SMALL_STRONG).color(theme::ink_of(color)));
+            chip = chip.child(text(format!("\u{00d7}{times}")).font(type_::SMALL_STRONG).color(theme::on(color)));
         }
         strip = strip.child(chip);
     }
@@ -596,7 +590,6 @@ fn order_strip(s: &App, k: &Kit, editor: &Editor) -> El {
         }
         let mut add = row().key("order-add").w_full().gap(6.0).flex_wrap().center_y();
         for (at, tag) in offered.into_iter().enumerate() {
-            let color = group_color(tag_group(tag));
             add = add.child(
                 row()
                     .key(format!("order-add-{at}"))
@@ -606,8 +599,8 @@ fn order_strip(s: &App, k: &Kit, editor: &Editor) -> El {
                     .px(space::S3)
                     .gap(space::S2)
                     .center_y()
-                    .radius(14.0)
-                    .border(1.0, color.alpha(0.6))
+                    .radius(k.radius.md)
+                    .fill(k.c.layer_03)
                     .hover(k.c.hover)
                     .cursor(Cursor::Pointer)
                     .child(icon(&icons::PLUS, 12.0).color(k.c.text_muted).a11y_hidden())

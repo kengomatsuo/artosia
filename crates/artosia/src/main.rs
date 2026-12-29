@@ -233,7 +233,7 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
             return true;
         }
         Key::Command('n') if s.notices.is_some() && !s.palette.open => {
-            s.new_notice("", "");
+            s.gallery = true;
             return true;
         }
         // On the Calendar tab New means an event, as a card on the announcements' tab.
@@ -256,8 +256,7 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
             return true;
         }
         Key::Command(',') => {
-            s.sheet = if s.sheet == Sheet::Settings { Sheet::None } else { Sheet::Settings };
-            tx.focus(crate::ui::SETTINGS_FIRST, true);
+            if s.sheet == Sheet::Settings { s.close_sheet() } else { s.open_settings(tx) }
             return true;
         }
         Key::Command('/') => {
@@ -303,6 +302,18 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         }
         Key::Escape if s.palette.open => {
             s.palette_escape();
+            return true;
+        }
+        Key::Escape if s.settings_page() => {
+            s.close_sheet();
+            tx.blur();
+            return true;
+        }
+        // A presenter's clicker sends Page Down and Page Up, and what the room sees is on every page:
+        // the slides went on turning a deaf ear while the calendar was open.
+        Key::PageDown | Key::PageUp if s.live.is_some() && ev.mods == Default::default() && !s.palette.open => {
+            if ev.key == Key::PageDown { s.next() } else { s.previous() }
+            follow(s, tx);
             return true;
         }
         // The colour picker prints Esc on its Cancel, wherever the focus is.
@@ -696,15 +707,8 @@ Until we reach the house
         s.firewall = firewall::Standing::Refused;
         s.sheet = Sheet::Remote;
     }),
-    // UIOVER1: the overhaul's three directions, seven pages each.
-    // UIOVER1: each window of the tab bar.
     // OVTEMPL1: the editor on a schedule card, in the three styles.
     ("tab-notices", |s| s.demo_notices("schedule")),
-    // The same with the card list unfolded over the rail, where Import PowerPoint sits.
-    ("tab-notices-list", |s| {
-        s.demo_notices("schedule");
-        s.notice_list(true);
-    }),
     ("notice-style-ledger", |s| {
         s.demo_notices("schedule");
         s.set_notice_style(artosia_core::deck::NoticeStyle::Ledger);
@@ -803,15 +807,7 @@ Until we reach the house
     }),
     ("notice-edit-more", |s| {
         s.demo_plain_notice(false);
-        s.notice_select(Some(artosia_slides::warta::Field::Title));
-        s.notice_more();
-    }),
-    ("notice-edit-apply", |s| {
-        s.demo_plain_notice(false);
-        s.notice_select(Some(artosia_slides::warta::Field::Title));
-        if let Some(form) = s.notices.as_mut() {
-            form.slide.apply_open = true;
-        }
+        s.notice_part = crate::state::NoticePart::Content;
     }),
     ("notice-edit-new", |s| {
         s.demo_plain_notice(false);
@@ -926,34 +922,16 @@ Until we reach the house
     }),
     ("notice-offerings", |s| s.demo_notices("offerings")),
     ("notice-transfer", |s| s.demo_notices("transfer")),
-    ("tab-templates", |s| s.open_tab(Tab::Templates)),
-    ("tab-templates-greige", |s| {
-        s.open_tab(Tab::Templates);
-        s.templates_filter(None, Some(artosia_core::deck::NoticeStyle::Greige));
+    // The gallery Add opens, and the styles of a card with other colours than the first.
+    ("gallery", |s| {
+        s.edit_announcements();
+        s.gallery = true;
     }),
-    ("tab-templates-pill", |s| {
-        s.open_tab(Tab::Templates);
-        s.templates_filter(None, Some(artosia_core::deck::NoticeStyle::Pill));
-    }),
-    ("tab-templates-neon", |s| {
-        s.open_tab(Tab::Templates);
-        s.templates_filter(None, Some(artosia_core::deck::NoticeStyle::Neon));
-    }),
-    // A colourway other than the first picked under the Neon tile.
-    ("tab-templates-neon-colours", |s| {
-        s.open_tab(Tab::Templates);
-        s.templates_filter(None, Some(artosia_core::deck::NoticeStyle::Neon));
+    ("notice-colours", |s| {
+        s.demo_notices("schedule");
+        s.set_notice_style(artosia_core::deck::NoticeStyle::Neon);
         let picked = artosia_slides::warta::colourways(artosia_core::deck::NoticeStyle::Neon).get(2).map_or("", |swatch| swatch.id);
-        s.templates.colourways.insert(artosia_core::deck::NoticeStyle::Neon, picked.to_string());
-    }),
-    ("tab-templates-split", |s| {
-        s.open_tab(Tab::Templates);
-        s.templates_filter(None, Some(artosia_core::deck::NoticeStyle::Split));
-    }),
-    // A church with no events: the schedule tiles say so where their slide would be.
-    ("templates-empty-source", |s| {
-        s.events.clear();
-        s.open_tab(Tab::Templates);
+        s.set_notice_colourway(picked);
     }),
     // OVRUN1: a plan with a video, a sound and a scene opened into its layers; the video live with
     // its progress line; the dialog a scene is made in.
@@ -1012,36 +990,6 @@ Until we reach the house
         s.toggle_colour(crate::ui::colour::ColourFor::Ink);
         s.colour.more = true;
     }),
-    ("lyrics-a-p1", |s| s.mock = Some(('x', 1))),
-    ("lyrics-a-p2", |s| s.mock = Some(('x', 2))),
-    ("lyrics-a-p3", |s| s.mock = Some(('x', 3))),
-    ("lyrics-b-p1", |s| s.mock = Some(('y', 1))),
-    ("lyrics-b-p2", |s| s.mock = Some(('y', 2))),
-    ("lyrics-b-p3", |s| s.mock = Some(('y', 3))),
-    ("lyrics-c-p1", |s| s.mock = Some(('z', 1))),
-    ("lyrics-c-p2", |s| s.mock = Some(('z', 2))),
-    ("lyrics-c-p3", |s| s.mock = Some(('z', 3))),
-    ("mock-a-p1", |s| s.mock = Some(('a', 1))),
-    ("mock-a-p2", |s| s.mock = Some(('a', 2))),
-    ("mock-a-p3", |s| s.mock = Some(('a', 3))),
-    ("mock-a-p4", |s| s.mock = Some(('a', 4))),
-    ("mock-a-p5", |s| s.mock = Some(('a', 5))),
-    ("mock-a-p6", |s| s.mock = Some(('a', 6))),
-    ("mock-a-p7", |s| s.mock = Some(('a', 7))),
-    ("mock-b-p1", |s| s.mock = Some(('b', 1))),
-    ("mock-b-p2", |s| s.mock = Some(('b', 2))),
-    ("mock-b-p3", |s| s.mock = Some(('b', 3))),
-    ("mock-b-p4", |s| s.mock = Some(('b', 4))),
-    ("mock-b-p5", |s| s.mock = Some(('b', 5))),
-    ("mock-b-p6", |s| s.mock = Some(('b', 6))),
-    ("mock-b-p7", |s| s.mock = Some(('b', 7))),
-    ("mock-c-p1", |s| s.mock = Some(('c', 1))),
-    ("mock-c-p2", |s| s.mock = Some(('c', 2))),
-    ("mock-c-p3", |s| s.mock = Some(('c', 3))),
-    ("mock-c-p4", |s| s.mock = Some(('c', 4))),
-    ("mock-c-p5", |s| s.mock = Some(('c', 5))),
-    ("mock-c-p6", |s| s.mock = Some(('c', 6))),
-    ("mock-c-p7", |s| s.mock = Some(('c', 7))),
     ("announcements", |s| s.edit_announcements()),
     ("announcement-passage", |s| s.demo_notices("passage")),
     ("announcement-passage-no-bible", |s| s.demo_notices("passage-no-bible")),

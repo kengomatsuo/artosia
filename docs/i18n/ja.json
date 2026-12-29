@@ -2003,6 +2003,16 @@
   "back": "New announcement",
   "why": "Wide button"
  },
+ "BTN_ADD": {
+  "text": "追加",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "お知らせをこのパソコンに保存できませんでした",
+  "back": "The notice could not be saved on this PC",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "本文",
   "back": "Body",
@@ -2023,30 +2033,10 @@
   "back": "Display time (seconds)",
   "why": "Unit shown"
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "ひな形から作る",
-  "back": "Make from a template",
-  "why": "Phrase"
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "ファイルから",
   "back": "From a file",
   "why": "Short phrase"
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "表示する内容",
-  "back": "What to show",
-  "why": "Round 23, rewritten from the reader marks"
- },
- "FILL_WEEK": {
-  "text": "今週の誕生日",
-  "back": "This week's birthdays",
-  "why": "Phrase"
- },
- "FILL_MONTH": {
-  "text": "今月の誕生日",
-  "back": "This month's birthdays",
-  "why": "Phrase"
  },
  "ANNOUNCEMENT_PICTURE": {
   "text": "画像",
@@ -2214,11 +2204,6 @@
   "back": "Display image",
   "why": "Round 23, rewritten from the reader marks"
  },
- "FILL_PASSAGE": {
-  "text": "聖書",
-  "back": "Bible",
-  "why": "Same as the plan menu"
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "聖書箇所",
   "back": "Bible passage",
@@ -2356,19 +2341,6 @@
   "text": "お名前をここに入力してください",
   "back": "Type the names here",
   "why": "Instruction"
- },
- "announcements": {
-  "text": {
-   "zero": "お知らせはまだありません",
-   "other": "{count}件のお知らせ"
-  },
-  "back": "No announcements yet / {count} announcements",
-  "why": "件 counts items"
- },
- "seconds_short": {
-  "text": "{seconds}秒",
-  "back": "{seconds} s",
-  "why": "Shortest form"
  },
  "KEYS_TITLE": {
   "text": "キー操作",
@@ -3448,11 +3420,6 @@
   "back": "Example: {passage}, or words from the verse",
   "why": "Round 23, rewritten from the reader marks"
  },
- "NOTICE_SAVED": {
-  "text": "お知らせを保存しました",
-  "back": "The announcement was saved",
-  "why": "Pair of 曲を保存しました"
- },
  "BTN_START_HERE": {
   "text": "ここから歌う",
   "back": "Sing from here",
@@ -3809,16 +3776,6 @@
   "text": "献金",
   "back": "Offering",
   "why": "Church's word"
- },
- "TAB_TEMPLATES": {
-  "text": "ひな形",
-  "back": "Template",
-  "why": "Table's word"
- },
- "HINT_TABS": {
-  "text": "ウィンドウの切り替え",
-  "back": "Switching windows",
-  "why": "ウィンドウ is the table's word for a program window"
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "次のウィンドウへ。PgUp で前のウィンドウへ",
@@ -4585,16 +4542,6 @@
   "back": "Record the date, use and amount of one offering",
   "why": "says what the new row records"
  },
- "FILL_OFFERINGS": {
-  "text": "最新の献金日の用途別の合計を載せる",
-  "back": "Put the totals per use for the newest offering day",
-  "why": "says what the card fills in"
- },
- "FILL_TRANSFER": {
-  "text": "振込先の口座を載せる",
-  "back": "Put the account to transfer to",
-  "why": "short switch label"
- },
  "giving_count": {
   "text": {
    "other": "件"
@@ -4677,19 +4624,9 @@
   "back": "Reads nothing, shows only the typed text",
   "why": "table word reused; composed in the language"
  },
- "TPL_HEADING": {
-  "text": "種類",
-  "back": "Kind",
-  "why": "table word reused; composed in the language"
- },
  "TPL_STYLE": {
   "text": "レイアウト",
   "back": "Layout",
-  "why": "table word reused; composed in the language"
- },
- "TPL_SEE_ALL": {
-  "text": "ひな形をすべて見る",
-  "back": "See all templates",
   "why": "table word reused; composed in the language"
  },
  "STYLE_HAIRLINE": {
@@ -4752,39 +4689,9 @@
   "back": "Nobody has a birthday in this period",
   "why": "table word reused; composed in the language"
  },
- "TPL_GALLERY": {
-  "text": "お知らせのひな形",
-  "back": "Templates for announcements",
-  "why": "table word reused; composed in the language"
- },
- "TPL_GALLERY_NOTE": {
-  "text": "どれも教会の実際の情報で表示しています",
-  "back": "Each is shown with the church's actual information",
-  "why": "table word reused; composed in the language"
- },
- "TPL_ALL": {
-  "text": "すべての種類",
-  "back": "All kinds",
-  "why": "table word reused; composed in the language"
- },
- "STYLE_ALL": {
-  "text": "すべて",
-  "back": "All",
-  "why": "table word reused; composed in the language"
- },
- "TPL_USE": {
-  "text": "新しいお知らせ",
-  "back": "New announcement",
-  "why": "table word reused; composed in the language"
- },
  "TPL_APPLY": {
   "text": "適用先",
   "back": "Apply to",
-  "why": "table word reused; composed in the language"
- },
- "TPL_APPLY_SLIDE": {
-  "text": "このお知らせ",
-  "back": "This announcement",
   "why": "table word reused; composed in the language"
  },
  "TPL_APPLY_ALL": {
@@ -5130,11 +5037,6 @@
   "back": "Put in the offering items and amounts. The total for the announcement is calculated automatically.",
   "why": "献金 matches the tab name"
  },
- "HELP_TEMPLATES": {
-  "text": "カレンダー、教会員、献金の内容が自動で入る、いろいろな形のお知らせのひな形です。",
-  "back": "Announcement templates in various forms, filled automatically from the calendar, members and offerings.",
-  "why": "ひな形 and tab names reused"
- },
  "GUIDE_CAL_NEW": {
   "text": "枠のボタンを押して、予定を追加",
   "back": "Press the framed button and add an event",
@@ -5166,13 +5068,13 @@
   "why": "Action then result"
  },
  "GUIDE_TPL_USE": {
-  "text": "ひな形の「新しいお知らせ」を押す",
-  "back": "Press 'New announcement' on a template",
-  "why": "Names the button as the table does for TPL_USE"
+  "text": "必要な種類を押す",
+  "back": "Press the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "自動で内容が入るお知らせになります",
-  "back": "It becomes an announcement whose content fills in automatically",
+  "text": "教会のデータから内容が自動で入ります",
+  "back": "The content fills in from the church's data",
   "why": "One sentence"
  },
  "guide_open_tab": {
@@ -5983,16 +5885,6 @@
   "back": "A new slide is made right behind this",
   "why": "Says what the button does"
  },
- "EDIT_NOT_SAVED": {
-  "text": "未保存",
-  "back": "Not saved",
-  "why": "State"
- },
- "EDIT_CANT_SAVE": {
-  "text": "収まらない文字をどうするか先に選択",
-  "back": "First choose what to do with the text that does not fit",
-  "why": "Names the way out"
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "カレンダーを開く",
   "back": "Open Calendar",
@@ -6052,26 +5944,6 @@
   "text": "お知らせの設定",
   "back": "Announcement settings",
   "why": "Table word お知らせ"
- },
- "EDIT_WORDS": {
-  "text": "文字",
-  "back": "Text",
-  "why": "One word"
- },
- "EDIT_MORE": {
-  "text": "その他",
-  "back": "More",
-  "why": "Usual name"
- },
- "EDIT_RAIL_OPEN": {
-  "text": "お知らせ一覧を開く",
-  "back": "Open the announcement list",
-  "why": "Arrow button"
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "お知らせ一覧を閉じる",
-  "back": "Close the announcement list",
-  "why": "Arrow button"
  },
  "NOTICE_CONTINUED": {
   "text": "収まらない分を次のスライドに作りました",

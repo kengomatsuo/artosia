@@ -1,18 +1,15 @@
-//! The tabs under the title bar, one per window of the program: the plan, the church's own data,
-//! and what the projector looks like (UIOVER1 direction B, after Planning Center's product tabs
-//! and ChurchSuite's module bar; `~/Shared/inspo/artosia-ui-overhaul/directions.md`).
-//! Ctrl Page Down and Ctrl Page Up walk them, as Excel walks its sheets.
+//! The rail down the window's left side, one plate per page of the program: the service, what the church
+//! writes for it, how it looks on the wall, the church's own data, and the program's settings at the foot.
+//! Ctrl Page Down and Ctrl Page Up walk the pages, as Excel walks its sheets.
 
-use rune::{Cursor, El, Icon, icon, row, spacer, text};
+use rune::{Cursor, El, Icon, Tx, col, icon, spacer, text};
 use rune_kit::Kit;
 
+use crate::guide::{Place, anchors};
+use crate::palette::Command;
 use crate::state::{App, Tab};
 use crate::strings as t;
-use crate::theme::{self, icons, space, type_};
-use crate::ui::widgets::key_hint;
-
-/// The band's height.
-pub const HEIGHT: f32 = 44.0;
+use crate::theme::{self, icons, size, space, type_};
 
 pub fn name(tab: Tab) -> &'static str {
     match tab {
@@ -21,7 +18,6 @@ pub fn name(tab: Tab) -> &'static str {
         Tab::Calendar => t::TAB_CALENDAR(),
         Tab::People => t::TAB_PEOPLE(),
         Tab::Giving => t::TAB_GIVING(),
-        Tab::Templates => t::TAB_TEMPLATES(),
         Tab::Look => t::BTN_LOOK(),
     }
 }
@@ -33,12 +29,11 @@ pub fn glyph(tab: Tab) -> &'static Icon {
         Tab::Calendar => &icons::CALENDAR,
         Tab::People => &icons::PERSON,
         Tab::Giving => &icons::COIN,
-        Tab::Templates => &icons::TEMPLATES,
         Tab::Look => &icons::PALETTE,
     }
 }
 
-/// The element key of a tab's pill, for scripts and the tour.
+/// The element key of a page's plate, for scripts and the tour.
 pub fn key(tab: Tab) -> &'static str {
     match tab {
         Tab::Plan => "tab-plan",
@@ -46,33 +41,22 @@ pub fn key(tab: Tab) -> &'static str {
         Tab::Calendar => "tab-calendar",
         Tab::People => "tab-people",
         Tab::Giving => "tab-giving",
-        Tab::Templates => "tab-templates",
         Tab::Look => "tab-look",
     }
 }
 
-pub fn bar(s: &App, k: &Kit) -> El {
-    let sf = theme::surf();
-    let mut bar = row().key("tabs").role("tablist").w_full().h(HEIGHT).px(space::S4).gap(space::S1).center_y().fill(sf.side);
+fn plate(k: &Kit, key: String, name: &str, glyph: &'static Icon, on: bool, press: impl Fn(&mut App, &mut Tx) + 'static) -> El {
+    let ink = if on { theme::on_accent() } else { k.c.text_muted };
+    let plate = col().key(key).role("tab").label(name.to_string()).checked(on).w_full().h(58.0).px(2.0).gap(5.0).center().radius(k.radius.md).cursor(Cursor::Pointer).on_press_tx(press);
+    let plate = if on { plate.fill(theme::accent()) } else { plate.hover(k.c.hover).press(k.c.pressed) };
+    plate.child(icon(glyph, 20.0).color(ink).a11y_hidden()).child(text(name.to_string()).font(type_::TINY).color(if on { ink } else { k.c.text_base }).truncate().max_w(size::RAIL - 12.0).a11y_hidden())
+}
+
+pub fn rail(s: &App, k: &Kit) -> El {
+    let settings = s.settings_page();
+    let mut rail = col().key("tabs").role("tablist").w(size::RAIL).h_full().min_h(0.0).px(5.0).py(5.0).gap(space::S1).fill(theme::surf().chrome);
     for tab in Tab::ALL {
-        let on = s.tab == tab;
-        let pill = row()
-            .key(key(tab))
-            .role("tab")
-            .label(name(tab))
-            .checked(on)
-            .h(30.0)
-            .px(space::S3)
-            .gap(space::S2)
-            .center_y()
-            .radius(15.0)
-            .cursor(Cursor::Pointer)
-            .on_press(move |s: &mut App| s.open_tab(tab));
-        let pill = if on { pill.fill(theme::accent().alpha(0.2)) } else { pill.hover(k.c.hover).press(k.c.pressed) };
-        bar = bar.child(
-            pill.child(icon(glyph(tab), 16.0).color(if on { theme::accent() } else { k.c.text_muted }).a11y_hidden())
-                .child(text(name(tab)).font(if on { type_::BODY_STRONG } else { type_::BODY }).color(if on { k.c.text_base } else { k.c.text_muted }).a11y_hidden()),
-        );
+        rail = rail.child(plate(k, key(tab).to_string(), name(tab), glyph(tab), !settings && s.tab == tab, move |s, _| s.open_tab(tab)));
     }
-    bar.child(spacer()).child(key_hint(k, "Ctrl PgUp or Ctrl PgDn", t::HINT_TABS()))
+    rail.child(spacer()).child(plate(k, anchors::mark(Command::Settings, Place::Bar, true, 1), t::BTN_SETTINGS(), &icons::SLIDERS, settings, |s, tx| s.open_settings(tx)))
 }

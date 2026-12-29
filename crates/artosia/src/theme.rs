@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use rune::{Color, Icon, TextStyle, oklch};
-use rune_kit::{Kit, PaletteSeed};
+use rune_kit::{Kit, PaletteFocus, PaletteSeed, Radius};
 
 static DARK: AtomicBool = AtomicBool::new(true);
 
@@ -43,13 +43,40 @@ pub fn warn_ink() -> Color {
     if is_dark() { warn() } else { oklch(0.48, 0.11, 75.0) }
 }
 
+/// What is chosen, focused or running: ink on the window, as the brand's own mark is (`docs/brand.md`:
+/// black or white, "no colour of its own"). Colour is kept for what it says: red is live, yellow is
+/// hidden or a warning, and a section, a calendar or a fund has its own.
 pub fn accent() -> Color {
-    if is_dark() { oklch(0.68, 0.15, 256.0) } else { oklch(0.5, 0.18, 256.0) }
+    if is_dark() { CHALK } else { INK }
+}
+
+/// Text and icons on an `accent` fill.
+pub fn on_accent() -> Color {
+    if is_dark() { INK } else { Color::WHITE }
+}
+
+/// Chalk on the dark window, and the ink of the light one.
+const CHALK: Color = Color { r: 0.905, g: 0.905, b: 0.905, a: 1.0 };
+const INK: Color = Color { r: 0.0056, g: 0.0056, b: 0.0056, a: 1.0 };
+
+/// The outline, handles and labels drawn over a slide being edited. A slide can be any colour, ink and
+/// chalk among them, so what lies over one keeps a colour of its own, as every design tool's does.
+pub fn pick() -> Color {
+    oklch(0.55, 0.22, 262.0)
+}
+
+/// Ink or chalk, whichever reads on `fill`: for a mark or a word on a colour a person chose.
+pub fn on(fill: Color) -> Color {
+    let against = |ink: Color| {
+        let (a, b) = (ink.luminance(), fill.luminance());
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    };
+    if against(INK) >= against(Color::WHITE) { INK } else { Color::WHITE }
 }
 
 /// A section colour as text or an icon on the window. The colours are picked for a dark
 /// slide: on a dark window they are lifted toward white, on a light one deepened, until they
-/// read on their own tint.
+/// read there.
 pub fn ink_of(color: Color) -> Color {
     ink_for(color, is_dark())
 }
@@ -63,33 +90,32 @@ fn ink_for(color: Color, dark: bool) -> Color {
     }
 }
 
-/// The tint behind a section's chip.
-pub fn tint_of(color: Color, strong: bool) -> Color {
-    tint_for(color, strong, is_dark())
-}
-
-fn tint_for(color: Color, strong: bool, dark: bool) -> Color {
-    color.alpha(match (dark, strong) {
-        (true, false) => 0.14,
-        (true, true) => 0.2,
-        (false, false) => 0.2,
-        (false, true) => 0.36,
-    })
-}
-
 fn dark_seed() -> PaletteSeed {
-    PaletteSeed { bg: oklch(0.19, 0.006, 265.0), fg: oklch(0.955, 0.004, 265.0), accent: oklch(0.68, 0.15, 256.0) }
+    PaletteSeed { bg: oklch(0.185, 0.0, 0.0), fg: CHALK, accent: CHALK }
 }
 
 fn light_seed() -> PaletteSeed {
-    PaletteSeed { bg: oklch(0.985, 0.003, 265.0), fg: oklch(0.21, 0.012, 265.0), accent: oklch(0.5, 0.18, 256.0) }
+    PaletteSeed { bg: oklch(0.985, 0.0, 0.0), fg: INK, accent: INK }
 }
 
-fn light_kit() -> Kit {
-    let mut kit = Kit::from_palette(light_seed());
-    // The stock grey is 3.7 to 1 on the grey panels; these read at 4.5 and over.
-    kit.c.text_muted = oklch(0.4, 0.014, 265.0);
-    kit.c.text_faint = oklch(0.46, 0.014, 265.0);
+fn kit_of(dark: bool) -> Kit {
+    let mut kit = Kit::from_palette_focus(if dark { dark_seed() } else { light_seed() }, PaletteFocus::Ink);
+    if !dark {
+        // The stock grey is 3.7 to 1 on the grey panels; these read at 4.5 and over.
+        kit.c.text_muted = oklch(0.4, 0.0, 0.0);
+        kit.c.text_faint = oklch(0.46, 0.0, 0.0);
+    }
+    // A knob on an ink track is the paper's colour.
+    kit.c.knob_on = if dark { INK } else { Color::WHITE };
+    // Knobs and buttons are flat: no sheen from top to bottom.
+    kit.c.depth_top = Color::WHITE.alpha(0.0);
+    // The window's own face in the kit's controls too, and corners a console's keys have.
+    let face = |style: TextStyle| style.family(type_::FACE);
+    let ty = &mut kit.ty;
+    for style in [&mut ty.ui, &mut ty.ui_medium, &mut ty.ui_compact, &mut ty.small, &mut ty.small_medium, &mut ty.body, &mut ty.body_medium, &mut ty.text_small, &mut ty.text_small_medium, &mut ty.text_xsmall, &mut ty.text_xsmall_medium] {
+        *style = face(*style);
+    }
+    kit.radius = Radius { xs: 1.0, sm: 2.0, md: 3.0, lg: 4.0, xl: 6.0 };
     kit
 }
 
@@ -97,7 +123,7 @@ fn light_kit() -> Kit {
 pub fn kit() -> &'static Kit {
     static DARK_KIT: OnceLock<Kit> = OnceLock::new();
     static LIGHT_KIT: OnceLock<Kit> = OnceLock::new();
-    if is_dark() { DARK_KIT.get_or_init(|| Kit::from_palette(dark_seed())) } else { LIGHT_KIT.get_or_init(light_kit) }
+    if is_dark() { DARK_KIT.get_or_init(|| kit_of(true)) } else { LIGHT_KIT.get_or_init(|| kit_of(false)) }
 }
 
 /// The surfaces of the window, from the back of it to the front. Panels differ by tone, so
@@ -124,24 +150,11 @@ pub fn surf() -> Surf {
 }
 
 fn surf_for(dark: bool) -> Surf {
+    let grey = |lightness: f32| oklch(lightness, 0.0, 0.0);
     if dark {
-        Surf {
-            chrome: oklch(0.14, 0.008, 265.0),
-            side: oklch(0.18, 0.01, 265.0),
-            work: oklch(0.235, 0.01, 265.0),
-            raised: oklch(0.29, 0.012, 265.0),
-            header: oklch(0.26, 0.012, 265.0),
-            edge: oklch(0.36, 0.012, 265.0),
-        }
+        Surf { chrome: grey(0.12), side: grey(0.175), work: grey(0.215), raised: grey(0.255), header: grey(0.215), edge: grey(0.0) }
     } else {
-        Surf {
-            chrome: oklch(0.9, 0.008, 265.0),
-            side: oklch(0.94, 0.007, 265.0),
-            work: oklch(0.99, 0.002, 265.0),
-            raised: oklch(1.0, 0.0, 0.0),
-            header: oklch(0.915, 0.008, 265.0),
-            edge: oklch(0.8, 0.01, 265.0),
-        }
+        Surf { chrome: grey(0.88), side: grey(0.935), work: grey(0.965), raised: grey(1.0), header: grey(0.965), edge: grey(0.78) }
     }
 }
 
@@ -161,8 +174,10 @@ pub mod size {
     pub const ROW: f32 = 40.0;
     /// Height of a search result, which has two lines.
     pub const RESULT: f32 = 54.0;
-    pub const TOPBAR: f32 = 52.0;
-    pub const STATUS: f32 = 32.0;
+    pub const TOPBAR: f32 = 44.0;
+    pub const STATUS: f32 = 34.0;
+    /// Width of the rail of pages.
+    pub const RAIL: f32 = 100.0;
     /// Width of the plan column, and the one number for it. The column was 256 in `shell.rs`
     /// while the plan's drop-down measured itself against a 272 kept here: its box ran 8 points
     /// past the column and was cut, and its list ended on the column's edge (owner, 2026-11-11:
@@ -174,25 +189,33 @@ pub mod size {
     pub const PLAN_MAX: f32 = 520.0;
     /// The least width Preview and Live each keep, so the empty Preview's tiles and the Show
     /// button below it are never cut (measured on renders, GESTURES1).
-    pub const PANE_MIN: f32 = 505.0;
+    pub const PANE_MIN: f32 = 440.0;
     /// The width of a divider the pointer drags.
     pub const SPLITTER: f32 = 5.0;
-    /// Width of the top bar's lead, the logo and the name: the search box starts after it.
-    pub const TOP_LEAD: f32 = 272.0;
 }
 
+/// One face for the whole window, a notice board's: Archivo, drawn half condensed, so a song's title and
+/// an Indonesian label fit where a wide face was cut. Sizes step by role, and a title is told by its size
+/// and weight, never by a box round it.
 pub mod type_ {
     use super::TextStyle;
-    pub const BODY: TextStyle = TextStyle::new(13.0, 400.0).lh(18.0);
-    pub const BODY_STRONG: TextStyle = TextStyle::new(13.0, 600.0).lh(18.0);
-    pub const SMALL: TextStyle = TextStyle::new(12.0, 400.0).lh(16.0);
-    pub const SMALL_STRONG: TextStyle = TextStyle::new(12.0, 600.0).lh(16.0);
-    pub const TINY: TextStyle = TextStyle::new(11.0, 600.0).lh(14.0);
-    pub const HEADING: TextStyle = TextStyle::new(18.0, 650.0).lh(24.0);
-    pub const TITLE: TextStyle = TextStyle::new(15.0, 600.0).lh(20.0);
-    pub const SEARCH: TextStyle = TextStyle::new(17.0, 400.0).lh(24.0);
-    pub const CLOCK: TextStyle = TextStyle::new(15.0, 600.0).lh(20.0).features("'tnum' 1");
-    pub const TIMER: TextStyle = TextStyle::new(22.0, 650.0).lh(28.0).features("'tnum' 1");
+    pub const FACE: rune::Family = rune::Family::Named("Archivo SemiCondensed");
+    const fn style(size: f32, weight: f32, line: f32) -> TextStyle {
+        TextStyle::new(size, weight).family(FACE).lh(line)
+    }
+    pub const BODY: TextStyle = style(14.0, 400.0, 18.0);
+    pub const BODY_STRONG: TextStyle = style(14.0, 600.0, 18.0);
+    pub const SMALL: TextStyle = style(13.0, 400.0, 16.0);
+    pub const SMALL_STRONG: TextStyle = style(13.0, 600.0, 16.0);
+    pub const TINY: TextStyle = style(12.0, 600.0, 14.0);
+    /// A page's or a pane's title: what it holds, read from a step back.
+    pub const HEADING: TextStyle = style(21.0, 700.0, 26.0);
+    pub const TITLE: TextStyle = style(16.0, 600.0, 20.0);
+    pub const SEARCH: TextStyle = style(18.0, 400.0, 24.0);
+    /// The place of an item in the service, as on a hymn board.
+    pub const BOARD: TextStyle = style(20.0, 700.0, 24.0).features("'tnum' 1");
+    pub const CLOCK: TextStyle = style(16.0, 600.0, 20.0).features("'tnum' 1");
+    pub const TIMER: TextStyle = style(24.0, 700.0, 28.0).features("'tnum' 1");
 }
 
 macro_rules! icon {
@@ -221,8 +244,6 @@ pub mod icons {
     icon24!(FIT, "a-fit", r#"<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 12h6"/>"#);
     icon24!(ALERT, "a-alert", r#"<path d="M12 3.5L2.8 19.5h18.4L12 3.5zM12 10v4.5M12 17.2h.01"/>"#);
     icon24!(EXTERNAL, "a-external", r#"<path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>"#);
-    icon24!(CHEV_RIGHT, "a-chev-right", r#"<path d="M9 6l6 6-6 6"/>"#);
-    icon24!(CHEV_LEFT, "a-chev-left", r#"<path d="M15 6l-6 6 6 6"/>"#);
     icon24!(SPLIT, "a-split", r#"<rect x="3" y="4" width="10" height="7" rx="1.5"/><rect x="11" y="13" width="10" height="7" rx="1.5"/><path d="M8 11v3a1 1 0 0 0 1 1h2"/>"#);
     icon!(SONG, "a-song", r#"<path d="M6 12.5V3.6L13 2.2V11" stroke="currentColor" stroke-linejoin="round"/><circle cx="4.3" cy="12.5" r="1.7" stroke="currentColor"/><circle cx="11.3" cy="11" r="1.7" stroke="currentColor"/>"#);
     icon!(BOOK, "a-book", r#"<path d="M8 4.5V13.5M8 4.5C7 3.5 5.2 3 2.5 3V12C5.2 12 7 12.5 8 13.5M8 4.5C9 3.5 10.8 3 13.5 3V12C10.8 12 9 12.5 8 13.5" stroke="currentColor" stroke-linejoin="round"/>"#);
@@ -280,7 +301,6 @@ pub mod icons {
     icon!(CALENDAR, "a-calendar", r#"<rect x="2" y="3" width="12" height="10.5" rx="1.5" stroke="currentColor"/><path d="M2 6.5H14M5.5 1.5V4M10.5 1.5V4" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(PERSON, "a-person", r#"<circle cx="8" cy="5.5" r="2.7" stroke="currentColor"/><path d="M2.8 13.5C3.3 10.8 5.3 9.6 8 9.6C10.7 9.6 12.7 10.8 13.2 13.5" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(COIN, "a-coin", r#"<circle cx="8" cy="8" r="5.8" stroke="currentColor"/><circle cx="8" cy="8" r="2.6" stroke="currentColor"/>"#);
-    icon!(TEMPLATES, "a-templates", r#"<rect x="2" y="2.5" width="5.5" height="5" rx="1" stroke="currentColor"/><rect x="8.5" y="2.5" width="5.5" height="5" rx="1" stroke="currentColor"/><rect x="2" y="8.5" width="5.5" height="5" rx="1" stroke="currentColor"/><rect x="8.5" y="8.5" width="5.5" height="5" rx="1" stroke="currentColor"/>"#);
     icon!(DROPPER, "a-dropper", r#"<path d="M9.5 3.2L12.8 6.5M11 2L14 5L12.6 6.4L9.6 3.4L11 2ZM9.4 4.6L3.4 10.6L2.6 13.4L5.4 12.6L11.4 6.6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     icon!(HEADING, "a-heading", r#"<path d="M2.5 8H13.5" stroke="currentColor" stroke-linecap="round"/>"#);
 }
@@ -294,18 +314,12 @@ mod tests {
         (a.max(b) + 0.05) / (a.min(b) + 0.05)
     }
 
-    /// A see-through colour laid over a solid one.
-    fn over(top: Color, under: Color) -> Color {
-        let mix = |t: f32, u: f32| t * top.a + u * (1.0 - top.a);
-        Color { r: mix(top.r, under.r), g: mix(top.g, under.g), b: mix(top.b, under.b), a: 1.0 }
-    }
-
-    /// The house rule is 4.5 to 1 for text. The section chips and the Live pill missed it on
+    /// The house rule is 4.5 to 1 for text. A section's words and the Live pill missed it on
     /// the first dark window (3.0 to 3.7), found by measuring on 2026-11-10.
     #[test]
     fn section_chips_and_the_live_pill_read_in_both_themes() {
         for dark in [true, false] {
-            let kit = if dark { Kit::from_palette(dark_seed()) } else { light_kit() };
+            let kit = kit_of(dark);
             let sf = surf_for(dark);
             assert!(contrast(Color::WHITE, live_for(dark)) >= 4.5, "white on live, dark {dark}");
             // Words, and the grey words under them, on every surface of the window.
@@ -317,13 +331,16 @@ mod tests {
             }
             for surface in [kit.c.bg_base, kit.c.page, kit.c.layer_02, sf.side, sf.raised] {
                 for group in 0..6 {
-                    let color = artosia_slides::stage::group_color(group);
-                    for strong in [false, true] {
-                        let chip = over(tint_for(color, strong, dark), surface);
-                        let found = contrast(ink_for(color, dark), chip);
-                        assert!(found >= 4.5, "group {group}, strong {strong}, dark {dark}: {found:.2}");
-                    }
+                    let found = contrast(ink_for(artosia_slides::stage::group_color(group), dark), surface);
+                    assert!(found >= 4.5, "group {group} as text, dark {dark}: {found:.2}");
                 }
+            }
+            // A plate in a colour the program gives out carries ink or white, whichever reads.
+            for group in 0..6 {
+                let color = artosia_slides::stage::group_color(group);
+                assert!(contrast(on(color), color) >= 4.5, "on group {group}");
+                let color = artosia_slides::look::rgb(crate::calendar::next_colour(group));
+                assert!(contrast(on(color), color) >= 4.5, "on calendar colour {group}");
             }
         }
     }

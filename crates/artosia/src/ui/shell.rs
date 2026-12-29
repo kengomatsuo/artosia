@@ -1,4 +1,4 @@
-//! The window's arrangement: the plan on the left, then Preview and Live side by side, each a
+//! The service's page: the plan on the left, then Preview and Live side by side, each a
 //! numbered list of what it holds over its own picture. Read left to right: what is planned,
 //! what is next, what is now.
 //!
@@ -19,46 +19,26 @@ use crate::state::{App, section_starts};
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
 use crate::ui::live;
-use crate::ui::widgets::{btn, keycaps, state_pill, tile};
+use crate::ui::widgets::{btn, chord, keycaps, state_pill, tile};
 
-/// Height of a row in the two lists: room for four lines of words.
-const ROW: f32 = 76.0;
-const PLAN: f32 = theme::size::PLAN;
-/// The least width the controls beside a picture need: four tiles side by side.
-const CONTROLS: f32 = 290.0;
-/// The most they take: past this a tile stops being a button and becomes a wall.
-const WIDEST: f32 = 440.0;
-/// The least height of the strip under a list: two rows of tiles 72 points high.
-const LOWEST: f32 = 152.0;
-/// Width of the Live pane while an editor has the rest of the window.
-const NARROW: f32 = 288.0;
+/// The height of the keys under a picture.
+const KEYS: f32 = 60.0;
 
-/// The strip under each list: a picture as large as the pane allows, and the controls in what
-/// is left beside it, as tall as the picture (owner, 2026-11-11: the buttons took the width and
-/// left the picture small).
+/// What stands under each list: the picture of its slide across the whole pane, and one line of keys
+/// under it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Foot {
     pub picture: f32,
     pub height: f32,
-    pub controls: f32,
 }
 
 impl Foot {
-    /// For a pane `pane` points wide in a work area `tall` points high. Both panes get the
-    /// same strip, so they end on one line.
-    pub(crate) fn fit(pane: f32, tall: f32) -> Self {
-        let inner = pane - 2.0 * space::S3;
-        // The lists keep most of the height; the picture takes up to about a third.
-        let highest = (tall * 0.36).clamp(128.0, 380.0);
-        let picture = (inner - space::S3 - CONTROLS).min(highest * 16.0 / 9.0).max(220.0).round();
-        // The controls never get shorter than this, so every button stays an easy target.
-        Foot { picture, height: (picture * 9.0 / 16.0).round().max(LOWEST), controls: (inner - space::S3 - picture).clamp(200.0, WIDEST) }
-    }
-
-    /// The height of one tile. Two rows share the strip, and a tile stays a fair size: tall
-    /// enough to hit, never a slab.
-    pub(crate) fn tile(self) -> f32 {
-        ((self.height - space::S2) / 2.0).clamp(56.0, 92.0).floor()
+    /// For a pane `pane` points wide in a work area `tall` points high. The list keeps more than
+    /// half of the height, so on a wide window the picture stops growing and stands in the middle.
+    pub(crate) fn fit(shape: (f32, f32), pane: f32, tall: f32) -> Self {
+        let highest = (tall * 0.36).clamp(128.0, 420.0);
+        let picture = (pane - 2.0 * space::S2).min(highest * shape.0 / shape.1).max(220.0).round();
+        Foot { picture, height: (picture / shape.0 * shape.1).round() }
     }
 }
 
@@ -75,30 +55,20 @@ enum Mark {
     Hidden,
 }
 
+/// The black seam between two parts of a panel.
 fn hline() -> El {
     el().h(1.0).w_full().fill(theme::surf().edge).a11y_hidden()
 }
 
-fn vline() -> El {
-    el().w(1.0).h_full().fill(theme::surf().edge).a11y_hidden()
-}
-
-/// The strip over a panel: its name, the keys that move in it, and whatever acts on it at the
-/// right. What the panel holds is named on a line of its own under that, with the pane's whole
-/// width: beside the buttons a song's title was cut to "Q..." on a 1366 point screen in
-/// Indonesian, and a volunteer reads that title to know what is about to be shown.
-fn title_bar(k: &Kit, name: &str, keys: Option<&str>, detail: String, trailing: Vec<El>) -> El {
-    let mut bar = row().w_full().h(40.0).px(space::S3).gap(space::S2).center_y().child(text(name.to_string()).font(type_::BODY_STRONG).color(k.c.text_base));
-    if let Some(keys) = keys {
-        bar = bar.child(keycaps(k, keys, None));
-    }
-    let bar = bar.child(spacer()).children(trailing);
+/// The head of a panel: its name and what acts on it, then what it holds on a line of its own, because
+/// beside the buttons a title is cut short. `tally` fills the head of Live: red is seen, yellow is hidden.
+fn title_bar(k: &Kit, name: &str, keys: Option<El>, detail: String, tally: Option<(Color, Color)>, trailing: Vec<El>) -> El {
+    let (fill, ink) = tally.unwrap_or((theme::surf().header, k.c.text_base));
+    let faint = if tally.is_some() { ink } else { k.c.text_muted };
+    let bar = row().w_full().h(30.0).gap(space::S2).center_y().child(text(name.to_string()).font(type_::SMALL_STRONG).color(faint)).children(keys).child(spacer()).children(trailing);
     // The line is kept while a pane is empty, so the two lists always start level.
-    col().w_full().fill(theme::surf().header).child(bar).child(row().w_full().h(TITLE).px(space::S3).pb(space::S1).items_start().child(text(detail).font(type_::SMALL_STRONG).color(k.c.text_base).truncate().min_w(0.0)))
+    col().w_full().px(space::S3).pt(3.0).pb(7.0).fill(fill).child(bar).child(row().w_full().h(26.0).center_y().child(text(detail).font(type_::HEADING).color(ink).truncate().min_w(0.0)))
 }
-
-/// Points of the line that names what a pane holds.
-const TITLE: f32 = 24.0;
 
 /// What a row carries at its right end: the key or the button that acts on it, or the sign
 /// of its state. A sign, never a word: the fill already says it, and the sign is the second
@@ -122,25 +92,27 @@ enum Hint {
 /// that acts on it (owner, 2026-11-11: keys listed at the bottom did not help; a key on the
 /// row does).
 #[allow(clippy::too_many_arguments)]
-fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Slide, mark: Mark, go_live: bool, hint: Hint, starts: bool, letters: bool) -> El {
+fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Slide, title: &str, mark: Mark, go_live: bool, hint: Hint, starts: bool, letters: bool) -> El {
     let live = matches!(mark, Mark::Live | Mark::Hidden);
     let on_fill = if mark == Mark::Hidden { Color::BLACK } else { theme::on_live() };
     let ink = if live { on_fill } else { k.c.text_base };
     let faint = if live { on_fill } else { k.c.text_muted };
     let mut words = col().grow(1.0).min_w(0.0);
     match slide.kind {
+        // A video or a sound has no words of its own: its row was an empty red box.
+        _ if slide.text.trim().is_empty() && slide.heading.trim().is_empty() => words = words.child(text(title.to_string()).font(type_::BODY_STRONG).color(ink).truncate()),
         SlideKind::Lyrics => {
             for line in slide.text.lines().filter(|line| !line.trim().is_empty()).take(4) {
-                words = words.child(text(line.to_string()).font(type_::SMALL).color(ink).truncate());
+                words = words.child(text(line.to_string()).font(type_::BODY).color(ink).truncate());
             }
         }
         // A verse is one long sentence: it wraps where a lyric line is cut.
-        SlideKind::Scripture => words = words.child(crate::ui::widgets::wrapped(slide.text.clone()).font(type_::SMALL).color(ink).wrap().max_lines(4)),
+        SlideKind::Scripture => words = words.child(crate::ui::widgets::wrapped(slide.text.clone()).font(type_::BODY).color(ink).wrap().max_lines(4)),
         SlideKind::Announcement => {
-            words = words.child(text(slide.heading.clone()).font(type_::SMALL_STRONG).color(ink).truncate());
+            words = words.child(text(slide.heading.clone()).font(type_::BODY_STRONG).color(ink).truncate());
             for line in slide.text.lines().filter(|line| !line.trim().is_empty()).take(3) {
                 // A table row reads with a gap where its tab was.
-                words = words.child(text(line.replace('\t', "   ")).font(type_::SMALL).color(ink).truncate());
+                words = words.child(text(line.replace('\t', "   ")).font(type_::BODY).color(ink).truncate());
             }
         }
     }
@@ -182,12 +154,11 @@ fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Sli
     };
     let mut body = row()
         .w_full()
-        .h(ROW)
+        .min_h(44.0)
         .px(space::S3)
         .py(space::S2)
         .gap(space::S2)
         .items_start()
-        .radius(k.radius.md)
         .fill(match mark {
             Mark::Live => theme::live(),
             Mark::Hidden => theme::warn(),
@@ -206,7 +177,7 @@ fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Sli
         .child(words)
         .child(trailing);
     if mark == Mark::Cursor {
-        body = body.border(2.0, k.c.text_base);
+        body = body.border(2.0, theme::accent());
     }
     let line = body.hover(k.c.hover).cursor(Cursor::Pointer).on_press_tx(move |s: &mut App, tx: &mut Tx| {
         // In the Live list a click moves the projector. In Preview it only moves the ring.
@@ -219,8 +190,8 @@ fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Sli
 struct Pane<'a> {
     name: &'a str,
     key: &'a str,
-    /// The keys that move in this pane now, as a key cap beside its name.
-    keys: Option<&'a str>,
+    /// The keys that move in this pane while Ctrl or Shift is held, as key caps beside its name.
+    keys: Option<El>,
     detail: String,
     trailing: Vec<El>,
     deck: Option<&'a Deck>,
@@ -229,8 +200,7 @@ struct Pane<'a> {
     hidden: bool,
     /// The Live switch is off.
     staged: bool,
-    /// A fixed width; without one the pane shares the row.
-    width: Option<f32>,
+    width: f32,
     cursor: Option<usize>,
     go_live: bool,
     /// The letter keys act on this list, so its rows show them.
@@ -246,13 +216,15 @@ struct Pane<'a> {
     /// Shown in place of the list when there is no deck.
     empty: El,
     footer: El,
+    /// What the head says of the room's screen, by its colour.
+    tally: Option<(Color, Color)>,
     ring: Option<Color>,
     /// A plan item is carried over this pane: what letting go does (GESTURES1).
     drop: Option<&'static str>,
 }
 
 fn pane(k: &Kit, p: Pane<'_>) -> El {
-    let mut list = col().key(format!("{}-list", p.key)).w_full().grow(1.0).min_h(0.0).px(space::S2).py(space::S1).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE);
+    let mut list = col().key(format!("{}-list", p.key)).w_full().grow(1.0).min_h(0.0).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE);
     match p.deck {
         Some(deck) if !deck.slides.is_empty() => {
             let starts = section_starts(deck);
@@ -279,21 +251,18 @@ fn pane(k: &Kit, p: Pane<'_>) -> El {
                     _ if p.next_at == Some(index) => Hint::Next,
                     _ => Hint::None,
                 };
-                list = list.child(list_row(k, p.key, index, number, slide, mark, p.go_live, hint, p.start == Some(index), p.letters));
+                list = list.child(list_row(k, p.key, index, number, slide, &deck.title, mark, p.go_live, hint, p.start == Some(index), p.letters));
             }
         }
         _ => list = list.child(p.empty),
     }
-    let frame = col().key(p.key.to_string());
-    let frame = match p.width {
-        Some(width) => frame.w(width),
-        None => frame.grow(1.0).min_w(0.0),
-    };
-    let mut frame = frame
+    let mut frame = col()
+        .key(p.key.to_string())
+        .w(p.width)
         .h_full()
         .min_h(0.0)
         .fill(theme::surf().raised)
-        .child(title_bar(k, p.name, p.keys, p.detail, p.trailing))
+        .child(title_bar(k, p.name, p.keys, p.detail, p.tally, p.trailing))
         .children(p.strip)
         .child(list.scroll_bar(k))
         .child(hline())
@@ -319,8 +288,8 @@ fn pane(k: &Kit, p: Pane<'_>) -> El {
 
 /// The picture the projector would draw for a slide, with the slide's section as a chip in
 /// its corner: a sign where a line of plain words used to sit under it.
-fn picture(s: &App, k: &Kit, state: &artosia_slides::frame::OutputState, width: f32, off: bool) -> El {
-    let mut frame = el().size(width, (width * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, theme::surf().edge).child(crate::ui::thumb(s, state, width));
+pub(crate) fn picture(s: &App, state: &artosia_slides::frame::OutputState, width: f32, off: bool) -> El {
+    let mut frame = el().size(width, s.slide_height(width)).clip_rounded(0.0).child(crate::ui::thumb(s, state, width));
     if let Some(slide) = &state.slide {
         let chip = match (slide.tag, slide.kind) {
             (Some(tag), _) => Some(crate::ui::widgets::section_chip(tag)),
@@ -340,9 +309,9 @@ fn picture(s: &App, k: &Kit, state: &artosia_slides::frame::OutputState, width: 
     frame
 }
 
-/// The strip under a list: its picture, and the tiles that act on it.
-fn foot(size: Foot, picture: El, controls: El) -> El {
-    row().w_full().h(size.height + 2.0 * space::S3).px(space::S3).py(space::S3).center_y().fill(theme::surf().side).child(picture).child(spacer().min_w(space::S3)).child(controls)
+/// The strip under a list: its picture, and the keys that act on it in one line below.
+fn foot(size: Foot, picture: El, keys: El) -> El {
+    col().w_full().px(space::S2).py(space::S2).gap(space::S2).items_center().fill(theme::surf().chrome).child(el().h(size.height).child(picture)).child(keys)
 }
 
 /// What acts on the open item, as icons of one size: back to the live song, add to the
@@ -370,37 +339,28 @@ fn open_tools(s: &App, k: &Kit) -> Vec<El> {
     tools
 }
 
-/// Beside the Preview picture: the one tile that sends the ringed slide to the Live list, and
-/// the two that bring the plan item before or after into Preview. Each of those two carries
-/// the title of the item it brings, so what comes next is read off the button that fetches it.
-fn preview_controls(s: &App, k: &Kit, size: Foot) -> El {
-    let high = size.tile();
-    let show = tile(t::BTN_SHOW()).icon(&icons::SEND).wide().primary().keys("Enter").height(high).help(t::TIP_SHOW()).disabled(!s.preview_waits()).build(k, |s, tx| {
+/// Under the Preview picture: the key that sends the ringed slide to the Live list between the two that
+/// bring the plan item before or after into Preview. Each of those two carries the title of the item it
+/// brings, so what comes next is read off the button that fetches it.
+fn preview_controls(s: &App, k: &Kit) -> El {
+    let show = tile(t::BTN_SHOW()).icon(&icons::SEND).primary().share(1.4).keys("Enter").height(KEYS).help(t::TIP_SHOW()).disabled(!s.preview_waits()).build(k, |s, tx| {
         s.enter();
         crate::follow(s, tx);
         tx.blur();
     });
-    // Side by side with room for a title in each; stacked, each half as high, without.
-    let stacked = size.controls < 400.0;
-    let item_high = if stacked { ((high - space::S1) / 2.0).floor() } else { high };
     let walk = |forward: bool| {
         let (name, glyph, keys) = if forward { (t::BTN_NEXT_ITEM(), &icons::ITEM_AFTER, "Tab") } else { (t::BTN_PREVIOUS_ITEM(), &icons::ITEM_BEFORE, "Shift Tab") };
         let title = s.walk_title(forward);
-        tile(title.clone().unwrap_or_default()).icon(glyph).wide().keys(keys).height(item_high).help(name).disabled(title.is_none()).build(k, move |s, tx| {
+        tile(title.clone().unwrap_or_default()).icon(glyph).keys(keys).height(KEYS).help(name).disabled(title.is_none()).build(k, move |s, tx| {
             s.walk_plan(forward);
             crate::follow(s, tx);
             tx.blur();
         })
     };
-    let items = if stacked {
-        col().w_full().gap(space::S1).child(row().w_full().child(walk(false))).child(row().w_full().child(walk(true)))
-    } else {
-        col().w_full().child(row().w_full().gap(space::S2).child(walk(false)).child(walk(true)))
-    };
-    col().key("preview-controls").w(size.controls).gap(space::S2).child(row().w_full().child(show)).child(items)
+    row().key("preview-controls").w_full().gap(space::S1).child(walk(false)).child(show).child(walk(true))
 }
 
-fn preview_pane(s: &App, k: &Kit, size: Foot, width: Option<f32>) -> El {
+fn preview_pane(s: &App, k: &Kit, size: Foot, width: f32) -> El {
     let open = s.open.as_ref();
     // Preview holds the live deck when nothing follows it; its live slide is marked there too.
     let live_index = s.live.as_ref().map(|live| live.index).filter(|_| s.open_is_live());
@@ -409,15 +369,14 @@ fn preview_pane(s: &App, k: &Kit, size: Foot, width: Option<f32>) -> El {
     let state = s.with_scene_look(s.preview_state(cursor_slide));
     // Ctrl moves the ring here while something is live; with nothing live the arrows do.
     let ctrl = s.held_ctrl && !s.held_shift;
-    let keys = if s.live.is_some() { "Ctrl Up Down" } else { "Up Down" };
     pane(
         k,
         Pane {
             name: t::PANE_PREVIEW(),
             key: "slide",
-            keys: open.map(|_| keys),
-            detail: open.map(|o| o.deck.title.clone()).unwrap_or_default(),
-            trailing: open_tools(s, k),
+            keys: open.and_then(|_| chord(k, "Ctrl Up Down")),
+            detail: open.map(|o| o.deck.title.clone()).unwrap_or_else(|| t::START_TITLE().to_string()),
+            trailing: if open.is_some() { open_tools(s, k) } else { vec![crate::ui::widgets::key_hint(k, t::KEY_SEARCH(), t::START_HINT())] },
             deck: open.map(|o| &o.deck),
             live_at: live_index,
             hidden,
@@ -434,7 +393,8 @@ fn preview_pane(s: &App, k: &Kit, size: Foot, width: Option<f32>) -> El {
             start: s.marked_start(),
             // With nothing open the pane says what to do first.
             empty: if open.is_some() { empty_words(k, t::DECK_EMPTY()) } else { crate::ui::slides::start(s, k) },
-            footer: foot(size, picture(s, k, &state, size.picture, false), preview_controls(s, k, size)),
+            footer: foot(size, picture(s, &state, size.picture, false), preview_controls(s, k)),
+            tally: None,
             ring: (ctrl && s.live.is_some() && open.is_some()).then(theme::accent),
             drop: s.plan_drag.filter(|drag| drag.over == Some(crate::state::DropPane::Preview)).map(|_| t::DROP_TO_PREVIEW()),
         },
@@ -445,22 +405,21 @@ fn empty_words(k: &Kit, words: &str) -> El {
     col().w_full().h(120.0).center().child(text(words.to_string()).font(type_::BODY).color(k.c.text_muted))
 }
 
-/// What the projector is doing. On, a red sign and no word: the red ring and the red row
-/// already say it. A word comes only with a warning, because a warning must be read.
+/// What keeps the Live list off the projector, in a word: the head's colour says that something does,
+/// and a warning must be read. Seen, it is the lamp alone.
 fn live_state(s: &App, k: &Kit) -> El {
-    let warn = |glyph: &'static rune::Icon, words: &str| row().h(20.0).px(6.0).gap(4.0).center_y().radius(6.0).fill(theme::warn()).child(icon(glyph, 12.0).color(Color::BLACK)).child(text(words.to_string()).font(type_::TINY).color(Color::BLACK));
+    let says = |glyph: &'static rune::Icon, words: &str, ink: Color| row().h(20.0).gap(5.0).center_y().child(icon(glyph, 14.0).color(ink)).child(text(words.to_string()).font(type_::SMALL_STRONG).color(ink));
     if !s.on_air() {
-        return row().h(20.0).px(6.0).gap(4.0).center_y().radius(6.0).fill(k.c.layer_04).child(icon(&icons::OFF_AIR, 12.0).color(k.c.text_base)).child(text(t::STATE_OFF()).font(type_::TINY).color(k.c.text_base));
-    }
-    if s.black {
-        warn(&icons::BLACK_SCREEN, t::BTN_BLACK())
+        says(&icons::OFF_AIR, t::STATE_OFF(), k.c.text_base)
+    } else if s.black {
+        says(&icons::BLACK_SCREEN, t::BTN_BLACK(), Color::BLACK)
     } else if s.logo_on {
-        warn(&icons::BADGE, t::BTN_LOGO())
+        says(&icons::BADGE, t::BTN_LOGO(), Color::BLACK)
     } else if s.text_hidden {
-        warn(&icons::NO_TEXT, t::BTN_NO_TEXT())
+        says(&icons::NO_TEXT, t::BTN_NO_TEXT(), Color::BLACK)
     } else if s.live.is_some() {
         // With the switch in Listen on, the sign breathes on the beat the room is playing.
-        icon(&icons::ON_AIR, 16.0).color(theme::live()).layer_opacity(s.beat_glow(s.clock)).help(t::LIVE())
+        icon(&icons::ON_AIR, 16.0).color(theme::on_live()).layer_opacity(s.beat_glow(s.clock)).help(t::LIVE())
     } else {
         el()
     }
@@ -477,7 +436,7 @@ fn off_pill(k: &Kit, key: &'static str, words: String, does: &'static str, off: 
         .pr(5.0)
         .gap(4.0)
         .center_y()
-        .radius(6.0)
+        .radius(k.radius.sm)
         .fill(theme::warn())
         .hover(k.c.hover)
         .cursor(Cursor::Pointer)
@@ -489,8 +448,6 @@ fn off_pill(k: &Kit, key: &'static str, words: String, does: &'static str, off: 
         })
 }
 
-/// What the room sees. `narrow` is the pane beside an editor: the same list and controls in a
-/// thin column, so Next is still one click away while a song is being corrected.
 /// What was on the projector before this, newest first. Choosing one brings it into Preview
 /// with the ring where it was left; Show then returns to it in one step, with nothing between
 /// passing over the room's screen (owner, 2026-11-11: a volunteer who pressed Next too often
@@ -508,25 +465,11 @@ fn earlier(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
     menu.build(k, layer)
 }
 
-fn live_pane(s: &App, k: &Kit, size: Option<Foot>, layer: &mut Vec<El>) -> El {
+fn live_pane(s: &App, k: &Kit, size: Foot, width: f32, layer: &mut Vec<El>) -> El {
     let live = s.live.as_ref();
     let state = s.output_state();
-    let narrow = size.is_none();
     let off = !s.on_air();
-    let footer = match size {
-        None => col().w_full().px(space::S3).py(space::S3).gap(space::S3).fill(theme::surf().side).child(picture(s, k, &state, NARROW - 2.0 * space::S3, off)).child(live::transport(s, k, None)),
-        Some(size) => foot(size, picture(s, k, &state, size.picture, off), live::transport(s, k, Some(size))),
-    };
-    // Red while the room sees the words, yellow while something hides them, no ring while
-    // the Live switch is off.
     let hidden = s.black || s.logo_on || s.text_hidden;
-    let ring = if off {
-        None
-    } else if hidden {
-        Some(theme::warn())
-    } else {
-        live.map(|_| theme::live())
-    };
     // A countdown and the two messages are started from the search or the phone; while one
     // shows, its pill says so here and takes it off.
     let mut trailing = Vec::new();
@@ -547,26 +490,25 @@ fn live_pane(s: &App, k: &Kit, size: Option<Foot>, layer: &mut Vec<El>) -> El {
             tx.blur();
         }));
     }
-    if !s.history.is_empty() && !narrow {
+    if !s.history.is_empty() {
         trailing.push(earlier(s, k, layer));
     }
     // One chip for each language the live song shows; pressing one shows that language alone.
-    trailing.extend(crate::ui::languages::live_chips(s, k, narrow));
+    trailing.extend(crate::ui::languages::live_chips(s, k));
     trailing.push(live_state(s, k));
     pane(
         k,
         Pane {
             name: t::LIVE(),
             key: "live-slide",
-            keys: live.filter(|_| !narrow).map(|_| if s.held_shift && !s.held_ctrl { "Shift Up Down" } else { "Up Down" }),
-            // On its own line the title fits the thin column beside an editor too.
+            keys: live.filter(|_| !s.held_ctrl).and_then(|_| chord(k, "Shift Up Down")),
             detail: live.map(|l| l.deck.title.clone()).unwrap_or_default(),
             trailing,
             deck: live.map(|l| &l.deck),
             live_at: live.map(|l| l.index),
             hidden,
             staged: off,
-            width: narrow.then_some(NARROW),
+            width,
             // The slide picked with Shift held, until Shift is let go.
             cursor: s.live_pick.filter(|pick| Some(*pick) != live.map(|l| l.index)),
             go_live: true,
@@ -576,8 +518,9 @@ fn live_pane(s: &App, k: &Kit, size: Option<Foot>, layer: &mut Vec<El>) -> El {
             next_at: live.map(|l| l.index + 1).filter(|next| live.is_some_and(|l| *next < l.deck.slides.len())),
             next_shows: false,
             empty: empty_words(k, t::LIVE_NOTHING()),
-            footer,
-            ring,
+            footer: foot(size, picture(s, &state, size.picture, off), live::transport(s, k, KEYS, true)),
+            tally: live::tally(s),
+            ring: None,
             drop: s.plan_drag.filter(|drag| drag.over == Some(crate::state::DropPane::Live)).map(|_| t::DROP_TO_LIVE()),
         },
     )
@@ -602,16 +545,16 @@ fn plan_column(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) -> El {
         .child(crate::ui::plans::strip(s, k, layer, tall))
 }
 
-/// The whole window under the title bar and over the status bar.
+/// The service's page: the plan, Preview and Live. An editor takes the place of both panes, with the
+/// bar of what the room sees under it.
 pub fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) -> El {
     let area = cx.layout_size("centre");
-    let width = area.map(|size| size[0]).unwrap_or(1366.0 - s.plan_width());
-    let tall = area.map(|size| size[1]).unwrap_or(680.0);
-    // An editor takes the Preview pane; what the room sees stays in view beside it.
+    let width = area.map(|size| size[0]).unwrap_or(1366.0 - theme::size::RAIL - s.plan_width() - theme::size::SPLITTER);
+    let tall = area.map(|size| size[1]).unwrap_or(690.0);
     let centre = row().key("centre").grow(1.0).min_w(0.0).h_full().min_h(0.0);
     let centre = if s.editor.is_some() {
-        let editor = crate::ui::editor::view(s, k, width - NARROW - 1.0, layer);
-        centre.child(col().grow(1.0).min_w(0.0).h_full().min_h(0.0).fill(theme::surf().work).child(editor)).child(vline()).child(live_pane(s, k, None, layer))
+        let editor = crate::ui::editor::view(s, k, width, layer);
+        centre.child(col().grow(1.0).min_w(0.0).h_full().min_h(0.0).fill(theme::surf().work).child(editor))
     } else {
         // Preview takes its share of the room and Live the rest, split by a line the pointer
         // drags (GESTURES1).
@@ -620,45 +563,30 @@ pub fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) -> El {
         let preview_w = (room * share).round();
         let resizing = |which| s.resizing.is_some_and(|(held, _)| held == which);
         let line = crate::ui::widgets::splitter(k, crate::state::Divider::Panes, t::SPLIT_PANES(), share, 1.0 / room.max(1.0), resizing(crate::state::Divider::Panes));
-        centre.child(preview_pane(s, k, Foot::fit(preview_w, tall), Some(preview_w))).child(line).child(live_pane(s, k, Some(Foot::fit(room - preview_w, tall)), layer))
+        let live_w = room - preview_w;
+        centre.child(preview_pane(s, k, Foot::fit(s.slide_shape(), preview_w, tall), preview_w)).child(line).child(live_pane(s, k, Foot::fit(s.slide_shape(), live_w, tall), live_w, layer))
     };
     let edge = crate::ui::widgets::splitter(k, crate::state::Divider::Plan, t::SPLIT_PLAN(), s.plan_width(), 1.0, s.resizing.is_some_and(|(held, _)| held == crate::state::Divider::Plan));
     row().key("columns").w_full().grow(1.0).min_h(0.0).child(plan_column(s, k, layer, tall)).child(edge).child(centre)
-}
-
-/// A window of its own tab with the Live pane narrow beside it, so what the room sees stays in
-/// view while the announcements are written. `draw` gets the width it may fill.
-pub fn beside_live(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>, draw: impl FnOnce(&App, &Kit, [f32; 2], &mut Vec<El>) -> El) -> El {
-    // The first frame of a window is drawn before it has a size: a laptop's 1366 by 768.
-    let [width, height] = cx.layout_size("centre").unwrap_or([1366.0, 638.0]);
-    let body = draw(s, k, [width - NARROW - 1.0, height], layer);
-    row()
-        .key("centre")
-        .w_full()
-        .grow(1.0)
-        .min_h(0.0)
-        .child(col().grow(1.0).min_w(0.0).h_full().min_h(0.0).fill(theme::surf().work).child(body))
-        .child(vline())
-        .child(live_pane(s, k, None, layer))
 }
 
 #[cfg(test)]
 mod tests {
     use super::Foot;
 
+    const WIDE: (f32, f32) = artosia_slides::voices::WIDESCREEN;
+
     #[test]
-    fn the_picture_grows_with_the_window_and_the_controls_keep_their_room() {
-        // A 1366 by 768 laptop: each pane is 554 points wide.
-        let laptop = Foot::fit(554.0, 680.0);
-        assert_eq!((laptop.picture, laptop.height), (228.0, 152.0));
-        assert!(laptop.controls >= super::CONTROLS);
+    fn the_picture_fills_its_pane_and_leaves_the_list_the_most_of_the_height() {
+        // A 1366 by 768 laptop: each pane is 506 points wide in 690 points of height.
+        let laptop = Foot::fit(WIDE, 506.0, 690.0);
+        assert_eq!((laptop.picture, laptop.height), (442.0, 249.0));
         // A wide screen: the picture stops at about a third of the height.
-        let wide = Foot::fit(1151.0, 960.0);
-        assert_eq!(wide.height, 345.0);
-        assert!(wide.picture > 2.5 * laptop.picture);
-        assert_eq!(wide.controls, super::WIDEST, "the tiles stop growing");
-        assert_eq!((laptop.tile(), wide.tile()), (72.0, 92.0));
-        // A pane too thin for both still gets a picture.
-        assert_eq!(Foot::fit(300.0, 400.0).picture, 220.0);
+        let wide = Foot::fit(WIDE, 780.0, 1002.0);
+        assert_eq!(wide.height, 361.0);
+        // An older projector's 4 by 3 is drawn in its own shape, no higher than a wide one.
+        assert_eq!(Foot::fit((1024.0, 768.0), 506.0, 690.0), Foot { picture: 331.0, height: 248.0 });
+        // A pane too thin still gets a picture.
+        assert_eq!(Foot::fit(WIDE, 200.0, 400.0).picture, 220.0);
     }
 }

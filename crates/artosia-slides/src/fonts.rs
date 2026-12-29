@@ -49,6 +49,8 @@ const FACES: &[(&str, &[u8])] = &[
     ("Archivo-900.ttf", include_bytes!("../assets/warta/fonts/Archivo-900.ttf")),
     ("ArchivoCondensed-800.ttf", include_bytes!("../assets/warta/fonts/ArchivoCondensed-800.ttf")),
     ("ArchivoCondensed-900.ttf", include_bytes!("../assets/warta/fonts/ArchivoCondensed-900.ttf")),
+    ("ArchivoSemiCondensed-400.ttf", include_bytes!("../assets/warta/fonts/ArchivoSemiCondensed-400.ttf")),
+    ("ArchivoSemiCondensed-500.ttf", include_bytes!("../assets/warta/fonts/ArchivoSemiCondensed-500.ttf")),
     ("ArchivoSemiCondensed-600.ttf", include_bytes!("../assets/warta/fonts/ArchivoSemiCondensed-600.ttf")),
     ("ArchivoSemiCondensed-700.ttf", include_bytes!("../assets/warta/fonts/ArchivoSemiCondensed-700.ttf")),
     ("ArchivoSemiCondensed-800.ttf", include_bytes!("../assets/warta/fonts/ArchivoSemiCondensed-800.ttf")),

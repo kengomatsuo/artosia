@@ -219,6 +219,7 @@ impl App {
         let proposals = self.proposals_of(&deck);
         let round = ROUNDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
         let file = path.file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_default();
+        self.gallery = false;
         self.pptx = Some(PptxImport { path: path.to_path_buf(), file, slides, cards: cards.clone(), families: Vec::new(), sorting: true, proposals, pick: Pick::AsMade, made: Made::Drawing { done: 0 }, round, cancel: artosia_office::Cancel::new() });
         let cancel = self.pptx.as_ref().map(|import| import.cancel.clone()).unwrap_or_default();
         // Which families hold the cards takes a second on a big file, so it is worked out beside the export.
@@ -461,6 +462,7 @@ impl App {
             "long" => (Made::Ready(files), redraw, Vec::new()),
             _ => (Made::Ready(files), Pick::AsMade, vec![Proposal { kind: Kind::Members(people), on: true }, Proposal { kind: Kind::Offerings { money: money(650_000), new: 3 }, on: true }]),
         };
+        self.gallery = false;
         self.pptx = Some(PptxImport { path: PathBuf::from("Bulletin.pptx"), file: "Bulletin.pptx".into(), slides: 8, cards, families, sorting: false, proposals, pick, made, round: 0, cancel: artosia_office::Cancel::new() });
     }
 }

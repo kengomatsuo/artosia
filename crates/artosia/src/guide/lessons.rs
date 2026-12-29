@@ -51,15 +51,17 @@ const WEB_STEPS: [Step<Action>; 4] = [
     point("web-browser", "web-browser", "web-open", "web-open"),
     point("web-import", "web-go", "web-open", "web-open"),
 ];
-const PPTX_STEPS: [Step<Action>; 4] = [
+const PPTX_STEPS: [Step<Action>; 5] = [
     go("notices-tab", Action::Tab(Tab::Notices), "notices-tab"),
-    on_tab("pptx-open", Action::Run(Command::ImportPptx), "notices-tab", "pptx-open", "notices-tab"),
+    on_tab("notices-new", Action::Press("notice-add"), "notices-tab", "gallery-open", "notices-tab"),
+    on_tab("pptx-open", Action::Run(Command::ImportPptx), "gallery-open", "pptx-open", "notices-new"),
     point("pptx-way", "pptx-ways", "pptx-open", "pptx-open"),
     point("pptx-import", "pptx-go", "pptx-open", "pptx-open"),
 ];
-const NOTICES_STEPS: [Step<Action>; 2] = [
+const NOTICES_STEPS: [Step<Action>; 3] = [
     go("notices-tab", Action::Tab(Tab::Notices), "notices-tab"),
-    on_tab("notices-new", Action::Press("notice-add"), "notices-tab", "new-notice", "notices-tab"),
+    on_tab("notices-new", Action::Press("notice-add"), "notices-tab", "gallery-open", "notices-tab"),
+    on_tab("templates-use", Action::Press("tpl-use"), "gallery-open", "gallery-closed", "notices-new"),
 ];
 const LOOK_STEPS: [Step<Action>; 2] = [go("look-tab", Action::Tab(Tab::Look), "look-tab"), point("look-for", "look-for", "look-tab", "look-tab")];
 const PLAN_STEPS: [Step<Action>; 3] = [
@@ -79,16 +81,11 @@ const GIVING_STEPS: [Step<Action>; 2] = [
     go("giving-tab", Action::Tab(Tab::Giving), "giving-tab"),
     on_tab("giving-add", Action::Press("giving-add"), "giving-tab", "gift-form-open", "giving-tab"),
 ];
-const TEMPLATES_STEPS: [Step<Action>; 2] = [
-    go("templates-tab", Action::Tab(Tab::Templates), "templates-tab"),
-    on_tab("templates-use", Action::Press("tpl-use"), "templates-tab", "notices-tab", "templates-tab"),
-];
 
 pub const SCREENS: Lesson<Action> = Lesson { id: "screens", steps: &SCREENS_STEPS };
 pub const CALENDAR: Lesson<Action> = Lesson { id: "calendar", steps: &CALENDAR_STEPS };
 pub const PEOPLE: Lesson<Action> = Lesson { id: "people", steps: &PEOPLE_STEPS };
 pub const GIVING: Lesson<Action> = Lesson { id: "giving", steps: &GIVING_STEPS };
-pub const TEMPLATES: Lesson<Action> = Lesson { id: "templates", steps: &TEMPLATES_STEPS };
 pub const NOTICES: Lesson<Action> = Lesson { id: "notices", steps: &NOTICES_STEPS };
 pub const LOOK: Lesson<Action> = Lesson { id: "look", steps: &LOOK_STEPS };
 pub const PLAN: Lesson<Action> = Lesson { id: "plan", steps: &PLAN_STEPS };
@@ -101,7 +98,7 @@ pub const SONGS: Lesson<Action> = Lesson { id: "songs", steps: &SONGS_STEPS };
 pub const BIBLE: Lesson<Action> = Lesson { id: "bible", steps: &BIBLE_STEPS };
 
 /// Every lesson, for the lesson list and the test that runs each one.
-pub const ALL: [Lesson<Action>; 15] = [SCREENS, CALENDAR, PEOPLE, GIVING, TEMPLATES, NOTICES, LOOK, PLAN, PHONE, LISTEN, STREAM, WEB, PPTX, SONGS, BIBLE];
+pub const ALL: [Lesson<Action>; 14] = [SCREENS, CALENDAR, PEOPLE, GIVING, NOTICES, LOOK, PLAN, PHONE, LISTEN, STREAM, WEB, PPTX, SONGS, BIBLE];
 
 /// A feature with a help mark: its name, what it is for, and the lesson that shows it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -109,7 +106,6 @@ pub enum Feature {
     Calendar,
     People,
     Giving,
-    Templates,
     Notices,
     Look,
     Plan,
@@ -129,7 +125,6 @@ impl Feature {
             Feature::Calendar => "help-calendar",
             Feature::People => "help-people",
             Feature::Giving => "help-giving",
-            Feature::Templates => "help-templates",
             Feature::Notices => "help-notices",
             Feature::Look => "help-look",
             Feature::Plan => "help-plan",
@@ -165,7 +160,6 @@ impl Feature {
             Feature::Calendar => Tab::Calendar,
             Feature::People => Tab::People,
             Feature::Giving => Tab::Giving,
-            Feature::Templates => Tab::Templates,
             Feature::Notices => Tab::Notices,
             Feature::Look => Tab::Look,
             // The PowerPoint import adds announcements, and its button is on their tab.
@@ -181,7 +175,6 @@ impl Feature {
             Feature::Calendar => t::HELP_CALENDAR(),
             Feature::People => t::HELP_PEOPLE(),
             Feature::Giving => t::HELP_GIVING(),
-            Feature::Templates => t::HELP_TEMPLATES(),
             Feature::Notices => t::HELP_NOTICES(),
             Feature::Look => t::HELP_LOOK(),
             Feature::Plan => t::HELP_PLAN(),
@@ -202,7 +195,6 @@ impl Feature {
             Feature::Calendar => "calendar-new",
             Feature::People => "people-add",
             Feature::Giving => "giving-add",
-            Feature::Templates => "templates-use",
             Feature::Notices => "notices-new",
             Feature::Look => "look-tab",
             Feature::Plan => "plan-add",
@@ -223,7 +215,6 @@ impl Feature {
             Feature::Calendar => CALENDAR,
             Feature::People => PEOPLE,
             Feature::Giving => GIVING,
-            Feature::Templates => TEMPLATES,
             Feature::Notices => NOTICES,
             Feature::Look => LOOK,
             Feature::Plan => PLAN,
@@ -250,7 +241,6 @@ pub fn clip(step: &str) -> Option<&'static [u8]> {
         "people-add" => include_bytes!("../../../../assets/guide/people-add.png"),
         "giving-tab" => include_bytes!("../../../../assets/guide/giving-tab.png"),
         "giving-add" => include_bytes!("../../../../assets/guide/giving-add.png"),
-        "templates-tab" => include_bytes!("../../../../assets/guide/templates-tab.png"),
         "templates-use" => include_bytes!("../../../../assets/guide/templates-use.png"),
         "notices-tab" => include_bytes!("../../../../assets/guide/notices-tab.png"),
         "notices-new" => include_bytes!("../../../../assets/guide/notices-new.png"),
@@ -279,7 +269,6 @@ pub fn words(step: &str) -> (String, &'static str) {
         "people-add" => (t::GUIDE_PEOPLE_ADD().to_string(), t::GUIDE_PEOPLE_ADD_MORE()),
         "giving-tab" => tab(Feature::Giving),
         "giving-add" => (t::GUIDE_GIVING_ADD().to_string(), t::GUIDE_GIVING_ADD_MORE()),
-        "templates-tab" => tab(Feature::Templates),
         "templates-use" => (t::GUIDE_TPL_USE().to_string(), t::GUIDE_TPL_USE_MORE()),
         "notices-tab" => tab(Feature::Notices),
         "notices-new" => (t::GUIDE_NOTICE_NEW().to_string(), t::GUIDE_NOTICE_NEW_MORE()),

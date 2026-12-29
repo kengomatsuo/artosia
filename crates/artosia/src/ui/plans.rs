@@ -7,7 +7,7 @@ use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, TextInput};
 use crate::plans::{Editing, PlanRow, clock_words, is_unnamed, slot_words};
 use crate::state::App;
 use crate::strings as t;
-use crate::theme::{self, icons, size, space, type_};
+use crate::theme::{self, icons, space, type_};
 use crate::ui::widgets::{btn, section_label};
 
 fn edit_name(s: &mut App) -> &mut rune::TextEdit {
@@ -17,9 +17,6 @@ fn edit_name(s: &mut App) -> &mut rune::TextEdit {
     }
 }
 
-/// The box of the drop-down: the plan column less the same room on each side, so both its ends
-/// are inside the column. The list under it is at least this wide, so their edges line up.
-const BOX: f32 = size::PLAN - 2.0 * space::S2;
 /// The widest the list grows for a long name; past it the name ends in an ellipsis.
 const LIST_MOST: f32 = 440.0;
 /// What a row of the kit's menu takes beside its words (`rune-kit` `menu.rs` at the pinned rev):

@@ -2003,6 +2003,16 @@
   "back": "New announcement",
   "why": "A wide button"
  },
+ "BTN_ADD": {
+  "text": "Thêm",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "Không lưu được thông báo trên máy này",
+  "back": "Could not save the announcement on this computer",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "Nội dung",
   "back": "Content",
@@ -2023,30 +2033,10 @@
   "back": "Seconds shown",
   "why": "Numbers read as seconds"
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "Bắt đầu từ mẫu",
-  "back": "Start from a sample",
-  "why": "A phrase"
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "Lấy từ tệp",
   "back": "Take from a file",
   "why": "Lấy"
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "Nguồn nội dung",
-  "back": "Source of the content",
-  "why": "No calque"
- },
- "FILL_WEEK": {
-  "text": "Sinh nhật tuần này",
-  "back": "This week's birthdays",
-  "why": "A phrase"
- },
- "FILL_MONTH": {
-  "text": "Sinh nhật tháng này",
-  "back": "This month's birthdays",
-  "why": "A phrase"
  },
  "ANNOUNCEMENT_PICTURE": {
   "text": "Ảnh",
@@ -2214,11 +2204,6 @@
   "back": "On the projector",
   "why": "Says how the card will look there"
  },
- "FILL_PASSAGE": {
-  "text": "Kinh Thánh",
-  "back": "Bible",
-  "why": "Same word as the plan menu item"
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "Đoạn Kinh Thánh",
   "back": "Bible passage",
@@ -2356,19 +2341,6 @@
   "text": "Gõ tên những người có sinh nhật tuần này",
   "back": "Type the names of those with a birthday this week",
   "why": "Instruction"
- },
- "announcements": {
-  "text": {
-   "zero": "Chưa có thông báo nào",
-   "other": "{count} thông báo"
-  },
-  "back": "No announcements yet; {count} announcements",
-  "why": "Zero is its own statement"
- },
- "seconds_short": {
-  "text": "{seconds} giây",
-  "back": "{seconds} seconds",
-  "why": "giây is short enough"
  },
  "KEYS_TITLE": {
   "text": "Phím tắt",
@@ -3448,11 +3420,6 @@
   "back": "{passage} or a few words from the verse",
   "why": "Example first"
  },
- "NOTICE_SAVED": {
-  "text": "Đã lưu thông báo",
-  "back": "Announcement saved",
-  "why": "Pair of Đã lưu bài hát"
- },
  "BTN_START_HERE": {
   "text": "Bắt đầu từ đây",
   "back": "Start from here",
@@ -3809,16 +3776,6 @@
   "text": "Dâng hiến",
   "back": "Giving",
   "why": "Church word for offerings"
- },
- "TAB_TEMPLATES": {
-  "text": "Mẫu",
-  "back": "Template",
-  "why": "One short word"
- },
- "HINT_TABS": {
-  "text": "chuyển cửa sổ",
-  "back": "switch window",
-  "why": "Short phrase after key caps"
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "Cửa sổ sau, với PgUp thì cửa sổ trước",
@@ -4587,16 +4544,6 @@
   "back": "A new row that records one item in full",
   "why": "Detail line"
  },
- "FILL_OFFERINGS": {
-  "text": "Khoản dâng mới nhất theo quỹ",
-  "back": "Newest offering items by fund",
-  "why": "Switch label"
- },
- "FILL_TRANSFER": {
-  "text": "Tài khoản nhận tiền",
-  "back": "Account that receives money",
-  "why": "Same as the panel heading"
- },
  "giving_count": {
   "text": {
    "other": "khoản dâng"
@@ -4679,20 +4626,10 @@
   "back": "Only typed text shows",
   "why": "Nothing is read from a window"
  },
- "TPL_HEADING": {
-  "text": "Loại",
-  "back": "Kind",
-  "why": "One word"
- },
  "TPL_STYLE": {
   "text": "Kiểu",
   "back": "Style",
   "why": "One word, three layouts"
- },
- "TPL_SEE_ALL": {
-  "text": "Xem tất cả mẫu",
-  "back": "See all templates",
-  "why": "Mẫu is the tab name"
  },
  "STYLE_HAIRLINE": {
   "text": "Đường kẻ",
@@ -4754,40 +4691,10 @@
   "back": "No one has a birthday in this range",
   "why": "Echoes the table's names_today"
  },
- "TPL_GALLERY": {
-  "text": "Mẫu thông báo",
-  "back": "Announcement templates",
-  "why": "Tab name plus the card name"
- },
- "TPL_GALLERY_NOTE": {
-  "text": "Mọi trang đều dùng dữ liệu thật của nhà thờ",
-  "back": "Every page uses the church's real data",
-  "why": "trang is the slide word"
- },
- "TPL_ALL": {
-  "text": "Mọi loại",
-  "back": "All kinds",
-  "why": "Pairs with Loại"
- },
- "STYLE_ALL": {
-  "text": "Tất cả",
-  "back": "All",
-  "why": "One word"
- },
- "TPL_USE": {
-  "text": "Thêm thông báo",
-  "back": "Add an announcement",
-  "why": "Verb first"
- },
  "TPL_APPLY": {
   "text": "Áp dụng kiểu cho",
   "back": "Apply the style to",
   "why": "Ends where the switch begins"
- },
- "TPL_APPLY_SLIDE": {
-  "text": "Thông báo vừa mở",
-  "back": "The announcement opened last",
-  "why": "Reads after the label"
  },
  "TPL_APPLY_ALL": {
   "text": "Tất cả thông báo",
@@ -5132,11 +5039,6 @@
   "back": "Record the giving items with their amount. The total adds itself for the announcement.",
   "why": "Khoản dâng as in GIVING_ADD"
  },
- "HELP_TEMPLATES": {
-  "text": "Thông báo làm sẵn nhiều kiểu, tự điền từ lịch, tín hữu và dâng hiến của hội thánh.",
-  "back": "Ready-made announcements in many styles, filling themselves from the church's calendar, believers and giving.",
-  "why": "Tab words"
- },
  "GUIDE_CAL_NEW": {
   "text": "Bấm nút được khoanh để thêm sự kiện",
   "back": "Press the circled button to add an event",
@@ -5168,14 +5070,14 @@
   "why": "Short"
  },
  "GUIDE_TPL_USE": {
-  "text": "Bấm Thêm thông báo ở mẫu bạn thích",
-  "back": "Press Add an announcement on the template you like",
-  "why": "Names the table's TPL_USE label"
+  "text": "Bấm loại bạn cần",
+  "back": "Press the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "Mẫu thành thông báo tự điền.",
-  "back": "The template becomes a self-filling announcement.",
-  "why": "One short sentence"
+  "text": "Nội dung tự điền từ dữ liệu của hội thánh.",
+  "back": "The content fills itself from the church's data.",
+  "why": "One sentence"
  },
  "guide_open_tab": {
   "text": "Mở tab {tab}",
@@ -5996,16 +5898,6 @@
   "back": "Makes a new slide right after this slide",
   "why": "Reuses table words: thông báo, slide, chữ, tab names"
  },
- "EDIT_NOT_SAVED": {
-  "text": "Chưa lưu",
-  "back": "Not yet saved",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
- },
- "EDIT_CANT_SAVE": {
-  "text": "Xử lý phần chữ không vừa trước",
-  "back": "First deal with the words that do not fit",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "Đến Lịch",
   "back": "To Calendar",
@@ -6064,26 +5956,6 @@
  "EDIT_CARD_SETTINGS": {
   "text": "Cài đặt thông báo",
   "back": "Announcement settings",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
- },
- "EDIT_WORDS": {
-  "text": "Chữ",
-  "back": "Words",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
- },
- "EDIT_MORE": {
-  "text": "Thêm",
-  "back": "More",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
- },
- "EDIT_RAIL_OPEN": {
-  "text": "Mở danh sách thông báo",
-  "back": "Open the list of announcements",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "Đóng danh sách thông báo",
-  "back": "Close the list of announcements",
   "why": "Reuses table words: thông báo, slide, chữ, tab names"
  },
  "NOTICE_CONTINUED": {

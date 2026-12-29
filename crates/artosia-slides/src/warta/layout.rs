@@ -207,7 +207,7 @@ fn layout_with(slide: &Slide, style: NoticeStyle, pics: &Pics, typing: bool) -> 
     }
     use std::hash::{Hash, Hasher};
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    (format!("{slide:?}"), typing, style, have_of(slide, pics).photo, have_of(slide, pics).photo2, have_of(slide, pics).qris).hash(&mut hasher);
+    (rune::text::font_epoch(), format!("{slide:?}"), typing, style, have_of(slide, pics).photo, have_of(slide, pics).photo2, have_of(slide, pics).qris).hash(&mut hasher);
     let key = hasher.finish();
     if let Some(found) = LAST.with(|last| last.borrow().as_ref().filter(|(kept, _)| *kept == key).map(|(_, found)| found.clone())) {
         return found;

@@ -162,27 +162,22 @@ impl Btn {
 
     pub fn build(self, k: &Kit, press: impl Fn(&mut App, &mut Tx) + 'static) -> El {
         let c = &k.c;
-        let (fill, ink, border) = match self.kind {
-            Kind::Plain => (c.layer_02, c.text_base, Some(c.border_base)),
-            Kind::Primary => (c.text_base, c.page, None),
-            Kind::Ghost => (Color::TRANSPARENT, c.text_muted, None),
-            Kind::Toggle(true) => (theme::warn(), Color::BLACK, None),
-            Kind::Toggle(false) => (c.layer_02, c.text_base, Some(c.border_base)),
-            Kind::Active => (theme::accent(), Color::WHITE, None),
+        let (fill, ink) = match self.kind {
+            Kind::Plain => (c.layer_03, c.text_base),
+            Kind::Primary => (c.text_base, c.page),
+            Kind::Ghost => (Color::TRANSPARENT, c.text_base),
+            Kind::Toggle(true) => (theme::warn(), Color::BLACK),
+            Kind::Toggle(false) => (c.layer_03, c.text_base),
+            Kind::Active => (theme::accent(), theme::on_accent()),
         };
         let dark_fill = matches!(self.kind, Kind::Primary | Kind::Toggle(true) | Kind::Active);
         let (hover, pressed) = if dark_fill { (Color::BLACK.alpha(0.08), Color::BLACK.alpha(0.16)) } else { (c.hover, c.pressed) };
         let font = if self.height >= 44.0 { type_::TITLE } else { type_::BODY_STRONG };
-        let pad = if self.icon_only && self.hint.is_none() { 0.0 } else if self.icon_only { 6.0 } else if self.height <= 26.0 { 8.0 } else { 12.0 };
+        let pad = if self.icon_only { 0.0 } else if self.height <= 26.0 { 8.0 } else { 12.0 };
         let mut e = row().role("button").label(self.label.clone()).h(self.height).px(pad).gap(6.0).center().radius(k.radius.md).fill(fill);
-        // An icon alone is a square; with its key beside it the pair is as wide as it needs.
-        if self.icon_only && self.hint.is_none() {
+        // An icon alone is a square.
+        if self.icon_only {
             e = e.w(self.height);
-        } else if self.icon_only {
-            e = e.px(6.0);
-        }
-        if let Some(border) = border {
-            e = e.border(1.0, border);
         }
         if let Some(i) = self.icon {
             e = e.child(icon(i, 16.0).color(ink).a11y_hidden());
@@ -193,19 +188,32 @@ impl Btn {
         if !self.icon_only {
             e = e.child(text(self.label.clone()).font(font).color(ink).truncate().a11y_hidden());
         }
-        if let Some(hint) = self.hint {
+        let plain_key = self.hint.as_deref().is_some_and(|hint| !["Ctrl", "Shift", "Alt"].iter().any(|key| hint.split(' ').any(|token| token == *key)));
+        if let Some(hint) = &self.hint {
             // A key cap on a filled button is inked for that fill, whatever the window's theme.
-            e = e.child(match self.kind {
-                Kind::Primary | Kind::Active => keycap_on(&hint, ink),
-                Kind::Toggle(true) => keycap_on(&hint, Color::BLACK),
-                _ => keycap(k, &hint, false),
-            });
+            let caps = |on: Option<Color>| match on {
+                Some(ink) => keycap_on(hint, ink),
+                None => keycap(k, hint, false),
+            };
+            if plain_key {
+                e = e.child(caps(dark_fill.then_some(ink)));
+            } else if in_reach(hint) {
+                // Laid over the button, so nothing in the window moves as Ctrl goes down: over all of a
+                // button with a word, from the right edge of an icon alone.
+                let over = if self.icon_only { el().pin(None, Some(2.0), None, Some(2.0)).radius(k.radius.sm) } else { el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).center().radius(k.radius.md) };
+                e = e.child(over.fill(theme::accent()).child(caps(Some(theme::on_accent()))));
+            }
         }
         if self.grow {
             // A grown button shares its row; a label too long for its share is cut, never pushed past the edge.
             e = e.grow(1.0).min_w(0.0);
         }
         let tip = self.help.or(self.icon_only.then(|| self.label.clone()));
+        // A chord at rest is told by the tip, so the pointer teaches it too.
+        let tip = match &self.hint {
+            Some(hint) if !plain_key => Some(format!("{} ({})", tip.unwrap_or_else(|| self.label.clone()), keys_in_words(hint))),
+            _ => tip,
+        };
         if let Some(tip) = tip {
             e = e.help(tip);
         }
@@ -222,6 +230,34 @@ impl Btn {
             press(s, tx);
         })
     }
+}
+
+/// The modifiers held now, bit by bit. The view says them once a frame, as it says the theme.
+static HELD: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+pub fn hold_keys(ctrl: bool, shift: bool) {
+    HELD.store(u8::from(ctrl) | u8::from(shift) << 1, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether the keys of `spec` can be pressed as they are printed: a plain key always, a chord once its
+/// Ctrl or Shift is down, so holding Ctrl prints what Ctrl does, as Office prints its key tips.
+pub fn in_reach(spec: &str) -> bool {
+    let held = HELD.load(std::sync::atomic::Ordering::Relaxed);
+    let has = |key: &str| spec.split(' ').any(|token| token == key);
+    let (ctrl, shift) = (held & 1 != 0, held & 2 != 0);
+    !has("Alt") && (ctrl || !has("Ctrl")) && (shift || !has("Shift") || has("Ctrl"))
+}
+
+/// Key caps for a chord, drawn while it is in reach and leaving no gap while it is not.
+pub fn chord(k: &Kit, spec: &str) -> Option<El> {
+    in_reach(spec).then(|| keycaps(k, spec, None))
+}
+
+/// Keys in words, for a tooltip: "Ctrl E".
+fn keys_in_words(spec: &str) -> String {
+    let mac = cfg!(target_os = "macos");
+    let with_tab = spec.split(' ').any(|token| token == "Tab");
+    spec.split(' ').map(|token| printed_key(token, with_tab, mac)).collect::<Vec<_>>().join(" ")
 }
 
 /// Keys as a keyboard prints them: an arrow key is its arrow, the space bar is a bar, and
@@ -343,19 +379,17 @@ pub struct Tile {
     icon: Option<&'static Icon>,
     /// The icon is an arrow key itself and is drawn as a key.
     key_face: bool,
-    /// Icon, word and key side by side: for a tile much wider than it is high.
-    wide: bool,
     keys: Option<&'static str>,
     tone: Tone,
     height: f32,
-    /// The tile is too narrow for its key to sit beside its icon: the key gets a line of its own.
-    narrow: bool,
     disabled: bool,
     help: Option<String>,
+    /// How many of a plain tile's widths it takes of its row.
+    share: f32,
 }
 
 pub fn tile(label: impl Into<String>) -> Tile {
-    Tile { label: label.into(), icon: None, key_face: false, wide: false, keys: None, tone: Tone::Plain, height: 64.0, narrow: false, disabled: false, help: None }
+    Tile { label: label.into(), icon: None, key_face: false, keys: None, tone: Tone::Plain, height: 64.0, disabled: false, help: None, share: 1.0 }
 }
 
 impl Tile {
@@ -373,11 +407,6 @@ impl Tile {
         self.keys = Some(keys);
         self
     }
-    /// Lays the icon, the word and the key in one line.
-    pub fn wide(mut self) -> Self {
-        self.wide = true;
-        self
-    }
     pub fn primary(mut self) -> Self {
         self.tone = Tone::Primary;
         self
@@ -393,9 +422,8 @@ impl Tile {
         self.height = height;
         self
     }
-    /// For a tile under about 76 points wide: the key in the corner gets its own line above the icon.
-    pub fn narrow(mut self, narrow: bool) -> Self {
-        self.narrow = narrow;
+    pub fn share(mut self, share: f32) -> Self {
+        self.share = share;
         self
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -409,41 +437,15 @@ impl Tile {
 
     pub fn build(self, k: &Kit, press: impl Fn(&mut App, &mut Tx) + 'static) -> El {
         let c = &k.c;
-        let (fill, ink, border) = match self.tone {
-            Tone::Plain => (c.layer_02, c.text_base, Some(c.border_base)),
-            Tone::Primary => (c.text_base, c.page, None),
-            Tone::On(fill, ink) => (fill, ink, None),
+        let (fill, ink) = match self.tone {
+            Tone::Plain => (c.layer_03, c.text_base),
+            Tone::Primary => (c.text_base, c.page),
+            Tone::On(fill, ink) => (fill, ink),
         };
         let filled = self.tone != Tone::Plain;
         let (hover, pressed) = if filled { (Color::BLACK.alpha(0.08), Color::BLACK.alpha(0.16)) } else { (c.hover, c.pressed) };
         let name = self.help.clone().unwrap_or_else(|| self.label.clone());
-        if self.wide {
-            let mut e = row().role("button").label(name).h(self.height).grow(1.0).min_w(0.0).px(12.0).gap(8.0).center_y().radius(k.radius.md).fill(fill);
-            if let Some(border) = border {
-                e = e.border(1.0, border);
-            }
-            if let Some(glyph) = self.icon {
-                e = e.child(icon(glyph, 18.0).color(ink).a11y_hidden());
-            }
-            e = e.child(text(self.label.clone()).font(type_::BODY_STRONG).color(ink).truncate().grow(1.0).min_w(0.0).a11y_hidden());
-            if let Some(keys) = self.keys {
-                e = e.child(keycaps(k, keys, filled.then_some(ink)));
-            }
-            if let Some(tip) = self.help {
-                e = e.help(tip);
-            }
-            if self.disabled {
-                return e.layer_opacity(0.45).disabled(true);
-            }
-            return e.hover(hover).press(pressed).cursor(Cursor::Pointer).on_press_tx(move |s: &mut App, tx: &mut Tx| press(s, tx));
-        }
-        let mut e = rune::col().role("button").label(name).h(self.height).grow(1.0).min_w(0.0).px(3.0).gap(4.0).center().radius(k.radius.md).fill(fill);
-        if let Some(border) = border {
-            e = e.border(1.0, border);
-        }
-        if self.narrow && self.keys.is_some() {
-            e = e.child(el().h(14.0));
-        }
+        let mut e = rune::col().role("button").label(name).h(self.height).grow(self.share).min_w(0.0).px(3.0).gap(4.0).center().radius(k.radius.md).fill(fill);
         if let Some(glyph) = self.icon {
             e = e.child(if self.key_face {
                 el().size(28.0, 24.0).center().radius(5.0).fill(ink.alpha(0.14)).child(icon(glyph, 16.0).color(ink)).a11y_hidden()
@@ -460,7 +462,7 @@ impl Tile {
             _ => text(self.label.clone()).font(type_::SMALL_STRONG).color(ink).truncate(),
         };
         e = e.child(el().w_full().center().child(label.a11y_hidden()));
-        if let Some(keys) = self.keys {
+        if let Some(keys) = self.keys.filter(|keys| in_reach(keys)) {
             // The key sits in the corner, where it never changes the tile's size.
             e = e.child(el().pin(None, Some(5.0), Some(5.0), None).child(keycaps(k, keys, filled.then_some(ink))));
         }
@@ -486,7 +488,7 @@ pub fn section_label(k: &Kit, label: &str) -> El {
 
 /// A coloured pill naming a song section.
 pub fn tag_chip(label: &str, color: Color) -> El {
-    el().px(7.0).h(20.0).center().radius(6.0).fill(theme::tint_of(color, false)).child(text(label).font(type_::TINY).color(theme::ink_of(color)))
+    el().px(7.0).h(20.0).center().radius(2.0).fill(color).child(text(label).font(type_::TINY).color(theme::on(color)))
 }
 
 /// A section's chip: its whole name in the window's language, in the colour of its kind.
@@ -499,7 +501,7 @@ pub fn section_chip(tag: artosia_core::song::Tag) -> El {
 
 /// A filled pill for a state, such as "Live".
 pub fn state_pill(label: &str, fill: Color, ink: Color) -> El {
-    el().px(7.0).h(20.0).center().radius(6.0).fill(fill).child(text(label).font(type_::TINY).color(ink))
+    el().px(7.0).h(20.0).center().radius(2.0).fill(fill).child(text(label).font(type_::TINY).color(ink))
 }
 
 /// Text with the matched ranges set bold on a tint, for search results.

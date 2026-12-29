@@ -63,10 +63,18 @@ pub(crate) fn heading_row(s: &App, k: &Kit, item: &PlanItem, menu: El) -> El {
         .child(row().pin(None, Some(8.0), Some(0.0), None).h(26.0).pl(space::S2).gap(space::S1).center_y().fill(theme::surf().side).group_opacity(0.0, 1.0).child(grip(k)).child(menu))
 }
 
-/// The dots at a row's start that say it can be carried (owner, 2026-11-11: "Where's the drag
-/// handler?"). The whole row drags; the grip is what shows it.
+/// The dots that say a row can be carried (owner, 2026-11-11: "Where's the drag handler?"). The whole
+/// row drags; they come under the pointer, over the row's number.
 fn grip(k: &Kit) -> El {
     icon(&icons::GRIP, 14.0).color(k.c.text_faint).help(t::PLAN_DRAG())
+}
+
+/// The item's place in the service, large as on a hymn board, so "we are at four of seven" is read across
+/// the room; the grip takes its place under the pointer.
+fn board(s: &App, k: &Kit, id: u64, ink: Color) -> El {
+    let place = s.plan.items.iter().filter(|item| !item.entry.is_heading()).position(|item| item.id == id).map_or(String::new(), |at| (at + 1).to_string());
+    let over = || el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).center();
+    el().size(26.0, 26.0).a11y_hidden().child(over().child(text(place).font(type_::BOARD).color(ink)).group_opacity(1.0, 0.0)).child(over().child(grip(k)).group_opacity(0.0, 1.0))
 }
 
 /// Whether Tab would bring this plan item into Preview now. An editor uses Tab for its fields.
@@ -79,7 +87,10 @@ pub(crate) fn item_row(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
     let open = s.open.as_ref().is_some_and(|open| open.item == Some(id));
     let live = s.live.as_ref().is_some_and(|live| live.item == Some(id));
     let missing = s.entry_is_missing(&item.entry);
-    let ink = if missing { k.c.text_muted } else { k.c.text_base };
+    // The row of what is live wears the head of Live: red while the room sees it, yellow while hidden.
+    let tally = crate::ui::live::tally(s).filter(|_| live);
+    let ink = tally.map_or(if missing { k.c.text_muted } else { k.c.text_base }, |(_, ink)| ink);
+    let faint = tally.map_or(k.c.text_muted, |(_, ink)| ink);
     let body = row()
         .key(format!("plan-{id}"))
         .role("listitem")
@@ -92,10 +103,10 @@ pub(crate) fn item_row(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
         .gap(space::S2)
         .center_y()
         .radius(k.radius.md)
-        .fill(if open { k.c.layer_03 } else { rune::Color::TRANSPARENT })
+        .fill(tally.map_or(if open { k.c.layer_03 } else { rune::Color::TRANSPARENT }, |(fill, _)| fill))
         .hover_group()
-        .child(grip(k))
-        .child(icon(entry_icon(&item.entry), 16.0).color(if live && s.on_air() { theme::live() } else { kind_ink(&item.entry).unwrap_or(k.c.text_muted) }).a11y_hidden())
+        .child(board(s, k, id, if open { ink } else { faint }))
+        .child(icon(entry_icon(&item.entry), 16.0).color(if tally.is_some() { ink } else { kind_ink(&item.entry).unwrap_or(k.c.text_muted) }).a11y_hidden())
         .children(progress_line(s, k, id))
         .child({
             // The title has the row's whole width. Where the song begins is a small line under
@@ -104,7 +115,7 @@ pub(crate) fn item_row(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
             match s.entry_start(&item.entry).filter(|_| !missing) {
                 _ if item.entry.media_key().is_some() => rune::col().grow(1.0).min_w(0.0).child(title).child(run_line(k, &item.entry)),
                 Some(tag) => {
-                    let color = theme::ink_of(artosia_slides::stage::group_color(artosia_core::deck::tag_group(tag)));
+                    let color = if tally.is_some() { ink } else { theme::ink_of(artosia_slides::stage::group_color(artosia_core::deck::tag_group(tag))) };
                     let begins = row().gap(3.0).center_y().child(icon(&icons::PLAY, 9.0).color(color).a11y_hidden()).child(text(t::section_label(tag)).font(type_::TINY).color(color).truncate());
                     rune::col().grow(1.0).min_w(0.0).child(title).child(begins)
                 }
@@ -121,13 +132,13 @@ pub(crate) fn item_row(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
     if let Some(tag) = s.entry_start(&item.entry) {
         body = body.label(format!("{}, {}", s.entry_title(&item.entry), t::starts_chip(&t::section_label(tag))));
     }
-    // The item on the projector carries a red dot where its menu button is; the button takes
-    // the dot's place under the pointer, and while its menu is open (owner, 2026-11-11: a dot,
-    // not the word, "like Claude does").
+    // The live row says so with its whole width; the lamp at its end breathes on the beat, and the menu's
+    // button takes its place under the pointer (owner, 2026-11-11).
     let slot = if live {
         let open_menu = s.plan_menu == Some(id);
+        let lamp = if s.on_air() { &icons::ON_AIR } else { &icons::OFF_AIR };
         el().size(26.0, 26.0)
-            .child(el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).center().child(el().size(8.0, 8.0).radius(4.0).fill(if s.on_air() { theme::live() } else { k.c.text_muted }).layer_opacity(s.beat_glow(s.clock))).group_opacity(if open_menu { 0.0 } else { 1.0 }, 0.0).help(t::LIVE()))
+            .child(el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).center().child(icon(lamp, 14.0).color(ink).layer_opacity(s.beat_glow(s.clock))).group_opacity(if open_menu { 0.0 } else { 1.0 }, 0.0).help(t::LIVE()))
             .child(menu)
     } else if tab_opens(s, id) {
         // The row Tab opens says so itself, where its menu button is; the button takes the
@@ -192,7 +203,7 @@ pub(crate) fn run_item(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
     let id = item.id;
     let open = s.open.as_ref().is_some_and(|open| open.item == Some(id));
     let live = s.live.as_ref().is_some_and(|live| live.item == Some(id));
-    let left = space::S2 + 22.0 + if inside { INSET } else { 0.0 };
+    let left = space::S2 + 34.0 + if inside { INSET } else { 0.0 };
     let mut stack = col().w_full().radius(k.radius.md).fill(if open { k.c.layer_03 } else { Color::TRANSPARENT }).child(item_row(s, k, item, menu, inside));
     match &item.entry {
         PlanEntry::Video { end, volume, .. } | PlanEntry::Audio { end, volume, .. } => {
@@ -248,11 +259,11 @@ fn end_toggle(k: &Kit, id: u64, to: RunEnd, glyph: &'static rune::Icon, words: &
         .size(22.0, 22.0)
         .radius(k.radius.sm)
         .center()
-        .fill(if on { theme::tint_of(theme::accent(), true) } else { Color::TRANSPARENT })
+        .fill(if on { theme::accent() } else { Color::TRANSPARENT })
         .hover(k.c.hover)
         .cursor(Cursor::Pointer)
         .help(words)
-        .child(icon(glyph, 14.0).color(if on { theme::accent() } else { k.c.text_muted }).a11y_hidden())
+        .child(icon(glyph, 14.0).color(if on { theme::on_accent() } else { k.c.text_muted }).a11y_hidden())
         .on_press(move |s: &mut App| s.set_run_end(id, to))
 }
 
@@ -372,7 +383,6 @@ fn draggable(s: &App, body: El, id: u64, at: usize, heights: &Rc<[f32]>) -> El {
             s.plan_menu = None;
             // The press point in the row plus the travel: the row itself moves while carried.
             let pointer = row_at.map(|[x, y, _, _]| (x + drag.start_x + drag.dx, y + drag.start_y + drag.dy));
-            let over = pointer.and_then(|(px, py)| panes.iter().find(|(_, rect)| rect.is_some_and(|[x, y, w, h]| px >= x && px < x + w && py >= y && py < y + h)).map(|(pane, _)| *pane));
             // The press's own place is kept from the first move, before the row is offset.
             let pointer = s.plan_drag.and_then(|held| held.pointer.map(|(px, py)| (px - held.dx + drag.dx, py - held.dy + drag.dy))).or(pointer);
             let over = pointer.and_then(|(px, py)| panes.iter().find(|(_, rect)| rect.is_some_and(|[x, y, w, h]| px >= x && px < x + w && py >= y && py < y + h)).map(|(pane, _)| *pane));
@@ -541,8 +551,8 @@ pub(crate) fn list(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
 /// pressed to make it so, pressed again to clear it. Its key is printed on it.
 pub(crate) fn start_tool(s: &App, k: &Kit) -> Option<El> {
     use crate::starts::StartState;
-    let (_, _, state) = s.start_control()?;
-    Some(btn(t::BTN_START_HERE()).icon(&icons::PLAY).small().hint(t::KEY_START_HERE()).help(t::TIP_START_HERE()).active(state == StartState::Marked).disabled(state == StartState::Beginning).build(k, |s, tx| {
+    let (_, _, state) = s.start_control().filter(|(_, _, state)| *state != StartState::Beginning)?;
+    Some(btn(t::BTN_START_HERE()).icon(&icons::PLAY).small().hint(t::KEY_START_HERE()).help(t::TIP_START_HERE()).active(state == StartState::Marked).build(k, |s, tx| {
         s.toggle_start_here();
         tx.blur();
     }))

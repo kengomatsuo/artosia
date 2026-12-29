@@ -28,7 +28,7 @@ cat > "$tmp/steps.json" <<'EOF'
 ]}
 EOF
 
-# cut <scene> <name> <x0> <y0> <x1> <y1>: a dialog out of a 1280 by 800 window
+# cut <scene> <name> <x0> <y0> <x1> <y1>: a part of a 1280 by 800 window, in the proportions the homepage lays out
 cut() {
   "$exe" --scene "$1" --snap "$tmp/$1.png" --size 1280x800 "--$theme" $flag > /dev/null 2>&1
   powershell -NoProfile -File tools/crop-png.ps1 -In "$tmp/$1.png" -Out "$out/$lang/$2-$theme.png" \
@@ -43,9 +43,9 @@ for lang in $langs; do
         --snap "$out/$lang/hero-$n-$theme.png" --size 1280x800 "--$theme" $flag > /dev/null 2>&1
     done
     cut search-lyrics          search        0.1235 0.04 0.8765 0.82
-    cut look-styled            design        0.215  0.05 0.785  0.95
-    cut screens-two            screens       0.215  0.05 0.785  0.95
-    cut announcement-birthdays announcements 0.2    0.06 0.78   0.955
+    cut look-styled            design        0.43   0.05 1      0.95
+    cut screens-two            screens       0.08   0.05 0.65   0.95
+    cut announcement-birthdays announcements 0.08   0.04 0.66   0.935
   done
 done
 

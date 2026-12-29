@@ -83,8 +83,8 @@ fn made_tile(s: &App, k: &Kit, import: &PptxImport) -> El {
 fn family_tile(s: &App, k: &Kit, import: &PptxImport, style: artosia_core::deck::NoticeStyle) -> El {
     let first = import.cards.iter().find(|card| !card.title.trim().is_empty() || !card.body.trim().is_empty()).or(import.cards.first());
     let card = first.map(|card| artosia_core::deck::Announcement { style: Some(style), colourway: String::new(), image: String::new(), ..card.clone() }).unwrap_or_default();
-    let picture = super::templates::slide_or_note(s, k, &card, TILE_W);
-    tile(k, format!("pptx-tile-{}", style.code()), Pick::Redraw(style), import.pick == Pick::Redraw(style), true, picture, super::templates::style_name(style), t::PPTX_REDRAW().to_string())
+    let picture = super::gallery::slide_or_note(s, k, &card, TILE_W);
+    tile(k, format!("pptx-tile-{}", style.code()), Pick::Redraw(style), import.pick == Pick::Redraw(style), true, picture, super::gallery::style_name(style), t::PPTX_REDRAW().to_string())
 }
 
 /// What stands under the gallery while As made is not ready or cannot be: a bar and Cancel, or the reason.
