@@ -94,7 +94,7 @@ CLIPS = {
     "song-parts": ("editor", [], [tap("part-kind-1"), wait(0.5)], (361, 112, 900), None),
     "song-save": ("editor", [], [tap("editor-save")], (300, 0, 1066), None),
     "bible-open": ("start", [], [tap("anchor-Bible-Panel-0", 0.2)], START, None),
-    "bible-books": ("browse-bible", [], [tap("hit-42"), tap("hit-2"), tap("hit-15")], (220, 0, 926), None),
+    "bible-books": ("browse-bible", [], [tap("hit-42"), tap("hit-2"), tap("hit-3")], (220, 0, 926), None),
     "bible-type": ("browse-bible", [], [tap("palette-query", 0.1), write("john 3:16"), wait(0.8), key("Enter")], (100, 0, 1040), None),
     "web-open": ("start", [], [tap("anchor-WebSongs-Panel-0", 0.2)], START, None),
     "web-find": ("web-songs", [], [tap("web-result-1"), tap("web-result-2")], (223, 84, 920), None),
@@ -149,21 +149,29 @@ def run(args):
         raise SystemExit(f"{args}: {done.stderr[-600:]}")
 
 
+def overlap(a, b):
+    """The part of one rectangle inside another."""
+    x, y = max(a[0], b[0]), max(a[1], b[1])
+    return [x, y, max(0, min(a[0] + a[2], b[0] + b[2]) - x), max(0, min(a[1] + a[3], b[1] + b[3]) - y)]
+
+
 def bounds(node, wanted):
-    """Where each wanted key is drawn."""
+    """Where each wanted key is drawn, and the part of the window it can be seen in: a list cuts off its rows."""
     found = {}
 
-    def walk(part):
+    def walk(part, seen):
         if isinstance(part, dict):
             if part.get("key") in wanted and part.get("bounds"):
-                found.setdefault(part["key"], part["bounds"])
+                found.setdefault(part["key"], (part["bounds"], seen))
+            if part.get("bounds") and "clips" in part.get("states", []):
+                seen = overlap(seen, part["bounds"])
             for value in part.values():
-                walk(value)
+                walk(value, seen)
         elif isinstance(part, list):
             for value in part:
-                walk(value)
+                walk(value, seen)
 
-    walk(node)
+    walk(node, [0, 0, W, H])
     return found
 
 
@@ -186,8 +194,12 @@ class Player:
                 raise SystemExit(f"{name} is not drawn in {self.scene}")
         return found
 
-    def spot(self, rect, at):
-        return rect[0] + rect[2] * at[0], rect[1] + rect[3] * at[1]
+    def spot(self, name, place, at):
+        rect, seen = place
+        x, y = rect[0] + rect[2] * at[0], rect[1] + rect[3] * at[1]
+        if not (seen[0] <= x <= seen[0] + seen[2] and seen[1] <= y <= seen[1] + seen[3]):
+            raise SystemExit(f"{name} is scrolled out of sight in {self.scene}: a press there lands on something else")
+        return x, y
 
     def go(self, x, y):
         if self.path:
@@ -208,7 +220,7 @@ class Player:
             self.events.append({"t": round(self.t, 2), "type": "type", "text": action["text"], "every": 0.07})
             self.t += 0.07 * len(action["text"]) + 0.5
         elif kind in ("tap", "point"):
-            x, y = self.spot(self.where([action["key"]])[action["key"]], action["at"])
+            x, y = self.spot(action["key"], self.where([action["key"]])[action["key"]], action["at"])
             self.go(x, y)
             if kind == "tap":
                 self.events.append({"t": round(self.t, 2), "type": "tap", "x": x, "y": y})
@@ -216,7 +228,7 @@ class Player:
             self.t += 0.1 + shown
         elif kind == "drag":
             found = self.where([action["key"], action["to"]])
-            (x, y), (tx, ty) = self.spot(found[action["key"]], (0.4, 0.5)), self.spot(found[action["to"]], (0.4, 0.45))
+            (x, y), (tx, ty) = self.spot(action["key"], found[action["key"]], (0.4, 0.5)), self.spot(action["to"], found[action["to"]], (0.4, 0.45))
             self.go(x, y)
             self.presses.append(self.t)
             self.events.append({"t": round(self.t, 2), "type": "down", "x": x, "y": y})

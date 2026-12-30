@@ -1,36 +1,75 @@
-# the same presses in the build before and after, side by side, slowed four times
-import json,subprocess,os,sys
+"""The same presses in the build before MOTION1 and in this one, side by side, played four times slower.
+
+    python before_after.py <folder of the old programs> <folder of the new programs> <out.mp4>
+
+The old build is 212fb8e with the `steps` scene of `crates/artosia-output/src/demo.rs` added. Needs Pillow and ffmpeg.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from PIL import Image,ImageDraw,ImageFont
-W='/home/claude/work/mo/'; F=ImageFont.truetype('/home/claude/artosia/crates/artosia-slides/assets/fonts/'+sorted(f for f in os.listdir('/home/claude/artosia/crates/artosia-slides/assets/fonts') if 'Archivo' in f)[0],34) if os.path.isdir('/home/claude/artosia/crates/artosia-slides/assets/fonts') else ImageFont.load_default(34)
-OLD,NEW='/home/claude/work/artosia-m0','/home/claude/work/recbin/artosia'
-def frames(exe,name,scene,events,start,n,extra=[]):
-    d=Path(W+name); subprocess.run(['mkdir','-p',str(d)])
-    json.dump({'events':events},open(W+name+'.json','w'))
-    subprocess.run([exe,*extra,'--scene',scene,'--script',W+name+'.json','--frames',str(n),'--start',str(start),'--out',str(d),'--size','1366x768','--scale','1'],capture_output=True,check=True)
-    return [Image.open(p).convert('RGB') for p in sorted(d.glob('frame_*.png'))][:n]
-F=ImageFont.truetype('/home/claude/artosia/crates/artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-800.ttf',30)
-G=ImageFont.truetype('/home/claude/artosia/crates/artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-500.ttf',22)
-parts=[("Another page",'start',[{'t':0.5,'type':'move','key':'tab-calendar'},{'t':0.8,'type':'tap','key':'tab-calendar'}],0.80),
- ("A dialog",'tab-notices',[{'t':0.5,'type':'move','key':'notice-add'},{'t':0.8,'type':'tap','key':'notice-add'}],0.80)]
-N=56; SLOW=4
-def tile(im,w=940): return im.resize((w,round(w*im.height/im.width)),Image.LANCZOS)
-out=Path(W+'ba'); subprocess.run(['mkdir','-p',str(out)]); n=0
-def put(title,a,b,first):
-    global n
-    for i in range(len(a)):
-        c=Image.new('RGB',(1920,640),(12,12,13)); d=ImageDraw.Draw(c)
-        ms=round(i*1000/60)
-        d.text((14,14),title,font=F,fill='white'); d.text((1906,20),f'{ms} ms after the press, played four times slower',font=G,fill=(170,170,175),anchor='ra')
-        c.paste(tile(a[i]),(12,96)); c.paste(tile(b[i]),(968,96))
-        d.text((12,64),'Before',font=G,fill=(170,170,175)); d.text((968,64),'Now',font=G,fill='white')
-        c.save(out/f'{n:04d}.png'); n+=1
-    for _ in range(9): c.save(out/f'{n:04d}.png'); n+=1
-if __name__=='__main__':
-    for k,(title,scene,ev,start) in enumerate(parts):
-        a=frames(OLD,f'ba-a{k}',scene,ev,start+0.0834,N); b=frames(NEW,f'ba-b{k}',scene,ev,start+0.0834,N); put(title,a,b,k)
-    sp=[{'t':0.5,'type':'key','name':' '}]
-    for k,(title,steps) in enumerate([("The room: one verse to the next",0),("The room: one announcement to the next",4)]):
-        ev=[{'t':0.4+0.8*i,'type':'key','name':' '} for i in range(steps+1)]; s=0.4+0.8*steps
-        a=frames('/home/claude/work/told/debug/artosia-output',f'ba-c{k}','steps',ev,s,40,['--window','audience']); b=frames('/home/claude/artosia/target/debug/artosia-output',f'ba-d{k}','steps',ev,s,40,['--window','audience']); put(title,a,b,k)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','15','-i',str(out/'%04d.png'),'-f','lavfi','-i','anullsrc=r=44100:cl=mono','-shortest','-c:v','libx264','-pix_fmt','yuv420p','-crf','20','-c:a','aac','/home/claude/work/show/motion-before-after.mp4'],check=True)
+
+from PIL import Image, ImageDraw, ImageFont
+
+FONTS = Path(__file__).resolve().parents[4] / "crates" / "artosia-slides" / "assets" / "warta" / "fonts"
+BIG, SMALL = (ImageFont.truetype(str(FONTS / f"ArchivoSemiCondensed-{weight}.ttf"), size) for weight, size in ((800, 30), (500, 22)))
+GREY, SUFFIX = (170, 170, 175), ".exe" if os.name == "nt" else ""
+
+
+def press(key):
+    return [{"t": 0.5, "type": "move", "key": key}, {"t": 0.8, "type": "tap", "key": key}]
+
+
+def steps(count):
+    return [{"t": round(0.4 + 0.8 * at, 2), "type": "key", "name": " "} for at in range(count + 1)]
+
+
+# What is shown, the program, its scene, the presses, when the pictures begin (a tap acts when it is let go, 83 ms on), and how many.
+PARTS = [
+    ("Another page", "artosia", "start", press("tab-calendar"), 0.8834, 56),
+    ("A dialog", "artosia", "tab-notices", press("notice-add"), 0.8834, 56),
+    ("The room: one verse to the next", "artosia-output", "steps", steps(0), 0.4, 40),
+    ("The room: one announcement to the next", "artosia-output", "steps", steps(4), 3.6, 40),
+]
+
+
+def frames(folder, part, work):
+    _, program, scene, events, start, count = part
+    work.mkdir(parents=True)
+    script = work / "script.json"
+    script.write_text(json.dumps({"events": events}), encoding="utf-8")
+    window = ["--window", "audience"] if program == "artosia-output" else []
+    subprocess.run([str(Path(folder) / (program + SUFFIX)), *window, "--scene", scene, "--script", str(script), "--frames", str(count), "--start", str(start), "--out", str(work), "--size", "1366x768", "--scale", "1"], capture_output=True, check=True)
+    return [Image.open(file).convert("RGB").resize((940, 528), Image.LANCZOS) for file in sorted(work.glob("frame_*.png"))][:count]
+
+
+def main():
+    old, new, out = sys.argv[1:4]
+    with tempfile.TemporaryDirectory(prefix="artosia-before-after-") as folder, ThreadPoolExecutor(4) as pool:
+        work, pictures = Path(folder), Path(folder) / "pictures"
+        pictures.mkdir()
+        runs = [(pool.submit(frames, old, part, work / f"old{at}"), pool.submit(frames, new, part, work / f"new{at}")) for at, part in enumerate(PARTS)]
+        number = 0
+        for (title, *_), (before, now) in zip(PARTS, runs):
+            pairs = list(zip(before.result(), now.result(), strict=True))
+            for at, (left, right) in enumerate(pairs):
+                sheet = Image.new("RGB", (1920, 640), (12, 12, 13))
+                pen = ImageDraw.Draw(sheet)
+                pen.text((14, 14), title, font=BIG, fill="white")
+                pen.text((1906, 20), f"{round(at * 1000 / 60)} ms after the press, played four times slower", font=SMALL, fill=GREY, anchor="ra")
+                pen.text((12, 64), "Before", font=SMALL, fill=GREY)
+                pen.text((968, 64), "Now", font=SMALL, fill="white")
+                sheet.paste(left, (12, 96))
+                sheet.paste(right, (968, 96))
+                # The last picture of each part stays a little.
+                for _ in range(10 if at == len(pairs) - 1 else 1):
+                    sheet.save(pictures / f"{number:04d}.png", compress_level=1)
+                    number += 1
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "15", "-i", str(pictures / "%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", out], check=True)
+
+
+if __name__ == "__main__":
+    main()
