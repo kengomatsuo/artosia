@@ -295,6 +295,13 @@ def room(picture):
     return view.resize((WALL, CH), Image.LANCZOS)
 
 
+def follow(start, size, whole, spots, edge=24):
+    """Where a view of `size` begins so that every spot is in it, moved from `start` no more than that takes."""
+    start = min(start, min(spots) - edge)
+    start = max(start, max(spots) + edge - size)
+    return max(0, min(start, whole - size))
+
+
 def record(step, language):
     scene, before, shows, part, seen = CLIPS[step]
     with tempfile.TemporaryDirectory(prefix="artosia-clip-") as folder:
@@ -313,7 +320,11 @@ def record(step, language):
         player.path = [(start, x + w * 0.62, y + h * 0.55)]
         for action in shows:
             player.do(action, SHOWN)
-        outside = [press for press in player.presses if not (x <= pointer_at(player.path, press)[0] <= x + w and y <= pointer_at(player.path, press)[1] <= y + h)]
+        # Longer words move a control, so the view goes with it as far as the last press needs.
+        spots = [pointer_at(player.path, press) for press in player.presses]
+        if spots:
+            x, y = follow(x, w, W, [spot[0] for spot in spots]), follow(y, h, H, [spot[1] for spot in spots])
+        outside = [spot for spot in spots if not (x <= spot[0] <= x + w and y <= spot[1] <= y + h)]
         if outside:
             raise SystemExit(f"{step} in {language}: a press falls outside the part of the window its clip shows")
         end = player.t + SETTLE

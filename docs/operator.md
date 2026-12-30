@@ -450,7 +450,8 @@ The third keys-only test (2026-11-11, on 0.1.6, two testers) reached all twelve 
 | What happened | Now |
 |---|---|
 | Nothing on the plan said how to open an item | The row Tab opens carries Tab |
-| Space on a song's last slide went on into the next song, unannounced | The space bar is drawn on the ringed row of Preview, the slide it will show |
+| Space on a song's last slide went on into the next song, unannounced | The space bar is drawn on the ringed row of Preview, the slide it will show; and since 2026-12-30 the key Next carries that song's name (`App::next_leaves_for`), because a newcomer who clicks looks at the key and not at Preview |
+| With Live off, the dimmed picture said Off, and Show still seemed to work | The picture says that nothing is on the projector, over whatever Show puts there |
 | The Earlier button showed no key, and Up was a guess | Backspace brings what was shown before into Preview, as it goes back in Windows' own file windows; the button prints it, the search has it as a command |
 | "Tab: Songs or Bible" at the bottom of the search read as a riddle | Tab is drawn beside the switch it turns |
 | Shift Enter in Preview put the song in front of the room | It adds what Preview holds to the plan, as it does in the search, and the Add to plan button prints it |

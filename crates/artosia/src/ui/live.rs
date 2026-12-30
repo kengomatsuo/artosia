@@ -25,6 +25,9 @@ pub(crate) fn transport(s: &App, k: &Kit, high: f32, can_step: bool) -> El {
     let mac = cfg!(target_os = "macos");
     let state = |label: &'static str, glyph: &'static rune::Icon, on: bool, key: &'static str| tile(label).icon(glyph).on(on, theme::warn(), Color::BLACK).keys(switch_key(key, mac)).height(high);
     let step = |tile: Tile| tile.height(high).disabled(!can_step);
+    // On the last slide Next goes to another song, so it carries that song's name, as the keys beside Show do.
+    let leaves = s.next_leaves_for();
+    let help = if leaves.is_some() { t::BTN_NEXT_ITEM() } else { t::TIP_NEXT() };
     row()
         .key("transport")
         .w_full()
@@ -35,7 +38,7 @@ pub(crate) fn transport(s: &App, k: &Kit, high: f32, can_step: bool) -> El {
             crate::follow(s, tx);
             tx.blur();
         }))
-        .child(step(tile(t::BTN_NEXT()).arrow_key(&icons::ARROW_DOWN).primary().share(NEXT).keys("Space").help(t::TIP_NEXT())).build(k, |s, tx| {
+        .child(step(tile(leaves.unwrap_or_else(|| t::BTN_NEXT().to_string())).arrow_key(&icons::ARROW_DOWN).primary().share(NEXT).keys("Space").help(help)).build(k, |s, tx| {
             s.next();
             crate::follow(s, tx);
             tx.blur();

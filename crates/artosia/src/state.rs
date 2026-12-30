@@ -1895,6 +1895,19 @@ impl App {
         self.neighbour(true).map(|(_, deck)| deck.title)
     }
 
+    /// The title of what Next puts on the screen when the live deck is on its last slide: the same choice
+    /// `next` makes, so the key can say that it leaves the song.
+    pub fn next_leaves_for(&self) -> Option<String> {
+        let live = self.live.as_ref()?;
+        if live.index + 1 < live.deck.slides.len() {
+            None
+        } else if self.preview_waits() {
+            self.open.as_ref().map(|open| open.deck.title.clone()).filter(|title| *title != live.deck.title)
+        } else {
+            self.neighbour(true).map(|(_, deck)| deck.title)
+        }
+    }
+
     pub fn next(&mut self) {
         let Some(live) = self.live.as_mut() else {
             // Nothing is live yet: Next starts the Preview deck at its selector, or the plan.
@@ -2275,11 +2288,14 @@ mod tests {
         // Next runs through the live song, and at its end goes on at the ring: a medley.
         let slides = app.live.as_ref().map(|live| live.deck.slides.len()).unwrap_or(0);
         for _ in 1..slides {
+            assert_eq!(app.next_leaves_for(), None, "Next stays in the song");
             app.next();
         }
         assert_eq!(live_at(&app), Some((Some(first), slides - 1)));
+        let named = app.next_leaves_for();
         app.next();
         assert_eq!(live_at(&app), Some((Some(second), 1)));
+        assert_eq!(named, app.live.as_ref().map(|live| live.deck.title.clone()), "on the last slide the key named the song it went to");
     }
 
     #[test]

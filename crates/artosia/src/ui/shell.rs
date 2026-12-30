@@ -302,9 +302,11 @@ pub(crate) fn picture(s: &App, state: &artosia_slides::frame::OutputState, width
         }
     }
     if off {
-        // The Live switch is off: the slide is in place, dimmed, under the sign for off.
+        // The Live switch is off: the slide is in place, dimmed, under what the room sees of it. The small
+        // picture at the foot of the other pages has room for the one word.
+        let words = if width >= 300.0 { t::LIVE_NOTHING() } else { t::STATE_OFF() };
         frame = frame.child(el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).fill(Color::BLACK.alpha(0.62))).child(
-            row().pin(None, Some(6.0), Some(6.0), None).h(20.0).px(6.0).gap(4.0).center_y().radius(6.0).fill(Color::BLACK.alpha(0.7)).child(icon(&icons::OFF_AIR, 12.0).color(Color::WHITE)).child(text(t::STATE_OFF()).font(type_::TINY).color(Color::WHITE)),
+            row().pin(None, Some(6.0), Some(6.0), None).h(20.0).px(6.0).gap(4.0).center_y().radius(6.0).fill(Color::BLACK.alpha(0.7)).child(icon(&icons::OFF_AIR, 12.0).color(Color::WHITE)).child(text(words).font(type_::TINY).color(Color::WHITE)),
         );
     }
     frame
