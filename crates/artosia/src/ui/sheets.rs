@@ -1,4 +1,5 @@
-//! The dialogs: the look, the screens, the phone remote, announcements and importing.
+//! The page that says how everything looks on the wall, and the program's settings: one page with a list
+//! of its parts down the side, where the screens, the phone, the stream and the microphone live too.
 
 use artosia_slides::frame::ToOutput;
 use artosia_slides::look::{Background, Place, presets};
@@ -15,9 +16,59 @@ use crate::ui::widgets::{btn, keycap, section_label};
 /// that opens Settings asks for the focus by this key (`Tx::focus`).
 pub const SETTINGS_FIRST: &str = "settings-first";
 
-fn close(s: &mut App) {
-    s.sheet = Sheet::None;
-    s.backdrops.returned = false;
+/// A setting of the panel beside a picture: its name over its control, so neither is cut by the other
+/// in a language with long words.
+pub(super) fn field(k: &Kit, label: &'static str, control: El) -> El {
+    col().w_full().gap(6.0).child(section_label(k, label)).child(control)
+}
+
+/// A name asked for when it is drawn, in the window's language of that moment.
+type Name = fn() -> &'static str;
+/// What a row of the settings does.
+type Press = Box<dyn Fn(&mut App, &mut Tx)>;
+
+/// Settings and the pages under its name: which one shows, its name and its picture.
+const PAGES: [(Sheet, Name, &rune::Icon); 6] = [
+    (Sheet::Screens, t::BTN_SCREENS, &icons::SCREEN),
+    (Sheet::Remote, t::CMD_REMOTE, &icons::PHONE),
+    (Sheet::Stream, t::CMD_STREAM, &icons::STREAM),
+    (Sheet::Listen, t::CMD_LISTEN, &icons::MIC),
+    (Sheet::Keys, t::KEYS_TITLE, &icons::KEYBOARD),
+    (Sheet::Settings, t::SETTINGS_ABOUT, &icons::LOGO),
+];
+
+/// The parts of the program's own settings, before those pages. About is the last part and the last row.
+const PARTS: [(Name, &rune::Icon); 4] = [(t::SETTINGS_GENERAL, &icons::SLIDERS), (t::KIND_BIBLE, &icons::BOOK), (t::SETTINGS_SONGS, &icons::SONG), (t::LEARN_SECTION, &rune_kit::glyphs::SEARCH)];
+const ABOUT: usize = PARTS.len();
+
+impl App {
+    /// Whether Settings fills the page, also behind a dialog it opened.
+    pub fn settings_page(&self) -> bool {
+        let page = |sheet: Sheet| PAGES.iter().any(|(own, ..)| *own == sheet);
+        page(self.sheet) || (self.sheet != Sheet::None && page(self.sheet_behind))
+    }
+
+    pub fn open_settings(&mut self, tx: &mut Tx) {
+        self.settings_part = 0;
+        self.sheet = Sheet::Settings;
+        tx.focus(SETTINGS_FIRST, false);
+    }
+
+    /// Opens a dialog that goes back to the settings it was opened from.
+    pub fn open_sheet_over(&mut self, sheet: Sheet) {
+        self.sheet_behind = if self.settings_page() { self.sheet } else { Sheet::None };
+        self.sheet = sheet;
+    }
+
+    /// Closes the dialog on top, or leaves Settings for the page it covered.
+    pub fn close_sheet(&mut self) {
+        if self.identify {
+            self.identify = false;
+            self.link.send(ToOutput::Identify(false));
+        }
+        self.backdrops.returned = false;
+        self.sheet = std::mem::replace(&mut self.sheet_behind, Sheet::None);
+    }
 }
 
 pub(super) fn setting(k: &Kit, label: &'static str, control: El) -> El {
@@ -28,24 +79,30 @@ fn file_name(path: &str) -> String {
     std::path::Path::new(path).file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_default()
 }
 
-/// What the projector draws, as the Design tab: the settings in a column on the left and the
-/// sample slide as large as the rest of the window allows (UIOVER1, direction B's Tampilan).
+/// The width of the panel of controls beside a picture, here and beside an announcement.
+pub(super) const PANEL: f32 = 426.0;
+
+/// How songs and verses look on the wall: a real song and a real verse of the plan in the look as it is,
+/// large, and beside them the panel that changes it.
 pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<El>) -> El {
     let look = s.look();
     // The cameras the projector program found on this computer; none in a build without video.
     let cameras = s.link.status().cameras;
     // The look's camera is one on the network.
     let far = matches!(&look.background, Background::Camera(name) if name.contains("://"));
-    let tile = 172.0;
-    let mut grid = row().key("look-presets").w_full().gap(space::S3).flex_wrap();
+    let samples = super::look::samples(s);
+    let shown = s.design_sample.min(samples.len() - 1);
+    // Three to a row of the panel.
+    let tile = 126.0;
+    let mut grid = row().key("look-presets").w_full().gap(space::S2).flex_wrap();
     for preset in presets() {
         let on = preset.name == look.name;
-        let mut state = s.preview_state(Some(crate::ui::sample_slide()));
+        let mut state = s.preview_state(Some(samples[shown].1.clone()));
         state.look = look.with_preset(preset.clone());
         let chosen = state.look.clone();
-        let mut frame = el().size(tile, (tile * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).child(crate::ui::thumb(s, &state, tile));
+        let mut frame = el().size(tile, s.slide_height(tile)).clip_rounded(0.0).child(crate::ui::thumb(s, &state, tile));
         if on {
-            frame = frame.child(el().absolute(0.0, 0.0).size(tile, (tile * 9.0 / 16.0).round()).radius(k.radius.md).border(2.0, k.c.text_base).a11y_hidden());
+            frame = frame.child(el().absolute(0.0, 0.0).size(tile, s.slide_height(tile)).border(3.0, theme::accent()).a11y_hidden());
         }
         grid = grid.child(
             col()
@@ -111,12 +168,11 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
     let pane = match part {
         0 => pane
         .child(grid)
-        .child(setting(
+        .child(field(
             k,
             t::LOOK_BACKGROUND(),
             row()
-                .grow(1.0)
-                .min_w(0.0)
+                .w_full()
                 .gap(space::S2)
                 .center_y()
                 .child({
@@ -170,16 +226,15 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
                 // Lit in the accent while it is the background: yellow means hidden or a warning.
                 choices = choices.child(btn(name.clone()).icon(&icons::CAMERA).active(on).focusable().build(k, move |s, _| s.set_camera(&wanted)));
             }
-            setting(k, t::LOOK_CAMERA(), choices)
+            field(k, t::LOOK_CAMERA(), choices.w_full())
         }))
         // A camera on the network, a phone among them: its address is typed or pasted once.
         .children((s.link.status().video || far).then(|| {
-            setting(
+            field(
                 k,
                 t::LOOK_CAMERA_FAR(),
                 row()
-                    .grow(1.0)
-                    .min_w(0.0)
+                    .w_full()
                     .gap(space::S2)
                     .center_y()
                     .child(el().grow(1.0).min_w(0.0).child(TextInput::new(&s.camera_address).width(None).label(t::LOOK_CAMERA_FAR()).placeholder(t::LOOK_CAMERA_FAR_HINT()).on_edit(|s: &mut App| &mut s.camera_address).build(k)))
@@ -189,7 +244,7 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
         .children((s.link.status().video || far).then(|| crate::ui::widgets::wrapped(t::LOOK_CAMERA_FAR_NOTE()).font(type_::SMALL).color(k.c.text_muted).wrap())),
         1 => pane
         .children(rows)
-        .child(setting(
+        .child(field(
             k,
             t::LOOK_LINES(),
             SegmentedControl::new(&["2", "3", "4", "6", t::LOOK_LINES_ALL()], line_at)
@@ -202,7 +257,7 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
                 })
                 .build(k),
         ))
-        .child(setting(
+        .child(field(
             k,
             t::LOOK_SIZE(),
             SegmentedControl::new(&[t::LOOK_SIZE_SMALL(), t::LOOK_SIZE_NORMAL(), t::LOOK_SIZE_LARGE()], size_at)
@@ -215,7 +270,7 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
                 })
                 .build(k),
         ))
-        .child(setting(
+        .child(field(
             k,
             t::LOOK_PLACE(),
             SegmentedControl::new(&[t::LOOK_PLACE_TOP(), t::LOOK_PLACE_MIDDLE(), t::LOOK_PLACE_BOTTOM()], Some(place_at))
@@ -229,12 +284,11 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
                 .build(k),
         )),
         _ => pane
-        .child(setting(
+        .child(field(
             k,
             t::LOOK_LOGO(),
             row()
-                .grow(1.0)
-                .min_w(0.0)
+                .w_full()
                 .gap(space::S2)
                 .center_y()
                 .child(btn(t::LOOK_CHOOSE_LOGO()).icon(&icons::IMAGE).focusable().build(k, pick_file(t::LOOK_CHOOSE_LOGO(), &["png", "jpg", "jpeg", "webp", "bmp"], |s, path| {
@@ -245,10 +299,10 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
         )),
     };
     let sf = theme::surf();
-    let body = col().w_full().px(space::S5).py(space::S5).gap(space::S3).child(chooser).child(row().w_full().child(parts)).child(pane);
-    let settings = col()
+    let body = col().w_full().px(space::S4).py(space::S4).gap(space::S4).child(row().w_full().child(parts)).child(pane.gap(space::S4));
+    let panel = col()
         .key("design-settings")
-        .w(620.0)
+        .w(PANEL)
         .h_full()
         .min_h(0.0)
         .fill(sf.side)
@@ -257,12 +311,12 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
         .child(body)
         .scroll_bar(k);
     // The slide takes the width that is left, up to a projector's own proportions in the height.
-    let room = cx.layout_size("design-stage").unwrap_or([640.0, 560.0]);
-    let width = (room[0] - 2.0 * space::S6).min((room[1] - 2.0 * space::S6) * 16.0 / 9.0).clamp(320.0, 1280.0).round();
+    let room = cx.layout_size("design-stage").unwrap_or([850.0, 560.0]);
+    let width = (room[0] - 2.0 * space::S5).min((room[1] - 2.0 * space::S5) * s.slide_shape().0 / s.slide_shape().1).clamp(320.0, 1280.0).round();
     // While the dropper is lit, a press on the slide takes the colour under it.
-    let slide = super::look::stage(s, k, width);
+    let slide = super::look::stage(s, samples[shown].1.clone(), width);
     let slide = if s.colour.dropper {
-        slide.cursor(Cursor::Crosshair).border(2.0, theme::accent()).on_drag(|s: &mut App, d: &mut rune::Drag, _: &mut Tx| {
+        slide.cursor(Cursor::Crosshair).border(2.0, theme::pick()).on_drag(|s: &mut App, d: &mut rune::Drag, _: &mut Tx| {
             if d.phase == rune::Phase::Down && d.w > 0.0 && d.h > 0.0 {
                 s.drop_colour(d.x / d.w, d.y / d.h);
             }
@@ -270,24 +324,86 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
     } else {
         slide
     };
-    let stage = col().key("design-stage").grow(1.0).min_w(0.0).h_full().min_h(0.0).px(space::S6).py(space::S6).center().child(slide);
-    row().key("design").w_full().grow(1.0).min_h(0.0).fill(sf.work).child(settings).child(el().w(1.0).h_full().fill(sf.edge).a11y_hidden()).child(stage)
+    let stage = col().key("design-stage").w_full().grow(1.0).min_h(0.0).center().child(slide);
+    let head = row().w_full().h(56.0).px(space::S5).gap(space::S3).center_y().child(text(t::BTN_LOOK()).font(type_::HEADING).color(k.c.text_base)).child(spacer()).child(chooser);
+    let left = col().grow(1.0).min_w(0.0).h_full().min_h(0.0).child(head).child(stage).child(super::look::strip(s, k, &samples, shown));
+    row().key("design").w_full().grow(1.0).min_h(0.0).fill(sf.work).child(left).child(el().w(1.0).h_full().fill(sf.edge).a11y_hidden()).child(panel)
 }
 
-/// The program's own settings: what is chosen once and left. Grouped under one-word headings,
-/// each change takes effect at once, and help and the version close the list (Microsoft's
-/// guidelines for app settings; Apple's on settings: "general settings that affect your overall
-/// experience").
-fn settings(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
+
+/// The program's own settings, one part at a time: what is chosen once and left, each change taking
+/// effect at once (Microsoft's guidelines for app settings; Apple's on settings: "general settings that
+/// affect your overall experience").
+fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
     let languages: Vec<&crate::languages::Language> = crate::languages::listed().map(|(_, language)| language).collect();
-    // The drop-down's list is laid out after the dialog: an overlay finds its anchor only among the elements before it.
-    let mut popups: Vec<El> = Vec::new();
-    let body = col()
-        .w_full()
-        .px(space::S4)
-        .pb(space::S4)
-        .gap(space::S2)
-        .child(section_label(k, t::SETTINGS_GENERAL()))
+    let part = col().w_full().gap(space::S2);
+    match s.settings_part {
+        1 => part
+        .child(setting(k, t::LOOK_BIBLE(), bible_picker(s, k, false)))
+        .child(setting(k, t::LOOK_SECOND_BIBLE(), bible_picker(s, k, true)))
+        .child(setting(
+            k,
+            t::SETTINGS_ADD_BIBLE(),
+            row()
+                .grow(1.0)
+                .min_w(0.0)
+                .gap(space::S2)
+                .center_y()
+                .child(btn(t::BIBLES_CHOOSE_FILE()).icon(&icons::FOLDER).focusable().build(k, |s, _| s.desk.want_file = true).key("look-bible-file"))
+                .child(btn(t::BIBLES_MORE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_bibles()).key("look-bible-more")),
+        )),
+        2 => part
+        .child(setting(
+            k,
+            t::LOOK_LICENCE(),
+            el().w(160.0).child(
+                TextInput::new(&s.licence_edit).width(None)
+                    .label(t::LOOK_LICENCE())
+                    .placeholder(t::LOOK_LICENCE_HINT())
+                    .on_edit(|s: &mut App| &mut s.licence_edit)
+                    .on_change(|s: &mut App, _: &mut Tx| {
+                        s.settings.licence = s.licence_edit.text.trim().to_string();
+                        s.touch_settings();
+                        s.refresh_decks();
+                    })
+                    .build(k),
+            ),
+        ))
+        .child(row().w_full().min_h(36.0).gap(space::S3).center_y().flex_wrap().child(btn(t::LANGUAGES_ON_SLIDE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_languages(false)).key("settings-languages")).child(text(s.settings.song_languages.iter().map(|code| crate::ui::languages::name_of(code)).collect::<Vec<_>>().join(", ")).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0).min_w(0.0))),
+        3 => part
+        .child(switch_row(k, "learn-switch", t::LEARN_ON(), t::LEARN_ON_HINT(), s.settings.learn, |s| {
+            s.settings.learn = !s.settings.learn;
+            s.touch_settings();
+            s.search();
+        }))
+        .child(
+            row()
+                .w_full()
+                .h(36.0)
+                .center_y()
+                .child(btn(t::LEARN_FORGET()).focusable().disabled(s.store.history_rows() == 0).build(k, |s, _| s.forget_learning())),
+        ),
+        ABOUT => part.child(
+            // Three buttons and the version do not fit one line in every language: the row wraps.
+            row()
+                .w_full()
+                .min_h(36.0)
+                .gap(space::S3)
+                .center_y()
+                .flex_wrap()
+                .child(btn(t::CMD_TOUR()).icon(&icons::CHECK).focusable().build(k, |s, _| {
+                    s.sheet = Sheet::None;
+                    s.start_tour();
+                }))
+                .child(btn(t::CMD_FIRST_RUN()).icon(&icons::GLOBE).focusable().build(k, |s, _| {
+                    s.sheet = Sheet::None;
+                    s.start_onboarding();
+                }))
+                // The Store updates the program itself, so its edition offers no check of its own.
+                .children((!crate::store::packaged()).then(|| btn(t::CMD_UPDATE()).icon(&icons::IMPORT).focusable().build(k, |s, _| s.run(crate::palette::Command::CheckUpdate))))
+                .child(text(t::about_version(crate::update::VERSION)).font(type_::SMALL).color(k.c.text_muted)),
+        ),
+        _ => part
         .child(el().key(SETTINGS_FIRST).w_full().child(setting(
             k,
             t::LOOK_LANGUAGE(),
@@ -306,7 +422,7 @@ fn settings(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                         s.set_language(language.code);
                     }
                 })
-                .build(k, &mut popups),
+                .build(k, popups),
         )))
         .child(setting(
             k,
@@ -338,22 +454,6 @@ fn settings(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
             s.touch_settings();
             s.refresh_decks();
         }))
-        .child(el().h(2.0))
-        .child(section_label(k, t::KIND_BIBLE()))
-        .child(setting(k, t::LOOK_BIBLE(), bible_picker(s, k, false)))
-        .child(setting(k, t::LOOK_SECOND_BIBLE(), bible_picker(s, k, true)))
-        .child(setting(
-            k,
-            t::SETTINGS_ADD_BIBLE(),
-            row()
-                .grow(1.0)
-                .min_w(0.0)
-                .gap(space::S2)
-                .center_y()
-                .child(btn(t::BIBLES_CHOOSE_FILE()).icon(&icons::FOLDER).focusable().build(k, |s, _| s.desk.want_file = true).key("look-bible-file"))
-                .child(btn(t::BIBLES_MORE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_bibles()).key("look-bible-more")),
-        ))
-        .child(el().h(2.0))
         .child(setting(
             k,
             t::SETTINGS_CHURCH(),
@@ -370,41 +470,6 @@ fn settings(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                     .build(k),
             ),
         ))
-        .child(el().h(2.0))
-        .child(section_label(k, t::SETTINGS_SONGS()))
-        .child(setting(
-            k,
-            t::LOOK_LICENCE(),
-            el().w(160.0).child(
-                TextInput::new(&s.licence_edit).width(None)
-                    .label(t::LOOK_LICENCE())
-                    .placeholder(t::LOOK_LICENCE_HINT())
-                    .on_edit(|s: &mut App| &mut s.licence_edit)
-                    .on_change(|s: &mut App, _: &mut Tx| {
-                        s.settings.licence = s.licence_edit.text.trim().to_string();
-                        s.touch_settings();
-                        s.refresh_decks();
-                    })
-                    .build(k),
-            ),
-        ))
-        .child(row().w_full().min_h(36.0).gap(space::S3).center_y().flex_wrap().child(btn(t::LANGUAGES_ON_SLIDE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_languages(false)).key("settings-languages")).child(text(s.settings.song_languages.iter().map(|code| crate::ui::languages::name_of(code)).collect::<Vec<_>>().join(", ")).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0).min_w(0.0)))
-        .child(el().h(2.0))
-        .child(section_label(k, t::LEARN_SECTION()))
-        .child(switch_row(k, "learn-switch", t::LEARN_ON(), t::LEARN_ON_HINT(), s.settings.learn, |s| {
-            s.settings.learn = !s.settings.learn;
-            s.touch_settings();
-            s.search();
-        }))
-        .child(
-            row()
-                .w_full()
-                .h(36.0)
-                .center_y()
-                .child(btn(t::LEARN_FORGET()).focusable().disabled(s.store.history_rows() == 0).build(k, |s, _| s.forget_learning())),
-        )
-        .child(el().h(2.0))
-        .child(section_label(k, t::KEYS_TITLE()))
         .child(switch_row(k, "letter-keys-switch", t::LETTER_KEYS(), t::LETTER_KEYS_HINT(), s.settings.letter_keys, |s| {
             s.settings.letter_keys = !s.settings.letter_keys;
             s.touch_settings();
@@ -412,33 +477,73 @@ fn settings(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(switch_row(k, "double-click-switch", t::DOUBLE_CLICK_SHOWS(), t::DOUBLE_CLICK_SHOWS_HINT(), s.settings.double_click_shows, |s| {
             s.settings.double_click_shows = !s.settings.double_click_shows;
             s.touch_settings();
-        }))
-        .child(row().w_full().h(36.0).center_y().child(btn(t::CMD_KEYS()).icon(&icons::KEYBOARD).focusable().build(k, |s, _| s.sheet = Sheet::Keys)))
-        .child(el().h(2.0))
-        .child(section_label(k, t::SETTINGS_ABOUT()))
-        .child(
-            // Three buttons and the version no longer fit one line in every language: the row wraps.
-            row()
-                .w_full()
-                .min_h(36.0)
-                .gap(space::S3)
-                .center_y()
-                .flex_wrap()
-                .child(btn(t::CMD_TOUR()).icon(&icons::CHECK).focusable().build(k, |s, _| {
-                    s.sheet = Sheet::None;
-                    s.start_tour();
-                }))
-                .child(btn(t::CMD_FIRST_RUN()).icon(&icons::GLOBE).focusable().build(k, |s, _| {
-                    s.sheet = Sheet::None;
-                    s.start_onboarding();
-                }))
-                // The Store updates the program itself, so its edition offers no check of its own.
-                .children((!crate::store::packaged()).then(|| btn(t::CMD_UPDATE()).icon(&icons::IMPORT).focusable().build(k, |s, _| s.run(crate::palette::Command::CheckUpdate))))
-                .child(text(t::about_version(crate::update::VERSION)).font(type_::SMALL).color(k.c.text_muted)),
-        );
-    let body = col().w_full().max_h((tall - 84.0).max(240.0)).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(body).scroll_bar(k);
-    Dialog::new("settings", t::BTN_SETTINGS()).open(true).width(620.0).fit().on_close(close).child(body).build(k, layer);
+        })),
+    }
+}
+
+/// Settings as a page: its parts down the side, the one picked beside them. Linear, Slite and Quo lay
+/// theirs out so; OpenLP and FreeShow keep the screens and the remote in the same place as the rest.
+pub(super) fn settings_page(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
+    let shown = if PAGES.iter().any(|(own, ..)| *own == s.sheet) { s.sheet } else { s.sheet_behind };
+    let line = |key: String, name: &'static str, glyph: &'static rune::Icon, on: bool, press: Press| {
+        let ink = if on { theme::on_accent() } else { k.c.text_base };
+        let line = row().key(key).role("tab").label(name).checked(on).w_full().h(38.0).px(space::S3).gap(space::S3).center_y().radius(k.radius.md).cursor(Cursor::Pointer).focusable(true).focus_selected(on).on_key(super::widgets::enter_key).on_press_tx(press);
+        let line = if on { line.fill(theme::accent()) } else { line.hover(k.c.hover) };
+        line.child(rune::icon(glyph, 16.0).color(ink).a11y_hidden()).child(text(name).font(if on { type_::BODY_STRONG } else { type_::BODY }).color(ink).truncate().min_w(0.0).a11y_hidden())
+    };
+    let mut nav = col().key("settings-nav").role("tablist").focus_group().w(232.0).h_full().px(space::S2).py(space::S3).gap(2.0).fill(theme::surf().side).child(row().h(40.0).px(space::S3).center_y().child(text(t::BTN_SETTINGS()).font(type_::HEADING).color(k.c.text_base)));
+    let part = |at: usize| Box::new(move |s: &mut App, tx: &mut Tx| {
+        s.close_sheet();
+        s.open_settings(tx);
+        s.settings_part = at;
+    });
+    for (at, (name, glyph)) in PARTS.iter().enumerate() {
+        nav = nav.child(line(format!("settings-part-{at}"), name(), glyph, shown == Sheet::Settings && s.settings_part == at, part(at)));
+    }
+    nav = nav.child(el().h(space::S3));
+    for (sheet, name, glyph) in PAGES {
+        let own = sheet == Sheet::Settings;
+        let on = shown == sheet && (!own || s.settings_part == ABOUT);
+        let press: Press = if own {
+            part(ABOUT)
+        } else {
+            Box::new(move |s: &mut App, tx: &mut Tx| {
+                s.close_sheet();
+                match sheet {
+                    Sheet::Stream => s.open_stream(),
+                    Sheet::Listen => s.open_listen(),
+                    other => s.sheet = other,
+                }
+                tx.blur();
+            })
+        };
+        nav = nav.child(line(format!("settings-{sheet:?}").to_lowercase(), name(), glyph, on, press));
+    }
+    let mut popups: Vec<El> = Vec::new();
+    let (title, body) = match shown {
+        Sheet::Screens => (t::BTN_SCREENS(), screens(s, k)),
+        Sheet::Remote => (t::CMD_REMOTE(), remote(s, k)),
+        Sheet::Stream => (t::CMD_STREAM(), stream(s, k)),
+        Sheet::Listen => (t::CMD_LISTEN(), listen(s, k)),
+        Sheet::Keys => (t::KEYS_TITLE(), keys(k)),
+        _ => (PARTS.get(s.settings_part).map_or(t::SETTINGS_ABOUT(), |(name, _)| name()), settings(s, k, &mut popups)),
+    };
+    let wide = if shown == Sheet::Keys { 960.0 } else { 680.0 };
+    let head = row().w_full().gap(space::S3).center_y().child(text(title).font(type_::HEADING).color(k.c.text_base).grow(1.0)).child(btn(t::BTN_CLOSE()).icon(&icons::CLOSE).hint("Esc").focusable().build(k, |s, tx| {
+        s.close_sheet();
+        tx.blur();
+    }).key("settings-close"));
+    // The lesson card stands beside this box, as it stood beside a dialog's.
+    let content = col().key(format!("{shown:?}-dialog").to_lowercase()).w_full().max_w(wide).px(space::S5).py(space::S4).gap(space::S4).child(head).child(body);
     layer.extend(popups);
+    row()
+        .key("settings-page")
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .child(nav)
+        .child(el().w(1.0).h_full().fill(theme::surf().edge).a11y_hidden())
+        .child(col().key("settings-body").grow(1.0).min_w(0.0).h_full().min_h(0.0).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(content).scroll_bar(k))
 }
 
 /// The translations as a row of choices; the second picker starts with "None".
@@ -581,11 +686,11 @@ fn video_rows(s: &App, k: &Kit) -> El {
     rows
 }
 
-fn screens(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
+fn screens(s: &App, k: &Kit) -> El {
     let status = s.screens_status();
     let started = s.link.is_started() || s.demo_screens;
     let options = s.output_options();
-    let mut body = col().w_full().px(space::S4).pb(space::S4).gap(space::S3).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Screens));
+    let mut body = col().w_full().gap(space::S4).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Screens));
     if !started {
         body = body.child(crate::ui::widgets::wrapped(t::SCREENS_OFF()).font(type_::BODY).color(k.c.text_muted).wrap());
     } else {
@@ -700,20 +805,13 @@ fn screens(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         }
         body = body.child(crate::ui::widgets::divider(k)).child(wall(s, k));
     }
-    let body = col().w_full().max_h((tall - 84.0).max(240.0)).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(body).scroll_bar(k);
-    Dialog::new("screens", t::BTN_SCREENS()).open(true).width(660.0).fit().on_close(|s: &mut App| {
-        if s.identify {
-            s.identify = false;
-            s.link.send(ToOutput::Identify(false));
-        }
-        s.sheet = Sheet::None;
-    }).child(body).build(k, layer);
+    body
 }
 
-fn remote(s: &App, k: &Kit, layer: &mut Vec<El>) {
+fn remote(s: &App, k: &Kit) -> El {
     // On while the firewall step is still answering: the remote starts after it.
     let on = s.remote.is_some() || s.firewall != crate::firewall::Standing::Idle;
-    let mut body = col().child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Phone)).w_full().px(space::S4).pb(space::S4).gap(space::S3).child(
+    let mut body = col().child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Phone)).w_full().gap(space::S4).child(
         row()
             .w_full()
             .gap(space::S3)
@@ -761,7 +859,7 @@ fn remote(s: &App, k: &Kit, layer: &mut Vec<El>) {
         );
         body = body.child(card).children(phones_part(s, k, server));
     }
-    Dialog::new("remote", t::CMD_REMOTE()).open(true).width(520.0).fit().on_close(close).child(body).build(k, layer);
+    body
 }
 
 /// The paired phones with their Control or Edit choice, the second PIN's switch and the rule line.
@@ -823,7 +921,7 @@ fn import(s: &App, k: &Kit, layer: &mut Vec<El>) {
         }
         None => body = body.child(crate::ui::widgets::wrapped(t::IMPORT_NOT_FOUND()).font(type_::BODY).color(k.c.text_muted).wrap()),
     }
-    Dialog::new("import", t::CMD_IMPORT()).open(true).width(480.0).fit().on_close(close).child(body).build(k, layer);
+    Dialog::new("import", t::CMD_IMPORT()).open(true).width(480.0).fit().on_close(App::close_sheet).child(body).build(k, layer);
 }
 
 /// One group of the key sheet: a heading and its rows.
@@ -844,11 +942,10 @@ fn key_group(k: &Kit, heading: &'static str, keys: &[(&'static str, &'static str
     group
 }
 
-fn keys(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
-    // Two columns of about the same height: the keys of a service, and everything else. On a
-    // laptop screen the whole sheet shows; a lower window scrolls the list under a title and
-    // a close button that stay (the sheet once ran off both edges of a 768 point window).
+fn keys(k: &Kit) -> El {
+    // Two columns of about the same height: the keys of a service, and everything else.
     let rows = row()
+        .key("keys-list")
         .w_full()
         .gap(space::S6)
         .child(col().grow(1.0).min_w(0.0).child(key_group(k, t::KEYS_SHOWING(), t::KEYS_SHOWING_KEYS(), t::KEYS_SHOWING_ROWS())))
@@ -856,32 +953,29 @@ fn keys(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
             col()
                 .grow(1.0)
                 .min_w(0.0)
-                .gap(space::S3)
+                .gap(space::S4)
                 .child(key_group(k, t::KEYS_FINDING(), t::KEYS_FINDING_KEYS(), t::KEYS_FINDING_ROWS()))
                 .child(key_group(k, t::KEYS_PLAN(), t::KEYS_PLAN_KEYS(), t::KEYS_PLAN_ROWS()))
                 .child(key_group(k, t::KEYS_EDITING(), t::KEYS_EDITING_KEYS(), t::KEYS_EDITING_ROWS())),
         );
-    let _ = s;
-    let list = col().key("keys-list").w_full().max_h((tall - 200.0).max(220.0)).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(rows).scroll_bar(k);
-    // What has no key of its own is in the search, and the sheet says so where the eye ends
-    // up: a keys-only tester read this sheet and still could not find how to copy a plan.
-    let tour = row()
+    // What has no key of its own is in the search, and the page says so first: a keys-only tester
+    // read this list and still could not find how to copy a plan.
+    let more = row()
         .w_full()
         .gap(space::S3)
         .center_y()
         .child(btn(t::CMD_TOUR()).icon(&icons::PLAY).focusable().build(k, |s, _| s.start_tour()))
         .child(row().grow(1.0).min_w(0.0).gap(space::S2).center_y().child(keycap(k, "Ctrl K", false)).child(text(t::KEYS_MORE()).font(type_::BODY).color(k.c.text_muted).truncate().grow(1.0)));
-    let body = col().w_full().px(space::S4).pb(space::S4).gap(space::S3).child(list).child(tour);
-    Dialog::new("keys", t::KEYS_TITLE()).open(true).width(1060.0).fit().on_close(close).child(body).build(k, layer);
+    col().w_full().gap(space::S4).child(more).child(rows)
 }
 
-fn stream(s: &App, k: &Kit, layer: &mut Vec<El>) {
+fn stream(s: &App, k: &Kit) -> El {
     let running = s.stream.as_ref().map(|stream| stream.status());
     let on = running.is_some();
-    let mut body = col().w_full().px(space::S4).pb(space::S4).gap(space::S3).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Stream));
+    let mut body = col().w_full().gap(space::S4).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Stream));
     if !crate::stream::available() {
         body = body.child(crate::ui::widgets::wrapped(t::STREAM_MISSING()).font(type_::BODY).color(k.c.text_muted).wrap());
-        return Dialog::new("stream", t::CMD_STREAM()).open(true).width(560.0).fit().on_close(close).child(body).build(k, layer);
+        return body;
     }
     // The dialog opens on what the person came for: the address while there is none
     // (`App::open_stream`), the button that starts or stops once there is. Rune would pick
@@ -943,8 +1037,7 @@ fn stream(s: &App, k: &Kit, layer: &mut Vec<El>) {
     if let Some(problem) = problem {
         body = body.child(crate::ui::widgets::wrapped(problem).font(type_::BODY).color(theme::warn_ink()).wrap());
     }
-    body = body.child(foot);
-    Dialog::new("stream", t::CMD_STREAM()).open(true).width(560.0).fit().on_close(close).child(body).build(k, layer);
+    body.child(foot)
 }
 
 /// The beats per minute the room is playing, and a dot that lights on each beat. With no steady
@@ -1047,15 +1140,13 @@ fn recordings_part(s: &App, k: &Kit) -> El {
     part
 }
 
-fn listen(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
+fn listen(s: &App, k: &Kit) -> El {
     let on = s.listener.is_some() || s.demo_listening;
     let level = f32::from_bits(s.listen_level.load(std::sync::atomic::Ordering::Relaxed));
     // Practice keeps nothing, so it shows no second part.
     let keeps = s.recordings_folder().is_some();
     let part = if keeps { s.listen_part.min(1) } else { 0 };
-    // The parts and the switch stay; what is under them scrolls when the window is lower
-    // than the dialog (six microphones, a tempo and three heard songs passed 768 points).
-    let mut head = col().child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Listen)).w_full().px(space::S4).gap(space::S3);
+    let mut head = col().child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Listen)).w_full().gap(space::S4);
     if keeps {
         // Two parts, as Design has three: with the recordings under the rest the dialog was
         // taller than a laptop's screen.
@@ -1072,15 +1163,13 @@ fn listen(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         );
     }
     if part == 1 {
-        let body = head.pb(space::S4).child(recordings_part(s, k));
-        Dialog::new("listen", t::CMD_LISTEN()).open(true).width(560.0).fit().on_close(close).child(body).build(k, layer);
-        return;
+        return head.child(recordings_part(s, k));
     }
     head = head.child(switch_row_at(k, "listen-switch", t::LISTEN_SWITCH(), t::LISTEN_HINT(), on, |s| {
         let on = s.listener.is_none();
         s.set_listening(on);
     }, true));
-    let mut body = col().w_full().px(space::S4).pt(space::S3).pb(space::S4).gap(space::S3);
+    let mut body = col().w_full().gap(space::S3);
     // The sources as a row of choices: the computer's own microphone first, then the others, then
     // what the computer itself plays. Each carries what the setting holds (empty is the default).
     let mut sources: Vec<(String, String)> = vec![(t::LISTEN_DEFAULT().to_string(), String::new())];
@@ -1202,25 +1291,17 @@ fn listen(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                 .child(btn(t::BTN_OPEN()).small().focusable().build(k, move |s, _| s.open_heard(&chosen))),
         );
     }
-    // The dialog's title, its own edges, and the parts and switch above the scrolling rest.
-    let above = if keeps { 196.0 } else { 148.0 };
-    let rest = col().key("listen-rest").w_full().max_h((tall - above).max(200.0)).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(body).scroll_bar(k);
-    Dialog::new("listen", t::CMD_LISTEN()).open(true).width(560.0).fit().on_close(close).child(col().w_full().child(head).child(rest)).build(k, layer);
+    head.child(body)
 }
 
-/// `tall` is the window's height: a sheet longer than the window scrolls inside itself.
+/// The dialogs that stand over a page. `tall` is the window's height: one longer than the window
+/// scrolls inside itself.
 pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     match s.sheet {
-        Sheet::None => {}
-        Sheet::Settings => settings(s, k, layer, tall),
-        Sheet::Screens => screens(s, k, layer, tall),
-        Sheet::Remote => remote(s, k, layer),
         Sheet::Import => import(s, k, layer),
-        Sheet::Keys => keys(s, k, layer, tall),
-        Sheet::Listen => listen(s, k, layer, tall),
-        Sheet::Stream => stream(s, k, layer),
         Sheet::Bibles => crate::ui::bibles::view(s, k, layer),
         Sheet::Backdrops => crate::ui::backdrops::view(s, k, layer),
         Sheet::Languages => crate::ui::languages::dialog(s, k, layer, tall),
+        Sheet::None | Sheet::Settings | Sheet::Screens | Sheet::Remote | Sheet::Keys | Sheet::Listen | Sheet::Stream => {}
     }
 }

@@ -52,9 +52,9 @@ impl World<Action> for Window<'_> {
 }
 
 /// Every state name `holds` knows; the lesson test checks each step against it.
-pub const KNOWN: [&str; 27] = [
+pub const KNOWN: [&str; 28] = [
     "screens-open", "phone-open", "settings-open", "no-dialog", "plan-tab", "calendar-tab", "people-tab", "giving-tab",
-    "notices-tab", "templates-tab", "look-tab", "search-open", "event-form-open", "gift-form-open", "person-form-open",
+    "notices-tab", "gallery-open", "gallery-closed", "look-tab", "search-open", "event-form-open", "gift-form-open", "person-form-open",
     "notice-draft", "add-menu-open", "listen-open", "no-projector", "no-monitor-list",
     "stream-open", "no-stream", "web-open", "pptx-open", "new-notice",
     "editor-open", "bible-open",
@@ -73,7 +73,8 @@ pub fn holds(app: &App, state: &str) -> bool {
         "people-tab" => app.tab == Tab::People,
         "giving-tab" => app.tab == Tab::Giving,
         "notices-tab" => app.tab == Tab::Notices,
-        "templates-tab" => app.tab == Tab::Templates,
+        "gallery-open" => app.gallery,
+        "gallery-closed" => !app.gallery,
         "look-tab" => app.tab == Tab::Look,
         "search-open" => app.palette.open,
         "event-form-open" => app.calendar.form.is_some(),

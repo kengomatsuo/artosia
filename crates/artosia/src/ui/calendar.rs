@@ -34,11 +34,12 @@ pub(super) fn label(k: &Kit, words: &str) -> El {
 }
 
 pub(super) fn cap(k: &Kit, words: &str) -> El {
-    text(words.to_uppercase()).font(type_::TINY.tracking(0.8)).color(k.c.text_muted)
+    text(words.to_string()).font(type_::SMALL_STRONG).color(k.c.text_muted)
 }
 
+/// A square of a calendar's or a fund's own colour.
 pub(super) fn dot(colour: [u8; 3], d: f32) -> El {
-    el().size(d, d).radius(d / 2.0).fill(rgb(colour)).a11y_hidden()
+    el().size(d, d).fill(rgb(colour)).a11y_hidden()
 }
 
 /// The first letters of a weekday's name, as a column head or a toggle prints it.
@@ -52,8 +53,9 @@ fn hline(sf: &theme::Surf) -> El {
 
 /// A calendar's tick in the rail.
 pub(super) fn tick(k: &Kit, on: bool, colour: Color) -> El {
-    let e = row().size(16.0, 16.0).center().radius(4.0);
-    if on { e.fill(colour).child(icon(&icons::CHECK, 12.0).color(Color::WHITE)) } else { e.border(1.0, k.c.border_strong) }
+    let e = row().size(16.0, 16.0).center();
+    // The mark is dark or light, whichever the fill leaves readable.
+    if on { e.fill(colour).child(icon(&icons::CHECK, 12.0).color(theme::on(colour))) } else { e.border(1.0, k.c.border_strong) }
 }
 
 /// One thing a day of a view draws: a date the rule gave, held where it was moved to, or struck out.
@@ -142,7 +144,7 @@ fn live(s: &App, chip: El, item: &Shown, geo: Geo) -> El {
 
 /// The words a chip says for an event's name: struck through when the date is cancelled.
 fn chip_name(item: &Shown, style: rune::TextStyle, c: Color) -> El {
-    let name = text(item.name.clone()).font(style).color(theme::ink_of(c)).a11y_hidden();
+    let name = text(item.name.clone()).font(style).color(theme::on(c)).a11y_hidden();
     if item.cancelled { name.strike(0, item.name.len(), None) } else { name }
 }
 
@@ -151,7 +153,7 @@ fn chip_start(s: &App, item: &Shown) -> u16 {
     s.calendar.drag.filter(|drag| drag.id == item.event.id && drag.original == item.original).map_or(item.start, |drag| drag.start)
 }
 
-/// One event in a day of the month: its colour at the left, its name, its time.
+/// One event in a day of the month: a plate in its calendar's colour with its name and its time.
 fn chip(s: &App, k: &Kit, item: &Shown, geo: Geo) -> El {
     let c = rgb(item.colour);
     let (id, time) = (item.event.id, time_words(item.start));
@@ -162,17 +164,16 @@ fn chip(s: &App, k: &Kit, item: &Shown, geo: Geo) -> El {
         .label(if item.cancelled { t::chip_cancelled(&label) } else { label })
         .w_full()
         .h(CHIP)
-        .pr(5.0)
+        .px(5.0)
         .gap(5.0)
         .center_y()
-        .radius(4.0)
-        .fill(theme::tint_of(c, true))
+        .radius(k.radius.sm)
+        .fill(c)
         .clip_soft(0.0)
         .hover(k.c.hover)
         .cursor(Cursor::Pointer)
-        .child(el().w(3.0).h_full().fill(c).a11y_hidden())
-        .child(chip_name(item, rune::TextStyle::new(11.0, 600.0).lh(14.0), c).truncate().grow(1.0).min_w(0.0))
-        .child(text(time).font(rune::TextStyle::new(11.0, 500.0).lh(14.0).features("'tnum' 1")).color(theme::ink_of(c)).a11y_hidden());
+        .child(chip_name(item, rune::TextStyle::new(12.0, 600.0).family(type_::FACE).lh(14.0), c).truncate().grow(1.0).min_w(0.0))
+        .child(text(time).font(rune::TextStyle::new(12.0, 500.0).family(type_::FACE).lh(14.0).features("'tnum' 1")).color(theme::on(c)).a11y_hidden());
     live(s, if item.cancelled { e.layer_opacity(0.55) } else { e }, item, geo)
 }
 
@@ -190,29 +191,27 @@ fn week_chip(s: &App, k: &Kit, item: &Shown, geo: Geo) -> El {
         .role("button")
         .label(if item.cancelled { t::chip_cancelled(&label) } else { label })
         .w_full()
-        .pr(6.0)
-        .gap(6.0)
-        .radius(6.0)
-        .fill(theme::tint_of(c, true))
+        .px(6.0)
+        .radius(k.radius.sm)
+        .fill(c)
         .clip_soft(0.0)
         .hover(k.c.hover)
         .cursor(Cursor::Pointer)
-        .child(el().w(3.0).fill(c).a11y_hidden())
         .child(
             col()
                 .grow(1.0)
                 .min_w(0.0)
                 .py(5.0)
                 .gap(1.0)
-                .child(chip_name(item, rune::TextStyle::new(12.0, 600.0).lh(16.0), c).wrap())
-                .child(text(time).font(rune::TextStyle::new(11.0, 500.0).lh(14.0).features("'tnum' 1")).color(theme::ink_of(c)).a11y_hidden()),
+                .child(chip_name(item, rune::TextStyle::new(13.0, 600.0).family(type_::FACE).lh(16.0), c).wrap())
+                .child(text(time).font(rune::TextStyle::new(12.0, 500.0).family(type_::FACE).lh(14.0).features("'tnum' 1")).color(theme::on(c)).a11y_hidden()),
         );
     live(s, if item.cancelled { e.layer_opacity(0.55) } else { e }, item, geo)
 }
 
 /// The day's number: a filled circle for today.
 fn number(k: &Kit, date: Date, today: Date, faint: bool) -> El {
-    let words = text(date.day.to_string()).font(type_::SMALL_STRONG).color(if date == today { Color::WHITE } else if faint { k.c.text_faint } else { k.c.text_base });
+    let words = text(date.day.to_string()).font(type_::SMALL_STRONG).color(if date == today { theme::on_accent() } else if faint { k.c.text_faint } else { k.c.text_base });
     if date == today { row().size(NUMBER, NUMBER).center().radius(NUMBER / 2.0).fill(theme::accent()).child(words) } else { row().h(NUMBER).px(4.0).center_y().child(words) }
 }
 
@@ -263,9 +262,9 @@ fn rail(s: &App, k: &Kit) -> El {
     let picture = match slide {
         Some(slide) => {
             let state = s.preview_state(Some(slide));
-            el().key("cal-schedule").size(width, (width * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base).child(crate::ui::thumb(s, &state, width))
+            el().key("cal-schedule").size(width, s.slide_height(width)).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base).child(crate::ui::thumb(s, &state, width))
         }
-        None => el().key("cal-schedule").size(width, (width * 9.0 / 16.0).round()).radius(k.radius.md).border(1.0, k.c.border_base),
+        None => el().key("cal-schedule").size(width, s.slide_height(width)).radius(k.radius.md).border(1.0, k.c.border_base),
     };
     rail.child(el().h(space::S2)).child(label(k, t::CAL_READ_BY())).child(picture).child(text(t::CAL_READ_BY_HINT()).font(type_::SMALL).color(k.c.text_muted).wrap())
 }
@@ -462,8 +461,8 @@ fn carried(s: &App, k: &Kit, layer: &mut Vec<El>) {
         .fill(theme::accent())
         .shadow(4.0, 12.0, Color::BLACK.alpha(0.3))
         .a11y_hidden()
-        .child(text(event.name.clone()).font(rune::TextStyle::new(11.0, 600.0).lh(14.0)).color(Color::WHITE).truncate().max_w(140.0))
-        .child(text(words).font(rune::TextStyle::new(11.0, 500.0).lh(14.0).features("'tnum' 1")).color(Color::WHITE));
+        .child(text(event.name.clone()).font(type_::TINY).color(theme::on_accent()).truncate().max_w(140.0))
+        .child(text(words).font(type_::TINY.features("'tnum' 1")).color(theme::on_accent()));
     layer.push(ghost.anchored(format!("cal-day-{}", drag.to.code()), Side::Top, Align::Start, 4.0));
 }
 
@@ -541,7 +540,7 @@ fn day_toggle(k: &Kit, weekday: u8, on: bool) -> El {
         .focusable(true)
         .on_key(enter_key)
         .cursor(Cursor::Pointer);
-    let e = if on { e.fill(theme::accent()).child(text(short(name)).font(type_::BODY_STRONG).color(Color::WHITE).a11y_hidden()) } else { e.fill(k.c.layer_02).border(1.0, k.c.border_base).hover(k.c.hover).child(text(short(name)).font(type_::BODY).color(k.c.text_base).a11y_hidden()) };
+    let e = if on { e.fill(theme::accent()).child(text(short(name)).font(type_::BODY_STRONG).color(theme::on_accent()).a11y_hidden()) } else { e.fill(k.c.layer_02).border(1.0, k.c.border_base).hover(k.c.hover).child(text(short(name)).font(type_::BODY).color(k.c.text_base).a11y_hidden()) };
     e.on_press(move |s: &mut App| s.event_toggle_day(weekday))
 }
 
@@ -574,7 +573,7 @@ pub(super) fn month_grid(s: &App, k: &Kit, id: &str, shown: Date, on: impl Fn(Da
             let picked = on(date);
             let inside = date.month == shown.month;
             let may = allowed(date);
-            let words = text(date.day.to_string()).font(if picked { type_::BODY_STRONG } else { type_::BODY }).color(if picked { Color::WHITE } else if !may { k.c.text_faint } else if inside { k.c.text_base } else { k.c.text_muted });
+            let words = text(date.day.to_string()).font(if picked { type_::BODY_STRONG } else { type_::BODY }).color(if picked { theme::on_accent() } else if !may { k.c.text_faint } else if inside { k.c.text_base } else { k.c.text_muted });
             let mut cell = row().key(format!("{id}-date-{}", date.code())).role("button").label(date_words(date)).w(0.0).grow(1.0).h(28.0).center().radius(k.radius.md);
             cell = if picked {
                 cell.fill(theme::accent())
@@ -776,7 +775,7 @@ fn event_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                 .pr(6.0)
                 .gap(6.0)
                 .center_y()
-                .radius(13.0)
+                .radius(k.radius.md)
                 .fill(k.c.layer_03)
                 .hover(k.c.hover)
                 .cursor(Cursor::Pointer)
@@ -849,7 +848,7 @@ fn manage_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                 .px(space::S3)
                 .gap(space::S2)
                 .center_y()
-                .radius(15.0)
+                .radius(k.radius.md)
                 .fill(if on { k.c.layer_03 } else { Color::TRANSPARENT })
                 .border(1.0, if on { k.c.border_strong } else { k.c.border_base })
                 .hover(k.c.hover)

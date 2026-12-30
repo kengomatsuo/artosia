@@ -8,7 +8,7 @@ pub use artosia_slides::warta::Field;
 use artosia_slides::warta::{self, Layout, Pics};
 use rune::TextEdit;
 
-use crate::state::{App, Notices, Panel, Snapshot, Step, Undo};
+use crate::state::{App, NoticePart, Notices, Snapshot, Step, Undo};
 use crate::strings as t;
 use crate::templates::Target;
 
@@ -52,13 +52,14 @@ const TITLE_STEP: f32 = 4.0;
 const BODY_STEP: f32 = 2.0;
 
 fn snapshot_of(form: &Notices) -> Snapshot {
-    Snapshot { title: form.title.text.clone(), body: form.body.text.clone(), title_face: form.title_face, body_face: form.body_face }
+    Snapshot { title: form.title.text.clone(), body: form.body.text.clone(), title_face: form.title_face, body_face: form.body_face, style: form.style, colourway: form.colourway.clone() }
 }
 
 fn put_back(form: &mut Notices, snapshot: &Snapshot) {
     form.title = TextEdit::new(snapshot.title.clone());
     form.body = TextEdit::new(snapshot.body.clone());
     (form.title_face, form.body_face) = (snapshot.title_face, snapshot.body_face);
+    (form.style, form.colourway) = (snapshot.style, snapshot.colourway.clone());
 }
 
 impl App {
@@ -118,19 +119,17 @@ impl App {
         let _ = self.apply_card(before);
     }
 
-    /// Picks a box, or none. A box from a window opens that window's panel under the slide.
+    /// Picks a box, or none. A box from a window opens the part of the panel that says what is read.
     pub fn notice_select(&mut self, field: Option<Field>) {
         if self.notices.as_ref().is_some_and(|form| form.slide.editing && form.slide.selected != field) {
             self.notice_end_edit();
         }
         let Some(form) = self.notices.as_mut() else { return };
         form.slide.selected = field;
-        form.slide.panel = match (field, form.slide.panel) {
-            (Some(field), _) if !field.typed() => Panel::Data,
-            (_, Panel::Data) => Panel::None,
-            (_, panel) => panel,
-        };
-        form.slide.apply_open = false;
+        // Words that come from a window are changed in the panel beside the slide.
+        if field.is_some_and(|field| !field.typed()) {
+            self.notice_part = NoticePart::Content;
+        }
     }
 
     /// Enter puts the caret in the box that is picked; false when none is, so the key goes on.
@@ -144,7 +143,7 @@ impl App {
         }
     }
 
-    /// Esc backs out one level: the caret, then the picked box and the sheet. False when there is
+    /// Esc backs out one level: the caret, then the picked box. False when there is
     /// nothing left to back out of, so the editor itself closes.
     pub fn notice_escape(&mut self) -> bool {
         let Some(form) = self.notices.as_ref() else { return false };
@@ -152,13 +151,11 @@ impl App {
             self.notice_end_edit();
             return true;
         }
-        if form.slide.selected.is_some() || form.slide.panel != Panel::None || form.slide.apply_open {
-            if let Some(form) = self.notices.as_mut() {
-                (form.slide.selected, form.slide.panel, form.slide.apply_open) = (None, Panel::None, false);
-            }
-            return true;
+        let picked = form.slide.selected.is_some();
+        if picked {
+            self.notice_select(None);
         }
-        false
+        picked
     }
 
     /// A press on a box: the first picks it, a second on a typed box puts the caret in it.
@@ -175,29 +172,6 @@ impl App {
     pub fn notice_hover(&mut self, field: Field, inside: bool) {
         if let Some(form) = self.notices.as_mut() {
             form.slide.hover = if inside { Some(field) } else { form.slide.hover.filter(|own| *own != field) };
-        }
-    }
-
-    /// The small bar's three dots: the card's template, style, title colour and pictures under the slide.
-    pub fn notice_more(&mut self) {
-        if let Some(form) = self.notices.as_mut() {
-            form.slide.panel = if form.slide.panel == Panel::More { Panel::None } else { Panel::More };
-        }
-    }
-
-    /// Done on a sheet: it folds away and nothing is picked.
-    pub fn notice_done_panel(&mut self) {
-        self.notice_end_edit();
-        if let Some(form) = self.notices.as_mut() {
-            form.slide.panel = Panel::None;
-            form.slide.selected = None;
-        }
-    }
-
-    /// The list of cards over the rail, or the rail again.
-    pub fn notice_list(&mut self, open: bool) {
-        if let Some(form) = self.notices.as_mut() {
-            form.slide.list = open;
         }
     }
 
@@ -218,7 +192,8 @@ impl App {
         form.slide.began = Some(began);
     }
 
-    /// Ends the caret; what was typed is one step of the history.
+    /// Ends the caret; what was typed is one step of the history, and is saved while it fits: a card has no
+    /// Save to forget.
     pub fn notice_end_edit(&mut self) {
         let Some(form) = self.notices.as_mut() else { return };
         if !form.slide.editing {
@@ -231,17 +206,19 @@ impl App {
         if let Some(began) = form.slide.began.take().filter(|began| *began != now) {
             form.slide.undo.push(Step::Words(began));
             form.slide.redo.clear();
+            self.save_notice();
         }
     }
 
     /// Changes the card through `change` as one step of the history, when it changes anything.
-    fn notice_change(&mut self, change: impl FnOnce(&mut Notices)) {
+    pub fn notice_change(&mut self, change: impl FnOnce(&mut Notices)) {
         let Some(form) = self.notices.as_mut() else { return };
         let before = snapshot_of(form);
         change(form);
         if snapshot_of(form) != before {
             form.slide.undo.push(Step::Words(before));
             form.slide.redo.clear();
+            self.save_notice();
         }
     }
 
@@ -317,6 +294,11 @@ impl App {
     /// Undo: the last committed edit, or the second slide taken away again (N1).
     pub fn notice_undo(&mut self) {
         self.notice_end_edit();
+        // The last thing done is what Undo takes back, whichever of the two buttons is pressed.
+        if self.toast.as_ref().is_some_and(|toast| matches!(toast.undo, Some(Undo::Restyled { .. }))) {
+            self.undo();
+            return;
+        }
         let Some(step) = self.notices.as_mut().and_then(|form| form.slide.undo.pop()) else { return };
         let Some(now) = self.notice_snapshot() else { return };
         match step {
@@ -325,6 +307,7 @@ impl App {
                     form.slide.redo.push(Step::Words(now));
                     put_back(form, &before);
                 }
+                self.save_notice();
             }
             Step::Continued { before, after, added } => {
                 if self.store.delete_announcement(added.id).is_ok() {
@@ -355,6 +338,7 @@ impl App {
                     form.slide.undo.push(Step::Words(now));
                     put_back(form, &after);
                 }
+                self.save_notice();
             }
             Step::Continued { before, after, mut added } => {
                 added.id = 0;
@@ -417,34 +401,20 @@ impl App {
         self.say(t::NOTICE_CONTINUED(), Some(Undo::Continued { before: Box::new(stage.card.clone()), added: added.id }));
     }
 
-    /// "Apply style to": the picked box's setting, and the card's style, on this card, on every card,
-    /// or on every card and the plan's look.
+    /// Gives the open card's style, its colours and how it sets its words to every card, and for the plan
+    /// to its look as well, so a card made later follows.
     pub fn notice_apply(&mut self, target: Target) {
+        self.settle_notice();
         let Some(form) = self.notices.as_ref() else { return };
-        let (field, style, title_face, body_face) = (self.notice_target(), form.style, form.title_face, form.body_face);
-        if let Some(form) = self.notices.as_mut() {
-            form.slide.apply = target;
-            form.slide.apply_open = false;
-        }
-        if target == Target::Slide {
-            return;
-        }
-        self.write_notice();
-        let ids: Vec<i64> = self.announcements.iter().map(|card| card.id).collect();
+        let (style, colourway, title_face, body_face) = (form.style, form.colourway.clone(), form.title_face, form.body_face);
+        let before = self.announcements.clone();
+        let look_before = (target == Target::Plan).then(|| (self.plan.id, self.plan.look.clone()));
         let mut changed = 0;
-        for id in ids {
-            let Some(mut card) = self.announcements.iter().find(|card| card.id == id).cloned() else { continue };
-            if let Some(style) = style {
-                card.style = Some(style);
-            }
-            if field == Field::Title {
-                card.title_face = title_face;
-            } else {
-                card.body_face = body_face;
-            }
-            if self.store.save_announcement(&mut card).is_ok() {
-                changed += 1;
-            }
+        for mut card in before.clone() {
+            card.style = style.or(card.style);
+            card.colourway.clone_from(&colourway);
+            (card.title_face, card.body_face) = (title_face, body_face);
+            changed += usize::from(self.store.save_announcement(&mut card).is_ok());
         }
         if target == Target::Plan
             && let Some(style) = style
@@ -455,7 +425,28 @@ impl App {
             self.set_look(look);
         }
         self.reload_announcements();
-        self.say(if target == Target::Plan { t::TPL_APPLIED_PLAN().to_string() } else { t::style_applied(changed) }, None);
+        self.say(if target == Target::Plan { t::TPL_APPLIED_PLAN().to_string() } else { t::style_applied(changed) }, Some(Undo::Restyled { cards: before, look: look_before }));
+    }
+
+    /// Undo of [`App::notice_apply`]. Only how a card looks goes back: words typed since then stay.
+    pub fn undo_restyle(&mut self, cards: Vec<Announcement>, look: Option<(i64, Option<serde_json::Value>)>) {
+        self.settle_notice();
+        for was in cards {
+            let Some(mut card) = self.announcements.iter().find(|card| card.id == was.id).cloned() else { continue };
+            (card.style, card.colourway, card.title_face, card.body_face) = (was.style, was.colourway, was.title_face, was.body_face);
+            if self.store.save_announcement(&mut card).is_err() {
+                self.say(t::NOTICE_NOT_SAVED(), None);
+            }
+        }
+        if let Some((_, look)) = look.filter(|(plan, _)| *plan == self.plan.id) {
+            self.plan.look = look;
+            self.touch_plan();
+        }
+        self.reload_announcements();
+        self.refresh_decks();
+        if let Some(id) = self.notices.as_ref().map(|form| form.id) {
+            self.pick_notice(id);
+        }
     }
 }
 
@@ -548,14 +539,13 @@ mod tests {
     }
 
     #[test]
-    fn a_data_box_opens_its_panel_and_is_never_typed_in() {
+    fn a_data_box_opens_what_it_reads_and_is_never_typed_in() {
         let mut app = App::practice();
         app.demo_notices("schedule");
         app.notice_begin_edit(Field::Rows);
         let form = app.notices.as_ref().expect("open");
-        assert!(!form.slide.editing && form.slide.panel == Panel::Data && form.slide.selected == Some(Field::Rows));
-        app.notice_select(Some(Field::Title));
-        assert_eq!(app.notices.as_ref().map(|form| form.slide.panel), Some(Panel::None));
+        assert!(!form.slide.editing && form.slide.selected == Some(Field::Rows));
+        assert_eq!(app.notice_part, NoticePart::Content);
     }
 
     #[test]
@@ -676,7 +666,7 @@ mod tests {
     }
 
     #[test]
-    fn a_card_whose_window_is_empty_keeps_its_sheet_open_and_selectable_parts_say_so() {
+    fn a_card_whose_window_is_empty_has_no_slide() {
         let mut app = App::practice();
         app.events.clear();
         app.demo_notices("schedule");
@@ -687,16 +677,27 @@ mod tests {
     }
 
     #[test]
-    fn apply_gives_the_picked_boxs_setting_to_this_card_or_to_every_card() {
+    fn one_press_gives_every_card_the_open_card_s_style_colours_and_faces() {
         let mut app = App::practice();
-        let id = open(&mut app, "Sabtu");
+        open(&mut app, "Sabtu");
+        let was = app.notices.as_ref().map(|form| form.style);
+        app.set_notice_style(NoticeStyle::Neon);
+        app.notice_undo();
+        assert_eq!(app.notices.as_ref().map(|form| form.style), was, "with no Save to hold a style back, Undo takes it back");
+        app.notice_redo();
+        let colours = warta::colourways(NoticeStyle::Neon)[1].id;
+        app.set_notice_colourway(colours);
         app.notice_select(Some(Field::Title));
         app.notice_toggle_bold();
-        app.notice_apply(Target::Slide);
-        app.save_notice();
-        let bold = |app: &App| app.announcements.iter().filter(|card| card.title_face.bold).map(|card| card.id).collect::<Vec<_>>();
-        assert_eq!(bold(&app), [id]);
+        assert_eq!(app.announcements.iter().filter(|card| card.title_face.bold).count(), 1, "a tool changes the open card alone, and is saved");
         app.notice_apply(Target::Every);
-        assert_eq!(bold(&app).len(), app.announcements.len());
+        assert!(app.announcements.iter().all(|card| card.style == Some(NoticeStyle::Neon) && card.colourway == colours && card.title_face.bold));
+        app.undo();
+        assert_eq!(app.announcements.iter().filter(|card| card.style == Some(NoticeStyle::Neon)).count(), 1, "undo leaves the open card alone in it");
+        let before = app.look().notice_style;
+        app.notice_apply(Target::Plan);
+        assert_eq!(app.look().notice_style, NoticeStyle::Neon);
+        app.notice_undo();
+        assert_eq!(app.look().notice_style, before, "the page's own Undo takes back the same thing as the message's");
     }
 }

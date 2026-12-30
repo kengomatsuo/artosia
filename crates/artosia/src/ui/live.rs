@@ -1,72 +1,112 @@
-//! The tiles that act on what the room sees: Prev and Next, then the four states. The shell
-//! places them beside the Live picture.
+//! What the room sees, and the keys that act on it: Prev and Next, then the four states. The service's
+//! page draws them under the Live picture; every other page has them in a bar at its foot.
 //!
-//! Tiles of one row are one size, and the size comes from the strip, never from a word, so
-//! every language draws the same strip. Next differs from Prev by its fill, not its size. A
-//! state is a tile that is lit while it is on, named by what is then true (Black, Live), never
-//! by a verb (owner, 2026-11-11; Apple's and Microsoft's button guidance in
-//! `docs/ux-principles.md`).
+//! Keys of one kind are one size, and the size comes from the strip, never from a word, so every
+//! language draws the same strip. Next is the wide one: it is pressed a hundred times for each press of
+//! another. A lit key is a state that is on, named by what is then true (Black, Live), never by a verb.
 
-use rune::{Color, El, col, row};
+use rune::{Color, Cursor, El, Tx, col, el, row, spacer, text};
 use rune_kit::Kit;
 
-use crate::state::App;
+use crate::state::{App, Tab};
 use crate::strings as t;
-use crate::theme::{self, icons, space};
-use crate::ui::shell::Foot;
-use crate::ui::widgets::tile;
+use crate::theme::{self, icons, space, type_};
+use crate::ui::widgets::{Tile, switch_key, tile};
 
-/// `size` is the strip beside the picture; without one the tiles stack under the picture of
-/// the thin pane beside an editor.
-pub(crate) fn transport(s: &App, k: &Kit, size: Option<Foot>) -> El {
+/// The height of the bar under every page but the service's own.
+pub const BAR: f32 = 84.0;
+/// How many of another key's widths Next takes.
+const NEXT: f32 = 2.0;
+
+/// The six keys in one line, `high` points high. `can_step` is false where a step would start the
+/// service from a page that does not show it.
+pub(crate) fn transport(s: &App, k: &Kit, high: f32, can_step: bool) -> El {
     let has_logo = !s.settings.logo.is_empty();
-    let high = size.map(Foot::tile).unwrap_or(72.0);
-    // Beside an editor the strip is a narrow column: four tiles share about 264 points.
-    let narrow = size.is_none_or(|size| size.controls < 320.0);
-    let frame = col().key("transport").gap(space::S2);
-    let frame = match size {
-        Some(size) => frame.w(size.controls),
-        None => frame.w_full(),
-    };
-    let hides = |on: bool| (on, theme::warn(), Color::BLACK);
-    let (black, text_off, logo) = (hides(s.black), hides(s.text_hidden), hides(s.logo_on));
-    frame
-        .child(
-            row()
-                .w_full()
-                .gap(space::S2)
-                // Each arrow is the key that does the same, drawn as that key.
-                .child(tile(t::BTN_PREV()).arrow_key(&icons::ARROW_UP).height(high).help(t::TIP_PREV()).build(k, |s, tx| {
-                    s.previous();
-                    crate::follow(s, tx);
-                    tx.blur();
-                }))
-                .child(tile(t::BTN_NEXT()).arrow_key(&icons::ARROW_DOWN).primary().keys("Space").height(high).help(t::TIP_NEXT()).build(k, |s, tx| {
-                    s.next();
-                    crate::follow(s, tx);
-                    tx.blur();
-                })),
-        )
-        .child(
-            row()
-                .w_full()
-                .gap(space::S2)
-                .child(tile(t::BTN_NO_TEXT()).icon(&icons::NO_TEXT).on(text_off.0, text_off.1, text_off.2).keys(crate::ui::widgets::switch_key("F1", cfg!(target_os = "macos"))).height(high).narrow(narrow).help(t::BTN_CLEAR_TEXT()).build(k, |s, tx| {
-                    s.toggle_text();
-                    tx.blur();
-                }))
-                .child(tile(t::BTN_BLACK()).icon(&icons::BLACK_SCREEN).on(black.0, black.1, black.2).keys(crate::ui::widgets::switch_key("F2", cfg!(target_os = "macos"))).height(high).narrow(narrow).help(t::STATE_BLACK()).build(k, |s, tx| {
-                    s.toggle_black();
-                    tx.blur();
-                }))
-                .child(tile(t::BTN_LOGO()).icon(&icons::BADGE).on(logo.0, logo.1, logo.2).keys(crate::ui::widgets::switch_key("F3", cfg!(target_os = "macos"))).height(high).narrow(narrow).disabled(!has_logo).help(if has_logo { t::STATE_LOGO() } else { t::LOGO_MISSING() }).build(k, |s, tx| {
-                    s.toggle_logo();
-                    tx.blur();
-                }))
-                // Lit red while the room sees the Live list; off, the projector shows none of it.
-                .child(tile(t::LIVE()).icon(if s.on_air() { &icons::ON_AIR } else { &icons::OFF_AIR }).on(s.on_air(), theme::live(), theme::on_live()).keys(crate::ui::widgets::switch_key("F6", cfg!(target_os = "macos"))).height(high).narrow(narrow).help(t::TIP_LIVE()).build(k, |s, tx| {
-                    s.toggle_live();
-                    tx.blur();
-                })),
-        )
+    let mac = cfg!(target_os = "macos");
+    let state = |label: &'static str, glyph: &'static rune::Icon, on: bool, key: &'static str| tile(label).icon(glyph).on(on, theme::warn(), Color::BLACK).keys(switch_key(key, mac)).height(high);
+    let step = |tile: Tile| tile.height(high).disabled(!can_step);
+    row()
+        .key("transport")
+        .w_full()
+        .gap(space::S1)
+        // Each arrow is the key that does the same, drawn as that key.
+        .child(step(tile(t::BTN_PREV()).arrow_key(&icons::ARROW_UP).help(t::TIP_PREV())).build(k, |s, tx| {
+            s.previous();
+            crate::follow(s, tx);
+            tx.blur();
+        }))
+        .child(step(tile(t::BTN_NEXT()).arrow_key(&icons::ARROW_DOWN).primary().share(NEXT).keys("Space").help(t::TIP_NEXT())).build(k, |s, tx| {
+            s.next();
+            crate::follow(s, tx);
+            tx.blur();
+        }))
+        .child(state(t::BTN_NO_TEXT(), &icons::NO_TEXT, s.text_hidden, "F1").help(t::BTN_CLEAR_TEXT()).build(k, |s, tx| {
+            s.toggle_text();
+            tx.blur();
+        }))
+        .child(state(t::BTN_BLACK(), &icons::BLACK_SCREEN, s.black, "F2").help(t::STATE_BLACK()).build(k, |s, tx| {
+            s.toggle_black();
+            tx.blur();
+        }))
+        .child(state(t::BTN_LOGO(), &icons::BADGE, s.logo_on, "F3").disabled(!has_logo).help(if has_logo { t::STATE_LOGO() } else { t::LOGO_MISSING() }).build(k, |s, tx| {
+            s.toggle_logo();
+            tx.blur();
+        }))
+        // Lit red while the room sees the Live list; off, the projector shows none of it.
+        .child(tile(t::LIVE()).icon(if s.on_air() { &icons::ON_AIR } else { &icons::OFF_AIR }).on(s.on_air(), theme::live(), theme::on_live()).keys(switch_key("F6", mac)).height(high).help(t::TIP_LIVE()).build(k, |s, tx| {
+            s.toggle_live();
+            tx.blur();
+        }))
+}
+
+/// The colour that says what the room sees of the Live list, and the ink on it: red while it is
+/// seen, yellow while something hides it, none while nothing is live or the switch is off.
+pub(crate) fn tally(s: &App) -> Option<(Color, Color)> {
+    if s.live.is_none() || !s.on_air() {
+        None
+    } else if s.black || s.logo_on || s.text_hidden {
+        Some((theme::warn(), Color::BLACK))
+    } else {
+        Some((theme::live(), theme::on_live()))
+    }
+}
+
+/// What the room sees, under a page that is not the service's: its picture, its name in the colour of
+/// the moment, the slide after it, and the keys. A press on the name goes back to the service.
+pub(crate) fn bar(s: &App, k: &Kit) -> El {
+    let live = s.live.as_ref();
+    let high = BAR - 2.0 * space::S2;
+    let (fill, ink) = tally(s).unwrap_or((theme::surf().header, k.c.text_base));
+    let title = live.map_or(t::LIVE_NOTHING(), |live| live.deck.title.as_str());
+    let place = live.and_then(|live| live.deck.slides.get(live.index).map(|slide| slide.label.clone())).unwrap_or_default();
+    let words = col()
+        .key("live-bar-title")
+        .role("button")
+        .label(t::TAB_PLAN())
+        .grow(1.0)
+        .min_w(0.0)
+        .h(high)
+        .px(space::S3)
+        .justify_center()
+        .fill(fill)
+        .cursor(Cursor::Pointer)
+        .hover(k.c.hover)
+        .on_press_tx(|s: &mut App, tx: &mut Tx| {
+            s.open_tab(Tab::Plan);
+            crate::follow(s, tx);
+            tx.blur();
+        })
+        .child(row().w_full().gap(space::S2).center_y().child(text(t::LIVE()).font(type_::SMALL_STRONG).color(ink)).child(text(place).font(type_::SMALL).color(ink).truncate().min_w(0.0)).child(spacer()))
+        .child(text(title.to_string()).font(type_::HEADING).color(ink).truncate());
+    row()
+        .key("live-bar")
+        .w_full()
+        .h(BAR)
+        .px(space::S2)
+        .gap(space::S2)
+        .center_y()
+        .fill(theme::surf().chrome)
+        .child(super::shell::picture(s, &s.output_state(), (high * s.slide_shape().0 / s.slide_shape().1).round(), !s.on_air()))
+        .child(words)
+        .child(el().w(520.0).child(transport(s, k, high, live.is_some())))
 }

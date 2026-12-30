@@ -487,6 +487,8 @@ thread_local! {
     /// Advances already measured, by face, size and words: a balanced wrap, a size search and every
     /// layout of the same words ask for the same ones again and again.
     static ADVANCES: std::cell::RefCell<Advances> = std::cell::RefCell::new(HashMap::new());
+    /// The fonts the advances above were measured with.
+    static ADVANCES_OF: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
 /// Advances kept by face (family, weight, slant), size and words.
@@ -500,6 +502,11 @@ pub const BODY_FLOOR: f32 = 40.0;
 
 impl Sheet {
     fn new(style: NoticeStyle, colourway: &str) -> Sheet {
+        // Widths taken before the window had its fonts are a fallback face's, and are let go once it has them.
+        let epoch = rune::text::font_epoch();
+        if ADVANCES_OF.replace(epoch) != epoch {
+            ADVANCES.with(|all| all.borrow_mut().clear());
+        }
         Sheet { d: dir_of(style, colourway), items: Vec::new(), body_px: None, title_cap: None, force: false, styled: Vec::new(), mark: None }
     }
 
@@ -783,8 +790,15 @@ impl Sheet {
 
     /// The display list as elements `w` by `h` points, over a ground that fills the screen.
     fn build(&self, w: f32, h: f32, pics: &Pics) -> El {
-        let u = h / H;
-        let ox = ((w - W * u) / 2.0).max(0.0);
+        // The whole sheet is shown on a screen of any shape: a 4:3 projector has bars of the ground above and
+        // below it, never a sheet cut at its right.
+        let (u, ox, oy) = fitted(w, h);
+        // What reaches an edge of the sheet reaches the edge of the screen, in the sheet's own units.
+        let bleed = |x: f32, y: f32, bw: f32, bh: f32| {
+            let (left, top) = (if x <= 0.0 { x - ox / u } else { x }, if y <= 0.0 { y - oy / u } else { y });
+            let (right, bottom) = (if x + bw >= W { x + bw + ox / u } else { x + bw }, if y + bh >= H { y + bh + oy / u } else { y + bh });
+            (left, top, right - left, bottom - top)
+        };
         let mut layer = el().key("warta").absolute(0.0, 0.0).size(w, h);
         let gradient = |name: &str| -> Option<(Color, Color)> {
             let stops = self.d["gradients"][name]["stops"].as_array()?;
@@ -794,8 +808,8 @@ impl Sheet {
         for (at, item) in self.items.iter().enumerate() {
             match item {
                 Item::Rect(r) => {
-                    let ground = r.x <= 0.0 && r.y <= 0.0 && r.w >= W && r.h >= H;
-                    let (x, y, rw, rh) = if ground { (0.0, 0.0, w, h) } else { (ox + r.x * u, r.y * u, r.w * u, r.h * u) };
+                    let (x, y, rw, rh) = if r.rot == 0.0 && r.rx == 0.0 { bleed(r.x, r.y, r.w, r.h) } else { (r.x, r.y, r.w, r.h) };
+                    let (x, y, rw, rh) = (ox + x * u, oy + y * u, rw * u, rh * u);
                     let mut e = el().key(format!("r{at}")).absolute(x, y).size(rw, rh).a11y_hidden();
                     if let Some(fill) = &r.fill {
                         let name = fill.strip_prefix("grad:");
@@ -828,12 +842,13 @@ impl Sheet {
                         Pic::Photo2 => pics.photo2.or(pics.photo),
                         Pic::Qris => pics.qris,
                     };
-                    let mut e = el().key(format!("i{at}")).absolute(ox + im.x * u, im.y * u).size(im.w * u, im.h * u).a11y_hidden();
+                    let (ix, iy, iw, ih) = if im.rx == 0.0 && !im.contain { bleed(im.x, im.y, im.w, im.h) } else { (im.x, im.y, im.w, im.h) };
+                    let mut e = el().key(format!("i{at}")).absolute(ox + ix * u, oy + iy * u).size(iw * u, ih * u).a11y_hidden();
                     e = match pixels {
                         Some(pixels) if !im.contain && im.pos != Pos::Mid && pixels.size().0 > 0 => {
                             // A cover picture that sits at an edge is placed by hand inside a clipped box.
-                            let (iw, ih) = pixels.size();
-                            let (dx, dy, dw, dh) = cover_at(iw as f32, ih as f32, im.w, im.h, im.pos);
+                            let (pw, ph) = pixels.size();
+                            let (dx, dy, dw, dh) = cover_at(pw as f32, ph as f32, iw, ih, im.pos);
                             e.clip_rounded(im.rx * u).child(el().key("pic").absolute(dx * u, dy * u).size(dw * u, dh * u).pixels_fit(pixels, SurfaceFit::Fill))
                         }
                         Some(pixels) => e.pixels_fit(pixels, if im.contain { SurfaceFit::Fit } else { SurfaceFit::Fill }),
@@ -845,7 +860,7 @@ impl Sheet {
                     layer = layer.child(e);
                 }
                 Item::Mark(m) => {
-                    layer = layer.child(icon(m.icon, m.size * u).color(hex(&m.fill).alpha(m.op)).key(format!("m{at}")).absolute(ox + m.x * u, m.y * u).a11y_hidden());
+                    layer = layer.child(icon(m.icon, m.size * u).color(hex(&m.fill).alpha(m.op)).key(format!("m{at}")).absolute(ox + m.x * u, oy + m.y * u).a11y_hidden());
                 }
                 Item::Text(t) => {
                     let size = t.size * u;
@@ -853,7 +868,7 @@ impl Sheet {
                     let lh = (size * 1.3).ceil();
                     let base_off = (lh - (m.asc + m.desc) * size) / 2.0 + m.asc * size;
                     let style = Sheet::rune_style(t.family, t.weight, t.italic, size).lh(lh).tracking(t.ls * u);
-                    let mut e = text(t.s.as_str()).font(style).color(hex(&t.fill).alpha(t.op)).absolute(ox + t.x * u, t.y * u - base_off).inert();
+                    let mut e = text(t.s.as_str()).font(style).color(hex(&t.fill).alpha(t.op)).absolute(ox + t.x * u, oy + t.y * u - base_off).inert();
                     if t.rot != 0.0 {
                         e = e.origin(0.0, base_off / lh).rotate(t.rot * std::f32::consts::PI / 180.0);
                     }
@@ -863,6 +878,12 @@ impl Sheet {
         }
         layer
     }
+}
+
+/// The scale at which the whole sheet stands in a screen `w` by `h`, and its left and top there.
+fn fitted(w: f32, h: f32) -> (f32, f32, f32) {
+    let u = (w / W).min(h / H);
+    (u, (w - W * u) / 2.0, (h - H * u) / 2.0)
 }
 
 /// The largest whole size from `hi` down to `lo` at which `ok` holds, None when none does.
@@ -1254,6 +1275,15 @@ pub fn paginate(slide: &Slide, style: NoticeStyle) -> Vec<Slide> {
 mod tests {
     use super::*;
     use artosia_core::calendar::Date;
+
+    #[test]
+    fn a_sheet_is_whole_on_a_projector_of_any_shape() {
+        assert_eq!(fitted(1920.0, 1080.0), (1.0, 0.0, 0.0));
+        for (w, h) in [(1024.0, 768.0), (1280.0, 800.0), (2560.0, 1080.0)] {
+            let (u, left, top) = fitted(w, h);
+            assert!(left >= 0.0 && top >= 0.0 && left + W * u <= w + 0.01 && top + H * u <= h + 0.01, "{w} by {h}");
+        }
+    }
 
     #[test]
     fn the_tokens_of_all_four_directions_are_there_with_their_faces() {

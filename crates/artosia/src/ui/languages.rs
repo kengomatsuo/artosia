@@ -7,7 +7,7 @@ use rune::{Cursor, El, GrowthSpec, Key, KeyEvent, ScrollSpec, Tx, col, el, icon,
 use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, Switch, TextInput};
 
 use crate::song_languages::PickFor;
-use crate::state::{App, Editor, Sheet};
+use crate::state::{App, Editor};
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
 use crate::ui::widgets::{btn, wrapped};
@@ -18,7 +18,7 @@ const ROW: f32 = 44.0;
 const LIST: f32 = 300.0;
 
 fn close(s: &mut App) {
-    s.sheet = Sheet::None;
+    s.close_sheet();
     s.language_pick = None;
 }
 
@@ -235,16 +235,12 @@ pub fn chips(k: &Kit, editor: &Editor, layer: &mut Vec<El>) -> El {
 /// One chip of the Live pane: a dot in the language's own colour and its name. Pressing it shows
 /// that language alone, lit; pressing it again shows all. It never takes the keyboard's focus, so
 /// Space and the arrows still move the projector.
-fn live_chip(s: &App, k: &Kit, code: String, name: String, slot: usize, widest: Option<f32>) -> El {
+fn live_chip(s: &App, k: &Kit, code: String, name: String, slot: usize) -> El {
     let on = s.only_language.as_deref() == Some(code.as_str());
     let (fill, ink) = if on { (theme::warn(), rune::Color::BLACK) } else { (k.c.layer_03, k.c.text_base) };
     let dot = s.look().voice_ink(slot);
     let pressed = code.clone();
-    let mut chip = row();
-    if let Some(widest) = widest {
-        chip = chip.max_w(widest);
-    }
-    chip.key(format!("live-language-{code}"))
+    row().key(format!("live-language-{code}"))
         .role("button")
         .shrink()
         .label(name.clone())
@@ -252,7 +248,7 @@ fn live_chip(s: &App, k: &Kit, code: String, name: String, slot: usize, widest: 
         .px(6.0)
         .gap(4.0)
         .center_y()
-        .radius(6.0)
+        .radius(k.radius.sm)
         .fill(fill)
         .hover(k.c.hover)
         .cursor(Cursor::Pointer)
@@ -264,23 +260,16 @@ fn live_chip(s: &App, k: &Kit, code: String, name: String, slot: usize, widest: 
         })
 }
 
-/// What the thin Live pane (beside an editor) leaves for the chips: its width less its padding,
-/// its heading and the live mark.
-const THIN_PANE_ROOM: f32 = 190.0;
-
 /// The chips beside the Live heading; none while the live slide shows one language.
-pub fn live_chips(s: &App, k: &Kit, narrow: bool) -> Option<El> {
+pub fn live_chips(s: &App, k: &Kit) -> Option<El> {
     let shown = s.live_languages();
     if shown.is_empty() {
         return None;
     }
-    // The row and its chips give way in a thin pane (beside an editor): a name is cut with its dots, never clipped.
+    // The row and its chips give way in a narrow pane: a name is cut with its dots, never clipped.
     let mut chips = row().key("live-languages").role("group").label(t::LIVE_LANGUAGES()).gap(4.0).center_y().shrink();
-    // In the thin pane the chips share what the heading leaves, each the same width, so no name is
-    // squeezed to a letter while another keeps nine.
-    let widest = narrow.then(|| (THIN_PANE_ROOM / shown.len() as f32 - 4.0).max(28.0));
     for (code, name, slot) in shown {
-        chips = chips.child(live_chip(s, k, code, name, slot, widest));
+        chips = chips.child(live_chip(s, k, code, name, slot));
     }
     Some(chips)
 }

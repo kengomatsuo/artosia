@@ -2045,6 +2045,16 @@
   "back": "New announcement",
   "why": "wide button"
  },
+ "BTN_ADD": {
+  "text": "添加",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "公告没能保存到这台电脑",
+  "back": "The announcement could not be saved to this computer",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "内容",
   "back": "Details",
@@ -2065,30 +2075,10 @@
   "back": "Seconds each stays",
   "why": "makes numbers read as seconds"
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "从现成模板开始",
-  "back": "Start from a ready-made one",
-  "why": "phrase"
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "从文件导入",
   "back": "Bring in from a file",
   "why": "short phrase"
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "文字来源",
-  "back": "Where the words come from",
-  "why": "plain"
- },
- "FILL_WEEK": {
-  "text": "本周生日",
-  "back": "This week's birthdays",
-  "why": "phrase"
- },
- "FILL_MONTH": {
-  "text": "本月生日",
-  "back": "This month's birthdays",
-  "why": "phrase"
  },
  "ANNOUNCEMENT_PICTURE": {
   "text": "图片",
@@ -2256,11 +2246,6 @@
   "back": "How it looks on the projector",
   "why": "phrase"
  },
- "FILL_PASSAGE": {
-  "text": "经文",
-  "back": "Scripture",
-  "why": "same as plan menu passage word"
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "经文出处",
   "back": "Scripture reference",
@@ -2398,19 +2383,6 @@
   "text": "请写上本周过生日的人的名字",
   "back": "Write the names of those with a birthday this week",
   "why": "instruction"
- },
- "announcements": {
-  "text": {
-   "zero": "还没有公告",
-   "other": "{count}张公告"
-  },
-  "back": "No announcements yet; {count} announcements",
-  "why": "cards counted as 公告, slides stay 幻灯片"
- },
- "seconds_short": {
-  "text": "{seconds}秒",
-  "back": "{seconds} s",
-  "why": "one character unit"
  },
  "KEYS_TITLE": {
   "text": "快捷键",
@@ -3490,11 +3462,6 @@
   "back": "For example {passage}, or a few words of the verse",
   "why": "spaced example"
  },
- "NOTICE_SAVED": {
-  "text": "公告已保存",
-  "back": "Announcement saved",
-  "why": "pair of the song toast"
- },
  "BTN_START_HERE": {
   "text": "从这里开始",
   "back": "Start here",
@@ -3851,16 +3818,6 @@
   "text": "奉献",
   "back": "Offering",
   "why": "Church's word for giving"
- },
- "TAB_TEMPLATES": {
-  "text": "模板",
-  "back": "Template",
-  "why": "Common word"
- },
- "HINT_TABS": {
-  "text": "切换窗口",
-  "back": "Switch window",
-  "why": "Short noun phrase"
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "下一个窗口，PgUp 为上一个",
@@ -4627,16 +4584,6 @@
   "back": "Write down one offering's date, purpose and amount",
   "why": "says what the new row records"
  },
- "FILL_OFFERINGS": {
-  "text": "列出最新一天各用途的奉献合计",
-  "back": "List the offering totals per purpose for the newest day",
-  "why": "says what the card fills in"
- },
- "FILL_TRANSFER": {
-  "text": "显示转账账户",
-  "back": "Show the transfer account",
-  "why": "short switch label"
- },
  "giving_count": {
   "text": {
    "other": "笔奉献"
@@ -4719,19 +4666,9 @@
   "back": "Taken from nowhere, shows only the text typed in it",
   "why": "table word reused; composed in the language"
  },
- "TPL_HEADING": {
-  "text": "类型",
-  "back": "Type",
-  "why": "table word reused; composed in the language"
- },
  "TPL_STYLE": {
   "text": "版式",
   "back": "Layout",
-  "why": "table word reused; composed in the language"
- },
- "TPL_SEE_ALL": {
-  "text": "查看全部模板",
-  "back": "See all templates",
   "why": "table word reused; composed in the language"
  },
  "STYLE_HAIRLINE": {
@@ -4794,39 +4731,9 @@
   "back": "Nobody has a birthday on these days",
   "why": "table word reused; composed in the language"
  },
- "TPL_GALLERY": {
-  "text": "公告模板",
-  "back": "Announcement templates",
-  "why": "table word reused; composed in the language"
- },
- "TPL_GALLERY_NOTE": {
-  "text": "每个模板显示的都是本教会的真实资料",
-  "back": "Every template shows this church's real data",
-  "why": "table word reused; composed in the language"
- },
- "TPL_ALL": {
-  "text": "全部类型",
-  "back": "All types",
-  "why": "table word reused; composed in the language"
- },
- "STYLE_ALL": {
-  "text": "全部",
-  "back": "All",
-  "why": "table word reused; composed in the language"
- },
- "TPL_USE": {
-  "text": "新建公告",
-  "back": "New announcement",
-  "why": "table word reused; composed in the language"
- },
  "TPL_APPLY": {
   "text": "应用到",
   "back": "Apply to",
-  "why": "table word reused; composed in the language"
- },
- "TPL_APPLY_SLIDE": {
-  "text": "这一张",
-  "back": "This one",
   "why": "table word reused; composed in the language"
  },
  "TPL_APPLY_ALL": {
@@ -5172,11 +5079,6 @@
   "back": "Record offerings and amounts; the total in the announcement is worked out automatically.",
   "why": "奉献 matches the tab"
  },
- "HELP_TEMPLATES": {
-  "text": "多种样式的现成公告，内容从日历、会友和奉献里自动填入。",
-  "back": "Ready-made announcements in many styles, with content filled in automatically from the calendar, members and offerings.",
-  "why": "Tab names"
- },
  "GUIDE_CAL_NEW": {
   "text": "按下带框的按钮，添加活动",
   "back": "Press the framed button and add an event",
@@ -5208,13 +5110,13 @@
   "why": "Action then result"
  },
  "GUIDE_TPL_USE": {
-  "text": "在喜欢的模板上按下“新建公告”",
-  "back": "On a template you like, press 'New announcement'",
-  "why": "Names the button as the table does for TPL_USE"
+  "text": "按下需要的类型",
+  "back": "Press the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "它会变成自动填内容的公告",
-  "back": "It becomes an announcement that fills in content automatically",
+  "text": "内容会用教会的资料自动填好",
+  "back": "The content fills itself from the church's data",
   "why": "One sentence"
  },
  "guide_open_tab": {
@@ -6025,16 +5927,6 @@
   "back": "Make a new slide right after this one",
   "why": "Says what the button does"
  },
- "EDIT_NOT_SAVED": {
-  "text": "未保存",
-  "back": "Not saved",
-  "why": "State"
- },
- "EDIT_CANT_SAVE": {
-  "text": "先决定放不下的文字怎么办",
-  "back": "First decide what to do with the text that does not fit",
-  "why": "Names the way out"
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "前往日历窗口",
   "back": "Go to the Calendar window",
@@ -6094,26 +5986,6 @@
   "text": "公告设置",
   "back": "Announcement settings",
   "why": "Card-wide settings"
- },
- "EDIT_WORDS": {
-  "text": "文字",
-  "back": "Text",
-  "why": "One word"
- },
- "EDIT_MORE": {
-  "text": "更多",
-  "back": "More",
-  "why": "Usual three-dots name"
- },
- "EDIT_RAIL_OPEN": {
-  "text": "展开公告列表",
-  "back": "Expand the announcement list",
-  "why": "Arrow button name"
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "收起公告列表",
-  "back": "Fold the announcement list",
-  "why": "Arrow button name"
  },
  "NOTICE_CONTINUED": {
   "text": "已在这张后新建一张，放下多出的文字",

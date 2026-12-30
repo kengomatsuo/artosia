@@ -6,13 +6,14 @@ use artosia_slides::look::{Background, Look, rgb};
 use rune::{Cursor, El, col, el, row, text};
 use rune_kit::{Kit, SegmentedControl};
 
+use super::sheets::field;
 use crate::state::App;
 use crate::strings as t;
-use crate::theme::{space, type_};
+use crate::theme::{self, space, type_};
 
 // Four to a row in the Design column, so the colours and the speed stay in view.
-const TILE_W: f32 = 96.0;
-const TILE_H: f32 = 54.0;
+const TILE_W: f32 = 92.0;
+const TILE_H: f32 = 52.0;
 // Eight colour chips fit one row beside the label.
 const SWATCH_W: f32 = 40.0;
 const SWATCH_H: f32 = 26.0;
@@ -44,11 +45,6 @@ fn colours_name(id: &str) -> &'static str {
     }
 }
 
-/// A label on the left and controls that wrap beside it, as tall as they need.
-fn labelled(k: &Kit, label: &'static str, control: El) -> El {
-    row().w_full().gap(space::S3).items_start().child(text(label).font(type_::BODY).color(k.c.text_base).w(150.0).pt(space::S1)).child(control.grow(1.0).min_w(0.0))
-}
-
 fn live_of(look: &Look) -> Option<&Live> {
     match &look.background {
         Background::Live(live) => Some(live),
@@ -70,12 +66,11 @@ pub fn rows(k: &Kit, look: &Look) -> Vec<El> {
         let (mark, data) = artosia_slides::live::slot(&live, true);
         let mut frame = el()
             .size(TILE_W, TILE_H)
-            .radius(k.radius.md)
-            .clip_rounded(k.radius.md)
+            .clip_rounded(0.0)
             .gradient(rgb(live.colours[0]), rgb(live.colours[1]))
             .child(rune::effect(mark).effect_data(data).absolute(0.0, 0.0).size(TILE_W, TILE_H));
         if on {
-            frame = frame.child(el().absolute(0.0, 0.0).size(TILE_W, TILE_H).radius(k.radius.md).border(2.0, k.c.text_base).a11y_hidden());
+            frame = frame.child(el().absolute(0.0, 0.0).size(TILE_W, TILE_H).border(3.0, theme::accent()).a11y_hidden());
         }
         tiles = tiles.child(
             col()
@@ -96,7 +91,7 @@ pub fn rows(k: &Kit, look: &Look) -> Vec<El> {
                 }),
         );
     }
-    let mut rows = vec![labelled(k, t::LOOK_MOVING(), tiles)];
+    let mut rows = vec![field(k, t::LOOK_MOVING(), tiles.w_full())];
     let Some(live) = current else { return rows };
     let mut swatches = row().key("moving-colours").gap(space::S2).flex_wrap();
     for (id, colours) in COLOUR_SETS {
@@ -125,7 +120,7 @@ pub fn rows(k: &Kit, look: &Look) -> Vec<El> {
                 }),
         );
     }
-    rows.push(labelled(k, t::LOOK_MOVING_COLOURS(), swatches));
+    rows.push(field(k, t::LOOK_MOVING_COLOURS(), swatches.w_full()));
     let at = Pace::ALL.iter().position(|pace| *pace == live.pace);
     let pace = SegmentedControl::new(&[t::PACE_SLOW(), t::PACE_NORMAL(), t::PACE_FAST()], at)
         .label(t::LOOK_MOVING_PACE())
@@ -139,6 +134,6 @@ pub fn rows(k: &Kit, look: &Look) -> Vec<El> {
         })
         .build(k)
         .key("moving-pace");
-    rows.push(labelled(k, t::LOOK_MOVING_PACE(), pace));
+    rows.push(field(k, t::LOOK_MOVING_PACE(), row().child(pace)));
     rows
 }

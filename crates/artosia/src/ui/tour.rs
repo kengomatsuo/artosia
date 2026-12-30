@@ -48,13 +48,12 @@ const STOPS: [Stop; 5] = [
 
 /// The whole tour after its five stops: each feature's lesson, in the order a volunteer meets
 /// them, from the plan and its songs to the church's windows and the dialogs.
-pub(crate) const COURSE: [Feature; 15] = [
+pub(crate) const COURSE: [Feature; 14] = [
     Feature::Plan,
     Feature::Songs,
     Feature::Bible,
     Feature::WebSongs,
     Feature::Notices,
-    Feature::Templates,
     Feature::Pptx,
     Feature::Calendar,
     Feature::People,

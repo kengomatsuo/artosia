@@ -1,6 +1,8 @@
 # Artosia handoff (2026-11-14)
 
-**Now:** 0.1.33 is released (Windows with speech, Mac signed and notarized, homepage) [read: `gh release view v0.1.33` lists 291 files, not a draft]: a downloaded update waits and is offered with Later and Restart now, with an Update ready button in the top bar [card: UPDATEASK1], and a line too long for the screen is marked in its part card with Split; 0.1.32 brought the guide, the whole tour, the part-card song editor and the search's song/verse sections [card: RELEASE0132]. A release with another session's unfinished work in this tree is built from the clean clone `F:/Repositories/.artosia-release` (`git fetch && git merge --ff-only origin/main`, then `bash tools/publish.sh <version> "<notes>"`); its `target` is a junction to this repo's, so remove the junction with `cmd /c rmdir target` before ever deleting the clone.
+**Now:** the window, the first run, the phone remote and the setup were redrawn on main and are NOT released [card: REWORK1] [read: docs/operator.md "The window's look and its pages"]; before a release: open it in a real Windows window, and run `tools/site-shots.sh`.
+
+**Before that:** 0.1.33 is released (Windows with speech, Mac signed and notarized, homepage) [read: `gh release view v0.1.33` lists 291 files, not a draft]: a downloaded update waits and is offered with Later and Restart now, with an Update ready button in the top bar [card: UPDATEASK1], and a line too long for the screen is marked in its part card with Split; 0.1.32 brought the guide, the whole tour, the part-card song editor and the search's song/verse sections [card: RELEASE0132]. A release with another session's unfinished work in this tree is built from the clean clone `F:/Repositories/.artosia-release` (`git fetch && git merge --ff-only origin/main`, then `bash tools/publish.sh <version> "<notes>"`); its `target` is a junction to this repo's, so remove the junction with `cmd /c rmdir target` before ever deleting the clone.
 
 ## Where things stand
 
@@ -12,7 +14,7 @@
 | WSL | Off limits (owner); scripts carry no WSL call; Linux builds paused | [rule: memory no-wsl.md] [card: NOWSL1] |
 | Mac | Reached over Tailscale SSH at 100.120.153.35 (`Host mac` in `C:\Users\kenne\.ssh\config`); Tailscale's check mode wants the owner's Tailscale sign-in, then 12 hours free | [read: ssh mac printed "Tailscale SSH requires an additional check"] |
 | PowerPoint import | Works (6 of 6 Warta slides); redraws text only; picture-only card now named | [commit c2f10e6] [card: PPTX1] |
-| UI overhaul | All in Review: tabs c7ff4e7, colour picker e63fb2c, calendar 30ff5d9, members b300540, offerings 9435328, templates 7318e0d, rundown items ebeb24c with playback 1671469 and thumbnails 24a39ee, PowerPoint 8bd3111 with export f059ebe | [card: UIOVER1] [rule: .claude/rules/operator.md, last lines] |
+| UI overhaul | In Review, redrawn by REWORK1: tabs c7ff4e7, colour picker e63fb2c, calendar 30ff5d9, members b300540, offerings 9435328, templates 7318e0d, rundown items ebeb24c with playback 1671469 and thumbnails 24a39ee, PowerPoint 8bd3111 with export f059ebe | [card: UIOVER1] [rule: .claude/rules/operator.md, last lines] |
 | Song browser | In Review: page reader 35ad9cd (repeat directions dropped d3018b0), browse layer d2df40f, dialog 9c494ab | [card: WEBSONGS1] |
 | Song editor | In Review: part cards over the marker text, kinds picked, order strip (`parts.rs`, `ui/editor.rs`) | [card: LYRICSEDIT1] [commit 42363ad] |
 | Search | In Review: songs and verses are two sections; the one that holds what was typed leads | [card: SEARCHINTENT1] [commit 3413516] |

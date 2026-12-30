@@ -200,7 +200,6 @@ pub fn dump() -> String {
     line(out, "KEYS_MORE", KEYS_MORE());
     line(out, "SETTINGS_GENERAL", SETTINGS_GENERAL());
     line(out, "search_bible", &search_bible("Psalms 23:1"));
-    line(out, "NOTICE_SAVED", NOTICE_SAVED());
     line(out, "BTN_START_HERE", BTN_START_HERE());
     line(out, "TOUR_BACK", TOUR_BACK());
     line(out, "TOUR_NEXT", TOUR_NEXT());
@@ -302,6 +301,8 @@ pub fn dump() -> String {
     line(out, "START_ANNOUNCEMENTS_DETAIL", START_ANNOUNCEMENTS_DETAIL());
     line(out, "BTN_BRING_OVER", BTN_BRING_OVER());
     line(out, "BTN_ADD_TO_PLAN", BTN_ADD_TO_PLAN());
+    line(out, "BTN_ADD", BTN_ADD());
+    line(out, "NOTICE_NOT_SAVED", NOTICE_NOT_SAVED());
     line(out, "BTN_EDIT", BTN_EDIT());
     line(out, "BTN_NEXT_VERSE", BTN_NEXT_VERSE());
     line(out, "DECK_EMPTY", DECK_EMPTY());
@@ -491,11 +492,7 @@ pub fn dump() -> String {
     line(out, "ANNOUNCEMENT_TITLE_HINT", ANNOUNCEMENT_TITLE_HINT());
     line(out, "ANNOUNCEMENT_BODY_HINT", ANNOUNCEMENT_BODY_HINT());
     line(out, "ANNOUNCEMENT_SECONDS", ANNOUNCEMENT_SECONDS());
-    line(out, "ANNOUNCEMENT_START_FROM", ANNOUNCEMENT_START_FROM());
     line(out, "ANNOUNCEMENT_BRING_IN", ANNOUNCEMENT_BRING_IN());
-    line(out, "ANNOUNCEMENT_FILL", ANNOUNCEMENT_FILL());
-    line(out, "FILL_WEEK", FILL_WEEK());
-    line(out, "FILL_MONTH", FILL_MONTH());
     line(out, "ANNOUNCEMENT_PICTURE", ANNOUNCEMENT_PICTURE());
     line(out, "BTN_REMOVE_PICTURE", BTN_REMOVE_PICTURE());
     line(out, "CMD_IMPORT_PPTX", CMD_IMPORT_PPTX());
@@ -548,11 +545,6 @@ pub fn dump() -> String {
     line(out, "phones(2)", &phones(2));
     line(out, "phones(5)", &phones(5));
     line(out, "phones(21)", &phones(21));
-    line(out, "announcements(0)", &announcements(0));
-    line(out, "announcements(1)", &announcements(1));
-    line(out, "announcements(2)", &announcements(2));
-    line(out, "announcements(5)", &announcements(5));
-    line(out, "announcements(21)", &announcements(21));
     line(out, "stream_failed(\"boom\")", &stream_failed("boom"));
     line(out, "stream_live(0, 0)", &stream_live(0, 0));
     line(out, "stream_live(65, 0)", &stream_live(65, 0));
@@ -614,7 +606,6 @@ pub fn dump() -> String {
     line(out, "birthdays_imported(1, 1)", &birthdays_imported(1, 1));
     line(out, "birthdays_imported(5, 3)", &birthdays_imported(5, 3));
     line(out, "birthdays_imported(0, 2)", &birthdays_imported(0, 2));
-    line(out, "seconds_short(5)", &seconds_short(5));
     line(out, "announcement_deleted(\"Notice\")", &announcement_deleted("Notice"));
     line(out, "stage_next(\"{label}\")", &stage_next("{label}"));
     line(out, "stage_next(\"Chorus\")", &stage_next("Chorus"));

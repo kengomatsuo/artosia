@@ -2043,6 +2043,16 @@
   "back": "New announcement",
   "why": ""
  },
+ "BTN_ADD": {
+  "text": "추가",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "공지를 이 컴퓨터에 저장하지 못했어요",
+  "back": "Could not save the announcement on this computer",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "내용",
   "back": "Text",
@@ -2063,29 +2073,9 @@
   "back": "Time shown (seconds)",
   "why": ""
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "예시 카드로 시작",
-  "back": "Start from an example card",
-  "why": ""
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "파일로 가져오기",
   "back": "Bring in from a file",
-  "why": ""
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "내용 출처",
-  "back": "Source of the text",
-  "why": ""
- },
- "FILL_WEEK": {
-  "text": "이번 주 생일인 사람",
-  "back": "People with a birthday this week",
-  "why": ""
- },
- "FILL_MONTH": {
-  "text": "이번 달 생일인 사람",
-  "back": "People with a birthday this month",
   "why": ""
  },
  "ANNOUNCEMENT_PICTURE": {
@@ -2254,11 +2244,6 @@
   "back": "How it looks on the projector",
   "why": ""
  },
- "FILL_PASSAGE": {
-  "text": "성경",
-  "back": "Bible",
-  "why": "same word as the plan menu item"
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "성경 구절",
   "back": "Bible passage",
@@ -2395,21 +2380,6 @@
  "ANNOUNCEMENT_TEMPLATES[5].1": {
   "text": "생일인 분들의 이름을 적으세요",
   "back": "Write the names of those with birthdays",
-  "why": ""
- },
- "announcements": {
-  "text": {
-   "zero": "공지가 아직 없어요",
-   "other": "공지 {count}개"
-  },
-  "back": "No announcements yet / {count} announcements",
-  "why": ""
- },
- "seconds_short": {
-  "text": {
-   "other": "{seconds}초"
-  },
-  "back": "{seconds} s",
   "why": ""
  },
  "KEYS_TITLE": {
@@ -3490,11 +3460,6 @@
   "back": "Type {passage} or a few words from the verse",
   "why": ""
  },
- "NOTICE_SAVED": {
-  "text": "공지를 저장했어요",
-  "back": "The announcement was saved",
-  "why": ""
- },
  "BTN_START_HERE": {
   "text": "여기서 시작",
   "back": "Start here",
@@ -3851,16 +3816,6 @@
   "text": "헌금",
   "back": "Offering",
   "why": "Church's word"
- },
- "TAB_TEMPLATES": {
-  "text": "템플릿",
-  "back": "Template",
-  "why": "Common loanword"
- },
- "HINT_TABS": {
-  "text": "창 전환",
-  "back": "Switch window",
-  "why": "창 is the table's word for a program window"
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "다음 창으로, PgUp은 이전 창으로",
@@ -4627,16 +4582,6 @@
   "back": "Write down the date, use and amount of one offering",
   "why": "says what the new row records"
  },
- "FILL_OFFERINGS": {
-  "text": "가장 최근 날짜의 용도별 합계 넣기",
-  "back": "Put in the totals per use for the most recent date",
-  "why": "says what the card fills in"
- },
- "FILL_TRANSFER": {
-  "text": "입금 계좌 넣기",
-  "back": "Put in the deposit account",
-  "why": "short switch label"
- },
  "giving_count": {
   "text": {
    "other": "건"
@@ -4719,19 +4664,9 @@
   "back": "Takes nothing and shows only the typed words",
   "why": "table word reused; composed in the language"
  },
- "TPL_HEADING": {
-  "text": "종류",
-  "back": "Kind",
-  "why": "table word reused; composed in the language"
- },
  "TPL_STYLE": {
   "text": "레이아웃",
   "back": "Layout",
-  "why": "table word reused; composed in the language"
- },
- "TPL_SEE_ALL": {
-  "text": "템플릿 모두 보기",
-  "back": "See all templates",
   "why": "table word reused; composed in the language"
  },
  "STYLE_HAIRLINE": {
@@ -4794,39 +4729,9 @@
   "back": "Nobody has a birthday in this period",
   "why": "table word reused; composed in the language"
  },
- "TPL_GALLERY": {
-  "text": "공지 템플릿",
-  "back": "Announcement templates",
-  "why": "table word reused; composed in the language"
- },
- "TPL_GALLERY_NOTE": {
-  "text": "모든 템플릿에 우리 교회의 실제 정보가 들어 있어요",
-  "back": "Every template holds our church's real information",
-  "why": "table word reused; composed in the language"
- },
- "TPL_ALL": {
-  "text": "모든 종류",
-  "back": "All kinds",
-  "why": "table word reused; composed in the language"
- },
- "STYLE_ALL": {
-  "text": "전체",
-  "back": "All",
-  "why": "table word reused; composed in the language"
- },
- "TPL_USE": {
-  "text": "새 공지",
-  "back": "New announcement",
-  "why": "table word reused; composed in the language"
- },
  "TPL_APPLY": {
   "text": "적용할 곳",
   "back": "Where to apply",
-  "why": "table word reused; composed in the language"
- },
- "TPL_APPLY_SLIDE": {
-  "text": "이 공지",
-  "back": "This announcement",
   "why": "table word reused; composed in the language"
  },
  "TPL_APPLY_ALL": {
@@ -5172,11 +5077,6 @@
   "back": "This is where offering records and amounts are written. The total that goes in the announcement adds itself.",
   "why": "헌금 matches the tab name"
  },
- "HELP_TEMPLATES": {
-  "text": "일정, 교인, 헌금 정보로 저절로 채워지는 공지 템플릿이 여러 스타일로 들어 있어요.",
-  "back": "Announcement templates in several styles that fill themselves from schedule, member and offering information.",
-  "why": "Three tab names and 템플릿"
- },
  "GUIDE_CAL_NEW": {
   "text": "표시된 버튼을 눌러 일정을 추가해요",
   "back": "Press the marked button to add an event",
@@ -5208,13 +5108,13 @@
   "why": "Action then result"
  },
  "GUIDE_TPL_USE": {
-  "text": "마음에 드는 템플릿에서 새 공지를 눌러요",
-  "back": "On a template you like, press New announcement",
-  "why": "Names the button as the table does for TPL_USE"
+  "text": "필요한 종류를 눌러요",
+  "back": "Press the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "저절로 채워지는 공지가 돼요",
-  "back": "It becomes an announcement that fills itself",
+  "text": "교회 자료로 내용이 저절로 채워져요",
+  "back": "The content fills itself from the church's data",
   "why": "One sentence"
  },
  "guide_open_tab": {
@@ -6025,16 +5925,6 @@
   "back": "A new slide appears right behind",
   "why": "Says what the button does"
  },
- "EDIT_NOT_SAVED": {
-  "text": "저장 안 됨",
-  "back": "Not saved",
-  "why": "State"
- },
- "EDIT_CANT_SAVE": {
-  "text": "넘치는 글부터 처리해야 저장돼요",
-  "back": "It saves once the overflowing words are dealt with",
-  "why": "Names the way out"
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "일정 창으로 가기",
   "back": "Go to the Calendar window",
@@ -6094,26 +5984,6 @@
   "text": "공지 설정",
   "back": "Announcement settings",
   "why": "Table word 공지"
- },
- "EDIT_WORDS": {
-  "text": "글",
-  "back": "Words",
-  "why": "One word for slide words"
- },
- "EDIT_MORE": {
-  "text": "더 보기",
-  "back": "More",
-  "why": "Usual name"
- },
- "EDIT_RAIL_OPEN": {
-  "text": "공지 목록 펼치기",
-  "back": "Expand the announcement list",
-  "why": "Arrow button"
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "공지 목록 접기",
-  "back": "Fold the announcement list",
-  "why": "Arrow button"
  },
  "NOTICE_CONTINUED": {
   "text": "넘친 글을 담을 새 슬라이드를 만들었어요",

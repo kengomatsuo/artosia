@@ -1954,6 +1954,16 @@
   "back": "New announcement",
   "why": "Wide button"
  },
+ "BTN_ADD": {
+  "text": "Tambah",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "Pengumuman gagal disimpan di komputer ini",
+  "back": "The announcement failed to be saved on this computer",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "Isi pengumuman",
   "back": "Content of the announcement",
@@ -1974,30 +1984,10 @@
   "back": "Time on the projector (seconds)",
   "why": "tayang; numbers read as seconds"
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "Mulai dari contoh",
-  "back": "Start from an example",
-  "why": "Phrase"
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "Dari berkas",
   "back": "From a file",
   "why": "Fits 16"
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "Isi diambil dari",
-  "back": "The content is taken from",
-  "why": "Where the text comes from; not 'automatic'"
- },
- "FILL_WEEK": {
-  "text": "Ulang tahun minggu ini",
-  "back": "Birthdays this week",
-  "why": "Phrase"
- },
- "FILL_MONTH": {
-  "text": "Ulang tahun bulan ini",
-  "back": "Birthdays this month",
-  "why": "Phrase"
  },
  "ANNOUNCEMENT_PICTURE": {
   "text": "Gambar",
@@ -2128,11 +2118,6 @@
   "back": "As on the projector",
   "why": "Not 'tampilan', which is taken, nor 'preview'"
  },
- "FILL_PASSAGE": {
-  "text": "Alkitab",
-  "back": "Bible",
-  "why": "Same word as the plan menu item"
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "Kitab, pasal, ayat",
   "back": "Book, chapter, verse",
@@ -2230,16 +2215,6 @@
   "text": "Tulis nama mereka di sini",
   "back": "Write their names here",
   "why": "Instruction"
- },
- "announcements": {
-  "text": "{count} pengumuman",
-  "back": "{count} announcements",
-  "why": "One string; zero reads fine"
- },
- "seconds_short": {
-  "text": "{seconds} detik",
-  "back": "{seconds} seconds",
-  "why": "Full word fits 8"
  },
  "KEYS_TITLE": {
   "text": "Pintasan",
@@ -3181,11 +3156,6 @@
   "back": "Open the song in Preview, highlight the slide where the song starts, then choose this command again",
   "why": "One instruction sentence in order of doing; 'sorot' matches 'slide yang disorot'"
  },
- "NOTICE_SAVED": {
-  "text": "Pengumuman disimpan",
-  "back": "Announcement saved",
-  "why": "Pair of 'Lagu disimpan'"
- },
  "BTN_START_HERE": {
   "text": "Mulai di sini",
   "back": "Start here",
@@ -3800,16 +3770,6 @@
   "text": "Persembahan",
   "back": "Offering",
   "why": "Church word for what is collected"
- },
- "TAB_TEMPLATES": {
-  "text": "Templat",
-  "back": "Template",
-  "why": "Common loan word, fits"
- },
- "HINT_TABS": {
-  "text": "pindah jendela",
-  "back": "change window",
-  "why": "Short phrase after key caps"
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "Jendela berikutnya, dengan PgUp yang sebelumnya",
@@ -4576,16 +4536,6 @@
   "back": "Write down one offering with its amount",
   "why": "Detail line"
  },
- "FILL_OFFERINGS": {
-  "text": "Persembahan terbaru per tujuan",
-  "back": "Newest offerings by purpose",
-  "why": "Switch label"
- },
- "FILL_TRANSFER": {
-  "text": "Rekening transfer",
-  "back": "Transfer account",
-  "why": "Same as the panel heading"
- },
  "giving_count": {
   "text": {
    "other": "persembahan"
@@ -4668,20 +4618,10 @@
   "back": "Only what is typed shows",
   "why": "Says nothing is read from a window"
  },
- "TPL_HEADING": {
-  "text": "Jenis",
-  "back": "Kind",
-  "why": "One word for the kind of card"
- },
  "TPL_STYLE": {
   "text": "Gaya",
   "back": "Style",
   "why": "One word, three layouts"
- },
- "TPL_SEE_ALL": {
-  "text": "Lihat semua templat",
-  "back": "See all templates",
-  "why": "Templat is the tab name"
  },
  "STYLE_HAIRLINE": {
   "text": "Garis tipis",
@@ -4743,40 +4683,10 @@
   "back": "No one has a birthday in this range",
   "why": "One sentence"
  },
- "TPL_GALLERY": {
-  "text": "Templat pengumuman",
-  "back": "Announcement templates",
-  "why": "Tab name plus the card name"
- },
- "TPL_GALLERY_NOTE": {
-  "text": "Semua slide memakai data asli gereja ini",
-  "back": "All slides use this church's real data",
-  "why": "Says the tiles are real"
- },
- "TPL_ALL": {
-  "text": "Semua jenis",
-  "back": "All kinds",
-  "why": "Pairs with Jenis"
- },
- "STYLE_ALL": {
-  "text": "Semua",
-  "back": "All",
-  "why": "One word"
- },
- "TPL_USE": {
-  "text": "Tambah pengumuman",
-  "back": "Add an announcement",
-  "why": "Verb first, plus icon beside it"
- },
  "TPL_APPLY": {
   "text": "Terapkan gaya pada",
   "back": "Apply the style to",
   "why": "Ends where the switch begins"
- },
- "TPL_APPLY_SLIDE": {
-  "text": "Yang terakhir dibuka",
-  "back": "The one opened last",
-  "why": "Reads after Terapkan gaya pada"
  },
  "TPL_APPLY_ALL": {
   "text": "Semua pengumuman",
@@ -5121,11 +5031,6 @@
   "back": "Record of offerings with their amounts. The total is worked out by itself for the announcement slide.",
   "why": "Persembahan as the tab word"
  },
- "HELP_TEMPLATES": {
-  "text": "Slide pengumuman siap pakai dalam beberapa gaya, terisi sendiri dari kalender, jemaat dan persembahan.",
-  "back": "Ready-to-use announcement slides in several styles, filling themselves from calendar, congregation and offerings.",
-  "why": "Names the three windows by their tab words"
- },
  "GUIDE_CAL_NEW": {
   "text": "Tekan tombol berlingkar untuk tambah acara",
   "back": "Press the ringed button to add an event",
@@ -5157,13 +5062,13 @@
   "why": "Short"
  },
  "GUIDE_TPL_USE": {
-  "text": "Tekan Tambah pengumuman di templat pilihanmu",
-  "back": "Press Add an announcement on the template of your choice",
-  "why": "Names the button by the table's TPL_USE label"
+  "text": "Tekan jenis yang kamu perlukan",
+  "back": "Press the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "Templat jadi pengumuman yang terisi sendiri.",
-  "back": "The template becomes an announcement that fills itself.",
+  "text": "Isinya terisi sendiri dari data gerejamu.",
+  "back": "It fills itself from your church's data.",
   "why": "One sentence"
  },
  "guide_open_tab": {
@@ -5985,16 +5890,6 @@
   "back": "Makes a new slide after this slide",
   "why": "Reuses table words: pengumuman, slide, teks, tab names"
  },
- "EDIT_NOT_SAVED": {
-  "text": "Belum disimpan",
-  "back": "Not yet saved",
-  "why": "Reuses table words: pengumuman, slide, teks, tab names"
- },
- "EDIT_CANT_SAVE": {
-  "text": "Selesaikan dulu teks yang tidak muat",
-  "back": "First sort out the text that does not fit",
-  "why": "Reuses table words: pengumuman, slide, teks, tab names"
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "Ke Kalender",
   "back": "To Calendar",
@@ -6053,26 +5948,6 @@
  "EDIT_CARD_SETTINGS": {
   "text": "Pengaturan pengumuman",
   "back": "Announcement settings",
-  "why": "Reuses table words: pengumuman, slide, teks, tab names"
- },
- "EDIT_WORDS": {
-  "text": "Teks",
-  "back": "Text",
-  "why": "Reuses table words: pengumuman, slide, teks, tab names"
- },
- "EDIT_MORE": {
-  "text": "Lainnya",
-  "back": "More",
-  "why": "Reuses table words: pengumuman, slide, teks, tab names"
- },
- "EDIT_RAIL_OPEN": {
-  "text": "Buka daftar pengumuman",
-  "back": "Open the list of announcements",
-  "why": "Reuses table words: pengumuman, slide, teks, tab names"
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "Tutup daftar pengumuman",
-  "back": "Close the list of announcements",
   "why": "Reuses table words: pengumuman, slide, teks, tab names"
  },
  "NOTICE_CONTINUED": {

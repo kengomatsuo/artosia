@@ -425,8 +425,6 @@ text!(TAB_PLAN, "Service plan", "Service plan");
 text!(TAB_CALENDAR, "Calendar", "Calendar");
 text!(TAB_PEOPLE, "Members", "Members");
 text!(TAB_GIVING, "Offerings", "Offerings");
-text!(TAB_TEMPLATES, "Templates", "Templates");
-text!(HINT_TABS, "Other window", "Other window");
 text!(BTN_SETTINGS, "Settings", "Settings");
 text!(DESIGN_BACKGROUND, "Background", "Background");
 text!(DESIGN_TEXT, "Words", "Words");
@@ -755,15 +753,14 @@ text!(GUIDE_SHOW_ME, "Show me", "Tunjukkan caranya");
 text!(HELP_CALENDAR, "Your regular services and events, entered once. The schedule slide fills itself from them.", "Kalender berisi ibadah dan acara gereja, cukup diisi sekali. Slide pengumuman jadwal terisi sendiri.");
 text!(HELP_PEOPLE, "Your congregation's names and birthdays. The birthday slide reads this list.", "Daftar nama dan tanggal lahir jemaat. Slide pengumuman ulang tahun membacanya dari sini.");
 text!(HELP_GIVING, "Gifts and offerings with their amounts. The announcement slide adds up the total.", "Catatan persembahan beserta jumlahnya. Totalnya dihitung sendiri untuk slide pengumuman.");
-text!(HELP_TEMPLATES, "Ready-made announcement slides in several styles, filled from your calendar, people and offerings.", "Slide pengumuman siap pakai dalam beberapa gaya, terisi sendiri dari kalender, jemaat dan persembahan.");
 text!(GUIDE_CAL_NEW, "Press the ringed button to add an event", "Tekan tombol berlingkar untuk tambah acara");
 text!(GUIDE_CAL_NEW_MORE, "Pick the days and time. A weekly service only needs entering once.", "Kamu pilih hari dan jamnya. Ibadah mingguan cukup dicatat sekali.");
 text!(GUIDE_PEOPLE_ADD, "Press the ringed button to add a person", "Tekan tombol berlingkar untuk tambah jemaat");
 text!(GUIDE_PEOPLE_ADD_MORE, "Type the name and pick the birthday.", "Ketik namanya, lalu pilih tanggal lahir.");
 text!(GUIDE_GIVING_ADD, "Press the ringed button to add a gift", "Tekan tombol berlingkar untuk catat persembahan");
 text!(GUIDE_GIVING_ADD_MORE, "Type the amount. The total adds itself up.", "Ketik jumlahnya. Total dihitung sendiri.");
-text!(GUIDE_TPL_USE, "Press Use template on one you like", "Tekan Tambah pengumuman di templat pilihanmu");
-text!(GUIDE_TPL_USE_MORE, "It becomes an announcement that fills itself.", "Templat jadi pengumuman yang terisi sendiri.");
+text!(GUIDE_TPL_USE, "Press the kind you need", "Tekan jenis yang kamu perlukan");
+text!(GUIDE_TPL_USE_MORE, "It fills itself from your church's own data.", "Isinya terisi sendiri dari data gerejamu.");
 text!(TOUR_DONE, "Done", "Done");
 text!(TOUR_PLAN, "The plan holds everything you will show, in order.", "The plan holds everything you will show, in order.");
 text!(TOUR_PLAN_MORE, "Drag an item to move it.", "Drag an item to move it.");
@@ -1058,7 +1055,6 @@ pub fn search_bible(passage: &str) -> String {
     }
     format!("{passage}, or words from the verse")
 }
-text!(NOTICE_SAVED, "Announcement saved", "Announcement saved");
 text!(BTN_START_HERE, "Start here", "Start here");
 text!(TOUR_BACK, "Back", "Back");
 text!(TOUR_NEXT, "Next", "Next");
@@ -1422,15 +1418,13 @@ pub fn import_partial(songs: usize, failed: usize) -> String {
 // Announcements.
 text!(ANNOUNCEMENTS_EMPTY, "No announcements yet", "Belum ada pengumuman");
 text!(ANNOUNCEMENT_NEW, "New announcement", "Pengumuman baru");
+text!(BTN_ADD, "Add", "Tambah");
+text!(NOTICE_NOT_SAVED, "The announcement could not be saved on this computer", "Pengumuman gagal disimpan di komputer ini");
 text!(ANNOUNCEMENT_BODY, "Details", "Keterangan");
 text!(ANNOUNCEMENT_TITLE_HINT, "Such as Youth night", "Such as Youth night");
 text!(ANNOUNCEMENT_BODY_HINT, "Such as Friday at 7 pm in the hall", "Such as Friday at 7 pm in the hall");
 text!(ANNOUNCEMENT_SECONDS, "Seconds on screen", "Detik per pengumuman");
-text!(ANNOUNCEMENT_START_FROM, "Start from", "Mulai dari contoh");
 text!(ANNOUNCEMENT_BRING_IN, "Bring in", "Ambil dari berkas");
-text!(ANNOUNCEMENT_FILL, "Fill in by itself", "Isi otomatis");
-text!(FILL_WEEK, "Birthdays this week", "Ulang tahun minggu ini");
-text!(FILL_MONTH, "Birthdays this month", "Ulang tahun bulan ini");
 text!(ANNOUNCEMENT_PICTURE, "Picture", "Gambar");
 text!(BTN_REMOVE_PICTURE, "Remove", "Lepas");
 text!(ANNOUNCEMENT_PICTURE2, "Second picture", "Gambar kedua");
@@ -1567,7 +1561,6 @@ text!(ANNOUNCEMENT_PREVIEW, "On the projector", "Pratinjau");
 
 // Cards that fill themselves: a Bible passage and the birthdays. Indonesian is written later
 // from the brief; English stands in both.
-text!(FILL_PASSAGE, "Bible passage", "Bible passage");
 text!(ANNOUNCEMENT_PASSAGE, "Bible reference", "Bible reference");
 text!(PASSAGE_NO_BIBLE, "No Bible is installed, so this card has no words", "No Bible is installed, so this card has no words");
 text!(PASSAGE_UNREADABLE, "The Bible has no verse at that reference", "The Bible has no verse at that reference");
@@ -1638,30 +1631,6 @@ pub fn ANNOUNCEMENT_TEMPLATES() -> &'static [(&'static str, &'static str)] {
         return languages::rows(language(), "ANNOUNCEMENT_TEMPLATES", &ANNOUNCEMENT_TEMPLATES_EN);
     }
     if indonesian() { &ANNOUNCEMENT_TEMPLATES_ID } else { &ANNOUNCEMENT_TEMPLATES_EN }
-}
-
-pub fn announcements(count: usize) -> String {
-    if let Some(text) = say("announcements", None, Some(count), &[]) {
-        return text;
-    }
-    if indonesian() {
-        return if count == 0 { "Belum ada pengumuman".to_string() } else { format!("{count} pengumuman") };
-    }
-    match count {
-        0 => "No announcements yet".to_string(),
-        1 => "1 announcement".to_string(),
-        _ => format!("{count} announcements"),
-    }
-}
-
-pub fn seconds_short(seconds: u32) -> String {
-    if let Some(text) = say("seconds_short", None, None, &[("seconds", text_arg(seconds))]) {
-        return text;
-    }
-    if indonesian() {
-        return format!("{seconds} dtk");
-    }
-    format!("{seconds} s")
 }
 
 // The key sheet: what a key is called and what it does.
@@ -2640,8 +2609,6 @@ text!(GIVING_NEW_FUND, "New fund", "New fund");
 text!(GIVING_GENERAL_FUND, "General offering", "General offering");
 text!(CMD_GIVING_DETAIL, "The offerings, gift by gift, and their totals", "The offerings, gift by gift, and their totals");
 text!(CMD_ADD_GIFT_DETAIL, "A gift, its date, giver, fund and amount", "A gift, its date, giver, fund and amount");
-text!(FILL_OFFERINGS, "Offerings of the latest service", "Offerings of the latest service");
-text!(FILL_TRANSFER, "Transfer account", "Transfer account");
 
 // ---- The fixed words an announcement slide writes (SLIDEWORDS1) ----
 text!(SLIDE_CHURCH_NEWS, "Church news", "Church news");
@@ -2699,9 +2666,7 @@ text!(TPL_READS_MEMBERS, "Reads the members", "Reads the members");
 text!(TPL_READS_OFFERINGS, "Reads the offerings", "Reads the offerings");
 text!(TPL_READS_BIBLE, "Reads the Bible", "Reads the Bible");
 text!(TPL_READS_NOTHING, "Holds the words you type", "Holds the words you type");
-text!(TPL_HEADING, "Template", "Template");
 text!(TPL_STYLE, "Style", "Style");
-text!(TPL_SEE_ALL, "See all templates", "See all templates");
 text!(STYLE_HAIRLINE, "Hairline", "Hairline");
 text!(STYLE_LEDGER, "Ledger", "Ledger");
 text!(STYLE_BAND, "Band", "Band");
@@ -2747,13 +2712,7 @@ text!(NOTICE_READ_ACCOUNT, "Read from the transfer account", "Read from the tran
 text!(NOTICE_READ_BIBLE, "Read from the Bible", "Read from the Bible");
 text!(NOTICE_EMPTY_CALENDAR, "No events in this window. Add some in the calendar.", "No events in this window. Add some in the calendar.");
 text!(NOTICE_EMPTY_MEMBERS, "Nobody has a birthday in this window.", "Nobody has a birthday in this window.");
-text!(TPL_GALLERY, "Announcement templates", "Announcement templates");
-text!(TPL_GALLERY_NOTE, "Drawn with this church's own data", "Drawn with this church's own data");
-text!(TPL_ALL, "All templates", "All templates");
-text!(STYLE_ALL, "All", "All");
-text!(TPL_USE, "Use template", "Use template");
 text!(TPL_APPLY, "Apply style to", "Apply style to");
-text!(TPL_APPLY_SLIDE, "This slide", "This slide");
 text!(TPL_APPLY_ALL, "Every announcement", "Every announcement");
 text!(TPL_APPLY_PLAN, "This plan", "This plan");
 text!(TPL_APPLIED_PLAN, "Style applied to this plan", "Style applied to this plan");
@@ -2773,8 +2732,6 @@ text!(EDIT_NO_FIT_LONG, "Does not fit at the smallest size", "Does not fit at th
 text!(EDIT_CONTINUE, "Continue on a second slide", "Continue on a second slide");
 text!(EDIT_NEXT_STARTS, "Next slide starts here", "Next slide starts here");
 text!(EDIT_ADDS_SLIDE, "Adds a slide after this one", "Adds a slide after this one");
-text!(EDIT_NOT_SAVED, "Not saved", "Not saved");
-text!(EDIT_CANT_SAVE, "Choose how the text continues first", "Choose how the text continues first");
 text!(EDIT_OPEN_CALENDAR, "Open Calendar", "Open Calendar");
 text!(EDIT_OPEN_MEMBERS, "Open Members", "Open Members");
 text!(EDIT_OPEN_OFFERINGS, "Open Offerings", "Open Offerings");
@@ -2787,10 +2744,6 @@ text!(EDIT_PART_FUNDS, "Offering rows", "Offering rows");
 text!(EDIT_PART_ACCOUNT, "The account", "The account");
 text!(EDIT_PART_VERSE, "The verses", "The verses");
 text!(EDIT_CARD_SETTINGS, "Card settings", "Card settings");
-text!(EDIT_WORDS, "Words", "Words");
-text!(EDIT_MORE, "More", "More");
-text!(EDIT_RAIL_OPEN, "Show the list of cards", "Show the list of cards");
-text!(EDIT_RAIL_CLOSE, "Fold the list of cards", "Fold the list of cards");
 text!(NOTICE_CONTINUED, "Added a second slide", "Added a second slide");
 text!(NOTICE_CONTINUE_FAILED, "Could not add the second slide", "Could not add the second slide");
 
@@ -2853,7 +2806,7 @@ pub fn style_applied(count: usize) -> String {
     }
 }
 
-/// The name of a colourway swatch under a template tile, by its place in the row.
+/// The name of a colourway swatch of a style, by its place in the row.
 pub fn tpl_colourway(n: usize) -> String {
     if let Some(text) = say("tpl_colourway", None, Some(n), &[("n", text_arg(n))]) {
         return text;

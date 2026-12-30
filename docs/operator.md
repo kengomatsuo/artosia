@@ -16,7 +16,7 @@ The owner picked this arrangement on 2026-11-10 from four drawn after OpenLP, Pr
 
 Panels differ by tone (`theme::surf`): the plan sits furthest back, the two lists are lifted, and each panel has a title strip. The owner's complaint was that the dark window "doesn't show at all the section hierarchy". A test in `theme.rs` holds the text and the grey text at 4.5 to 1 on every surface in both themes; the light kit's stock grey failed it at 3.7 and is replaced there.
 
-A red ring round the Live pane, a red row with a round sign and a red dot on the plan item mark what the room sees. Red means nothing else anywhere in the window. Yellow replaces them while Black, No text or the logo keeps the slide off the projector, and there is no ring while the Live switch is off. The ring is its own element pinned over the pane: Rune draws a border under the element's children, so the pane's own border showed only down its two sides, which read as edge bars.
+The head of Live filled red, a red row with a round sign and a red plan item mark what the room sees. Red means nothing else anywhere in the window. Yellow replaces them while Black, No text or the logo keeps the slide off the projector, and the head is plain while the Live switch is off.
 
 ### Preview is safe, and Show is one thing and Live another (2026-11-11, owner-directed)
 
@@ -28,7 +28,7 @@ Going back: the Live title has a clock button once something has left the projec
 
 ### The strips under the lists
 
-Each list stands over a strip: the picture of its slide, and the tiles that act on it (`ui/shell.rs` `Foot`, `ui/widgets.rs` `Tile`, `ui/live.rs`). The picture takes the width the pane can give, up to about a third of the window's height, and wears its slide's section as a chip. The tiles are equal within a row and sized from the strip, never from their words, so every language draws the same strip. Under Preview: Show, and two tiles that bring the plan item before or after into Preview, each carrying the title of the item it brings. Under Live: Prev and Next, then No text, Black, Logo and Live, each lit while on. Every tile prints its key, drawn as the keyboard prints it. The rules and their sources are in [ux-principles.md](ux-principles.md).
+Each list stands over the picture of its slide, across the pane, and one line of keys (`ui/shell.rs` `Foot`, `ui/widgets.rs` `Tile`, `ui/live.rs`). The keys are sized from the strip, never from their words, so every language draws the same strip. Under Preview: Show, and the plan item before and after, each with its title. Under Live: Prev, Next, No text, Black, Logo and Live, each lit while on. The rules and their sources are in [ux-principles.md](ux-principles.md).
 
 ### Preview is what comes next
 
@@ -209,7 +209,7 @@ Dialogs and the two editors are different: Tab moves through their buttons and f
 
 ## The first run
 
-A new church sees one question at a time, each already answered from what Windows knows (`onboard.rs` is the state machine, `ui/onboard.rs` the window; board card ONBOARD1, 2026-11-12). The look is the one the owner picked from four mocks of other programs' first runs, the one that copies Windows setup: a tinted panel at the left with the page's picture and eight dots, the question in large type at the right, the answer already ringed, and one filled button under it. Eight pages:
+A new church sees one question at a time, each already answered from what Windows knows (`onboard.rs` is the state machine, `ui/onboard.rs` the window; board card ONBOARD1, 2026-11-12). The look is the one the owner picked from four mocks of other programs' first runs, the one that copies Windows setup: the page's number at the left as a hymn board hangs one over eight bars, the question in large type at the right, the answer already ringed, and one filled button under it. It fills the window. Eight pages:
 
 1. **Language.** "Is this the right language?" Every listed language in its own name, the one Windows asks for first (`artosia_locale::pick_first`) picked, English when none fits. Picking a row changes the window at once, so the page reads in it.
 2. **Country.** "Is this the right country or region?" A filter and every country in the window's language, the one Windows is set to picked (`artosia_locale::region`), Indonesia when it does not say. Typing filters from anywhere on the page. Yes keeps two capital letters in `Settings::country`.
@@ -294,7 +294,7 @@ LRCLIB found 9 of 30 sampled titles from the church library: 7 of 10 English and
 
 ## Announcements
 
-The announcement editor takes the Preview pane and the dock: the list on the left with move, duplicate and delete on the picked row, the form on the right under a preview that changes as you type (`ui/announcements.rs`). What is being written is saved when another row is picked, when the editor closes and on Ctrl S.
+How the page is laid out is in [The window's look and its pages](#the-windows-look-and-its-pages-rework1-2026-12-29).
 
 - **Every row has a Show now control** (the play icon), and the form has a labelled one beside Save. It puts that one card on the projector alone (`App::show_notice_now`, deck source `Announcement(id)`); the other cards stay out, the loop does not start. A card with nothing to show today (nobody has a birthday, a passage the Bible cannot read) leaves the button grey in the form and says so in a toast from the row and from search.
 - **Pressing a row's main area opens the card for editing and puts it in Preview** behind the editor (`pick_notice`, `preview_card`); closing the editor leaves it there. Opening it in Preview does not close the editor, because `open_deck` would.
@@ -320,7 +320,7 @@ The window opens filling its screen (`main.rs`, `App::maximized`, 2026-11-11). A
 
 - **A second start hands over to the first and leaves** (`main.rs`, `claim_instance`, port 47824). The owner had two open on 2026-11-10 and the Screens dialog sat on "Starting the projector"; two operators on one library also write the same plan and talk to the same projector. Whether the second copy caused the stuck dialog was not reproduced. Headless runs, `--practice` and `--data` are exempt.
 - **The top band is the window's title bar** (`rune::Titlebar`): it drags the window and the system draws its buttons at the end. The mark in it is a loaf with a baker's cuts ([brand.md](brand.md)); the same mark is on the program file and the taskbar.
-- **The window follows the computer's light or dark setting**; Look has "Artosia's window" to pin one (`theme::set_dark`). Section colours are picked for dark slides, so on a light window they go through `theme::ink_of` and `theme::tint_of`.
+- **The window follows the computer's light or dark setting**; Look has "Artosia's window" to pin one (`theme::set_dark`). Section colours are picked for dark slides, so as words on a light window they go through `theme::ink_of`.
 
 ## A song in several languages (board card MULTI1, 2026-11-12, owner-picked layout: a block per language)
 
@@ -518,6 +518,19 @@ All fifteen goals were reached; these are the places where the tester had to gue
 
 Rendering a scene shows how a screen looks, and only a script shows what a key or a click does: the Save and Escape defects above passed every scene render. Played through scripts on 2026-11-10: type to search, open, show, Space, F2, click a slide; Ctrl S in the editor; Escape in the editor with and without changes; Undo from the toast; a plan row's menu; adding an announcement; "Add the next verse"; turning the phone remote on. Not yet played: the file pickers, drag and drop, the Screens dialog with two screens, the Look dialog's controls, moving a plan row, the logo.
 
+## The window's look and its pages (REWORK1, 2026-12-29)
+
+The owner found the window generic, and the ways to reach, add and change announcements and designs hard. The look is now the brand's own: black, white and one condensed face (Archivo SemiCondensed), flat plates with corners of 2 to 4 points, no tint, no gradient, no pill.
+
+- **Colour always says something.** Red is what the room sees: the whole head of Live, the live row, the plan's live item. Yellow is hidden or a warning and takes the same places. A section, a calendar or a fund is a solid plate in its own colour, with ink or white on it, whichever reads (`theme::on`). What is chosen or pressed is white in the dark window and black in the light one (`theme::accent`). Blue (`theme::pick`) is only the outline over a slide being edited.
+- **The rail** (`ui/tabs.rs`) holds the pages down the left, each with its name: the plan, Announcements, Design, Calendar, Members, Offerings, and Settings at the foot. Ctrl Page Down and Ctrl Page Up walk them; Ctrl and a digit stay the Preview ring's.
+- **The room is in reach on every page** (`ui/live.rs` `bar`): the live picture, its title and the six keys stand at the foot of every page but the plan's, which has Preview and Live. A clicker's Page Up and Page Down act on every page while something is live.
+- **The picture fills its pane** (`ui/shell.rs` `Foot`): at 1366 by 768 the room's slide is 442 of 506 points wide, where it was 224 of 548; the keys stand in one line under it.
+- **Keys that need Ctrl or Shift are printed while that key is down** (`ui/widgets.rs` `in_reach`), over the control itself, and are in its tooltip. A plain key is always printed.
+- **Announcements** (`ui/announcements.rs`, `ui/gallery.rs`): the cards as a strip of their slides, the open one large and typed on, and one panel with two parts, Style (all 21 styles drawn with the open card, its colours, and one press that gives them to every card or to the plan) and Words (what the card reads, its dates, picture and seconds). Add opens a gallery of the six kinds drawn with the church's own data. Nothing has a Save button: every change is kept, and Undo takes back a word, a style, a colour, or a style given to all.
+- **Design** (`ui/sheets.rs` `design`, `ui/look.rs`): the plan's own first song and verse on the stage, and the settings in the same panel at the right.
+- **Settings** is a page with a list of its parts; Screens, Phone, Stream and Listen are parts of it, and the status bar's buttons open them there.
+
 ## The UI overhaul (2026-11-14, owner-picked)
 
 The owner asked for as few plain text fields as possible ("the one method you keep falling back
@@ -527,36 +540,27 @@ Research: `~/Shared/inspo/artosia-ui-overhaul/` (README, directions.md, skeleton
 and church office programs, Mobbin for seven controls) and
 `~/Shared/research/artosia-scenes-pptx-video/README.md` (PowerPoint, video items, scenes).
 
-Three directions were drawn in the real window as scenes `mock-a-p1` to `mock-c-p7`
-(`crates/artosia/src/ui/mock_a.rs`, `mock_b.rs`, `mock_c.rs`; sheets by `tools/overhaul-sheets.ps1`).
+Three directions were drawn in the real window (`crates/artosia/src/ui/mock_a.rs` to `mock_c.rs`, in git up to f05ea6a).
 **The owner picked B, Data windows after Planning Center and ChurchSuite, with A's rundown.**
 
 | Part | What B looks like (mock page) |
 |---|---|
-| Window | pill tabs under the top bar: Rencana ibadah, Pengumuman, Kalender, Jemaat, Persembahan, Templat, Tampilan (`mock-b-p1`) |
 | Announcements | a template list, the slide, and a data source panel; nothing typed on the slide but its title (`mock-b-p1`) |
 | Colour | colours named by role, theme swatches, a swatch grid, a square picker with hue strip and eyedropper; hex only behind Lainnya (`mock-b-p2`) |
 | Calendar | a month grid with coloured chips and a repeating-event dialog: day toggles, time and date pickers, the rule as a sentence (`mock-b-p3`) |
 | People | a table with month strip, a birth-month filter and import with column mapping (`mock-b-p4`) |
 | Offerings | a statement table, amounts right-aligned, a total that sums itself (`mock-b-p5`) |
-| Templates | live tiles from the church's data in each style, apply modes (`mock-b-p6`) |
 | Rundown | A's layout: header bands, video and audio items with end action (stop, loop, next) and volume, a scene of layers with actions that clear, music lowered under a video with sound (`mock-a-p7`) |
 
-### The tabs (OVSHELL1, built 2026-11-14)
+### The pages (OVSHELL1, built 2026-11-14)
 
-Seven tabs sit under the title bar (`ui/tabs.rs`): the service plan, Announcements, Calendar,
-Members, Offerings, Templates and Design. Every start opens on the plan and the tab is never saved.
-Ctrl Page Down and Ctrl Page Up walk them, as Excel walks its sheets and Chrome its tabs (Google's
-Chrome shortcuts page, read 2026-11-14); Ctrl and a digit stay the Preview ring's, and FreeShow's
-plain digits for its tabs (`src/frontend/utils/shortcuts.ts`) would take the live song's jumps.
+Every start opens on the plan and the open page is never saved.
 
 - The projector's keys (arrows, Space, Enter, digits, letters that search) act only on the plan
-  tab, where Preview and Live are in view; F1, F2, F3 and F6 act on every tab.
-- Anything brought into Preview (`open_deck`) opens the plan tab, and so do the song editor and a new plan.
-- The announcement editor lives in its own tab, beside a narrow Live pane, and is saved and closed
-  on the way out (`App::open_tab`), so `notices.is_some()` holds only on that tab.
-- Design left the title bar for its tab: the settings in a column, the sample slide as large as
-  the rest of the window allows (`ui/sheets.rs` `design`).
+  page, where Preview and Live are in view; F1, F2, F3 and F6 act on every page.
+- Anything brought into Preview (`open_deck`) opens the plan page, and so do the song editor and a new plan.
+- The announcement editor lives in its own page and is saved and closed on the way out
+  (`App::open_tab`), so `notices.is_some()` holds only there.
 
 ### One colour picker (OVCOLOR1, built 2026-11-14)
 
@@ -626,8 +630,7 @@ Every announcement card is a template that reads one window: the service schedul
 Calendar, birthdays the Members, the offering and the transfer the Offerings tab, a verse the Bible,
 and only plain text holds typed words. A card carries one of three styles (Hairline, Ledger, Band,
 drawn by `artosia-slides/src/notice.rs`) and a title colour from the one picker. A template whose
-window is empty says so where the slide would be, never as an empty slide. The Templates tab draws
-every template with this church's own data and applies a style to one card, every card or a plan.
+window is empty says so where the slide would be, never as an empty slide.
 
 ## Rundown items: video, sound and scenes in the plan (2026-11-14, OVRUN1 operator side)
 

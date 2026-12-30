@@ -5,7 +5,7 @@ use rune::{El, GrowthSpec, ScrollSpec, col, el, row, spacer, text};
 use rune_kit::{Dialog, Kit, ScrollBar, TextInput};
 
 use crate::bibles::{Catalogue, Notice, Row, installed_code};
-use crate::state::{App, Sheet};
+use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
 use crate::ui::widgets::{btn, divider, section_label, state_pill};
@@ -223,5 +223,5 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         .child(detail(s, k))
         .child(divider(k))
         .child(own_file(k));
-    Dialog::new("bibles", t::BIBLES_TITLE()).open(true).width(680.0).fit().on_close(|s: &mut App| s.sheet = Sheet::None).child(body).build(k, layer);
+    Dialog::new("bibles", t::BIBLES_TITLE()).open(true).width(680.0).fit().on_close(App::close_sheet).child(body).build(k, layer);
 }

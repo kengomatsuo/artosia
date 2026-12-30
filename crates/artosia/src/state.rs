@@ -331,6 +331,8 @@ pub enum Undo {
     Announcement(Announcement),
     /// A body went on a second card: the card as it was, and the id of the one added.
     Continued { before: Box<Announcement>, added: i64 },
+    /// One card's style was given to all: the cards as they were, and the plan's own look when it was changed too.
+    Restyled { cards: Vec<Announcement>, look: Option<(i64, Option<serde_json::Value>)> },
     /// An editor closed with unsaved changes.
     Editor(Box<Editor>),
     /// The search history was forgotten.
@@ -427,23 +429,23 @@ pub struct Editor {
     pub details_open: bool,
 }
 
-/// The program's windows, one tab each under the title bar (UIOVER1, direction B): the plan,
-/// then the church's own data, then what the projector looks like.
+/// The program's windows, one plate each in the rail: the plan, what the
+/// church writes for it and how it looks, then the church's own data.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Tab {
     /// Today's window: the plan, Preview and Live.
     #[default]
     Plan,
     Notices,
+    /// What the projector looks like: the theme every song and verse is drawn in.
+    Look,
     Calendar,
     People,
     Giving,
-    Templates,
-    Look,
 }
 
 impl Tab {
-    pub const ALL: [Tab; 7] = [Tab::Plan, Tab::Notices, Tab::Calendar, Tab::People, Tab::Giving, Tab::Templates, Tab::Look];
+    pub const ALL: [Tab; 6] = [Tab::Plan, Tab::Notices, Tab::Look, Tab::Calendar, Tab::People, Tab::Giving];
 
     /// The tab `step` places along, wrapping at either end.
     pub fn step(self, step: i32) -> Tab {
@@ -526,24 +528,25 @@ pub struct Notices {
     pub slide: SlideEdit,
 }
 
-/// What is open under the slide while a card is edited on it.
+/// Which part of the panel beside an announcement is open.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Panel {
+pub enum NoticePart {
+    /// Its style, as pictures.
     #[default]
-    None,
-    /// A data part's window: its pickers and the button to its tab.
-    Data,
-    /// The card's template, style, title colour and pictures, which the strip has no room for.
-    More,
+    Style,
+    /// What it says and where that comes from.
+    Content,
 }
 
-/// The words of a card the strip changes, as one step of the history.
+/// The words of a card and how it looks, as one step of the history.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Snapshot {
     pub title: String,
     pub body: String,
     pub title_face: artosia_core::deck::Face,
     pub body_face: artosia_core::deck::Face,
+    pub style: Option<artosia_core::deck::NoticeStyle>,
+    pub colourway: String,
 }
 
 /// One step of the editor's history: what a committed edit changed, taken back whole.
@@ -554,23 +557,17 @@ pub enum Step {
     Continued { before: Snapshot, after: Snapshot, added: Box<Announcement> },
 }
 
-/// The editor on the slide: which box is picked and whether it takes the caret, what is open
-/// under the slide, and the history of committed edits.
+/// The editor on the slide: which box is picked and whether it takes the caret, and the history
+/// of committed edits.
 #[derive(Default)]
 pub struct SlideEdit {
     pub selected: Option<artosia_slides::warta::Field>,
     pub editing: bool,
     pub hover: Option<artosia_slides::warta::Field>,
-    pub panel: Panel,
-    /// The old list of cards, opened over the rail.
-    pub list: bool,
     /// The words as they were when the caret went in, to make one step of the edit.
     pub began: Option<Snapshot>,
     pub undo: Vec<Step>,
     pub redo: Vec<Step>,
-    /// What "Apply style to" will do, and whether its choices are showing.
-    pub apply: crate::templates::Target,
-    pub apply_open: bool,
     /// The card the second slide was added after, until its toast goes.
     pub continued: Option<i64>,
     /// The words a new card started from; the card is not kept until they change.
@@ -647,8 +644,10 @@ pub struct App {
     pub account: Account,
     pub giving: crate::giving::Window,
     pub run: crate::run::Run,
-    /// The Templates tab: the rail's choices and the tile picked (`templates.rs`).
-    pub templates: crate::templates::Window,
+    /// The gallery a new announcement is picked from is open.
+    pub gallery: bool,
+    /// The open part of the panel beside an announcement.
+    pub notice_part: NoticePart,
     pub plan: Plan,
     pub settings: Settings,
 
@@ -671,6 +670,12 @@ pub struct App {
     /// Where an editor field writes once the editor has closed under it.
     pub spare_edit: TextEdit,
     pub sheet: Sheet,
+    /// The page of Settings a dialog was opened from, shown again when it closes.
+    pub sheet_behind: Sheet,
+    /// Which part of the program's own settings is open.
+    pub settings_part: usize,
+    /// Which of its sample slides the look page shows large.
+    pub design_sample: usize,
     /// The window under the title bar; every start opens on the plan, so it is never saved.
     pub tab: Tab,
     /// The song being written was started from the plan's Add menu, so saving it adds it.
@@ -838,8 +843,6 @@ pub struct App {
     /// The Songs from the internet dialog and the Gema index it searches.
     pub web: Option<crate::web_songs::WebSongs>,
     pub gema: crate::web_songs::Gema,
-    /// UIOVER1 mocks: a direction (a, b or c) and a page (1 to 7) drawn instead of the window, for `--scene mock-*` only.
-    pub mock: Option<(char, u8)>,
     pub want_birthdays: bool,
     pub want_notice_image: bool,
     pub want_notice_qris: bool,
@@ -973,7 +976,8 @@ impl App {
             account: Account::default(),
             giving: Default::default(),
             run: Default::default(),
-            templates: Default::default(),
+            gallery: false,
+            notice_part: NoticePart::default(),
             plan,
             settings,
             open: None,
@@ -992,6 +996,9 @@ impl App {
             editor: None,
             spare_edit: TextEdit::new(""),
             sheet: Sheet::None,
+            sheet_behind: Sheet::None,
+            settings_part: 0,
+            design_sample: 0,
             tab: Tab::Plan,
             plan_new_song: false,
             design_part: 0,
@@ -1081,7 +1088,6 @@ impl App {
             pptx_exporter: artosia_office::slides_as_pictures,
             web: None,
             gema: crate::web_songs::Gema::default(),
-            mock: None,
             want_birthdays: false,
             want_notice_image: false,
             want_notice_qris: false,

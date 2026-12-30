@@ -2051,6 +2051,16 @@
   "back": "New announcement",
   "why": "-"
  },
+ "BTN_ADD": {
+  "text": "Adicionar",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "Não foi possível salvar o aviso neste computador",
+  "back": "It was not possible to save the notice on this computer",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "Texto",
   "back": "Text",
@@ -2071,29 +2081,9 @@
   "back": "Seconds on the screen",
   "why": "-"
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "Começar de um modelo",
-  "back": "Start from a template",
-  "why": "-"
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "De um arquivo",
   "back": "From a file",
-  "why": "-"
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "De onde vem o texto",
-  "back": "Where the text comes from",
-  "why": "-"
- },
- "FILL_WEEK": {
-  "text": "Aniversariantes da semana",
-  "back": "Birthday people of the week",
-  "why": "aniversariantes for the people everywhere"
- },
- "FILL_MONTH": {
-  "text": "Aniversariantes do mês",
-  "back": "Birthday people of the month",
   "why": "-"
  },
  "ANNOUNCEMENT_PICTURE": {
@@ -2264,11 +2254,6 @@
   "back": "Preview of the announcement",
   "why": "-"
  },
- "FILL_PASSAGE": {
-  "text": "Bíblia",
-  "back": "Bible",
-  "why": "-"
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "Livro e versículos",
   "back": "Book and verses",
@@ -2406,20 +2391,6 @@
  "ANNOUNCEMENT_TEMPLATES[5].1": {
   "text": "Escreva os nomes de quem faz aniversário",
   "back": "Write the names of who has a birthday",
-  "why": "-"
- },
- "announcements": {
-  "text": {
-   "zero": "Nenhum aviso ainda",
-   "one": "1 aviso",
-   "other": "{count} avisos"
-  },
-  "back": "{count} announcements",
-  "why": "-"
- },
- "seconds_short": {
-  "text": "{seconds} s",
-  "back": "{seconds} s",
   "why": "-"
  },
  "KEYS_TITLE": {
@@ -3521,11 +3492,6 @@
   "back": "{passage} or words of the verse",
   "why": "-"
  },
- "NOTICE_SAVED": {
-  "text": "Aviso salvo",
-  "back": "Announcement saved",
-  "why": "-"
- },
  "BTN_START_HERE": {
   "text": "Começar daqui",
   "back": "Start from here",
@@ -3880,16 +3846,6 @@
   "text": "Ofertas",
   "back": "Offerings",
   "why": "What Brazilian churches collect."
- },
- "TAB_TEMPLATES": {
-  "text": "Modelos",
-  "back": "Templates",
-  "why": "Matches existing modelo."
- },
- "HINT_TABS": {
-  "text": "Trocar de janela",
-  "back": "Change window",
-  "why": "Janela is the table's window word."
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "Vai à janela seguinte (com PgUp, à anterior)",
@@ -4659,16 +4615,6 @@
   "back": "An offering with date, destination and amount",
   "why": "Reuses Ofertas/aviso; destino avoids the word for background"
  },
- "FILL_OFFERINGS": {
-  "text": "Ofertas do último dia, por destino",
-  "back": "Offerings of the last day, by destination",
-  "why": "Reuses Ofertas/aviso; destino avoids the word for background"
- },
- "FILL_TRANSFER": {
-  "text": "Conta para transferência",
-  "back": "Account for transfer",
-  "why": "Reuses Ofertas/aviso; destino avoids the word for background"
- },
  "giving_count": {
   "text": {
    "one": "oferta",
@@ -4752,20 +4698,10 @@
   "back": "Shows only the text you type",
   "why": "Says what it shows."
  },
- "TPL_HEADING": {
-  "text": "Tipo",
-  "back": "Kind",
-  "why": "One word."
- },
  "TPL_STYLE": {
   "text": "Estilo",
   "back": "Style",
   "why": "One word."
- },
- "TPL_SEE_ALL": {
-  "text": "Ver todos os modelos",
-  "back": "See all templates",
-  "why": "Modelo as the tab."
  },
  "STYLE_HAIRLINE": {
   "text": "Linha fina",
@@ -4827,40 +4763,10 @@
   "back": "Nobody has a birthday on those days",
   "why": "One sentence."
  },
- "TPL_GALLERY": {
-  "text": "Modelos de avisos",
-  "back": "Templates of announcements",
-  "why": "Window heading; aviso is the card."
- },
- "TPL_GALLERY_NOTE": {
-  "text": "Cada slide usa os dados reais da igreja",
-  "back": "Each slide uses the church's real data",
-  "why": "Says they are not samples."
- },
- "TPL_ALL": {
-  "text": "Todos os modelos",
-  "back": "All templates",
-  "why": "Every kind."
- },
- "STYLE_ALL": {
-  "text": "Todos",
-  "back": "All",
-  "why": "One word."
- },
- "TPL_USE": {
-  "text": "Usar modelo",
-  "back": "Use template",
-  "why": "Verb first."
- },
  "TPL_APPLY": {
   "text": "Aplicar o estilo a",
   "back": "Apply the style to",
   "why": "Ends where the switch begins."
- },
- "TPL_APPLY_SLIDE": {
-  "text": "Só este aviso",
-  "back": "Only this announcement",
-  "why": "The one open last."
  },
  "TPL_APPLY_ALL": {
   "text": "Todos os avisos",
@@ -5203,11 +5109,6 @@
   "back": "Keeps the offerings with their amounts. The total is added by itself for the notice.",
   "why": "Ofertas as the tab word"
  },
- "HELP_TEMPLATES": {
-  "text": "Avisos prontos em vários estilos, que se preenchem sozinhos com calendário, membros e ofertas.",
-  "back": "Ready notices in several styles, which fill themselves with calendar, members and offerings.",
-  "why": "Tab words"
- },
  "GUIDE_CAL_NEW": {
   "text": "Clique no botão destacado e adicione um evento",
   "back": "Click the highlighted button and add an event",
@@ -5239,13 +5140,13 @@
   "why": "Short"
  },
  "GUIDE_TPL_USE": {
-  "text": "Clique em Usar modelo no que você preferir",
-  "back": "Click Use template on the one you prefer",
-  "why": "Names TPL_USE exactly"
+  "text": "Clique no tipo de que você precisa",
+  "back": "Click the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "O modelo vira um aviso que se preenche sozinho.",
-  "back": "The template becomes a notice that fills itself in.",
+  "text": "Ele se preenche sozinho com os dados da sua igreja.",
+  "back": "It fills itself with your church's data.",
   "why": "One sentence"
  },
  "guide_open_tab": {
@@ -6061,16 +5962,6 @@
   "back": "Creates a slide right after this one",
   "why": "Says what the button does; 31 of 38."
  },
- "EDIT_NOT_SAVED": {
-  "text": "Não salvo",
-  "back": "Not saved",
-  "why": "Uses Salvar; 9 of 14."
- },
- "EDIT_CANT_SAVE": {
-  "text": "Escolha o que fazer com o texto que não cabe",
-  "back": "Choose what to do with the text that does not fit",
-  "why": "Names the way out; 44 of 44."
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "Abrir Calendário",
   "back": "Open Calendar",
@@ -6130,26 +6021,6 @@
   "text": "Ajustes do aviso",
   "back": "Settings of the announcement",
   "why": "Ajustes is the settings word; 16 of 24."
- },
- "EDIT_WORDS": {
-  "text": "Texto do aviso",
-  "back": "Text of the announcement",
-  "why": "Texto alone is the body chip, so the heading names the card; 14 of 14."
- },
- "EDIT_MORE": {
-  "text": "Mais ajustes",
-  "back": "More settings",
-  "why": "Says what the dots open; 12 of 12."
- },
- "EDIT_RAIL_OPEN": {
-  "text": "Abrir a lista de avisos",
-  "back": "Open the list of announcements",
-  "why": "Plain verb and noun; 23 of 40."
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "Fechar a lista de avisos",
-  "back": "Close the list of announcements",
-  "why": "Pairs with the open name; 24 of 40."
  },
  "NOTICE_CONTINUED": {
   "text": "Slide criado com o que não coube",

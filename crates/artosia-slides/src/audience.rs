@@ -450,12 +450,12 @@ pub fn audience_over(state: &OutputState, w: f32, h: f32, media: Media, item: bo
 /// A thumbnail narrower than this draws no outline: the line would be under a point wide.
 const TILE_WIDTH: f32 = 300.0;
 
-/// The audience screen drawn on a 1920x1080 canvas and scaled into a `width` wide tile, so a
+/// The audience screen drawn on a canvas 1080 high in the projector's own `shape` and scaled into a `width` wide tile, so a
 /// preview breaks its lines where the projector does.
-pub fn thumbnail(state: &OutputState, width: f32, media: Media, now: f64) -> El {
-    let (w, h) = (1920.0, 1080.0);
+pub fn thumbnail(state: &OutputState, shape: (f32, f32), width: f32, media: Media, now: f64) -> El {
+    let (w, h) = (1080.0 * shape.0 / shape.1, 1080.0);
     let scale = width / w;
-    let height = (width * 9.0 / 16.0).round();
+    let height = (width / shape.0 * shape.1).round();
     el().key("thumbnail")
         .size(width, height)
         .child(audience(state, w, h, media, if width < TILE_WIDTH { Detail::Tile } else { Detail::Preview }, now).absolute(0.0, 0.0).origin(0.0, 0.0).scale(scale).inert())

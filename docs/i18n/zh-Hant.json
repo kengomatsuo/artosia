@@ -2043,6 +2043,16 @@
   "back": "New announcement",
   "why": "寬按鈕"
  },
+ "BTN_ADD": {
+  "text": "新增",
+  "back": "Add",
+  "why": "One plain verb, the word this table uses for adding elsewhere"
+ },
+ "NOTICE_NOT_SAVED": {
+  "text": "公告沒能儲存到這台電腦",
+  "back": "The announcement could not be saved to this computer",
+  "why": "Says plainly that it was not kept"
+ },
  "ANNOUNCEMENT_BODY": {
   "text": "內容",
   "back": "Body",
@@ -2063,30 +2073,10 @@
   "back": "Seconds each stays",
   "why": "讓數字讀成秒"
  },
- "ANNOUNCEMENT_START_FROM": {
-  "text": "從範本開始",
-  "back": "Start from a template",
-  "why": "片語"
- },
  "ANNOUNCEMENT_BRING_IN": {
   "text": "從檔案匯入",
   "back": "Import from a file",
   "why": "短語"
- },
- "ANNOUNCEMENT_FILL": {
-  "text": "文字來源",
-  "back": "Where the words come from",
-  "why": "不說自動"
- },
- "FILL_WEEK": {
-  "text": "本週生日",
-  "back": "This week's birthdays",
-  "why": "片語"
- },
- "FILL_MONTH": {
-  "text": "本月生日",
-  "back": "This month's birthdays",
-  "why": "片語"
  },
  "ANNOUNCEMENT_PICTURE": {
   "text": "圖片",
@@ -2254,11 +2244,6 @@
   "back": "How it looks on the projector",
   "why": "片語"
  },
- "FILL_PASSAGE": {
-  "text": "聖經",
-  "back": "Bible",
-  "why": "與計畫選單同詞"
- },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "經文章節",
   "back": "Passage reference",
@@ -2396,19 +2381,6 @@
   "text": "請在這裡寫下本週壽星的名字",
   "back": "Write the names of this week's birthday people here",
   "why": "給編輯者的提示"
- },
- "announcements": {
-  "text": {
-   "zero": "還沒有公告",
-   "other": "{count} 則公告"
-  },
-  "back": "No announcements yet / {count} announcements",
-  "why": "公告的量詞則"
- },
- "seconds_short": {
-  "text": "{seconds} 秒",
-  "back": "{seconds} s",
-  "why": "簡短"
  },
  "KEYS_TITLE": {
   "text": "快捷鍵",
@@ -3488,11 +3460,6 @@
   "back": "For example {passage}, or type words from the verse",
   "why": "範例在前"
  },
- "NOTICE_SAVED": {
-  "text": "已儲存公告",
-  "back": "Announcement saved",
-  "why": "與詩歌的提示成對"
- },
  "BTN_START_HERE": {
   "text": "從此開始",
   "back": "Begin here",
@@ -3849,16 +3816,6 @@
   "text": "奉獻",
   "back": "Offering",
   "why": "Church's word for giving"
- },
- "TAB_TEMPLATES": {
-  "text": "範本",
-  "back": "Template",
-  "why": "Table's word"
- },
- "HINT_TABS": {
-  "text": "切換視窗",
-  "back": "Switch window",
-  "why": "Taiwan word 視窗"
  },
  "KEYS_PLAN_ROWS[8].1": {
   "text": "下一個視窗，PgUp 為上一個",
@@ -4625,16 +4582,6 @@
   "back": "Write down one offering's date, purpose and amount",
   "why": "says what the new row records"
  },
- "FILL_OFFERINGS": {
-  "text": "列出最新一天各用途的奉獻合計",
-  "back": "List the offering totals per purpose for the newest day",
-  "why": "says what the card fills in"
- },
- "FILL_TRANSFER": {
-  "text": "顯示轉帳帳戶",
-  "back": "Show the transfer account",
-  "why": "short switch label"
- },
  "giving_count": {
   "text": {
    "other": "筆奉獻"
@@ -4717,19 +4664,9 @@
   "back": "Taken from nowhere, shows only the text typed in it",
   "why": "table word reused; composed in the language"
  },
- "TPL_HEADING": {
-  "text": "類型",
-  "back": "Type",
-  "why": "table word reused; composed in the language"
- },
  "TPL_STYLE": {
   "text": "版型",
   "back": "Layout",
-  "why": "table word reused; composed in the language"
- },
- "TPL_SEE_ALL": {
-  "text": "查看全部範本",
-  "back": "See all templates",
   "why": "table word reused; composed in the language"
  },
  "STYLE_HAIRLINE": {
@@ -4792,39 +4729,9 @@
   "back": "Nobody has a birthday on these days",
   "why": "table word reused; composed in the language"
  },
- "TPL_GALLERY": {
-  "text": "公告範本",
-  "back": "Announcement templates",
-  "why": "table word reused; composed in the language"
- },
- "TPL_GALLERY_NOTE": {
-  "text": "每個範本顯示的都是本教會的真實資料",
-  "back": "Every template shows this church's real data",
-  "why": "table word reused; composed in the language"
- },
- "TPL_ALL": {
-  "text": "全部類型",
-  "back": "All types",
-  "why": "table word reused; composed in the language"
- },
- "STYLE_ALL": {
-  "text": "全部",
-  "back": "All",
-  "why": "table word reused; composed in the language"
- },
- "TPL_USE": {
-  "text": "新增公告",
-  "back": "New announcement",
-  "why": "table word reused; composed in the language"
- },
  "TPL_APPLY": {
   "text": "套用到",
   "back": "Apply to",
-  "why": "table word reused; composed in the language"
- },
- "TPL_APPLY_SLIDE": {
-  "text": "這一則",
-  "back": "This one",
   "why": "table word reused; composed in the language"
  },
  "TPL_APPLY_ALL": {
@@ -5170,11 +5077,6 @@
   "back": "Record offerings and amounts; the total in the announcement is added up automatically.",
   "why": "奉獻 matches the tab"
  },
- "HELP_TEMPLATES": {
-  "text": "多種樣式的現成公告，內容會從行事曆、會友和奉獻自動帶入。",
-  "back": "Ready-made announcements in many styles, with content brought in automatically from the calendar, members and offerings.",
-  "why": "Tab names"
- },
  "GUIDE_CAL_NEW": {
   "text": "按下框起來的按鈕，新增活動",
   "back": "Press the boxed button and add an event",
@@ -5206,13 +5108,13 @@
   "why": "Action then result"
  },
  "GUIDE_TPL_USE": {
-  "text": "在喜歡的範本上按下「新增公告」",
-  "back": "On a template you like, press 'New announcement'",
-  "why": "Names the button as the table does for TPL_USE"
+  "text": "按下需要的類型",
+  "back": "Press the kind you need",
+  "why": "The picture is pressed, so no button is named"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "它會變成自動填內容的公告",
-  "back": "It becomes an announcement that fills in content automatically",
+  "text": "內容會用教會的資料自動填好",
+  "back": "The content fills itself from the church's data",
   "why": "One sentence"
  },
  "guide_open_tab": {
@@ -6023,16 +5925,6 @@
   "back": "Add a new slide right after this one",
   "why": "新增 as the table uses it"
  },
- "EDIT_NOT_SAVED": {
-  "text": "未儲存",
-  "back": "Not saved",
-  "why": "State, 儲存 as the table"
- },
- "EDIT_CANT_SAVE": {
-  "text": "先決定放不下的文字怎麼處理",
-  "back": "First decide how to handle the text that does not fit",
-  "why": "Names the way out"
- },
  "EDIT_OPEN_CALENDAR": {
   "text": "前往行事曆視窗",
   "back": "Go to the Calendar window",
@@ -6092,26 +5984,6 @@
   "text": "公告設定",
   "back": "Announcement settings",
   "why": "Card-wide settings"
- },
- "EDIT_WORDS": {
-  "text": "文字",
-  "back": "Text",
-  "why": "One word"
- },
- "EDIT_MORE": {
-  "text": "更多",
-  "back": "More",
-  "why": "Usual three-dots name"
- },
- "EDIT_RAIL_OPEN": {
-  "text": "展開公告列表",
-  "back": "Expand the announcement list",
-  "why": "Arrow button name"
- },
- "EDIT_RAIL_CLOSE": {
-  "text": "收合公告列表",
-  "back": "Fold the announcement list",
-  "why": "Arrow button name"
  },
  "NOTICE_CONTINUED": {
   "text": "已在這張後新增一張，放下多出的文字",

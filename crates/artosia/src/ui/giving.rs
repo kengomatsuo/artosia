@@ -58,11 +58,11 @@ fn method_name(method: Method) -> &'static str {
     }
 }
 
-/// A fund as a chip: its dot and name on its own tint.
+/// A fund as a plate in its own colour, as a song's section is.
 fn fund_chip(fund: Option<&Fund>) -> El {
     let Some(fund) = fund else { return el() };
     let c = rgb(fund.colour);
-    row().h(22.0).px(space::S2).gap(6.0).center_y().radius(11.0).fill(theme::tint_of(c, true)).child(dot(fund.colour, 8.0)).child(text(fund.name.clone()).font(type_::SMALL_STRONG).color(theme::ink_of(c)).truncate().min_w(0.0))
+    row().h(22.0).px(6.0).center_y().radius(2.0).fill(c).child(text(fund.name.clone()).font(type_::SMALL_STRONG).color(theme::on(c)).truncate().min_w(0.0))
 }
 
 // ---------------------------------------------------------------- the table
@@ -329,7 +329,7 @@ fn main_column(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
     let body = if s.giving.view.is_empty() {
         nothing(s, k)
     } else {
-        col().key("giving-table-box").w_full().grow(1.0).min_h(0.0).radius(10.0).border(1.0, sf.edge).fill(sf.raised).clip_rounded(10.0).child(table(s, k)).child(el().h(1.0).w_full().fill(sf.edge).a11y_hidden()).child(summary(s, k))
+        col().key("giving-table-box").w_full().grow(1.0).min_h(0.0).fill(sf.raised).clip_rounded(0.0).child(table(s, k)).child(el().h(1.0).w_full().fill(sf.edge).a11y_hidden()).child(summary(s, k))
     };
     col()
         .key("giving-main")
@@ -349,7 +349,7 @@ fn side(s: &App, k: &Kit) -> El {
     let sf = theme::surf();
     let card = s.money_card(Fill::Offerings).cloned().unwrap_or(Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[4].0.to_string(), fill: Fill::Offerings, seconds: 10, ..Announcement::default() });
     let width = SIDE - 2.0 * space::S4;
-    let frame = el().key("giving-slide").size(width, (width * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base);
+    let frame = el().key("giving-slide").size(width, s.slide_height(width)).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base);
     let picture = match s.card_slides(&card).into_iter().next() {
         Some(slide) => frame.child(crate::ui::thumb(s, &s.preview_state(Some(slide)), width)),
         None => frame.center().child(text(t::NOTICE_NOTHING_TO_SHOW()).font(type_::SMALL).color(k.c.text_muted)),
@@ -559,7 +559,7 @@ fn funds_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                 .px(space::S3)
                 .gap(space::S2)
                 .center_y()
-                .radius(15.0)
+                .radius(k.radius.md)
                 .fill(if on { k.c.layer_03 } else { rune::Color::TRANSPARENT })
                 .border(1.0, if on { k.c.border_strong } else { k.c.border_base })
                 .hover(k.c.hover)

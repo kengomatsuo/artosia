@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use artosia_core::bible::Reference;
 use artosia_core::calendar::Date;
-use artosia_core::deck::{Announcement, DeckSource, Fill, NoticeStyle, Person, Template};
+use artosia_core::deck::{Announcement, DeckSource, Fill, NoticeStyle, Person};
 use artosia_core::window::{Range, Window};
 use artosia_core::plan::PlanEntry;
 use artosia_core::marks;
@@ -208,6 +208,7 @@ impl App {
                 }
             }
             Some(Undo::Continued { before, added }) => self.undo_continue(*before, added),
+            Some(Undo::Restyled { cards, look }) => self.undo_restyle(cards, look),
             Some(Undo::Plan(plan)) => self.restore_plan(*plan),
             Some(Undo::PlanLook { plan, look }) => self.restore_plan_look(plan, look),
             Some(Undo::PlanLanguages { plan, list }) => self.restore_plan_languages(plan, list),
@@ -817,11 +818,14 @@ impl App {
         if self.notices.as_ref().is_some_and(|form| form.id == 0 && form.slide.seeded.as_ref().is_some_and(|(title, body)| *title == draft.title && *body == draft.body)) {
             return;
         }
-        if let Ok(id) = self.apply_card(draft) {
-            if let Some(form) = self.notices.as_mut() {
-                form.id = id;
+        match self.apply_card(draft) {
+            Ok(id) => {
+                if let Some(form) = self.notices.as_mut() {
+                    form.id = id;
+                }
             }
-            self.say(t::NOTICE_SAVED(), None);
+            // With no Save button to answer for it, a change that was not kept is said.
+            Err(_) => self.say(t::NOTICE_NOT_SAVED(), None),
         }
     }
 
@@ -911,22 +915,18 @@ impl App {
         self.save_notice();
     }
 
-    /// Makes the card in the form a card of `template`: only where its words come from changes.
-    pub fn set_notice_template(&mut self, template: Template) {
-        if let Some(form) = self.notices.as_mut()
-            && form.fill.template() != template
-        {
-            form.fill = template.fill();
-        }
-        self.save_notice();
-    }
-
     pub fn set_notice_style(&mut self, style: NoticeStyle) {
-        if let Some(form) = self.notices.as_mut() {
+        self.notice_end_edit();
+        self.notice_change(|form| {
             form.style = Some(style);
             form.colourway.clear();
-        }
-        self.save_notice();
+        });
+    }
+
+    /// The colours of the card's style, by the style's own name for them.
+    pub fn set_notice_colourway(&mut self, id: &str) {
+        self.notice_end_edit();
+        self.notice_change(|form| form.colourway = id.to_string());
     }
 
     /// The days the card in the form reads. Custom starts from the days it read until then.
@@ -1161,10 +1161,6 @@ impl App {
     /// continues on a second slide first, and a toast offers Undo (D4).
     pub fn close_announcements(&mut self) {
         self.settle_notice();
-        // The Templates tab applies a style to the card that was open last.
-        if let Some(form) = self.notices.as_ref() {
-            self.templates.card = form.id;
-        }
         self.notices = None;
         if self.tab == Tab::Notices {
             self.tab = Tab::Plan;
@@ -1181,9 +1177,13 @@ impl App {
     /// Fills the practice library for a headless render of the announcement editor: "passage",
     /// "passage-no-bible" or "birthdays". The names are made up and fall on today's date.
     pub fn demo_notices(&mut self, kind: &str) {
-        let today = self.today();
-        let person = |name: &str, day: u8| Person { name: name.into(), day: day.clamp(1, 28), month: today.month, ..Person::default() };
-        self.people = vec![person("Sample Alpha", today.day), person("Sample Beta", today.day.saturating_add(2)), person("Sample Gamma", today.day.saturating_add(3))];
+        // Counted on the calendar: a day clamped into this month fell out of the week at every month's end.
+        let today = self.today().date_of();
+        let person = |name: &str, after: i64| {
+            let date = today.plus_days(after);
+            Person { name: name.into(), day: date.day, month: date.month, ..Person::default() }
+        };
+        self.people = vec![person("Sample Alpha", 0), person("Sample Beta", 2), person("Sample Gamma", 3)];
         let mut cards = vec![
             // The cards take their titles from the templates, so a render reads in the window's language.
             Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[3].0.into(), fill: Fill::Passage, passage: "Psalm 23:1-3".into(), seconds: 12, ..Announcement::default() },

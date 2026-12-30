@@ -25,10 +25,8 @@ use crate::theme::{self, icons, space, type_};
 use crate::ui::bibles::{copyright_line, extent, installed};
 use crate::ui::widgets::{btn, state_pill};
 
-/// The card at the most it grows to, and the room the window keeps round it.
-const CARD_W: f32 = 1100.0;
-const CARD_H: f32 = 640.0;
-const MARGIN: f32 = 24.0;
+/// The questions keep a readable measure in a wide window.
+const PAGE_W: f32 = 900.0;
 /// A row of the language and country lists, and a row of the Bible list (headings included).
 const ROW: f32 = 48.0;
 const BIBLE_ROW: f32 = 44.0;
@@ -670,18 +668,6 @@ fn action_label(action: Action) -> &'static str {
     }
 }
 
-fn glyph(page: Page) -> &'static rune::Icon {
-    match page {
-        Page::Language | Page::Country => &icons::GLOBE,
-        Page::Bible => &icons::BOOK,
-        Page::Songs => &icons::SONG,
-        Page::Sing => &icons::GLOBE,
-        Page::Screens => &icons::SCREEN,
-        Page::Ready => &icons::IMPORT,
-        Page::Done => &icons::CHECK,
-    }
-}
-
 fn radio(k: &Kit, on: bool) -> El {
     let ring = el().size(16.0, 16.0).radius(8.0).center().a11y_hidden();
     if on { ring.border(5.0, theme::accent()) } else { ring.border(1.5, k.c.border_strong) }
@@ -705,7 +691,7 @@ fn option_row(k: &Kit, key: String, label: String, on: bool, height: f32, press:
 }
 
 fn row_text(k: &Kit, words: String, on: bool) -> El {
-    text(words).font(rune::TextStyle::new(15.0, if on { 600.0 } else { 400.0 }).lh(20.0)).color(k.c.text_base).truncate().grow(1.0).min_w(0.0)
+    text(words).font(rune::TextStyle::new(16.0, if on { 600.0 } else { 400.0 }).family(type_::FACE).lh(20.0)).color(k.c.text_base).truncate().grow(1.0).min_w(0.0)
 }
 
 /// The row to bring into view so that the picked one sits clear of the list's fading edge:
@@ -778,7 +764,7 @@ fn countries_page(o: &Onboard, k: &Kit) -> El {
 /// A square tick box: the languages of this page are many, so each is ticked on its own.
 fn tick_box(k: &Kit, on: bool) -> El {
     let square = el().size(18.0, 18.0).radius(4.0).center().a11y_hidden();
-    if on { square.fill(theme::accent()).child(icon(&icons::CHECK, 14.0).color(rune::Color::WHITE)) } else { square.border(1.5, k.c.border_strong) }
+    if on { square.fill(theme::accent()).child(icon(&icons::CHECK, 14.0).color(theme::on_accent())) } else { square.border(1.5, k.c.border_strong) }
 }
 
 /// Which languages the church sings in: a filter and a list with ticks, the country's languages
@@ -977,7 +963,7 @@ fn screens_page(o: &Onboard, k: &Kit) -> El {
 
 fn job_line(k: &Kit, title: String, sub: Option<String>, state: String, mark: Mark) -> El {
     let (fill, inside): (rune::Color, Option<El>) = match mark {
-        Mark::Done => (theme::accent(), Some(icon(&icons::CHECK, 16.0).color(rune::Color::WHITE).a11y_hidden())),
+        Mark::Done => (theme::accent(), Some(icon(&icons::CHECK, 16.0).color(theme::on_accent()).a11y_hidden())),
         Mark::Failed => (theme::warn(), Some(icon(&icons::CLOSE, 14.0).color(rune::Color::BLACK).a11y_hidden())),
         Mark::Open => (k.c.layer_04, None),
     };
@@ -1052,14 +1038,13 @@ fn done_page(k: &Kit) -> El {
         col()
             .key(key)
             .grow(1.0)
-            
             .min_w(0.0)
             .h(220.0)
             .padding(space::S4)
             .gap(space::S3)
             .radius(k.radius.lg)
             .fill(k.c.layer_03)
-            .child(el().size(36.0, 36.0).radius(18.0).fill(theme::accent()).center().child(text(n.to_string()).font(type_::TITLE).color(rune::Color::WHITE)))
+            .child(text(n.to_string()).font(rune::TextStyle::new(56.0, 700.0).family(type_::FACE).lh(56.0)).color(k.c.text_base))
             .child(crate::ui::widgets::wrapped(title.to_string()).font(type_::TITLE).color(k.c.text_base).wrap())
             .child(spacer())
             .child(row().child(if primary { button.key("onboard-primary") } else { button }))
@@ -1067,21 +1052,20 @@ fn done_page(k: &Kit) -> El {
     row().w_full().gap(space::S3).child(card("1", t::ONBOARD_CARD_TOUR(), Action::TakeTour, true)).child(card("2", t::ONBOARD_CARD_PLAN(), Action::OpenPlan, false)).child(card("3", t::ONBOARD_CARD_SONG(), Action::NewSong, false))
 }
 
-fn dots(k: &Kit, page: Page) -> El {
-    let mut dots = row().gap(space::S2).center_y().a11y_hidden();
+/// How far the first run has come: one bar for each page, filled up to this one.
+fn progress(k: &Kit, page: Page) -> El {
+    let mut bars = row().w_full().gap(3.0).a11y_hidden();
     for at in 1..=Page::ALL.len() {
-        let on = at <= page.number();
-        dots = dots.child(el().size(if at == page.number() { 22.0 } else { 8.0 }, 8.0).radius(4.0).fill(if on { theme::accent() } else { k.c.layer_04 }));
+        bars = bars.child(el().grow(1.0).h(6.0).fill(if at <= page.number() { theme::accent() } else { k.c.layer_04 }));
     }
-    dots
+    bars
 }
 
 pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
     let Some(o) = &s.onboard else { return };
     let [window_w, window_h] = cx.layout_size("window").unwrap_or([1366.0, 768.0]);
-    let (card_w, card_h) = (CARD_W.min(window_w - 2.0 * MARGIN), CARD_H.min(window_h - 2.0 * MARGIN));
-    // A window at its smallest keeps the card whole by giving up padding, never by clipping.
-    let pad = if card_h < 600.0 { 32.0 } else { 48.0 };
+    // A window at its smallest keeps the page whole by giving up padding, never by clipping.
+    let pad = if window_h < 660.0 { 32.0 } else { 56.0 };
     let buttons = o.buttons();
     let (title, hint) = match o.page {
         Page::Language => (t::ONBOARD_LANGUAGE_TITLE(), None),
@@ -1104,9 +1088,9 @@ pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
         Page::Ready => ready_page(o, k),
         Page::Done => done_page(k),
     };
-    let mut words = col().w_full().gap(space::S2).child(crate::ui::widgets::wrapped(artosia_core::text::last_words_together(title)).font(rune::TextStyle::new(30.0, 600.0).lh(38.0)).color(k.c.text_base).wrap());
+    let mut words = col().w_full().gap(space::S2).child(crate::ui::widgets::wrapped(artosia_core::text::last_words_together(title)).font(rune::TextStyle::new(36.0, 700.0).family(type_::FACE).lh(42.0)).color(k.c.text_base).wrap());
     if let Some(hint) = hint {
-        words = words.child(crate::ui::widgets::wrapped(hint.to_string()).font(rune::TextStyle::new(15.0, 400.0).lh(22.0)).color(k.c.text_muted).wrap());
+        words = words.child(crate::ui::widgets::wrapped(hint.to_string()).font(rune::TextStyle::new(16.0, 400.0).family(type_::FACE).lh(22.0)).color(k.c.text_muted).wrap());
     }
     // Back at the left, then the quiet buttons, then the one filled one, always at the right.
     let mut foot = row().w_full().gap(space::S3).center_y();
@@ -1132,30 +1116,27 @@ pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
         foot = foot.child(row().min_w(140.0).child(primary));
     }
     let panel = col()
-        .w((card_w * 0.345).round().clamp(240.0, 380.0))
+        .w((window_w * 0.3).round().clamp(240.0, 520.0))
         .h_full()
         .padding(pad)
         .gap(space::S5)
-        .fill(theme::accent().alpha(0.12))
+        .fill(k.c.page)
         .child(row().gap(space::S2).center_y().child(icon(&icons::LOGO, 22.0).color(k.c.text_base).a11y_hidden()).child(text(t::APP_NAME()).font(type_::HEADING).color(k.c.text_base)))
         .child(spacer())
-        .child(icon(glyph(o.page), 96.0).color(theme::accent()).a11y_hidden())
-        .child(spacer())
-        .child(dots(k, o.page));
+        // The page's number as a hymn board hangs one, over how many there are.
+        .child(text(o.page.number().to_string()).font(rune::TextStyle::new(220.0, 700.0).family(type_::FACE).lh(200.0)).color(k.c.text_base).a11y_hidden())
+        .child(progress(k, o.page));
     let card = row()
         .key("onboard-card")
         .role("dialog")
         .label(t::CMD_FIRST_RUN())
-        .w(card_w)
-        .h(card_h)
-        .radius(12.0)
+        .w(window_w)
+        .h(window_h)
         .fill(k.c.layer_02)
-        .border(1.0, k.c.border_base)
-        .clip_rounded(12.0)
         .child(panel)
         // Whatever changes inside a page lands at once: every page's list sits under the same
         // keys, so rows that arrive while others leave would be drawn over each other.
-        .child(col().key("onboard-page").instant_changes().grow(1.0).min_w(0.0).h_full().padding(pad).gap(space::S5).child(words).child(col().w_full().grow(1.0).min_h(0.0).child(content)).child(foot))
+        .child(col().key("onboard-page").instant_changes().grow(1.0).min_w(0.0).h_full().padding(pad).gap(space::S5).max_w(PAGE_W).child(words).child(col().w_full().grow(1.0).min_h(0.0).child(content)).child(foot))
         // Skip setup is quiet and at the top right of every page: it keeps what was answered and closes.
         .child(row().pin(None, Some(space::S4), Some(space::S4), None).child(btn(t::ONBOARD_SKIP()).ghost().focusable().build(k, |s, tx| {
             s.onboard_skip();

@@ -1,29 +1,35 @@
-//! The announcement editor: the list on the left, the one being written in the middle, and
-//! how it will look on the projector on the right, changing as you type.
+//! The announcements page: every card down the left as the slide it is, the open one large in the middle,
+//! and beside it the panel that changes it, as Pitch, Canva and PowerPoint lay a deck out.
 
 use artosia_core::calendar::Date;
-use artosia_core::deck::{Fill, NoticeStyle, PassageState, Template, passage_state};
+use artosia_core::deck::{Announcement, Fill, PassageState, Template, passage_state};
 use artosia_core::window::{Range, Window};
 use artosia_slides::look::rgb;
 use rune::{Cursor, El, Key, KeyEvent, ScrollSpec, Tx, col, el, icon, row, spacer, text};
-use rune_kit::{Kit, ScrollBar};
+use rune_kit::{Kit, ScrollBar, SegmentedControl};
 
 use crate::calendar::date_words;
-use crate::state::{App, Edge, Notices};
+use crate::edit_slide::{Field, Stage};
+use crate::state::{App, Edge, NoticePart, Notices};
 use crate::strings as t;
-use crate::theme::{self, icons, size, space, type_};
+use crate::theme::{self, icons, space, type_};
 use crate::ui::calendar;
-use crate::ui::templates::{empty_note, fill_words, glyph, read_line, reads, style_name};
+use crate::ui::gallery::{self, empty_note, glyph, read_line};
 use crate::ui::slide_edit;
 use crate::ui::widgets::{btn, enter_key, section_label};
 
-const LIST: f32 = 330.0;
-/// The width of the rail the list folds into while a card is open on its slide (D1).
-const RAIL: f32 = 56.0;
-/// The width of one date picker of a custom range.
-const PICKER: f32 = 190.0;
+/// The width of the strip of slides, and of one slide in it.
+const STRIP: f32 = 196.0;
+const THUMB: f32 = STRIP - 2.0 * space::S3 - 20.0;
+/// The width of the panel beside the slide.
+const PANEL: f32 = 344.0;
+/// The room inside it.
+pub(super) const INSIDE: f32 = PANEL - 2.0 * space::S4;
+/// The height of the page's head.
+const HEAD: f32 = 60.0;
+const STAGE_HEAD: f32 = 86.0;
 /// How long an announcement may stay up, in seconds.
-pub(super) const SECONDS: [u32; 6] = [5, 8, 10, 15, 20, 30];
+const SECONDS: [u32; 6] = [5, 8, 10, 15, 20, 30];
 
 pub(super) fn escape_closes(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
     // From any field, Ctrl and an arrow goes to the card before or after, as Ctrl moves the
@@ -60,32 +66,39 @@ fn shown_title(item: &artosia_core::deck::Announcement, form: Option<&Notices>) 
     if first.is_empty() && !item.image.is_empty() { t::ANNOUNCEMENT_PICTURE().to_string() } else { first.to_string() }
 }
 
-fn list(s: &App, k: &Kit, form: &Notices) -> El {
-    // One Tab stop: the arrows move through the cards and open the one they land on, Alt and
-    // an arrow moves the card, Delete removes it. The buttons on a row are for the pointer;
-    // with a Tab stop each, the tester needed fourteen presses to get past four cards.
-    let mut rows = col().key("notice-rows").role("list").label(t::CMD_ANNOUNCEMENTS()).w_full().gap(2.0).focus_group().focus_follows();
+/// The cards as their slides, in the order they are shown: one Tab stop, where the arrows open a card,
+/// Alt and an arrow moves it, and the pointer carries it (GESTURES1).
+fn strip(s: &App, k: &Kit, form: &Notices) -> El {
     let count = s.announcements.len();
-    // A row is carried to another place in the order (GESTURES1).
-    let heights = crate::ui::widgets::row_heights(s.announcements.iter().map(|item| format!("notice-{}", item.id)), size::ROW);
+    let mut rows = col().key("notice-rows").role("list").label(t::CMD_ANNOUNCEMENTS()).w_full().gap(space::S2).focus_group().focus_follows();
+    let heights = crate::ui::widgets::row_heights(s.announcements.iter().map(|item| format!("notice-{}", item.id)), 124.0);
+    let slide = |at: usize, card: &Announcement, picked: bool, name: String| {
+        let mut frame = el().size(THUMB, s.slide_height(THUMB)).child(gallery::slide_or_note(s, k, card, THUMB));
+        if picked {
+            frame = frame.child(el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).border(3.0, theme::accent()).a11y_hidden());
+        }
+        let ink = if picked { k.c.text_base } else { k.c.text_muted };
+        row()
+            .w_full()
+            .gap(space::S1)
+            .items_start()
+            .child(text((at + 1).to_string()).font(type_::SMALL_STRONG.features("'tnum' 1")).color(ink).w(16.0))
+            .child(col().gap(3.0).child(frame).child(text(name).font(if picked { type_::SMALL_STRONG } else { type_::SMALL }).color(ink).truncate().max_w(THUMB)))
+    };
+    let draft = s.notice_draft();
     for (at, item) in s.announcements.iter().enumerate() {
         let id = item.id;
         let picked = form.id == id;
-        let mut line = row()
+        // The open card is drawn as it is being written, never as it was stored.
+        let card = draft.as_ref().filter(|_| picked).unwrap_or(item);
+        let mut line = col()
             .key(format!("notice-{id}"))
             .role("listitem")
             .label(shown_title(item, None))
             .w_full()
-            .h(size::ROW)
-            .pl(space::S3)
-            .pr(space::S1)
-            .gap(space::S2)
-            .center_y()
-            .radius(k.radius.md)
-            .fill(if picked { k.c.layer_03 } else { rune::Color::TRANSPARENT })
-            .hover(k.c.hover)
+            .gap(space::S1)
+            .py(space::S1)
             .cursor(Cursor::Pointer)
-            .child(text((at + 1).to_string()).font(type_::SMALL).color(k.c.text_faint).w(16.0))
             .focusable(true)
             .focus_selected(picked)
             .on_key(move |s: &mut App, ev: &rune::KeyEvent, _: &mut Tx| match &ev.key {
@@ -103,143 +116,37 @@ fn list(s: &App, k: &Kit, form: &Notices) -> El {
                 }
                 _ => false,
             })
-            .child(text(shown_title(item, picked.then_some(form))).font(if picked { type_::BODY_STRONG } else { type_::BODY }).color(k.c.text_base).truncate().grow(1.0));
+            .child(slide(at, card, picked, shown_title(item, picked.then_some(form))));
         if picked {
-            // The picked row carries its own tools, so nothing hides behind a hover.
-            line = line
-                .child(btn(t::PLAN_MOVE_UP()).icon(&icons::ARROW_UP).icon_only().ghost().small().disabled(at == 0).build(k, move |s, _| s.move_notice(id, -1)))
-                .child(btn(t::PLAN_MOVE_DOWN()).icon(&icons::ARROW_DOWN).icon_only().ghost().small().disabled(at + 1 >= count).build(k, move |s, _| s.move_notice(id, 1)))
-                .child(btn(t::BTN_DUPLICATE()).icon(&icons::COPY).icon_only().ghost().small().build(k, move |s, _| s.duplicate_notice(id)))
-                .child(btn(t::BTN_DELETE()).icon(&icons::TRASH).icon_only().ghost().small().build(k, move |s, _| s.delete_announcement(id)));
-        } else {
-            line = line.child(text(t::seconds_short(item.seconds)).font(type_::SMALL).color(k.c.text_faint).pr(space::S1));
+            let tool = |label: &'static str, glyph: &'static rune::Icon, off: bool, press: fn(&mut App, i64)| btn(label).icon(glyph).icon_only().ghost().small().disabled(off).build(k, move |s, _| press(s, id));
+            line = line.child(
+                row()
+                    .pl(20.0)
+                    .gap(2.0)
+                    .child(tool(t::PLAN_MOVE_UP(), &icons::ARROW_UP, at == 0, |s, id| s.move_notice(id, -1)))
+                    .child(tool(t::PLAN_MOVE_DOWN(), &icons::ARROW_DOWN, at + 1 >= count, |s, id| s.move_notice(id, 1)))
+                    .child(tool(t::BTN_DUPLICATE(), &icons::COPY, false, App::duplicate_notice))
+                    .child(tool(t::BTN_DELETE(), &icons::TRASH, false, App::delete_announcement)),
+            );
         }
-        // On every row, so a card can go on the projector without being opened first.
-        line = line.child(btn(t::BTN_SHOW_NOW()).icon(&icons::PLAY).icon_only().ghost().small().build(k, move |s, _| s.show_notice_now(id)));
-        rows = rows.child(crate::ui::widgets::sortable(s, line.on_press(move |s: &mut App| s.pick_notice(id)), crate::state::Sorted::Notices, at, &heights, 2.0));
+        rows = rows.child(crate::ui::widgets::sortable(s, line.on_press(move |s: &mut App| s.pick_notice(id)), crate::state::Sorted::Notices, at, &heights, space::S2));
     }
-    if form.id == 0 && s.notice_draft().is_some() {
-        let title = form.title.text.trim();
-        let shown = if title.is_empty() { form.body.text.lines().next().unwrap_or_default().trim().to_string() } else { title.to_string() };
-        rows = rows.child(
-            row()
-                .key("notice-new")
-                .role("listitem")
-                .label(shown.clone())
-                .w_full()
-                .h(size::ROW)
-                .pl(space::S3)
-                .pr(space::S3)
-                .gap(space::S2)
-                .center_y()
-                .radius(k.radius.md)
-                .fill(k.c.layer_03)
-                .child(text((count + 1).to_string()).font(type_::SMALL).color(k.c.text_faint).w(16.0))
-                .child(text(shown).font(type_::BODY_STRONG).color(k.c.text_base).truncate().grow(1.0))
-                .child(rune::icon(&icons::PENCIL, 14.0).color(k.c.text_muted).help(t::ANNOUNCEMENT_NEW())),
-        );
-    } else if s.announcements.is_empty() {
-        rows = rows.child(text(t::ANNOUNCEMENTS_EMPTY()).font(type_::BODY).color(k.c.text_muted).px(space::S3).py(space::S2));
+    // A card not saved yet stands after the last one.
+    if let Some(card) = draft.as_ref().filter(|_| form.id == 0) {
+        rows = rows.child(col().key("notice-new").role("listitem").label(shown_title(card, Some(form))).w_full().py(space::S1).child(slide(count, card, true, shown_title(card, Some(form)))));
+    } else if count == 0 {
+        rows = rows.child(crate::ui::widgets::wrapped(t::ANNOUNCEMENTS_EMPTY()).font(type_::BODY).color(k.c.text_muted).wrap());
     }
-    col()
-        .key("notice-list")
-        .w(LIST)
-        .h_full()
-        .min_h(0.0)
-        .px(space::S3)
-        .pb(space::S4)
-        .gap(space::S3)
-        .scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE)
-        .child(
-            row()
-                .w_full()
-                .gap(space::S2)
-                .child(btn(t::ANNOUNCEMENT_NEW()).icon(&icons::PLUS).hint("Ctrl N").focusable().grow().build(k, |s, _| s.new_notice("", "")).key("notice-add"))
-                .child(btn(t::EDIT_RAIL_CLOSE()).icon(&icons::CHEV_LEFT).icon_only().focusable().build(k, |s, _| s.notice_list(false)).key("notice-list-fold")),
-        )
-        .child(crate::ui::tour::help_mark(s, k, crate::guide::lessons::Feature::Notices))
-        .child(rows)
-        .child(row().w_full().gap(space::S2).center_y().child(text(t::announcements(s.announcements.len())).font(type_::SMALL).color(k.c.text_faint).px(space::S3).grow(1.0)).child(el().pr(space::S2).child(crate::ui::widgets::keycap(k, "Ctrl Up Down", false))))
-        .child(templates_block(s, k, form))
-        .child(
-            col()
-                .w_full()
-                .gap(space::S2)
-                .child(section_label(k, t::ANNOUNCEMENT_BRING_IN()))
-                .child(btn(t::CMD_IMPORT_PPTX()).icon(&icons::IMPORT).small().focusable().anchor(crate::palette::Command::ImportPptx, crate::guide::Place::Panel).build(k, |s, _| s.want_pptx = true))
-                .child(btn(t::CMD_IMPORT_BIRTHDAYS()).icon(&icons::IMPORT).small().focusable().build(k, |s, _| s.want_birthdays = true))
-                .child(text(t::birthdays_on_file(s.people.len())).font(type_::SMALL).color(k.c.text_faint)),
-        )
-        .scroll_bar(k)
-}
-
-/// The templates of a card, as rows: the one the card is has its name in bold and its icon filled.
-pub(super) fn templates_block(s: &App, k: &Kit, form: &Notices) -> El {
-    let sf = theme::surf();
-    let current = form.fill.template();
-    // One Tab stop: the arrows move among the templates and pick as they go.
-    let mut rows = col().key("notice-templates").role("toolbar").label(t::ANNOUNCEMENT_START_FROM()).w_full().gap(2.0).focus_group().focus_follows();
-    for template in Template::ALL {
-        let on = current == template;
-        rows = rows.child(
-            row()
-                .key(format!("notice-template-{template:?}"))
-                .help(fill_words(if on { form.fill } else { template.fill() }, &if on { form.window } else { Window::default() }).unwrap_or_default())
-                .role("button")
-                .label(crate::templates::name(template))
-                .checked(on)
-                .w_full()
-                .h(52.0)
-                .px(space::S3)
-                .gap(space::S3)
-                .center_y()
-                .radius(k.radius.md)
-                .fill(if on { theme::accent().alpha(0.18) } else { rune::Color::TRANSPARENT })
-                .hover(k.c.hover)
-                .cursor(Cursor::Pointer)
-                .focusable(true)
-                .focus_selected(on)
-                .on_key(enter_key)
-                .child(row().size(32.0, 32.0).center().radius(8.0).fill(if on { theme::accent() } else { sf.header }).child(icon(glyph(template), 16.0).color(if on { rune::Color::WHITE } else { k.c.text_muted }).a11y_hidden()))
-                .child(
-                    col()
-                        .grow(1.0)
-                        .min_w(0.0)
-                        .child(text(crate::templates::name(template)).font(if on { type_::BODY_STRONG } else { type_::BODY }).color(k.c.text_base).truncate().a11y_hidden())
-                        .child(text(reads(template)).font(type_::SMALL).color(k.c.text_muted).truncate().a11y_hidden()),
-                )
-                .on_press(move |s: &mut App| s.set_notice_template(template)),
-        );
-    }
-    let style = form.style.unwrap_or(s.look().notice_style);
-    let names: Vec<&str> = NoticeStyle::ALL.iter().map(|style| style_name(*style)).collect();
-    col()
+    let add = row()
         .w_full()
-        .gap(space::S2)
-        .child(section_label(k, t::TPL_HEADING()))
-        .child(rows)
-        .child(section_label(k, t::TPL_STYLE()))
-        // Seven names do not fit one row of the column, so they wrap as chips.
-        .child(choice_chips(k, "notice-style", t::TPL_STYLE(), &names, NoticeStyle::ALL.iter().position(|own| *own == style), 30.0, |s, at| s.set_notice_style(NoticeStyle::ALL[at.min(NoticeStyle::ALL.len() - 1)])))
-        .child(btn(t::TPL_SEE_ALL()).icon(&icons::ARROW_RIGHT).small().focusable().build(k, |s, _| s.open_tab(crate::state::Tab::Templates)))
-}
-
-/// What the card reads, as the pill beside the slide: a warning colour while the window is empty.
-pub(super) fn reads_pill(s: &App, draft: Option<&artosia_core::deck::Announcement>, empty: bool) -> Option<El> {
-    let draft = draft.filter(|draft| draft.fill != Fill::Nothing)?;
-    let ink = if empty { theme::warn_ink() } else { theme::accent() };
-    Some(
-        row()
-            .key("notice-reads")
-            .h(24.0)
-            .px(space::S2)
-            .gap(6.0)
-            .center_y()
-            .radius(12.0)
-            .fill(if empty { theme::warn().alpha(0.2) } else { theme::accent().alpha(0.16) })
-            .child(icon(glyph(draft.fill.template()), 14.0).color(ink).a11y_hidden())
-            .child(text(read_line(s, draft)).font(type_::SMALL_STRONG).color(ink)),
-    )
+        .h(HEAD)
+        .px(space::S3)
+        .gap(space::S1)
+        .center_y()
+        .child(btn(t::BTN_ADD()).icon(&icons::PLUS).primary().hint("Ctrl N").focusable().grow().build(k, |s, _| s.gallery = true).key("notice-add"))
+        .child(crate::ui::tour::help_mark(s, k, crate::guide::lessons::Feature::Notices));
+    let scrolled = col().key("notice-list").w_full().grow(1.0).min_h(0.0).px(space::S3).pb(space::S4).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(rows).scroll_bar(k);
+    col().key("notice-strip-pane").w(STRIP).h_full().min_h(0.0).fill(theme::surf().side).child(add).child(scrolled)
 }
 
 /// The calendars a schedule card reads, as chips in the calendars' own colours.
@@ -258,14 +165,14 @@ pub(super) fn calendar_chips(s: &App, k: &Kit, form: &Notices) -> El {
             .px(space::S2)
             .gap(6.0)
             .center_y()
-            .radius(12.0)
+            .radius(k.radius.md)
             .cursor(Cursor::Pointer)
             .focusable(true)
             .on_key(enter_key);
         let chip = if on {
-            chip.fill(theme::tint_of(colour, false)).child(icon(&icons::CHECK, 12.0).color(theme::ink_of(colour)).a11y_hidden()).child(text(calendar.name.clone()).font(type_::SMALL_STRONG).color(theme::ink_of(colour)).a11y_hidden())
+            chip.fill(colour).child(icon(&icons::CHECK, 12.0).color(theme::on(colour)).a11y_hidden()).child(text(calendar.name.clone()).font(type_::SMALL_STRONG).color(theme::on(colour)).a11y_hidden())
         } else {
-            chip.border(1.0, k.c.border_base).child(crate::ui::calendar::dot(calendar.colour, 10.0)).child(text(calendar.name.clone()).font(type_::SMALL).color(k.c.text_base).a11y_hidden())
+            chip.fill(k.c.layer_03).child(crate::ui::calendar::dot(calendar.colour, 10.0)).child(text(calendar.name.clone()).font(type_::SMALL).color(k.c.text_base).a11y_hidden())
         };
         chips = chips.child(chip.on_press(move |s: &mut App| s.toggle_notice_calendar(id)));
     }
@@ -293,14 +200,14 @@ fn choice_chips(k: &Kit, key: &str, label: &str, names: &[&str], on: Option<usiz
             .h(height)
             .px(space::S3)
             .center()
-            .radius(if height < 30.0 { 6.0 } else { k.radius.md })
+            .radius(k.radius.md)
             .cursor(Cursor::Pointer)
             .focusable(true)
             .on_key(enter_key);
         let chip = if lit {
-            chip.fill(theme::accent()).child(text(name.to_string()).font(type_::BODY_STRONG).color(rune::Color::WHITE).a11y_hidden())
+            chip.fill(theme::accent()).child(text(name.to_string()).font(type_::BODY_STRONG).color(theme::on_accent()).a11y_hidden())
         } else {
-            chip.fill(k.c.layer_02).border(1.0, k.c.border_base).hover(k.c.hover).child(text(name.to_string()).font(type_::BODY).color(k.c.text_base).a11y_hidden())
+            chip.fill(k.c.layer_03).hover(k.c.hover).child(text(name.to_string()).font(type_::BODY).color(k.c.text_base).a11y_hidden())
         };
         chips = chips.child(chip.on_press(move |s: &mut App| press(s, at)));
     }
@@ -369,22 +276,6 @@ pub(super) fn window_panel(s: &App, k: &Kit, form: &Notices, window: Window, bir
         panel = panel.child(crate::ui::widgets::wrapped(t::NOTICE_CUT()).font(type_::SMALL).color(theme::warn_ink()).wrap());
     }
     panel
-}
-
-/// The card's template and style as two rows of chips, for a sheet that has no room for the rows of the list.
-pub(super) fn template_chips(s: &App, k: &Kit, form: &Notices) -> El {
-    let current = Template::ALL.iter().position(|own| *own == form.fill.template());
-    let names: Vec<&str> = Template::ALL.iter().map(|own| crate::templates::name(*own)).collect();
-    let style = form.style.unwrap_or(s.look().notice_style);
-    let styles: Vec<&str> = NoticeStyle::ALL.iter().map(|own| style_name(*own)).collect();
-    col()
-        .w_full()
-        .gap(space::S1)
-        .child(section_label(k, t::TPL_HEADING()))
-        .child(choice_chips(k, "notice-template", t::TPL_HEADING(), &names, current, 24.0, |s, at| s.set_notice_template(Template::ALL[at.min(Template::ALL.len() - 1)])))
-        .child(el().h(space::S1))
-        .child(section_label(k, t::TPL_STYLE()))
-        .child(choice_chips(k, "notice-style", t::TPL_STYLE(), &styles, NoticeStyle::ALL.iter().position(|own| *own == style), 24.0, |s, at| s.set_notice_style(NoticeStyle::ALL[at.min(NoticeStyle::ALL.len() - 1)])))
 }
 
 /// The passage of a card is picked from the books, chapters and verses, never typed.
@@ -466,129 +357,93 @@ pub(super) fn holds(s: &App, k: &Kit, draft: Option<&artosia_core::deck::Announc
 }
 
 
-/// The cards as numbers in a rail, the open one lit; the chevron opens the list over it.
-fn rail(s: &App, k: &Kit, form: &Notices) -> El {
-    let sf = theme::surf();
-    let mut numbers = col().key("notice-rail-rows").role("list").label(t::CMD_ANNOUNCEMENTS()).w_full().gap(space::S1).items_center().focus_group().focus_follows();
-    // A number is carried to another place in the order (GESTURES1).
-    let heights = crate::ui::widgets::row_heights(s.announcements.iter().map(|item| format!("notice-{}", item.id)), 34.0);
-    for (at, item) in s.announcements.iter().enumerate() {
-        let id = item.id;
-        let picked = form.id == id;
-        let number = row()
-                .key(format!("notice-{id}"))
-                .role("listitem")
-                .label(shown_title(item, None))
-                .w(36.0)
-                .h(34.0)
-                .center()
-                .radius(8.0)
-                .fill(if picked { k.c.layer_03 } else { rune::Color::TRANSPARENT })
-                .hover(k.c.hover)
-                .cursor(Cursor::Pointer)
-                .focusable(true)
-                .focus_selected(picked)
-                .on_key(enter_key)
-                .child(text((at + 1).to_string()).font(if picked { type_::BODY_STRONG } else { type_::BODY }).color(if picked { k.c.text_base } else { k.c.text_muted }).a11y_hidden())
-                .on_press(move |s: &mut App| s.pick_notice(id));
-        numbers = numbers.child(crate::ui::widgets::sortable(s, number, crate::state::Sorted::Notices, at, &heights, space::S1));
+/// The width of one date picker of a custom range.
+const PICKER: f32 = ((INSIDE - space::S2) / 2.0).floor();
+
+/// What the open card says: where its words come from and which of them, or the words a style has no box
+/// for, then its pictures and how long it stays.
+fn content(s: &App, k: &Kit, form: &Notices, stage: Option<&Stage>) -> El {
+    let mut panel = col().key("notice-content").w_full().gap(space::S4);
+    let window = stage.map_or(form.window, |stage| stage.card.window);
+    let template = form.fill.template();
+    if let Some((words, tab)) = slide_edit::source(form.fill) {
+        // The line that says what is read, and the way to where it is written.
+        panel = panel.child(btn(words).icon(&icons::EXTERNAL).focusable().build(k, move |s, _| s.open_tab(tab)).key("notice-source"));
     }
-    // A card not saved yet stands after the last one, lit, until it is.
-    if form.id == 0 && s.notice_draft().is_some() {
-        numbers = numbers.child(row().key("notice-new").role("listitem").label(shown_title(&artosia_core::deck::Announcement::default(), Some(form))).w(36.0).h(34.0).center().radius(8.0).fill(k.c.layer_03).child(text((s.announcements.len() + 1).to_string()).font(type_::BODY_STRONG).color(k.c.text_base).a11y_hidden()));
-    }
-    let new = row()
-        .key("notice-add")
-        .role("button")
-        .label(t::ANNOUNCEMENT_NEW())
-        .w(36.0)
-        .h(34.0)
-        .center()
-        .radius(8.0)
-        .border(1.0, k.c.border_base)
-        .hover(k.c.hover)
-        .cursor(Cursor::Pointer)
-        .focusable(true)
-        .on_key(enter_key)
-        .child(icon(&icons::PLUS, 14.0).color(k.c.text_muted).a11y_hidden())
-        .on_press(|s: &mut App| s.new_notice("", ""));
-    let open = row()
-        .key("notice-list-open")
-        .role("button")
-        .label(t::EDIT_RAIL_OPEN())
-        .w(36.0)
-        .h(30.0)
-        .center()
-        .radius(8.0)
-        .fill(sf.work)
-        .border(1.0, k.c.border_base)
-        .hover(k.c.hover)
-        .cursor(Cursor::Pointer)
-        .focusable(true)
-        .on_key(enter_key)
-        .child(icon(&icons::CHEV_RIGHT, 14.0).color(k.c.text_muted).a11y_hidden())
-        .on_press(|s: &mut App| s.notice_list(true));
-    let _ = form;
-    col().key("notice-rail").w(RAIL).h_full().min_h(0.0).items_center().pt(space::S2).gap(space::S4).fill(sf.side).child(open).child(numbers.child(new))
+    panel = match template {
+        Template::Schedule => panel.child(window_panel(s, k, form, window, false)).child(calendar_chips(s, k, form)),
+        Template::Birthdays => panel.child(window_panel(s, k, form, window, true)).children(holds(s, k, stage.map(|stage| &stage.card))),
+        Template::Passage => panel.child(passage_field(s, k, form)),
+        Template::Offerings | Template::Transfer => panel.children(holds(s, k, stage.map(|stage| &stage.card))),
+        Template::Plain => panel,
+    };
+    // A part with no box on the slide, because it has no words yet, is typed here instead.
+    let missing = stage.and_then(|stage| stage.layout.as_ref()).map_or((false, false), |layout| (layout.of(Field::Title).is_none(), form.fill == Fill::Nothing && layout.of(Field::Body).is_none()));
+    let colours = crate::ui::colour::rows(s, k, crate::ui::colour::ColourFor::NoticeTitle, t::NOTICE_TITLE_COLOUR(), &crate::ui::look::text_colours());
+    let at = SECONDS.iter().position(|seconds| *seconds == form.seconds);
+    let labels: Vec<String> = SECONDS.iter().map(|seconds| seconds.to_string()).collect();
+    let seconds = SegmentedControl::new(&labels, at).label(t::ANNOUNCEMENT_SECONDS()).fit().on_pick(|s: &mut App, picked, _: &mut Tx| s.set_notice_seconds(SECONDS[picked.min(SECONDS.len() - 1)])).build(k);
+    panel.children(slide_edit::words(k, form, missing)).children(picture_rows(k, form)).children(colours).child(super::sheets::field(k, t::ANNOUNCEMENT_SECONDS(), row().child(seconds)))
 }
 
-/// What the card reads, or that it holds the words typed, as the chip beside its name.
-fn reads_chip(s: &App, k: &Kit, draft: Option<&artosia_core::deck::Announcement>, template: Template, empty: bool) -> El {
-    if let Some(pill) = reads_pill(s, draft, empty) {
-        return pill;
-    }
-    row()
-        .key("notice-reads")
-        .h(26.0)
-        .px(space::S3)
-        .gap(6.0)
-        .center_y()
-        .radius(13.0)
-        .fill(theme::surf().raised)
-        .child(icon(glyph(template), 14.0).color(k.c.text_muted).a11y_hidden())
-        .child(text(reads(template)).font(type_::SMALL_STRONG).color(k.c.text_muted))
+/// The panel beside the slide: how it looks, or what it says.
+fn panel(s: &App, k: &Kit, form: &Notices, stage: Option<&Stage>) -> El {
+    let part = s.notice_part;
+    let parts = SegmentedControl::new(&[t::TPL_STYLE(), t::DESIGN_TEXT()], Some(usize::from(part == NoticePart::Content)))
+        .label(t::EDIT_CARD_SETTINGS())
+        .fit()
+        .on_pick(|s: &mut App, picked, _: &mut Tx| s.notice_part = if picked == 1 { NoticePart::Content } else { NoticePart::Style })
+        .build(k)
+        .key("notice-parts");
+    let body = match (part, stage) {
+        (NoticePart::Style, Some(stage)) => gallery::styles(s, k, &stage.card, INSIDE),
+        _ => content(s, k, form, stage),
+    };
+    let scrolled = col().key(format!("notice-panel-{part:?}").to_lowercase()).w_full().grow(1.0).min_h(0.0).px(space::S4).pb(space::S4).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(body).scroll_bar(k);
+    col().key("notice-panel").w(PANEL).h_full().min_h(0.0).fill(theme::surf().side).child(row().w_full().h(HEAD).px(space::S4).center_y().child(parts)).child(scrolled)
 }
 
-pub fn view(s: &App, k: &Kit, size: [f32; 2], layer: &mut Vec<El>) -> El {
-    let Some(notices) = s.notices.as_ref() else { return el() };
-    // A key typed into a text that does not fit draws the slide as it is; the cut waits for the caret to leave.
-    artosia_slides::warta::while_typing(notices.slide.editing, || built(s, k, size, layer, notices))
-}
-
-fn built(s: &App, k: &Kit, size: [f32; 2], layer: &mut Vec<El>, notices: &Notices) -> El {
-    let [width, height] = size;
+/// The page's head over the slide: what the card is and what it read today, and what puts it before the room.
+fn head(s: &App, k: &Kit, form: &Notices, stage: Option<&Stage>) -> El {
     let in_plan = s.announcements_in_plan();
-    let draft = s.notice_draft();
-    let empty = draft.as_ref().is_some_and(|card| empty_note(s, card, s.card_slides(card).len()).is_some());
-    let template = notices.fill.template();
-    let header = row()
-        .key("notice-header")
+    let card = stage.map(|stage| &stage.card);
+    let empty = card.is_some_and(|card| empty_note(s, card, s.card_slides(card).len()).is_some());
+    let reads = card.filter(|card| card.fill != Fill::Nothing).map(|card| {
+        let ink = if empty { theme::warn_ink() } else { k.c.text_muted };
+        row().key("notice-reads").gap(6.0).center_y().min_w(0.0).child(icon(glyph(card.fill.template()), 14.0).color(ink).a11y_hidden()).child(text(read_line(s, card)).font(type_::SMALL).color(ink).truncate())
+    });
+    let can_show = stage.is_some_and(|stage| !stage.shown.is_empty() && stage.overflow() == crate::edit_slide::Overflow::None);
+    let named = row().w_full().h(28.0).gap(space::S3).center_y().child(text(crate::templates::name(form.fill.template())).font(type_::HEADING).color(k.c.text_base)).children(reads);
+    let acts = row()
         .w_full()
-        .h(slide_edit::HEAD)
-        .px(space::S4)
-        .gap(space::S3)
+        .gap(space::S2)
         .center_y()
-        .child(text(crate::templates::name(template)).font(type_::HEADING).color(k.c.text_base).truncate().min_w(0.0))
-        .child(reads_chip(s, k, draft.as_ref(), template, empty))
-        .child(spacer())
-        .child(btn(if in_plan { t::IN_PLAN() } else { t::BTN_ADD_TO_PLAN() }).icon(&icons::PLUS).disabled(in_plan || s.announcements.is_empty()).focusable().build(k, |s, _| s.add_announcements_to_plan()))
-        .child(btn(if s.looping { t::BTN_LOOP_STOP() } else { t::BTN_LOOP_START() }).icon(&icons::LOOP).toggle(s.looping).disabled(s.announcements.is_empty() && !s.looping).focusable().build(k, |s, tx| {
+        .child(btn(if in_plan { t::IN_PLAN() } else { t::BTN_ADD_TO_PLAN() }).icon(if in_plan { &icons::CHECK } else { &icons::PLUS }).disabled(in_plan || s.announcements.is_empty()).focusable().build(k, |s, _| s.add_announcements_to_plan()))
+        .child(btn(if s.looping { t::BTN_LOOP_STOP() } else { t::BTN_LOOP_START() }).icon(&icons::LOOP).active(s.looping).disabled(s.announcements.is_empty() && !s.looping).focusable().build(k, |s, tx| {
             s.toggle_loop();
             tx.blur();
         }))
-        .child(btn(t::BTN_CLOSE()).hint("Esc").focusable().build(k, |s, tx| {
-            s.close_announcements();
-            tx.blur();
-        }));
-    let side = if notices.slide.list { list(s, k, notices) } else { rail(s, k, notices) };
-    let side_w = if notices.slide.list { LIST } else { RAIL };
-    col().key("notices").w_full().h_full().min_h(0.0).child(header).child(
+        .child(btn(t::BTN_SHOW_NOW()).icon(&icons::SEND).disabled(!can_show).focusable().build(k, |s, _| s.show_form_notice_now()));
+    // The name has the line to itself: beside three buttons Indonesian cut it to "Jadwal iba...".
+    col().key("notice-header").w_full().h(STAGE_HEAD).px(space::S5).gap(6.0).justify_center().child(named).child(acts)
+}
+
+pub fn view(s: &App, k: &Kit, size: [f32; 2]) -> El {
+    let Some(form) = s.notices.as_ref() else { return el() };
+    // A key typed into a text that does not fit draws the slide as it is; the cut waits for the caret to leave.
+    artosia_slides::warta::while_typing(form.slide.editing, || {
+        let stage = s.notice_stage();
+        let middle = [size[0] - STRIP - PANEL, size[1] - STAGE_HEAD];
+        let seam = || el().w(1.0).h_full().fill(theme::surf().edge).a11y_hidden();
         row()
+            .key("notices")
             .w_full()
-            .grow(1.0)
+            .h_full()
             .min_h(0.0)
-            .child(side)
-            .child(crate::ui::widgets::vertical_divider(k))
-            .child(slide_edit::main(s, k, notices, [width - side_w - 1.0, height - slide_edit::HEAD], layer)),
-    )
+            .child(strip(s, k, form))
+            .child(seam())
+            .child(col().grow(1.0).min_w(0.0).h_full().min_h(0.0).child(head(s, k, form, stage.as_ref())).child(slide_edit::main(s, k, form, stage.as_ref(), middle)))
+            .child(seam())
+            .child(panel(s, k, form, stage.as_ref()))
+    })
 }

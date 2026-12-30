@@ -9,7 +9,7 @@ use artosia_core::deck::{Announcement, Fill};
 use artosia_core::people::{Group, month_counts};
 use artosia_office::Column;
 use artosia_slides::look::rgb;
-use rune::{Align, Color, Cursor, Cx, El, ScrollSpec, Tx, col, el, icon, row, spacer, text};
+use rune::{Align, Cursor, Cx, El, ScrollSpec, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Cell, Dialog, Kit, ScrollBar, SegmentedControl, Select, SelectAppearance, Table, TableColumn, TextInput};
 
 use super::calendar::{field, short, tick};
@@ -38,7 +38,7 @@ fn initials(name: &str) -> String {
 
 fn avatar(name: &str) -> El {
     let c = rgb(crate::calendar::next_colour(name.bytes().map(usize::from).sum()));
-    row().size(24.0, 24.0).center().radius(12.0).fill(theme::tint_of(c, true)).child(text(initials(name)).font(type_::TINY).color(theme::ink_of(c))).a11y_hidden()
+    row().size(24.0, 24.0).center().fill(c).child(text(initials(name)).font(type_::TINY).color(theme::on(c))).a11y_hidden()
 }
 
 fn group_chip(group: Group) -> El {
@@ -145,7 +145,7 @@ fn strip(s: &App, k: &Kit) -> El {
     for (at, count) in month_counts(&s.people).into_iter().enumerate() {
         let month = at as u8 + 1;
         let on = s.members.month == Some(month);
-        let (head, small) = if on { (Color::WHITE, Color::WHITE.alpha(0.85)) } else { (k.c.text_base, k.c.text_muted) };
+        let (head, small) = if on { (theme::on_accent(), theme::on_accent().alpha(0.85)) } else { (k.c.text_base, k.c.text_muted) };
         let tile = col()
             .key(format!("people-month-{month}"))
             .role("checkbox")
@@ -226,7 +226,7 @@ fn side(s: &App, k: &Kit) -> El {
     let sf = theme::surf();
     let card = s.birthday_card().cloned().unwrap_or(Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[5].0.to_string(), fill: Fill::Birthdays, window: artosia_core::window::Window { range: artosia_core::window::Range::Month(0), highlight: None }, seconds: 10, ..Announcement::default() });
     let width = SIDE - 2.0 * space::S4;
-    let frame = el().key("people-slide").size(width, (width * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base);
+    let frame = el().key("people-slide").size(width, s.slide_height(width)).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base);
     let picture = match s.card_slides(&card).into_iter().next() {
         Some(slide) => frame.child(crate::ui::thumb(s, &s.preview_state(Some(slide)), width)),
         None => frame.center().child(text(t::NOTICE_NOTHING_TO_SHOW()).font(type_::SMALL).color(k.c.text_muted)),

@@ -1,8 +1,6 @@
 //! The setup's own window: 700 by 440 points, borderless, one window that changes in place.
-//! Ported from the `opera` look of `examples/looks.rs` (the direction the owner picked, after
-//! Opera's web installer; research in `~/Shared/inspo/artosia-installer/`). The screens, sizes
-//! and copy are that look's; what is added is what a running window needs: presses, keys, the
-//! worker's progress, and the screen the machine in `artosia_setup::flow` says it is on.
+//! Its layout is the `opera` look of `examples/looks.rs`; its face, plates and black and white are the
+//! operator window's own.
 //!
 //! The window draws a `Model` and turns presses and arrivals into `flow::Event`s. The work
 //! (`install::install`, `install::uninstall`) runs on a thread that writes `Shared` and wakes the
@@ -41,6 +39,13 @@ pub struct Config {
 /// The size of the window in points, on every screen.
 const SIZE: (f32, f32) = (700.0, 440.0);
 
+/// The face of the operator window, so the setup reads as the same program.
+const FACE: &str = "Archivo SemiCondensed";
+const FONTS: &[&[u8]] = &[
+    include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-500.ttf"),
+    include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-700.ttf"),
+];
+
 /// The exit code the run ends with, set by the machine's `Exit` command.
 static EXIT: AtomicI32 = AtomicI32::new(0);
 /// True while the files are being swapped in or removed: closing the window then must not end the process.
@@ -58,6 +63,7 @@ pub fn run(config: Config) -> Result<i32, String> {
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
+        fonts: FONTS,
         ..AppSpec::new(title, SIZE, init_unused, view)
     };
     let options = WindowOptions { borderless: true, resizable: false, min_size: Some(SIZE), max_size: Some(SIZE), ..WindowOptions::default() };
@@ -348,7 +354,7 @@ fn set(s: &mut Ui, mode: Mode, screen: Screen, step: Step) {
     s.shared.step.lock().map(|mut shared| *shared = step).ok();
 }
 
-// ---------------------------------------------------------------- colour: the Opera look's own
+// ---------------------------------------------------------------- colour
 
 fn c(hex_text: &str) -> Color {
     hex(hex_text).unwrap_or(Color::BLACK)
@@ -366,8 +372,7 @@ pub struct Pal {
     pub on_accent: &'static str,
     pub second: &'static str,
     pub second_line: &'static str,
-    pub panel_a: &'static str,
-    pub panel_b: &'static str,
+    pub panel: &'static str,
     pub on_panel: &'static str,
 }
 
@@ -380,8 +385,7 @@ impl Pal {
             ("muted on page", self.muted, self.page),
             ("button words on accent", self.on_accent, self.accent),
             ("ink on second button", self.ink, self.second),
-            ("panel words on panel start", self.on_panel, self.panel_a),
-            ("panel words on panel end", self.on_panel, self.panel_b),
+            ("panel words on panel", self.on_panel, self.panel),
         ]
     }
 }
@@ -395,17 +399,16 @@ const PAPER: &str = "#f4f4f4";
 pub fn palette(dark: bool) -> Pal {
     if dark {
         Pal {
-            page: "#16181d",
+            page: "#1c1c1c",
             ink: PAPER,
-            muted: "#b9bcc4",
-            line: "#33363d",
-            track: "#2c2f36",
+            muted: "#b9b9b9",
+            line: "#363636",
+            track: "#363636",
             accent: PAPER,
             on_accent: INK,
-            second: "#1f2228",
-            second_line: "#70747d",
-            panel_a: "#0b0c0f",
-            panel_b: "#26292f",
+            second: "#363636",
+            second_line: "#363636",
+            panel: "#0a0a0a",
             on_panel: PAPER,
         }
     } else {
@@ -419,8 +422,7 @@ pub fn palette(dark: bool) -> Pal {
             on_accent: "#ffffff",
             second: "#ffffff",
             second_line: "#8c8c8c",
-            panel_a: "#111111",
-            panel_b: "#2e2e2e",
+            panel: "#111111",
             on_panel: "#ffffff",
         }
     }
@@ -439,10 +441,6 @@ macro_rules! glyph {
     };
 }
 
-glyph!(SONG, "a-song", r#"<path d="M6 12.5V3.6L13 2.2V11" stroke="currentColor" stroke-linejoin="round"/><circle cx="4.3" cy="12.5" r="1.7" stroke="currentColor"/><circle cx="11.3" cy="11" r="1.7" stroke="currentColor"/>"#);
-glyph!(BOOK, "a-book", r#"<path d="M8 4.5V13.5M8 4.5C7 3.5 5.2 3 2.5 3V12C5.2 12 7 12.5 8 13.5M8 4.5C9 3.5 10.8 3 13.5 3V12C10.8 12 9 12.5 8 13.5" stroke="currentColor" stroke-linejoin="round"/>"#);
-glyph!(PHONE, "a-phone", r#"<rect x="4.5" y="1.5" width="7" height="13" rx="1.5" stroke="currentColor"/><path d="M7.4 12.3H8.6" stroke="currentColor" stroke-linecap="round"/>"#);
-glyph!(SCREEN, "a-screen", r#"<rect x="1.5" y="2.5" width="13" height="9" rx="1" stroke="currentColor"/><path d="M5.5 14H10.5M8 11.5V14" stroke="currentColor" stroke-linecap="round"/>"#);
 glyph!(CLOSE, "a-close", r#"<path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>"#);
 glyph!(CHECK, "a-check", r#"<path d="M3 8.5L6.5 12L13 4.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>"#);
 
@@ -516,7 +514,7 @@ fn pic(image: &Image, width: f32) -> El {
 // ---------------------------------------------------------------- small parts
 
 fn style(size: f32, weight: f32) -> TextStyle {
-    TextStyle::new(size, weight).lh((size * 1.4).round())
+    TextStyle::new(size, if weight >= 600.0 { 700.0 } else { 500.0 }).family(rune::Family::Named(FACE)).lh((size * 1.35).round())
 }
 
 fn t(content: impl Into<String>, size: f32, weight: f32, color: Color) -> El {
@@ -553,10 +551,10 @@ struct Dim {
     size: f32,
 }
 
-/// The Install button, as Opera's is.
-const INSTALL: Dim = Dim { w: 122.0, h: 34.0, radius: 3.0, size: 14.0 };
+/// The Install button, the one thing to press: large.
+const INSTALL: Dim = Dim { w: 180.0, h: 48.0, radius: 3.0, size: 18.0 };
 /// Every other button.
-const BIG: Dim = Dim { w: 140.0, h: 38.0, radius: 4.0, size: 14.0 };
+const BIG: Dim = Dim { w: 140.0, h: 38.0, radius: 3.0, size: 14.0 };
 
 /// A button the keyboard can reach and Enter presses; `key` names it for `Tx::focus`.
 fn btn(key: &'static str, b: Btn, press: fn(&mut Ui, &mut Tx)) -> El {
@@ -589,8 +587,8 @@ fn bar(width: f32, height: f32, track: Color, fill: Color, value: Option<f32>) -
     row().role("progressbar").w(width).h(height).fill(track).clip_soft(0.0).child(segment)
 }
 
-fn disk(size: f32, fill: Color, glyph: &'static Icon, fg: Color) -> El {
-    el().size(size, size).radius(size / 2.0).fill(fill).center().child(icon(glyph, size * 0.5).color(fg).a11y_hidden())
+fn plate(size: f32, fill: Color, glyph: &'static Icon, fg: Color) -> El {
+    el().size(size, size).radius(3.0).fill(fill).center().child(icon(glyph, size * 0.5).color(fg).a11y_hidden())
 }
 
 /// A ring that fills clockwise: `fraction` of a turn from the top.
@@ -657,23 +655,23 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
 
     match model.screen {
         Screen::Start => {
-            let features = [(&SONG, Key::FeatureSongs), (&BOOK, Key::FeatureBible), (&PHONE, Key::FeaturePhone), (&SCREEN, Key::FeatureProjector)];
-            let mut list = col().gap(30.0).pl(36.0);
-            for (glyph, key) in features {
-                list = list.child(row().gap(16.0).center_y().child(icon(glyph, 26.0).color(c(p.on_panel))).child(para(w.get(key), 15.0, 400.0, c(p.on_panel), 190.0)));
+            // What Artosia does, as the lines of a hymn board: words alone, a rule between them.
+            let mut board = col().w_full();
+            for key in [Key::FeatureSongs, Key::FeatureBible, Key::FeaturePhone, Key::FeatureProjector] {
+                board = board.child(el().w_full().h(1.0).fill(c(p.on_panel).alpha(0.25))).child(el().py(14.0).child(para(w.get(key), 17.0, 700.0, c(p.on_panel), 208.0)));
             }
-            let left = col().w(280.0).h_full().justify_center().gradient(c(p.panel_a), c(p.panel_b)).child(list);
+            let left = col().w(280.0).h_full().justify_center().px(36.0).fill(c(p.panel)).child(board);
             let right = col()
                 .grow(1.0)
                 .h_full()
                 .px(40.0)
-                .pt(112.0)
+                .pt(74.0)
                 .pb(36.0)
                 .child(pic(lockup, 150.0))
                 .child(el().h(26.0))
-                .child(para(w.get(Key::StartTagline), 22.0, 700.0, c(p.ink), 320.0))
+                .child(para(w.get(Key::StartTagline), 28.0, 700.0, c(p.ink), 340.0))
                 .child(el().h(12.0))
-                .child(para(w.get(Key::StartBody), 13.0, 400.0, c(p.muted), 320.0))
+                .child(para(w.get(Key::StartBody), 14.0, 400.0, c(p.muted), 340.0))
                 .child(spacer())
                 .child(row().justify_end().child(primary("install", w.get(Key::Install).to_string(), &p, INSTALL, press_install)));
             page(row().w_full().h_full().child(left).child(right))
@@ -684,7 +682,7 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
             let (heading, line) = if removing { (Key::RemovingHeading, Key::WaitRemoveBody) } else { (Key::InstallHeading, Key::WaitBody) };
             let words = col()
                 .absolute(36.0, 214.0)
-                .child(para(w.get(heading), 22.0, 700.0, c(p.ink), 290.0))
+                .child(para(w.get(heading), 26.0, 700.0, c(p.ink), 290.0))
                 .child(el().h(10.0))
                 .child(para(w.get(line), 14.0, 400.0, c(p.ink), 290.0));
             let mut status = row().absolute(36.0, 100.0).gap(14.0).child(t(model.step.text(w), 14.0, 400.0, c(p.ink)));
@@ -701,9 +699,7 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
             let shot = el()
                 .absolute(372.0, 200.0)
                 .size(328.0, 240.0)
-                .corners([8.0, 0.0, 0.0, 0.0])
                 .clip_soft(0.0)
-                .shadow(0.0, 16.0, Color::BLACK.alpha(0.25))
                 .child(el().size(328.0, 240.0).pixels_fit(preview.pixels(), rune::SurfaceFit::Fill));
             let mut body = el()
                 .w_full()
@@ -734,9 +730,9 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
                     .center()
                     .pt(30.0)
                     .gap(12.0)
-                    .child(disk(56.0, warn(), &CLOSE, c(INK)))
+                    .child(plate(56.0, warn(), &CLOSE, c(INK)))
                     .child(el().h(6.0))
-                    .child(centered(w.get(heading), 22.0, 700.0, c(p.ink), 440.0))
+                    .child(centered(w.get(heading), 26.0, 700.0, c(p.ink), 440.0))
                     .child(centered(w.get(line), 14.0, 400.0, c(p.muted), 440.0))
                     .child(el().h(14.0))
                     .child(
@@ -754,9 +750,9 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
                 .center()
                 .pt(30.0)
                 .gap(12.0)
-                .child(disk(56.0, c(p.accent), &CHECK, c(p.on_accent)))
+                .child(plate(56.0, c(p.accent), &CHECK, c(p.on_accent)))
                 .child(el().h(6.0))
-                .child(centered(w.get(Key::DoneHeading), 22.0, 700.0, c(p.ink), 440.0))
+                .child(centered(w.get(Key::DoneHeading), 26.0, 700.0, c(p.ink), 440.0))
                 .child(centered(w.get(Key::DoneBody), 14.0, 400.0, c(p.muted), 440.0)),
         )),
         Screen::Remove => page(
@@ -764,7 +760,7 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
                 .w_full()
                 .h_full()
                 .child(corner_lockup())
-                .child(col().absolute(36.0, 120.0).child(para(w.get(Key::RemoveHeading), 22.0, 700.0, c(p.ink), 540.0)).child(el().h(12.0)).child(para(w.get(Key::RemoveBody), 14.0, 400.0, c(p.muted), 540.0)))
+                .child(col().absolute(36.0, 120.0).child(para(w.get(Key::RemoveHeading), 26.0, 700.0, c(p.ink), 540.0)).child(el().h(12.0)).child(para(w.get(Key::RemoveBody), 14.0, 400.0, c(p.muted), 540.0)))
                 .child(
                     el().absolute(SIZE.0 - 36.0 - 292.0, SIZE.1 - 36.0 - 38.0).child(
                         row()
@@ -785,7 +781,7 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
                         .gap(12.0)
                         .child(ring)
                         .child(el().h(8.0))
-                        .child(centered(w.get(Key::CloseFirstHeading), 22.0, 700.0, c(p.ink), 440.0))
+                        .child(centered(w.get(Key::CloseFirstHeading), 26.0, 700.0, c(p.ink), 440.0))
                         .child(centered(w.get(Key::CloseFirstBody), 14.0, 400.0, c(p.muted), 440.0))
                         .child(el().h(10.0))
                         .child(secondary("cancel", w.get(Key::Cancel).to_string(), &p, BIG, press_cancel)),

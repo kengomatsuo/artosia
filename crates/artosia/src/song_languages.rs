@@ -165,6 +165,13 @@ impl App {
         self.projector_shape.map_or(artosia_slides::voices::WIDESCREEN, |(width, height)| (width as f32, height as f32))
     }
 
+    /// The height of a slide `width` points wide, in the projector's own shape: a preview in another shape
+    /// breaks its lines where the room's screen does not.
+    pub fn slide_height(&self, width: f32) -> f32 {
+        let (wide, high) = self.slide_shape();
+        (width / wide * high).round()
+    }
+
     pub fn has_own_languages(&self) -> bool {
         self.plan.languages.is_some()
     }
@@ -232,7 +239,7 @@ impl App {
         self.language_pick = None;
         self.close_palette();
         self.switcher.open = false;
-        self.sheet = Sheet::Languages;
+        self.open_sheet_over(Sheet::Languages);
     }
 
     /// A switch of the dialog: a language on shows, off is kept in its row until the dialog closes.

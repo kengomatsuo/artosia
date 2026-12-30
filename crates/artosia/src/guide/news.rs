@@ -6,7 +6,7 @@
 use super::lessons::Feature;
 
 /// The features a release brought, newest release first.
-pub const RELEASES: &[(&str, &[Feature])] = &[("0.1.32", &[Feature::Calendar, Feature::People, Feature::Giving, Feature::Templates, Feature::WebSongs, Feature::Pptx])];
+pub const RELEASES: &[(&str, &[Feature])] = &[("0.1.32", &[Feature::Calendar, Feature::People, Feature::Giving, Feature::WebSongs, Feature::Pptx])];
 
 fn parts(version: &str) -> (u32, u32, u32) {
     let mut numbers = version.trim().split('.').map(|part| part.parse::<u32>().unwrap_or(0));
