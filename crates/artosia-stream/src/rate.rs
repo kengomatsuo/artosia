@@ -7,9 +7,9 @@ const BEHIND_MS: u64 = 1000;
 const CAUGHT_UP_MS: u64 = 200;
 /// Seconds between two cuts, so each has time to show, and before a rise.
 const CUT_GAP: u64 = 3;
+const RISE_GAP: u64 = 15;
 /// The least a stream is given: OBS goes to 50, where a face is no longer seen.
 const LEAST: u32 = 500;
-const RISE_GAP: u64 = 15;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Rate {
