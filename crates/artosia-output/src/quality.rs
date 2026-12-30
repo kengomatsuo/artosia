@@ -120,6 +120,12 @@ impl Governor {
     }
 }
 
+/// The rate to tell a person for `counted` frames in a second. A count is off by one as often as
+/// not, so the nearest rate that videos are made in, or that was asked for, is told.
+pub fn told_rate(counted: u32, asked: u32) -> u32 {
+    [asked, 15, 24, 25, 30, 50, 60, 120].into_iter().filter(|rate| rate.abs_diff(counted) <= 1).min_by_key(|rate| rate.abs_diff(counted)).unwrap_or(counted)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,6 +152,12 @@ mod tests {
         assert_eq!(governor.setting(60, VideoLimit::default()), Setting { effort: Effort::Light, rate: 30, height: 0, pictures: 15 });
         assert_eq!(run(&mut governor, &mut counts, 60, 0), 2);
         assert!(!governor.held());
+    }
+
+    #[test]
+    fn a_count_off_by_one_still_tells_the_videos_rate() {
+        assert_eq!([16, 14, 29, 31, 59, 24, 25].map(|counted| told_rate(counted, 144)), [15, 15, 30, 30, 60, 24, 25]);
+        assert_eq!((told_rate(12, 60), told_rate(0, 60), told_rate(143, 144)), (12, 0, 144));
     }
 
     #[test]

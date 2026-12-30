@@ -46,6 +46,8 @@ pub struct Stream {
     status: Arc<Mutex<StreamStatus>>,
     /// Creating this file stops a helper whose operator died and came back.
     stop_file: PathBuf,
+    /// What the window was last drawn from (`changed`).
+    drawn: StreamStatus,
 }
 
 pub struct StreamOptions {
@@ -161,11 +163,19 @@ impl Stream {
             });
         }
         let stdin = child.stdin.take();
-        Ok(Stream { child, stdin, status, stop_file })
+        Ok(Stream { child, stdin, status, stop_file, drawn: StreamStatus::default() })
     }
 
     pub fn status(&self) -> StreamStatus {
         self.status.lock().map(|status| status.clone()).unwrap_or_default()
+    }
+
+    /// Whether the helper has said anything since this was last asked, so the window draws it.
+    pub fn changed(&mut self) -> bool {
+        let status = self.status();
+        let changed = status != self.drawn;
+        self.drawn = status;
+        changed
     }
 
     /// Asks the helper to finish cleanly, so a recording is left playable.

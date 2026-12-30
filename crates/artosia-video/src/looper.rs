@@ -127,9 +127,10 @@ pub(crate) fn make_sink(feed: &Feed, shared: &Arc<Shared>, sync: bool, discard: 
                     let since = std::mem::replace(&mut analyst.1, Instant::now()).elapsed();
                     frame.tone = analyst.0.look(&frame, feed::enhance(), since.as_secs_f32());
                 }
+                let frame = Arc::new(frame);
                 crate::tap::offer(&frame);
                 let due = if sync { due(sink, &sample) } else { None };
-                frames_to.push(Arc::new(frame), due.unwrap_or_else(Instant::now)).map_err(VideoError::Frame)
+                frames_to.push(frame, due.unwrap_or_else(Instant::now)).map_err(VideoError::Frame)
             });
             match pushed {
                 Ok(()) => shared.frame_pushed(),

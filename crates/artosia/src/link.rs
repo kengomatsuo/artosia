@@ -38,6 +38,8 @@ pub struct LinkStatus {
     pub playing: Option<(u64, u64, u64)>,
     /// The size and rate of the video on the projector, and whether it was turned down.
     pub video_now: Option<(u32, u32, u32, bool)>,
+    /// Times the picture of what plays came or went.
+    pub pictures: u64,
     /// When the worker began waiting for the output, for telling "starting" from "stuck".
     pub waiting_since: Option<Instant>,
 }
@@ -106,6 +108,8 @@ pub struct Link {
     status: Arc<Mutex<LinkStatus>>,
     options: Arc<Mutex<OutputOptions>>,
     live: Arc<LivePicture>,
+    /// What the window was last drawn from (`changed`).
+    drawn: LinkStatus,
 }
 
 /// The GStreamer the projector and the streaming program run on, and whether it is the one
@@ -256,11 +260,11 @@ fn serve(stream: TcpStream, rx: &Receiver<ToOutput>, last: &mut Last, options: &
                         break;
                     }
                     if reader_live.accept(width, height, artosia_slides::preview::rgba(&rgb)) {
-                        reader_waker();
+                        set(&reader_status, &reader_waker, |s| s.pictures += 1);
                     }
                 }
                 Some(FromOutput::VideoNow { width, height, rate, held }) => set(&reader_status, &reader_waker, |s| s.video_now = (width > 0).then_some((width, height, rate, held))),
-                Some(FromOutput::PreviewEnd) if reader_live.drop_picture() => reader_waker(),
+                Some(FromOutput::PreviewEnd) if reader_live.drop_picture() => set(&reader_status, &reader_waker, |s| s.pictures += 1),
                 Some(FromOutput::MediaEnded { id }) => set(&reader_status, &reader_waker, |s| s.ended.push(id)),
                 Some(FromOutput::MediaPlaying { id, position_ms, length_ms }) => set(&reader_status, &reader_waker, |s| s.playing = Some((id, position_ms, length_ms))),
                 Some(FromOutput::PreviewEnd) | None => {}
@@ -268,7 +272,7 @@ fn serve(stream: TcpStream, rx: &Receiver<ToOutput>, last: &mut Last, options: &
         }
         // The projector is gone, and with it the picture.
         if reader_live.drop_picture() {
-            reader_waker();
+            set(&reader_status, &reader_waker, |s| s.pictures += 1);
         }
     });
     set(status, waker, |s| {
@@ -445,6 +449,15 @@ impl Link {
         }
     }
 
+    /// Whether the projector has said anything since this was last asked, so the window draws it.
+    /// Waking the window only runs its poll, which draws nothing by itself.
+    pub fn changed(&mut self) -> bool {
+        let status = self.status();
+        let changed = status != self.drawn;
+        self.drawn = status;
+        changed
+    }
+
     /// Whether the person at the projector window closed it since this was last asked.
     pub fn take_hidden_here(&self) -> bool {
         self.status.lock().map(|mut status| std::mem::take(&mut status.hidden_here)).unwrap_or(false)
@@ -458,6 +471,18 @@ mod tests {
 
     fn look(background: Background) -> Look {
         Look { background, ..Look::default() }
+    }
+
+    #[test]
+    fn what_the_projector_says_is_drawn_once() {
+        let mut link = Link::default();
+        assert!(!link.changed());
+        let waker: Waker = Arc::new(|| {});
+        set(&link.status, &waker, |s| s.video_now = Some((1920, 1080, 30, false)));
+        assert!(link.changed(), "a new size");
+        assert!(!link.changed());
+        set(&link.status, &waker, |s| s.media_error = Some("camera-far".to_string()));
+        assert!(link.changed(), "a camera that went");
     }
 
     #[test]

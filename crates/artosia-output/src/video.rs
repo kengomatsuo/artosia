@@ -70,19 +70,19 @@ pub fn operator_connected(connected: bool) {
     artosia_video::want_taps(now > 0 && std::env::var_os("ARTOSIA_NO_PREVIEW").is_none());
 }
 
-/// Sends the operator small pictures of what plays, from the frames the loop already decodes:
-/// each is shrunk on the decoder's thread, and a writer thread sends the newest, so a slow
-/// socket can never hold the decoder back.
+/// Sends the operator small pictures of what plays, from the frames the loop already decodes.
+/// The decoder's thread only passes a frame on; shrinking and sending it is this thread's work,
+/// and a frame that comes while it is busy is let go, so nothing here can hold the video back.
 fn start_previews() {
-    let (tx, rx): (SyncSender<artosia_slides::preview::Shrunk>, _) = sync_channel(1);
+    let (tx, rx): (SyncSender<std::sync::Arc<artosia_slides::feed::Frame>>, _) = sync_channel(1);
     artosia_video::set_tap(move |frame| {
-        if let Some(small) = artosia_slides::preview::shrink(frame, artosia_slides::preview::WIDTH) {
-            let _ = tx.try_send(small);
-        }
+        let _ = tx.try_send(frame.clone());
     });
     let _ = std::thread::Builder::new().name("artosia-previews".into()).spawn(move || {
         let (mut count, mut began) = (0u32, Instant::now());
-        while let Ok(small) = rx.recv() {
+        while let Ok(frame) = rx.recv() {
+            let Some(small) = artosia_slides::preview::shrink(&frame, artosia_slides::preview::WIDTH) else { continue };
+            drop(frame);
             let Ok(_gate) = PREVIEW_GATE.lock() else { continue };
             if !shared().video_live.load(Ordering::Acquire) && !ITEM_PICTURES.load(Ordering::Acquire) {
                 continue;
@@ -133,11 +133,12 @@ fn start_governor() {
                 trace(|| format!("video quality: {setting:?} for {screen:?}"));
                 artosia_slides::feed::set_effort(setting.effort);
                 artosia_video::set_limits(setting.height, setting.rate);
-                artosia_video::set_tap_every(Duration::from_millis(1000 / u64::from(setting.pictures)));
+                artosia_video::set_tap_every(Duration::from_micros(1_000_000 / u64::from(setting.pictures)));
                 artosia_video::set_screen(artosia_video::Screen { height: if limit.height > 0 { limit.height.min(screen.height) } else { screen.height }, rate: setting.rate.max(1), ..screen });
                 set = Some((setting, screen));
             }
             let rate = counts[front].shown.saturating_sub(std::mem::replace(&mut shown, counts[front].shown)) as u32;
+            let rate = crate::quality::told_rate(rate, setting.rate);
             let size = feeds[front].size().filter(|_| on_item || shared.video_live.load(Ordering::Acquire));
             let now = size.map_or((0, 0, 0, false), |(width, height)| (width, height, rate, governors[front].held()));
             // The count wavers by one; the operator hears of a change, not of that.

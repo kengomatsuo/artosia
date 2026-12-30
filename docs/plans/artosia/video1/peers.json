@@ -1,0 +1,265 @@
+{
+ "crates/artosia-output/src/displays.rs:keep_off": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/electron/output/helpers/OutputLifecycle.ts:388",
+    "ours": "styles.styleNew = off_taskbar(styles.styleNew);",
+    "theirs": "window.setSkipTaskbar(true)",
+    "differs": "Asked again by hand after each show; ours corrects every write of the style, so no caller can forget. Their window stays in Alt-Tab"
+   },
+   {
+    "peer": "repo:electron/electron",
+    "at": "shell/browser/native_window_views.cc:1280",
+    "ours": "styles.styleNew = off_taskbar(styles.styleNew);",
+    "theirs": "taskbar->DeleteTab(GetAcceleratedWidget());",
+    "differs": "Tells the running Explorer to drop one button: an Explorer restart brings it back (issue 29526). A tool window never gets one"
+   },
+   {
+    "peer": "repo:rust-windowing/winit",
+    "at": "winit-win32/src/window.rs:2000",
+    "ours": "styles.styleNew = off_taskbar(styles.styleNew);",
+    "theirs": "unsafe { delete_tab(task_bar_list, hwnd) };",
+    "differs": "The same call as Electron, sent again when Explorer starts anew; Alt-Tab still shows the window"
+   },
+   {
+    "peer": "repo:obsproject/obs-studio",
+    "at": "libobs/util/windows/window-helpers.c:304",
+    "ours": "(style | WS_EX_TOOLWINDOW) & !WS_EX_APPWINDOW",
+    "theirs": "if (ex_styles & WS_EX_TOOLWINDOW)",
+    "differs": "OBS leaves tool windows out of its Window Capture list, so a church that records Artosia with OBS picks the display instead"
+   }
+  ],
+  "affects": "The volunteer, who saw a second button; and a church that captures the projector window in OBS",
+  "verdict": "KEEP",
+  "input": "the projector in Alt-Tab: DeleteTab leaves it there in all three",
+  "issues": [
+   "https://github.com/electron/electron/issues/29526",
+   "https://github.com/electron/electron/issues/28714"
+  ]
+ },
+ "crates/artosia-slides/src/feed.rs:push": {
+  "peers": [
+   {
+    "peer": "repo:mpv-player/mpv",
+    "at": "video/out/vo.h:216",
+    "ours": "const QUEUE: usize = 10;",
+    "theirs": "#define VO_MAX_REQ_FRAMES 10",
+    "differs": "Ours was 4 with the decoder 35 ms ahead: at 120 a second 235 of 240 frames were dropped. Now the same ten"
+   },
+   {
+    "peer": "repo:mpv-player/mpv",
+    "at": "video/out/vo.c:512",
+    "ours": "if s.queue.len() == QUEUE {",
+    "theirs": "if (in->drop_point > 10)",
+    "differs": "mpv judges lateness from the screen's own flips; ours has no flip times from wgpu and counts frames a newer one overtook"
+   },
+   {
+    "peer": "repo:obsproject/obs-studio",
+    "at": "libobs/obs-video.c:828",
+    "ours": "s.counts.skipped += 1;",
+    "theirs": "video->lagged_frames += count - 1;",
+    "differs": "OBS counts the ticks its own renderer missed and changes nothing; ours counts per video and turns the video down"
+   }
+  ],
+  "affects": "The room, with a 120 a second video on a fast screen",
+  "verdict": "REPLACE",
+  "input": "240 frames at 120 a second, taken once a refresh",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/1823",
+   "https://github.com/mpv-player/mpv/issues/14620"
+  ]
+ },
+ "crates/artosia-stream/src/rate.rs:heard": {
+  "peers": [
+   {
+    "peer": "repo:obsproject/obs-studio",
+    "at": "plugins/obs-outputs/rtmp-stream.c:612",
+    "ours": "let lower = (self.current * 7 / 10).max(LEAST.min(self.current));",
+    "theirs": "stream->dbr_est_bitrate = 50;",
+    "differs": "OBS goes to 50 kbit/s; ours stopped at a fifth of the target, 2 Mbit/s for 1080p, more than a slow uplink carries. Now 500"
+   },
+   {
+    "peer": "repo:obsproject/obs-studio",
+    "at": "plugins/obs-outputs/rtmp-stream.c:45",
+    "ours": "const BEHIND_MS: u64 = 1000;",
+    "theirs": "#define DBR_TRIGGER_USEC (200ULL * MSEC_TO_USEC)",
+    "differs": "OBS acts at 0.2 s and jumps to the rate it measured; ours waits for 1 s and cuts by three tenths, for it reads only what is unsent"
+   }
+  ],
+  "affects": "Whoever watches a service from a church on a slow line",
+  "verdict": "REPLACE",
+  "input": "a 10 000 kbit/s stream on a 1500 kbit/s uplink",
+  "issues": [
+   "https://github.com/obsproject/obs-studio/issues/9017"
+  ]
+ },
+ "crates/artosia-warp/src/video.wgsl:sharp_luma, crisp, chroma_place": {
+  "peers": [
+   {
+    "peer": "repo:GPUOpen-Effects/FidelityFX-FSR",
+    "at": "ffx-fsr/ffx_fsr1.h:407",
+    "ours": "let lob = 0.5 - 0.29 * len;",
+    "theirs": "AF1 lob=AF1_(0.5)+AF1_((1.0/4.0-0.04)-0.5)*len;",
+    "differs": "The same sum for one channel; ours divides exactly where theirs approximates. All twelve taps and their offsets match"
+   },
+   {
+    "peer": "repo:GPUOpen-Effects/FidelityFX-FSR",
+    "at": "ffx-fsr/ffx_fsr1.h:759",
+    "ours": "let lobe = max(-0.1875, min(max(-hit_low, hit_high), 0.0)) * slot.more.z * noise;",
+    "theirs": "AF1 lobe=max(AF1_(-FSR_RCAS_LIMIT),min(AMax3F1(lobeR,lobeG,lobeB),AF1_(0.0)))*AF1_AU1(con.x);",
+    "differs": "Same limit. Theirs reads neighbours one screen pixel away in a second pass; ours one video pixel away in the same pass, so an enlarged video gets a wider edge"
+   },
+   {
+    "peer": "repo:mpv-player/mpv",
+    "at": "video/out/gpu/video.c:866",
+    "ours": "return at * 0.5 + slot.place.xy;",
+    "theirs": "chroma.t[0] = ls_w < 1 ? ls_w * -cx : 0;",
+    "differs": "The same quarter of a colour pixel for a sample on the left"
+   },
+   {
+    "peer": "repo:obsproject/obs-studio",
+    "at": "libobs/data/color.effect:81",
+    "ours": "if (curve > 0.5 && top > 0.7) {",
+    "theirs": "float KS = (1.5 * maxLum) - 0.5;",
+    "differs": "OBS rolls HDR off along BT.2390's curve from the display's peak; ours has a fixed knee for a projector whose peak nobody knows"
+   }
+  ],
+  "affects": "Every video in the room",
+  "verdict": "KEEP",
+  "input": "an HLG phone video on a projector that reports no peak",
+  "issues": [
+   "https://github.com/mpv-player/mpv/issues/13658"
+  ]
+ },
+ "crates/artosia-slides/src/enhance.rs:measure": {
+  "peers": [
+   {
+    "peer": "repo:FFmpeg/FFmpeg",
+    "at": "libavfilter/vf_normalize.c:322",
+    "ours": "let (low, middle, high) = (at(TAIL), at(0.5), at(1.0 - TAIL));",
+    "theirs": "min[c].smoothed = s->min[c].history_sum / (float)num_history_vals;",
+    "differs": "Theirs takes the one darkest and brightest pixel, so a lamp in the picture stops it; ours the darkest and brightest hundredth"
+   },
+   {
+    "peer": "repo:FFmpeg/FFmpeg",
+    "at": "libavfilter/vf_grayworld.c:178",
+    "ours": "if all.len() < 3 { 0.0 }",
+    "theirs": "td->a_avg = asum / pixels;",
+    "differs": "Theirs calls the average of everything grey, which turns a painted wall grey; ours asks at least three brightnesses to agree"
+   },
+   {
+    "peer": "repo:FFmpeg/FFmpeg",
+    "at": "libavfilter/vf_vibrance.c:102",
+    "ours": "let more = 4096 + self.vibrance * (255 - spread) / 255;",
+    "theirs": "const float cg = 1.f + gintensity * (1.f - sgintensity * color_saturation);",
+    "differs": "The same with its `alternate` on; its default strengthens strong colours most"
+   }
+  ],
+  "affects": "The room, when a camera is dull",
+  "verdict": "KEEP",
+  "input": "a dim stage with one bright lamp: normalize finds nothing to stretch",
+  "issues": []
+ },
+ "crates/artosia-video/src/modes.rs:best": {
+  "peers": [
+   {
+    "peer": "repo:obsproject/obs-studio",
+    "at": "plugins/win-dshow/win-dshow.cpp:952",
+    "ours": "(mode.rate >= SMOOTH, fits, if fits { size } else { -size }, mode.rate.min(f64::from(screen.rate)).round() as i64, !mode.jpeg)",
+    "theirs": "videoConfig.useDefaultConfig = resType == ResType_Preferred;",
+    "differs": "OBS takes the camera's own default unless a person opens the settings and picks one; ours picks, for a volunteer will not"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/drawer/live/Capture.svelte:37",
+    "ours": "fits, if fits { size } else { -size }",
+    "theirs": "maxWidth: background ? 1920 : 640,",
+    "differs": "A fixed limit handed to Chromium; ours is the projector's own size"
+   }
+  ],
+  "affects": "The room, when a camera is the background",
+  "verdict": "KEEP",
+  "input": "a USB 2 camera that lists raw 1080p at 5 a second before JPEG at 30",
+  "issues": [
+   "https://github.com/obsproject/obs-studio/issues/13361"
+  ]
+ },
+ "crates/artosia-output/src/quality.rs:look": {
+  "peers": [
+   {
+    "peer": "repo:obsproject/obs-studio",
+    "at": "libobs/obs-video.c:828",
+    "ours": "let bad = lost * 10 > pushed;",
+    "theirs": "video->lagged_frames += count - 1;",
+    "differs": "Shown to the person as a number; nothing is turned down"
+   },
+   {
+    "peer": "repo:mpv-player/mpv",
+    "at": "video/out/vo.c:512",
+    "ours": "self.step += 1;",
+    "theirs": "if (in->drop_point > 10)",
+    "differs": "mpv drops frames to catch up and keeps its quality; ours gives up sharpness, then rate, then size, and climbs back"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/output/preview/PreviewCanvas.svelte:42",
+    "ours": "pictures: 30",
+    "theirs": "const frameRateLimit = 1000 / 30 // Limit to 30 FPS",
+    "differs": "The preview has the same 30 a second; theirs never gives any up for the projector"
+   }
+  ],
+  "affects": "A church with an old computer",
+  "verdict": "KEEP",
+  "input": "a computer that loses a tenth of the frames for three seconds",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/1823"
+  ]
+ },
+ "crates/artosia-video/src/tap.rs:is_due": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/output/preview/PreviewCanvas.svelte:46",
+    "ours": "now + every / 4 >= due",
+    "theirs": "if (now - lastUpdate < frameRateLimit) return",
+    "differs": "Theirs lets a frame go that is a millisecond early, as ours did, and a 30 a second video shows at 15"
+   },
+   {
+    "peer": "repo:GStreamer/gstreamer",
+    "at": "subprojects/gst-plugins-base/gst/videorate/gstvideorate.c:1734",
+    "ours": "now + every / 4 >= due",
+    "theirs": "if (diff < videorate->wanted_diff &&",
+    "differs": "Lets an early frame through while the average is slow enough; ours counts from when the last was due"
+   },
+   {
+    "peer": "repo:mpv-player/mpv",
+    "at": "video/out/vo.h:216",
+    "ours": "tap(frame);",
+    "theirs": "#define VO_MAX_REQ_FRAMES 10",
+    "differs": "mpv has no second small picture; it only shows that frames are handed on by reference and never worked on by the decoder"
+   }
+  ],
+  "affects": "The volunteer, whose preview stuttered",
+  "verdict": "REPLACE",
+  "input": "a 30 a second video whose frames come 2 ms early or late",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/1823"
+  ]
+ },
+ "crates/artosia-video/src/limits.rs:lets_at": {
+  "peers": [
+   {
+    "peer": "repo:GStreamer/gstreamer",
+    "at": "subprojects/gst-plugins-base/gst/videorate/gstvideorate.c:1734",
+    "ours": "Some(next) if next <= at + slack && at < next + gap => {",
+    "theirs": "if (diff < videorate->wanted_diff &&",
+    "differs": "Works from the gap to the last frame, so a jump back is one frame's trouble; ours kept a time from before the jump and let every frame through from the first loop on"
+   }
+  ],
+  "affects": "A church that picks 15 or 30 a second, and every computer that turns the rate down by itself",
+  "verdict": "REPLACE",
+  "input": "a looping video limited to 15: 210 of 240 frames kept where 120 is right",
+  "issues": []
+ }
+}

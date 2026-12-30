@@ -7,6 +7,8 @@ const BEHIND_MS: u64 = 1000;
 const CAUGHT_UP_MS: u64 = 200;
 /// Seconds between two cuts, so each has time to show, and before a rise.
 const CUT_GAP: u64 = 3;
+/// The least a stream is given: OBS goes to 50, where a face is no longer seen.
+const LEAST: u32 = 500;
 const RISE_GAP: u64 = 15;
 
 #[derive(Debug, Clone, Copy)]
@@ -33,7 +35,7 @@ impl Rate {
         let since = now.saturating_sub(self.changed);
         if unsent > BEHIND_MS {
             self.behind = Some(now);
-            let lower = (self.current * 7 / 10).max(self.target / 5);
+            let lower = (self.current * 7 / 10).max(LEAST.min(self.current));
             if since < CUT_GAP || lower == self.current {
                 return None;
             }
@@ -71,12 +73,15 @@ mod tests {
     }
 
     #[test]
-    fn it_never_falls_under_a_fifth() {
+    fn a_1500_kbit_uplink_can_carry_what_a_1080p_stream_falls_to() {
         let mut rate = Rate::new(10_000);
         for now in 0..200 {
             rate.heard(9000, now);
         }
-        assert_eq!(rate.current, 2000);
+        assert_eq!(rate.current, LEAST);
+        assert!(rate.current < 1500);
+        let mut small = Rate::new(400);
+        assert_eq!(small.heard(9000, 10), None, "a stream already under it stays as it is");
     }
 
     #[test]

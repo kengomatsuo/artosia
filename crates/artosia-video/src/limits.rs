@@ -88,11 +88,11 @@ impl Pace {
         let slack = gap / 8;
         match self.next {
             Some(next) if at + slack < next && next <= at + gap * 2 => false,
-            Some(next) if at < next + gap => {
+            Some(next) if next <= at + slack && at < next + gap => {
                 self.next = Some(next + gap);
                 true
             }
-            // The first frame, or after a pause or a jump back.
+            // The first frame, or after a pause or a jump back, which every loop of a video is.
             _ => {
                 self.next = Some(at + gap);
                 true
@@ -114,6 +114,13 @@ mod tests {
     fn a_limit_keeps_frames_evenly() {
         assert_eq!(kept(60.0, 30), (0..240).step_by(2).collect::<Vec<_>>());
         assert_eq!(kept(30.0, 15), (0..240).step_by(2).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn a_limit_still_holds_after_the_video_starts_over() {
+        let mut pace = Pace::default();
+        let kept = (0..240u64).filter(|n| pace.lets_at(Some(gst::ClockTime::from_nseconds(n % 60 * 1_000_000_000 / 30)), 15)).count();
+        assert!((118..=124).contains(&kept), "{kept} of 240");
     }
 
     #[test]

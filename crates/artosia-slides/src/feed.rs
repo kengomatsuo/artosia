@@ -12,8 +12,9 @@ use std::time::{Duration, Instant};
 use crate::cadence::Cadence;
 use crate::enhance::Tone;
 
-/// Frames that wait at most. The decoder is `LEAD` ahead, which is under three frames at 60 a second.
-const QUEUE: usize = 4;
+/// Frames that wait at most, as many as mpv keeps (`VO_MAX_REQ_FRAMES`). The decoder is `LEAD`
+/// ahead, which is over four frames at 120 a second and over eight at 240.
+const QUEUE: usize = 10;
 /// How long before its time the decoder hands a frame over.
 pub const LEAD: Duration = Duration::from_millis(35);
 /// A feed whose last frame is older than this stands still, and the window may rest.
@@ -377,6 +378,18 @@ mod tests {
         }
         let settled = holds.split_off(holds.len() / 2);
         assert!(settled.iter().all(|held| *held == 2), "{settled:?}");
+        assert_eq!(feed.counts().skipped, 0);
+    }
+
+    #[test]
+    fn a_120_a_second_video_loses_no_frame_while_it_waits() {
+        let feed = Feed::new();
+        let start = Instant::now() + Duration::from_secs(1);
+        let at = |n: u32| start + Duration::from_secs_f64(f64::from(n) / 120.0);
+        for n in 0..240u32 {
+            feed.push(frame(), at(n) + LEAD).unwrap();
+            feed.take(at(n));
+        }
         assert_eq!(feed.counts().skipped, 0);
     }
 

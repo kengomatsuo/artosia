@@ -1632,7 +1632,10 @@ impl App {
 
     fn start_remote(&mut self) {
         let (tx, waker) = (self.remote_tx.clone(), self.waker.clone());
-        let started = RemoteServer::start(RemoteConfig { port: REMOTE_PORT, pin: self.remote_pin.clone(), local_only: crate::data::has_flag("--remote-local") }, move |command| {
+        // A headless run draws the page and lets no phone in, so it asks nothing of the network or its firewall.
+        let drawn = rune::is_headless();
+        let config = RemoteConfig { port: if drawn { 0 } else { REMOTE_PORT }, pin: self.remote_pin.clone(), local_only: drawn || crate::data::has_flag("--remote-local") };
+        let started = RemoteServer::start(config, move |command| {
             let _ = tx.send(command);
             if let Some(wake) = &waker {
                 wake();
@@ -1651,6 +1654,10 @@ impl App {
 
     pub fn remote_url(&self) -> Option<String> {
         let server = self.remote.as_ref()?;
+        if rune::is_headless() {
+            // An address kept for examples (RFC 5737): the pictures of this page go to everyone.
+            return Some(format!("http://192.0.2.2:{REMOTE_PORT}/?pin={}", self.remote_pin));
+        }
         server.urls().first().map(|url| format!("{url}?pin={}", self.remote_pin))
     }
 
@@ -1995,6 +2002,7 @@ impl App {
             }
         }
         changed |= self.poll_media();
+        changed |= self.link.changed() | self.stream.as_mut().is_some_and(crate::stream::Stream::changed);
         if self.link.take_hidden_here() {
             // Someone pressed Escape on the projector shown on this screen.
             self.settings.projector_here = false;
