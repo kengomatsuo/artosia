@@ -91,8 +91,14 @@ pub struct Look {
     pub place: Place,
     /// A soft shadow under the text, for pictures and video.
     pub shadow: bool,
-    /// How much a picture or video is darkened behind the text, 0 to 1.
-    pub dim: f32,
+    /// How much a picture or video is darkened behind the text, 0 to 1. Off until a person asks.
+    /// Looks saved before there was a control hold 0.35 under `dim`, which nobody chose, so that
+    /// name is not read.
+    #[serde(default)]
+    pub darken: f32,
+    /// A video or camera is made to look its best while it plays (`enhance.rs`).
+    #[serde(default)]
+    pub enhance: bool,
     /// The most lyric lines on one slide; 0 keeps each section whole.
     pub max_lines: usize,
     /// How announcement slides are built.
@@ -119,7 +125,8 @@ impl Look {
             centered: true,
             place: Place::Middle,
             shadow: false,
-            dim: 0.35,
+            darken: 0.0,
+            enhance: false,
             max_lines: 4,
             notice_style: NoticeStyle::Hairline,
         }
@@ -134,7 +141,7 @@ impl Look {
         voice_ink(self.ink, slot)
     }
 
-    /// This look with `preset`'s background. The size, lines, place, font and outline are the
+    /// This look with `preset`'s background. The size, lines, place, font, outline and darkness are the
     /// person's own choices and stay. So does a text colour the person chose, as long as it can
     /// be read on the new background (4.5 to 1, the house rule for text); a colour that only
     /// came with the present look goes with it. A tester made the words yellow and the six
@@ -149,6 +156,8 @@ impl Look {
             font: self.font.clone(),
             outline: self.outline,
             outline_ink: self.outline_ink,
+            darken: self.darken,
+            enhance: self.enhance,
             ink,
             ..preset
         }
@@ -163,7 +172,7 @@ impl Look {
     }
 
     /// Whether the background is a picture, a video, a camera or a live background: busy under
-    /// the text, so the dim darkens it.
+    /// the text, so it can be darkened.
     pub fn is_media(&self) -> bool {
         matches!(self.background, Background::Image(_) | Background::Video(_) | Background::Camera(_) | Background::Live(_))
     }
@@ -277,6 +286,7 @@ mod tests {
         let look: Look = serde_json::from_str(old).expect("an old look loads");
         assert_eq!((look.font.as_str(), look.outline, look.outline_ink), ("", Outline::Off, [0, 0, 0]));
         assert_eq!(look.ink, [255, 255, 255]);
+        assert_eq!(look.darken, 0.0, "the old darkness was nobody's choice");
     }
 
     #[test]
@@ -291,9 +301,10 @@ mod tests {
 
     #[test]
     fn a_preset_keeps_the_persons_text_style() {
-        let mine = Look { font: "Georgia".into(), outline: Outline::Thick, outline_ink: [255, 255, 255], ink: [1, 2, 3], ..Look::default() };
+        let mine = Look { font: "Georgia".into(), outline: Outline::Thick, outline_ink: [255, 255, 255], ink: [1, 2, 3], darken: 0.0, ..Look::default() };
         let chosen = mine.with_preset(presets().swap_remove(1));
         assert_eq!((chosen.font.as_str(), chosen.outline, chosen.outline_ink), ("Georgia", Outline::Thick, [255, 255, 255]));
+        assert_eq!(chosen.darken, 0.0);
         assert_eq!((chosen.name.as_str(), chosen.ink), ("Classic blue", [255, 255, 255]));
     }
 
@@ -319,8 +330,8 @@ mod tests {
                 }
             }
         }
-        // Over a photo the dim darkens it and the ink is light: the tints are the light ones.
-        let photo = Look { background: Background::Image("x.jpg".into()), dim: 0.35, ..Look::default() };
+        // Over a photo the ink is light: the tints are the light ones.
+        let photo = Look { background: Background::Image("x.jpg".into()), darken: 0.0, ..Look::default() };
         assert!(photo.voice_ink(1).luminance() > 0.5);
         // The colours differ from one another and from the ink.
         let dark = Look::default();

@@ -52,6 +52,39 @@ pub struct StreamOptions {
     /// The service's address with the key at its end; empty when only recording.
     pub address: String,
     pub record: Option<PathBuf>,
+    pub quality: Quality,
+    /// The projector's height and refreshes a second: more than it shows cannot be sent.
+    pub screen: (u32, u32),
+}
+
+/// How large and how fast the stream is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, Deserialize)]
+pub enum Quality {
+    /// The projector's own, as far as this computer encodes it in time; the bitrate follows the
+    /// connection either way.
+    #[default]
+    Auto,
+    Hd60,
+    Hd30,
+    Small,
+}
+
+impl Quality {
+    pub const ALL: [Quality; 4] = [Quality::Auto, Quality::Hd60, Quality::Hd30, Quality::Small];
+
+    fn arguments(self, (height, rate): (u32, u32)) -> Vec<String> {
+        // The bitrates are YouTube's for H.264, as in `artosia-stream`'s `RUNGS`.
+        let (width, height, fps, kbps) = match self {
+            Quality::Auto => {
+                let height = if height >= 1080 { 1080 } else { 720 };
+                return ["--auto", "--width", &(height * 16 / 9).to_string(), "--height", &height.to_string(), "--fps", &(if rate >= 50 { 60 } else { 30 }).to_string()].map(str::to_string).to_vec();
+            }
+            Quality::Hd60 => (1920, 1080, 60, 12_000),
+            Quality::Hd30 => (1920, 1080, 30, 10_000),
+            Quality::Small => (1280, 720, 30, 4000),
+        };
+        [("--width", width), ("--height", height), ("--fps", fps), ("--video-kbps", kbps)].into_iter().flat_map(|(flag, value)| [flag.to_string(), value.to_string()]).collect()
+    }
 }
 
 fn program() -> Option<PathBuf> {
@@ -79,6 +112,7 @@ impl Stream {
         let _ = std::fs::remove_file(&stop_file);
         let mut command = Command::new(program);
         command.arg("--window").arg("Artosia projector").arg("--stop-file").arg(&stop_file);
+        command.args(options.quality.arguments(options.screen));
         if !options.address.is_empty() {
             let flag = if options.address.starts_with("srt://") { "--srt" } else { "--rtmp" };
             command.arg(flag).arg(&options.address);
@@ -89,6 +123,9 @@ impl Stream {
         crate::link::with_gstreamer(&mut command);
         // The helper's error stream can carry an address at debug levels, so it is not kept.
         command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+        // A console program started by one without a console gets a black window of its own.
+        #[cfg(windows)]
+        std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000);
         let mut child = command.spawn().map_err(|error| t::stream_failed(&error.to_string()))?;
         let status = Arc::new(Mutex::new(StreamStatus { state: "starting".to_string(), ..StreamStatus::default() }));
         if let Some(out) = child.stdout.take() {

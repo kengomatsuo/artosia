@@ -5,7 +5,7 @@ port = int(sys.argv[1])
 text = "A line of made-up words for the test\nA second line to check the width"
 state = {
     "slide": {"kind": "Lyrics", "label": "Verse 1", "short": "V1", "tag": {"kind": "Verse", "number": 1}, "heading": "", "text": text, "second": "", "caption": "", "image": ""},
-    "look": {"name": "Midnight", "background": {"Gradient": [[16, 24, 48], [6, 8, 18]]}, "ink": [255, 255, 255], "size": 1.0, "weight": 700.0, "centered": True, "place": "Middle", "shadow": False, "dim": 0.35, "max_lines": 4},
+    "look": {"name": "Midnight", "background": {"Gradient": [[16, 24, 48], [6, 8, 18]]}, "ink": [255, 255, 255], "size": 1.0, "weight": 700.0, "centered": True, "place": "Middle", "shadow": False, "darken": 0.0, "max_lines": 4},
     "black": False, "text_hidden": False, "logo": "", "logo_on": False, "message": "", "countdown": None,
     "stage": {"title": "", "next": None, "next_title": "", "index": 0, "count": 0, "chips": [], "message": ""},
 }

@@ -1547,6 +1547,46 @@
   "back": "All",
   "why": "One short word"
  },
+ "LOOK_ENHANCE": {
+  "text": "Làm đẹp hình",
+  "back": "Make the picture better",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "LOOK_ENHANCE_HINT": {
+  "text": "Sáng rõ hơn, màu đúng hơn, nét hơn",
+  "back": "Clearer light, truer colours, sharper edges",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "VIDEO_SIZE": {
+  "text": "Cỡ video",
+  "back": "Video size",
+  "why": "Everyday words"
+ },
+ "VIDEO_RATE": {
+  "text": "Số khung hình mỗi giây",
+  "back": "Pictures a second",
+  "why": "Everyday words"
+ },
+ "VIDEO_AUTO": {
+  "text": "Tự động",
+  "back": "Automatic",
+  "why": "Everyday words"
+ },
+ "VIDEO_HELD": {
+  "text": "Đã giảm để chạy mượt",
+  "back": "Lowered so it stays smooth",
+  "why": "Everyday words"
+ },
+ "STREAM_QUALITY": {
+  "text": "Chất lượng phát",
+  "back": "Quality of the stream",
+  "why": "Everyday words"
+ },
+ "LOOK_DARKEN": {
+  "text": "Làm tối nền",
+  "back": "Darken the background",
+  "why": "Same verb as the gallery hint"
+ },
  "LOOK_SIZE": {
   "text": "Cỡ chữ",
   "back": "Letter size",

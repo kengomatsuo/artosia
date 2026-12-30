@@ -1,11 +1,13 @@
-//! Looping video backgrounds: GStreamer decodes (hardware first), NV12 frames go into a Rune
-//! `NativeSurface`. See the README for build and runtime setup.
+//! Looping video backgrounds: GStreamer decodes (hardware first), NV12 frames go into a
+//! `Feed` the projector draws from. See the README for build and runtime setup.
 
 mod camera;
 mod error;
 mod frames;
 mod hardware;
+mod limits;
 mod looper;
+mod modes;
 mod poster;
 mod tap;
 
@@ -13,7 +15,8 @@ pub use camera::{CameraLoop, Cameras, is_address};
 pub use error::VideoError;
 pub use looper::{VideoLoop, VideoOptions};
 pub use poster::{Poster, poster};
-pub use tap::{Nv12View, set_tap, want as want_taps};
+pub use limits::{Screen, set_limits, set_screen};
+pub use tap::{set_every as set_tap_every, set_tap, want as want_taps};
 
 use std::sync::OnceLock;
 

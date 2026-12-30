@@ -6,9 +6,10 @@
 use std::hash::{Hash, Hasher};
 
 use artosia_core::deck::{Slide, SlideKind};
-use rune::{Align, Color, El, NativeSurface, Pixels, SurfaceFit, TextStyle, Transition, col, el, row, text};
+use rune::{Align, Color, El, Pixels, SurfaceFit, TextStyle, Transition, col, el, row, text};
 
 use crate::frame::{Countdown, OutputState};
+use crate::feed::{self, Which};
 use crate::fonts;
 use crate::look::{Background, Look, Outline, Place, rgb};
 use crate::notice;
@@ -20,8 +21,8 @@ use crate::warta::{Field, TextBox};
 pub struct Media<'a> {
     /// The decoded background picture, or a video's first frame in a preview.
     pub picture: Option<&'a Pixels>,
-    /// Live video frames, on the output only.
-    pub video: Option<&'a NativeSurface>,
+    /// The background is a video or camera with frames, on the output only.
+    pub video: bool,
     pub logo: Option<&'a Pixels>,
     /// The picture of the slide being drawn, when it has one and it has loaded.
     pub slide: Option<&'a Pixels>,
@@ -77,13 +78,19 @@ fn background(look: &Look, w: f32, h: f32, media: Media, detail: Detail) -> El {
         }
         Background::Image(_) | Background::Video(_) | Background::Camera(_) => {
             let layer = layer.fill(Color::BLACK);
-            match (media.video, media.picture) {
-                (Some(video), _) => layer.native_surface(video, SurfaceFit::Fill),
-                (None, Some(picture)) => layer.pixels_fit(picture, SurfaceFit::Fill),
-                (None, None) => layer,
+            match media.picture {
+                _ if media.video => layer.child(video(Which::Background, true, w, h)),
+                Some(picture) => layer.pixels_fit(picture, SurfaceFit::Fill),
+                None => layer,
             }
         }
     }
+}
+
+/// The slot the projector's painter draws a feed's frames in.
+fn video(which: Which, fill: bool, w: f32, h: f32) -> El {
+    let (mark, data) = feed::slot(which, fill);
+    rune::effect(mark).effect_data(data).absolute(0.0, 0.0).size(w, h)
 }
 
 struct Sizes {
@@ -385,23 +392,23 @@ fn message(message: &str, w: f32, h: f32) -> El {
 
 /// The whole audience screen at `w` by `h` points. `now` is seconds since the Unix epoch.
 pub fn audience(state: &OutputState, w: f32, h: f32, media: Media, detail: Detail, now: f64) -> El {
-    audience_over(state, w, h, media, None, detail, now)
+    audience_over(state, w, h, media, false, detail, now)
 }
 
 /// The same screen with a rundown item's video between the background and the words. The item
 /// layer is black, so an item that has ended shows black and never the background behind it.
-pub fn audience_over(state: &OutputState, w: f32, h: f32, media: Media, item: Option<&NativeSurface>, detail: Detail, now: f64) -> El {
+pub fn audience_over(state: &OutputState, w: f32, h: f32, media: Media, item: bool, detail: Detail, now: f64) -> El {
     let look = &state.look;
     let mut root = el().key("audience").size(w, h).fill(Color::BLACK).role("img");
     if state.black {
         return root;
     }
     root = root.child(background(look, w, h, media, detail));
-    if look.is_media() && look.dim > 0.0 {
-        root = root.child(el().key("dim").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK.alpha(look.dim.clamp(0.0, 1.0))).a11y_hidden());
+    if look.is_media() && look.darken > 0.0 {
+        root = root.child(el().key("darken").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK.alpha(look.darken.clamp(0.0, 1.0))).a11y_hidden());
     }
-    if let Some(item) = item {
-        root = root.child(el().key("item").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK).native_surface(item, SurfaceFit::Fit).a11y_hidden());
+    if item {
+        root = root.child(el().key("item").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK).child(video(Which::Item, false, w, h)).a11y_hidden());
     } else if let Some(picture) = media.item.filter(|_| state.media.as_ref().is_some_and(|item| item.kind == crate::frame::MediaKind::Video)) {
         root = root.child(el().key("item").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK).pixels_fit(picture, SurfaceFit::Fit).a11y_hidden());
     }

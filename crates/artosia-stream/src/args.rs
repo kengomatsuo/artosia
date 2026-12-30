@@ -75,6 +75,8 @@ pub struct Args {
     pub fps: u32,
     pub video_kbps: u32,
     pub audio_kbps: u32,
+    /// Take the best size and rate up to `width`, `height` and `fps` that the encoder keeps up with.
+    pub auto: bool,
     pub encoder: EncoderChoice,
     pub x264_preset: String,
     /// Stop when stdin closes. Off by default: a crashed operator must not end a live stream.
@@ -97,6 +99,7 @@ impl Default for Args {
             fps: 30,
             video_kbps: 2500,
             audio_kbps: 128,
+            auto: false,
             encoder: EncoderChoice::Auto,
             x264_preset: "superfast".to_string(),
             stop_on_eof: false,
@@ -114,11 +117,14 @@ Usage:
   artosia-stream [--window \"Artosia projector\" [--window-pid N] | --monitor N]
                  [--audio \"<device name>\" | --no-audio]
                  (--rtmp <url-with-key> | --srt <uri> | --record <file.mp4>)...
-                 [--width 1280] [--height 720] [--fps 30]
+                 [--width 1280] [--height 720] [--fps 30] [--auto]
                  [--video-kbps 2500] [--audio-kbps 128]
                  [--encoder auto|qsv|mf|nvenc|x264|va|vt|openh264] [--x264-preset superfast]
                  [--stop-on-eof] [--stop-file <path>]
   artosia-stream --list
+
+With --auto the size and rate are the most this computer encodes in time, and never more
+than --width, --height and --fps.
 
 Stop and finish the files: type quit and press Enter, press Ctrl+C, or create the
 --stop-file. Closing stdin does NOT stop the stream unless --stop-on-eof is given.
@@ -154,6 +160,7 @@ where
         match flag.as_str() {
             "--help" | "-h" => args.help = true,
             "--list" => args.list = true,
+            "--auto" => args.auto = true,
             "--stop-on-eof" => args.stop_on_eof = true,
             "--stop-file" => args.stop_file = Some(PathBuf::from(value("--stop-file")?)),
             "--window" => {

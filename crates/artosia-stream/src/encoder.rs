@@ -75,6 +75,18 @@ pub fn gop_frames(fps: u32) -> u32 {
     fps * 2
 }
 
+/// Sizes and rates for a stream, best first, with the bitrate YouTube recommends for each in
+/// H.264 (support.google.com/youtube/answer/2853702, read 2026-12-30).
+pub const RUNGS: [(u32, u32, u32, u32); 4] = [(1920, 1080, 60, 12_000), (1920, 1080, 30, 10_000), (1280, 720, 60, 6000), (1280, 720, 30, 4000)];
+
+/// Changes the bitrate of an encoder that is running. False when this one cannot.
+pub fn set_bitrate(encoder: &gst::Element, kbps: u32) -> bool {
+    let Some(property) = encoder.find_property("bitrate").filter(|property| property.flags().contains(gst::PARAM_FLAG_MUTABLE_PLAYING)) else { return false };
+    let bits = encoder.factory().is_some_and(|factory| factory.name() == Kind::OpenH264.factory());
+    encoder.set_property_from_str(property.name(), &(if bits { u64::from(kbps) * 1000 } else { u64::from(kbps) }).to_string());
+    true
+}
+
 /// Makes the encoder element with its settings for live use: constant bitrate, no B-frames,
 /// no lookahead, so the delay stays under a second.
 pub fn make(kind: Kind, args: &Args) -> Result<gst::Element, String> {

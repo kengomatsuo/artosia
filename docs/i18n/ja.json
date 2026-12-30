@@ -1547,6 +1547,46 @@
   "back": "All",
   "why": "No limit"
  },
+ "LOOK_ENHANCE": {
+  "text": "映像を補正",
+  "back": "Make the picture better",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "LOOK_ENHANCE_HINT": {
+  "text": "明るさと色を整え、輪郭をくっきり",
+  "back": "Clearer light, truer colours, sharper edges",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "VIDEO_SIZE": {
+  "text": "動画の大きさ",
+  "back": "Video size",
+  "why": "Everyday words"
+ },
+ "VIDEO_RATE": {
+  "text": "毎秒のコマ数",
+  "back": "Pictures a second",
+  "why": "Everyday words"
+ },
+ "VIDEO_AUTO": {
+  "text": "自動",
+  "back": "Automatic",
+  "why": "Everyday words"
+ },
+ "VIDEO_HELD": {
+  "text": "なめらかに保つため下げています",
+  "back": "Lowered so it stays smooth",
+  "why": "Everyday words"
+ },
+ "STREAM_QUALITY": {
+  "text": "配信の画質",
+  "back": "Quality of the stream",
+  "why": "Everyday words"
+ },
+ "LOOK_DARKEN": {
+  "text": "背景を暗く",
+  "back": "Background darker",
+  "why": "Same words as the gallery hint"
+ },
  "LOOK_SIZE": {
   "text": "文字の大きさ",
   "back": "Size of the text",

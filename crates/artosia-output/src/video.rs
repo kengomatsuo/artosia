@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 use artosia_slides::frame::{FromOutput, trace};
 use artosia_video::{CameraLoop, Cameras, VideoError, VideoLoop, VideoOptions};
 
+use crate::quality::Governor;
 use crate::shared;
 
 /// What the background should be playing.
@@ -69,23 +70,13 @@ pub fn operator_connected(connected: bool) {
     artosia_video::want_taps(now > 0 && std::env::var_os("ARTOSIA_NO_PREVIEW").is_none());
 }
 
-/// Sends the operator a small picture of the background now and then, from the frames the
-/// loop already decodes: each is shrunk from its NV12 planes on the decoder's thread, and a
-/// writer thread sends the newest, so a slow socket can never hold the decoder back.
+/// Sends the operator small pictures of what plays, from the frames the loop already decodes:
+/// each is shrunk on the decoder's thread, and a writer thread sends the newest, so a slow
+/// socket can never hold the decoder back.
 fn start_previews() {
     let (tx, rx): (SyncSender<artosia_slides::preview::Shrunk>, _) = sync_channel(1);
-    artosia_video::set_tap(Duration::from_millis(1000 / u64::from(artosia_slides::preview::PER_SECOND)), move |view| {
-        let frame = artosia_slides::preview::Nv12 {
-            width: view.width,
-            height: view.height,
-            luma: view.luma,
-            luma_stride: view.luma_stride,
-            chroma: view.chroma,
-            chroma_stride: view.chroma_stride,
-            full_range: view.full_range,
-            bt601: view.bt601,
-        };
-        if let Some(small) = artosia_slides::preview::shrink(&frame, artosia_slides::preview::WIDTH) {
+    artosia_video::set_tap(move |frame| {
+        if let Some(small) = artosia_slides::preview::shrink(frame, artosia_slides::preview::WIDTH) {
             let _ = tx.try_send(small);
         }
     });
@@ -96,12 +87,64 @@ fn start_previews() {
             if !shared().video_live.load(Ordering::Acquire) && !ITEM_PICTURES.load(Ordering::Acquire) {
                 continue;
             }
-            let rgb = artosia_slides::preview::pack(&small);
-            shared().tell(&FromOutput::Preview { width: small.width, height: small.height, rgb });
+            shared().tell_with(&FromOutput::Picture { width: small.width, height: small.height }, &small.rgb);
             count += 1;
             if began.elapsed() >= Duration::from_secs(5) {
                 trace(|| format!("previews: {count} sent in 5 s, {}x{}", small.width, small.height));
                 (count, began) = (0, Instant::now());
+            }
+        }
+    });
+}
+
+/// The screen the projector is on, or the first one while it has none.
+fn screen() -> artosia_video::Screen {
+    let disp = shared().layout.lock().ok().and_then(|layout| layout.1.and_then(|at| layout.0.get(at)).or(layout.0.first()).cloned());
+    let (size, rate) = disp.map_or(((1920, 1080), 0), |disp| (disp.size, disp.rate));
+    artosia_video::Screen { width: size.0.max(640), height: size.1.max(360), rate: if rate == 0 { 60 } else { rate } }
+}
+
+/// Watches whether frames reach the screen in time and sets the size, rate and effort to match
+/// (`quality.rs`). Tells the operator what plays whenever that changes.
+fn start_governor() {
+    let _ = std::thread::Builder::new().name("artosia-quality".into()).spawn(|| {
+        let mut governors = [Governor::default(), Governor::default()];
+        let mut set = None;
+        let (mut told, mut shown) = (None, 0);
+        // Measuring switch: ARTOSIA_VIDEO_FULL=1 never turns anything down.
+        let fixed = std::env::var_os("ARTOSIA_VIDEO_FULL").is_some();
+        loop {
+            std::thread::sleep(crate::quality::TICK);
+            let shared = shared();
+            let feeds = [&shared.feeds.background, &shared.feeds.item];
+            let on_item = shared.item_live.load(Ordering::Acquire);
+            let counts = feeds.map(|feed| feed.counts());
+            // The one in front decides: a covered background is torn down.
+            let front = usize::from(on_item);
+            for (governor, counts) in governors.iter_mut().zip(counts) {
+                if !fixed && governor.look(counts) {
+                    trace(|| format!("video quality: {} ({} skipped, {} late so far)", if governor.held() { "turned down" } else { "back to full" }, counts.skipped, counts.late));
+                }
+            }
+            let screen = screen();
+            let limit = shared.limit.lock().map(|limit| *limit).unwrap_or_default();
+            let setting = governors[front].setting(screen.rate, limit);
+            if set != Some((setting, screen)) {
+                trace(|| format!("video quality: {setting:?} for {screen:?}"));
+                artosia_slides::feed::set_effort(setting.effort);
+                artosia_video::set_limits(setting.height, setting.rate);
+                artosia_video::set_tap_every(Duration::from_millis(1000 / u64::from(setting.pictures)));
+                artosia_video::set_screen(artosia_video::Screen { height: if limit.height > 0 { limit.height.min(screen.height) } else { screen.height }, rate: setting.rate.max(1), ..screen });
+                set = Some((setting, screen));
+            }
+            let rate = counts[front].shown.saturating_sub(std::mem::replace(&mut shown, counts[front].shown)) as u32;
+            let size = feeds[front].size().filter(|_| on_item || shared.video_live.load(Ordering::Acquire));
+            let now = size.map_or((0, 0, 0, false), |(width, height)| (width, height, rate, governors[front].held()));
+            // The count wavers by one; the operator hears of a change, not of that.
+            let same = told.is_some_and(|(w, h, r, held): (u32, u32, u32, bool)| (w, h, held) == (now.0, now.1, now.3) && r.abs_diff(now.2) <= 1);
+            if !same {
+                shared.tell(&FromOutput::VideoNow { width: now.0, height: now.1, rate: now.2, held: now.3 });
+                told = Some(now);
             }
         }
     });
@@ -202,7 +245,7 @@ impl Worker {
             shared.tell(&FromOutput::PreviewEnd);
         }
         self.playing = None;
-        shared.surface.clear();
+        shared.feeds.background.clear();
         shared.touch();
     }
 
@@ -228,10 +271,10 @@ impl Worker {
                     _ => {}
                 }
                 options.discard_frames = std::env::var_os("ARTOSIA_VIDEO_DISCARD").is_some();
-                VideoLoop::start(Path::new(path), shared.surface.clone(), options).map(|video| Playing::File { video, software })
+                VideoLoop::start(Path::new(path), shared.feeds.background.clone(), options).map(|video| Playing::File { video, software })
             }
             Want::Camera(name) => match gstreamer_cameras() {
-                Some(cameras) => cameras.open(name, &shared.surface).map(|camera| Playing::Camera { camera }),
+                Some(cameras) => cameras.open(name, &shared.feeds.background).map(|camera| Playing::Camera { camera }),
                 None => Err(VideoError::NoCamera(name.clone())),
             },
         };
@@ -250,7 +293,7 @@ impl Worker {
                         }
                     }
                     Playing::Camera { camera } => {
-                        trace(|| format!("camera {} started in {} ms", camera.name(), started.elapsed().as_millis()));
+                        trace(|| format!("camera {} started in {} ms, {}", camera.name(), started.elapsed().as_millis(), camera.mode()));
                         self.tell(String::new());
                     }
                 }
@@ -336,6 +379,7 @@ impl Worker {
 pub fn start() {
     let (tx, rx) = channel::<Msg>();
     start_previews();
+    start_governor();
     if WANT.set(Mutex::new(tx)).is_err() {
         return;
     }

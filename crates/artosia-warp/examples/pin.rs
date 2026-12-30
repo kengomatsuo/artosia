@@ -122,5 +122,5 @@ fn main() {
         poll: Some(poll),
         ..AppSpec::new("pin", (960.0, 540.0), || Pin { seen: 0 }, view)
     };
-    App::new(spec).compositor(WarpCompositor::new(handle().clone()).with_filter(filter)).run();
+    App::new(spec).compositor(WarpCompositor::new(handle().clone(), artosia_warp::Feeds::default()).with_filter(filter)).run();
 }

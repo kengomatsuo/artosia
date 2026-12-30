@@ -207,7 +207,7 @@ impl Encode {
             .map_err(|e| e.to_string())?;
         gst::Element::link_many(achain.iter()).map_err(|e| e.to_string())?;
 
-        hub.set_encoder(enc);
+        hub.set_encoder(enc, args.video_kbps);
         let started = Encode {
             pipeline,
             vsrc,

@@ -2,6 +2,9 @@
 //! output process, and the messages the two processes exchange.
 
 pub mod audience;
+mod cadence;
+pub mod enhance;
+pub mod feed;
 pub mod fonts;
 pub mod live;
 pub mod frame;

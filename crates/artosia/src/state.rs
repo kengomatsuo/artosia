@@ -203,6 +203,9 @@ pub struct Settings {
     pub stream_record: bool,
     /// Corner pin and colour for the projector picture.
     pub warp: artosia_slides::frame::Warp,
+    /// The size and rate of video on the projector; 0 leaves each to the program.
+    pub video: artosia_slides::frame::VideoLimit,
+    pub stream_quality: crate::stream::Quality,
     /// The search learns from what is picked and sung, and orders equal matches by it.
     pub learn: bool,
     /// A letter jumps to the section it names in the live song (C the chorus, V a verse).
@@ -267,6 +270,8 @@ impl Default for Settings {
             stream_key: String::new(),
             stream_record: false,
             warp: artosia_slides::frame::Warp::default(),
+            video: artosia_slides::frame::VideoLimit::default(),
+            stream_quality: crate::stream::Quality::Auto,
             learn: true,
             letter_keys: true,
             double_click_shows: true,
@@ -2009,6 +2014,7 @@ impl App {
             countdown: self.countdown.clone(),
             stage,
             warp: self.settings.warp,
+            video: self.settings.video,
             media: run.front,
             music: run.music,
         }

@@ -279,7 +279,7 @@ impl App {
     }
 
     /// A backdrop was put behind the words: Design opens again, where its sample shows it and
-    /// the sliders that dim a bright picture are.
+    /// the row that darkens a bright picture is.
     fn back_to_design(&mut self) {
         if self.sheet == Sheet::Backdrops {
             self.close_backdrops();

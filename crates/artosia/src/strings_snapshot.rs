@@ -407,6 +407,14 @@ pub fn dump() -> String {
     line(out, "LOOK_NO_FILE", LOOK_NO_FILE());
     line(out, "LOOK_LINES", LOOK_LINES());
     line(out, "LOOK_LINES_ALL", LOOK_LINES_ALL());
+    line(out, "LOOK_ENHANCE", LOOK_ENHANCE());
+    line(out, "LOOK_ENHANCE_HINT", LOOK_ENHANCE_HINT());
+    line(out, "VIDEO_SIZE", VIDEO_SIZE());
+    line(out, "VIDEO_RATE", VIDEO_RATE());
+    line(out, "VIDEO_AUTO", VIDEO_AUTO());
+    line(out, "VIDEO_HELD", VIDEO_HELD());
+    line(out, "STREAM_QUALITY", STREAM_QUALITY());
+    line(out, "LOOK_DARKEN", LOOK_DARKEN());
     line(out, "LOOK_SIZE", LOOK_SIZE());
     line(out, "LOOK_SIZE_SMALL", LOOK_SIZE_SMALL());
     line(out, "LOOK_SIZE_NORMAL", LOOK_SIZE_NORMAL());

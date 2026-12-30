@@ -1,4 +1,4 @@
-# Backdrops: 318 ready pictures and videos behind the words
+# Backdrops: 309 ready pictures and videos behind the words
 
 Researched and built 2026-11-11. The owner asked for at least 250 Christian, nature or otherwise fitting backdrops for lyrics, inside Artosia. A volunteer used to choose a colour, a file of their own or a camera. Now the Background part of the window can offer a catalogue to browse and press. This page is a reading of each source's published terms, not legal advice. Every quote comes from a page fetched that day.
 
@@ -37,7 +37,7 @@ What Artosia may do with a Commons CC0 file: list its address, fetch it on a pre
 
 What it may not do, and does not: change the licence line, hide the author, offer a file whose record carries a usage restriction, or ship a file inside the program. The program never contains a picture.
 
-Some Commons files carry "(Unsplash)" in their name (65 of the 318). Photos that Unsplash published before June 2017 were under CC0, and Commons holds them as CC0. Their Commons record says CC0, which is what the script checks.
+Some Commons files carry "(Unsplash)" in their name (65 of the 309). Photos that Unsplash published before June 2017 were under CC0, and Commons holds them as CC0. Their Commons record says CC0, which is what the script checks.
 
 ## How the catalogue is built
 
@@ -51,23 +51,23 @@ Some Commons files carry "(Unsplash)" in their name (65 of the 318). Photos that
 
 What the people who looked turned down: drawings, paintings and museum objects; photographs with a recognisable person or animal (the people category lost 20 of 25); buildings, streets, vehicles, pylons and airports; pictures with a date, a watermark or a caption; near copies of a neighbour; empty or black skies; a lantern festival; videos of sport, machines, crowds, charts and close-ups.
 
-### Counts, 318 in all
+### Counts, 309 in all
 
 | Category | Pictures | Videos | Total |
 |---|---|---|---|
-| Sky and clouds | 46 | 11 | 57 |
-| Mountains | 41 | 3 | 44 |
-| Sea and water | 44 | 9 | 53 |
-| Forest and fields | 40 | 1 | 41 |
+| Sky and clouds | 46 | 8 | 54 |
+| Mountains | 41 | 2 | 43 |
+| Sea and water | 44 | 6 | 50 |
+| Forest and fields | 40 | 0 | 40 |
 | Light and sun rays | 19 | 1 | 20 |
 | Stars and night | 31 | 4 | 35 |
-| Candles and warm light | 6 | 3 | 9 |
+| Candles and warm light | 6 | 2 | 8 |
 | Cross and church | 44 | 1 | 45 |
 | Hands and people at worship | 5 | 0 | 5 |
 | Plain textures and soft gradients | 9 | 0 | 9 |
-| Total | 285 | 33 | 318 |
+| Total | 285 | 24 | 309 |
 
-By source: Wikimedia Commons 318. By licence: CC0 316, public domain 2. By author: 225 different people. Pictures are 1920 pixels wide (88 are 3:2, 58 are 4:3, 20 are 16:9, the rest close to those). Videos weigh 237 MB together and 20 MB at most; 24 are 1080 lines and 9 are 480 lines.
+By source: Wikimedia Commons 309. By licence: CC0 307, public domain 2. By author: 223 different people. Pictures are 1920 pixels wide (88 are 3:2, 58 are 4:3, 20 are 16:9, the rest close to those). Videos weigh 208 MB together and 20 MB at most, all 1080 lines: nine of 480 lines were taken out on 2026-12-30, because stretched over a wall they look blurred, and `tools/backdrops.py` no longer takes one that small.
 
 Thin spots, with the reason: hands and people at worship has 5 because nearly every picture of people shows a recognisable face; textures has 9 and candles 9 because Commons holds few CC0 files for them; church has one video because the church videos on Commons are mostly of people.
 

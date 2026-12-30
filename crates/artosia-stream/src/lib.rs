@@ -18,6 +18,7 @@ pub mod hub;
 pub mod list;
 #[cfg(target_os = "linux")]
 pub mod portal;
+pub mod rate;
 pub mod redact;
 pub mod report;
 pub mod run;

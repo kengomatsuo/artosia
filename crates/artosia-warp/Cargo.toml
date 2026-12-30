@@ -12,5 +12,9 @@ rune-fx.workspace = true
 # Same version and features as Rune's own, so the two unify into one wgpu.
 wgpu = { version = "~30.0.1", default-features = false, features = ["std", "wgsl"] }
 
+[dev-dependencies]
+# The one wgpu holds: a test reads every shader with it.
+naga = { version = "~30.0.1", features = ["wgsl-in"] }
+
 [lints]
 workspace = true

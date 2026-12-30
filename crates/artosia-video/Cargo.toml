@@ -6,10 +6,14 @@ license.workspace = true
 description = "Looping video backgrounds: GStreamer hardware decode to NV12 into a Rune NativeSurface."
 
 [dependencies]
-rune.workspace = true
+artosia-slides = { path = "../artosia-slides" }
 gstreamer = "0.25.4"
 gstreamer-app = "0.25.2"
-gstreamer-video = "0.25"
+gstreamer-video = { version = "0.25", features = ["v1_18"] }
+
+[dev-dependencies]
+artosia-warp = { path = "../artosia-warp" }
+rune.workspace = true
 
 [lints]
 workspace = true

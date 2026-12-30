@@ -1547,6 +1547,46 @@
   "back": "All",
   "why": ""
  },
+ "LOOK_ENHANCE": {
+  "text": "화면 보정",
+  "back": "Make the picture better",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "LOOK_ENHANCE_HINT": {
+  "text": "밝기와 색을 맞추고 윤곽을 선명하게",
+  "back": "Clearer light, truer colours, sharper edges",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "VIDEO_SIZE": {
+  "text": "영상 크기",
+  "back": "Video size",
+  "why": "Everyday words"
+ },
+ "VIDEO_RATE": {
+  "text": "초당 프레임",
+  "back": "Pictures a second",
+  "why": "Everyday words"
+ },
+ "VIDEO_AUTO": {
+  "text": "자동",
+  "back": "Automatic",
+  "why": "Everyday words"
+ },
+ "VIDEO_HELD": {
+  "text": "끊기지 않도록 낮췄습니다",
+  "back": "Lowered so it stays smooth",
+  "why": "Everyday words"
+ },
+ "STREAM_QUALITY": {
+  "text": "방송 화질",
+  "back": "Quality of the stream",
+  "why": "Everyday words"
+ },
+ "LOOK_DARKEN": {
+  "text": "배경 어둡게",
+  "back": "Background darker",
+  "why": "Same words as the gallery hint"
+ },
  "LOOK_SIZE": {
   "text": "글자 크기",
   "back": "Letter size",

@@ -1,11 +1,13 @@
 # artosia-video
 
-Loops a video file with GStreamer and pushes every frame, as NV12, into a Rune `NativeSurface`.
+Loops a video file with GStreamer and hands every frame, as NV12, to a `Feed` of `artosia-slides`,
+which `artosia-warp` draws.
 Hardware decode first (Direct3D 12/11 on Windows, VideoToolbox on macOS, VA on Linux), software
 fallback. Muted by default. Only the renderer process links this crate; the operator binary
 (`crates/artosia`) needs no GStreamer.
 
-Pipeline: `playbin3 (flags=video) -> appsink (video/x-raw,format=NV12, max-buffers=1 drop=true sync=true)`.
+Pipeline: `playbin3 (flags=video) -> videoconvertscale -> capsfilter -> appsink (video/x-raw,format=NV12, max-buffers=1 drop=true sync=true)`.
+The caps hold the picture to the projector's size and rate, or less when asked (`limits.rs`).
 Looping is a segment seek (`FLUSH|SEGMENT` first, then a non-flushing `SEGMENT` seek on every
 `SEGMENT_DONE`), as GStreamer's seeking design doc recommends for seamless loops.
 
@@ -41,7 +43,7 @@ It prints `pos=<s> loops=<n> decoder=<factory>` once a second. Default file: `fi
 
 ## Camera
 
-`CameraLoop::open_address(address, &surface)` opens a camera on the network by its address (`rtsp://`, `srt://`, `http://`), with no device monitor; `Cameras::open` calls it for a name that `is_address`. `Cameras::start()` (about 2 s, about 50 MB for as long as it lives) watches GStreamer's device monitor; `Cameras::open(name, &surface)` starts the camera called `name` (empty: the first) and blocks until a picture arrives, up to 6 s. `CameraLoop::{since_frame, error, frames, name}` say whether it still works; dropping it stops the camera. `VideoError::NoCamera` is a missing one. `ARTOSIA_HIDE_CAMERAS_FILE` names a file of camera names to hide, for tests.
+`CameraLoop::open_address(address, &feed)` opens a camera on the network by its address (`rtsp://`, `srt://`, `http://`), with no device monitor; `Cameras::open` calls it for a name that `is_address`. `Cameras::start()` (about 2 s, about 50 MB for as long as it lives) watches GStreamer's device monitor; `Cameras::open(name, &surface)` starts the camera called `name` (empty: the first) and blocks until a picture arrives, up to 6 s. `CameraLoop::{since_frame, error, frames, name}` say whether it still works; dropping it stops the camera. `VideoError::NoCamera` is a missing one. `ARTOSIA_HIDE_CAMERAS_FILE` names a file of camera names to hide, for tests.
 
 ## Decoder choice
 
@@ -76,6 +78,6 @@ same method before trimming a bundle.
 ## Known limits
 
 - Rotation tags and HDR are ignored; colour is mapped to Rune's BT.601/709, video/full range.
-- Odd frame sizes are rejected by Rune (`NV12 requires even dimensions`) and reported in `error()`.
+- A frame with an odd size is refused and reported in `error()`.
 - Two loops with different `prefer_hardware` values at once share the same process-wide ranks.
 - Audio (`muted: false`, `start_audio`) uses playbin3's default audio sink; played on Windows with the 440 Hz and 220 Hz fixtures (`tools/make-fixture.sh`), not checked on macOS or Linux.

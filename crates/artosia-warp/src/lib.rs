@@ -14,10 +14,12 @@
 mod compositor;
 mod handle;
 mod live;
+mod video;
 pub mod homography;
 
 pub use artosia_slides::frame::Warp;
 pub use compositor::{Filter, WarpCompositor};
 pub use handle::WarpHandle;
+pub use video::Feeds;
 pub use live::{LiveCompositor, LivePainter};
 pub use homography::{Degenerate, homography, try_homography};

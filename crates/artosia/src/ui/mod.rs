@@ -67,7 +67,7 @@ pub fn sample_slide() -> artosia_core::deck::Slide {
 pub fn media(s: &App) -> Media<'_> {
     Media {
         picture: s.picture.as_ref().map(|(_, image)| image.pixels()),
-        video: None,
+        video: false,
         logo: s.logo.as_ref().map(|(_, image)| image.pixels()),
         slide: None,
         qris: None,

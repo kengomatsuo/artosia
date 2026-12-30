@@ -83,7 +83,7 @@ impl Items {
         let shared = shared();
         shared.item_live.store(false, Ordering::Release);
         crate::video::item_pictures(false);
-        shared.item_surface.clear();
+        shared.feeds.item.clear();
         shared.touch();
     }
 
@@ -96,7 +96,7 @@ impl Items {
         let options = VideoOptions { volume: level, muted: level == 0.0, looping: at_end(item.end) == AtEnd::Again, ..VideoOptions::default() };
         let path = Path::new(&item.path);
         if front && item.kind == MediaKind::Video {
-            VideoLoop::start(path, shared().item_surface.clone(), options)
+            VideoLoop::start(path, shared().feeds.item.clone(), options)
         } else {
             VideoLoop::start_audio(path, options)
         }
@@ -178,7 +178,7 @@ impl Items {
         let shared = shared();
         shared.tell(&FromOutput::MediaEnded { id });
         if black {
-            shared.item_surface.clear();
+            shared.feeds.item.clear();
             shared.touch();
         }
     }

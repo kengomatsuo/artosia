@@ -18,6 +18,8 @@ mod items;
 mod media;
 mod placer;
 #[cfg(feature = "video")]
+mod quality;
+#[cfg(feature = "video")]
 mod video;
 mod warta_data;
 
@@ -27,12 +29,12 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use artosia_slides::audience::{Detail, Media, audience_over};
-use artosia_slides::frame::{DisplayInfo, FromOutput, MediaEnd, MediaItem, MediaKind, OutputState, PORT, ToOutput, decode, encode, trace};
+use artosia_slides::frame::{DisplayInfo, FromOutput, MediaEnd, MediaItem, MediaKind, OutputState, PORT, ToOutput, VideoLimit, decode, encode, trace};
 use artosia_core::church_year::Season;
 use artosia_core::deck::NoticeKind;
 use artosia_slides::look::{Background, NoticeStyle};
 use artosia_slides::stage::stage;
-use rune::{AppSpec, Color, Cx, El, Image, ImageCache, NativeSurface, TextStyle, Tx, Waker, WindowOptions, WindowSpec, col, el, text};
+use rune::{AppSpec, Color, Cx, El, Image, ImageCache, TextStyle, Tx, Waker, WindowOptions, WindowSpec, col, el, text};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Role {
@@ -54,9 +56,10 @@ struct Shared {
     layout: Mutex<(Vec<displays::Disp>, Option<usize>, Option<usize>)>,
     cameras: Mutex<Vec<String>>,
     client: Mutex<Option<TcpStream>>,
-    surface: NativeSurface,
-    /// The frames of the rundown's video item, drawn over the background.
-    item_surface: NativeSurface,
+    /// The frames of the background and of the rundown's video item, drawn over it.
+    feeds: artosia_warp::Feeds,
+    /// The size and rate of video the person chose.
+    limit: Mutex<VideoLimit>,
     /// The item layer is drawn: a video item is playing or has ended on black.
     item_live: AtomicBool,
     /// The video surface holds frames of the current background.
@@ -87,8 +90,8 @@ fn shared() -> &'static Arc<Shared> {
             layout: Mutex::new((Vec::new(), None, None)),
             cameras: Mutex::new(Vec::new()),
             client: Mutex::new(None),
-            surface: NativeSurface::new(),
-            item_surface: NativeSurface::new(),
+            feeds: artosia_warp::Feeds::default(),
+            limit: Mutex::new(VideoLimit::default()),
             item_live: AtomicBool::new(false),
             video_live: AtomicBool::new(false),
             quiet: AtomicBool::new(false),
@@ -122,9 +125,14 @@ impl Shared {
 
     /// Tells the operator something, if one is connected.
     fn tell(&self, message: &FromOutput) {
+        self.tell_with(message, &[]);
+    }
+
+    /// Tells the operator something with bytes after its line, both in one go.
+    fn tell_with(&self, message: &FromOutput, bytes: &[u8]) {
         if let Ok(mut client) = self.client.lock()
             && let Some(stream) = client.as_mut() {
-                let _ = stream.write_all(encode(message).as_bytes());
+                let _ = stream.write_all(encode(message).as_bytes()).and_then(|()| stream.write_all(bytes));
             }
     }
 }
@@ -143,11 +151,13 @@ pub(crate) struct Screen {
     slide_picture: Option<(String, Image)>,
     slide_qris: Option<(String, Image)>,
     slide_image2: Option<(String, Image)>,
+    /// How many pixels wide the pictures above were decoded for.
+    wide: f32,
 }
 
 impl Screen {
     fn new(role: Role, number: usize) -> Screen {
-        Screen { role, number, seen: 0, tick: 0, now: unix_now(), images: None, picture: None, logo: None, slide_picture: None, slide_qris: None, slide_image2: None }
+        Screen { role, number, seen: 0, tick: 0, now: unix_now(), images: None, picture: None, logo: None, slide_picture: None, slide_qris: None, slide_image2: None, wide: 0.0 }
     }
 }
 
@@ -175,8 +185,8 @@ fn setup(s: &mut Screen, waker: Waker) {
         wakers.push(waker.clone());
     }
     if s.role == Role::Audience {
-        shared.surface.set_waker(waker.clone());
-        shared.item_surface.set_waker(waker.clone());
+        shared.feeds.background.set_waker(waker.clone());
+        shared.feeds.item.set_waker(waker.clone());
         warp().add_waker(waker.clone());
         s.images = Some(ImageCache::new(waker));
     }
@@ -207,6 +217,12 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
     // A window that is opening is checked often, so the old one closes as soon as it can.
     let wait = if placer::busy() { 50 } else if ticking { 200 } else { 2000 };
     tx.wake_after(std::time::Duration::from_millis(wait));
+    // Pictures are decoded for the screen they are on; headless and small windows keep a full HD one.
+    let wide = shared.layout.lock().ok().and_then(|layout| layout.1.and_then(|at| layout.0.get(at)).map(|disp| disp.size.0 as f32)).unwrap_or(1920.0).max(1920.0);
+    if wide != s.wide {
+        s.wide = wide;
+        (s.picture, s.logo, s.slide_picture, s.slide_qris, s.slide_image2) = (None, None, None, None, None);
+    }
     if let Some(images) = &s.images {
         let wanted = match &state.look.background {
             Background::Image(path) => Some(path.clone()),
@@ -214,21 +230,21 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
         };
         if s.picture.as_ref().map(|(path, _)| path) != wanted.as_ref() {
             s.picture = wanted.map(|path| {
-                let image = images.file(&path, 1920.0, 1.0);
+                let image = images.file(&path, wide, 1.0);
                 (path, image)
             });
         }
         let logo = Some(state.logo.clone()).filter(|path| !path.is_empty());
         if s.logo.as_ref().map(|(path, _)| path) != logo.as_ref() {
             s.logo = logo.map(|path| {
-                let image = images.file(&path, 1920.0, 1.0);
+                let image = images.file(&path, wide, 1.0);
                 (path, image)
             });
         }
         let second = state.slide.as_ref().map(|slide| slide.image2.clone()).filter(|path| !path.is_empty());
         if s.slide_image2.as_ref().map(|(path, _)| path) != second.as_ref() {
             s.slide_image2 = second.map(|path| {
-                let image = images.file(&path, 1920.0, 1.0);
+                let image = images.file(&path, wide, 1.0);
                 waited(&image);
                 (path, image)
             });
@@ -236,7 +252,7 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
         let qris = state.slide.as_ref().map(|slide| slide.qris.clone()).filter(|path| !path.is_empty());
         if s.slide_qris.as_ref().map(|(path, _)| path) != qris.as_ref() {
             s.slide_qris = qris.map(|path| {
-                let image = images.file(&path, 1920.0, 1.0);
+                let image = images.file(&path, wide, 1.0);
                 waited(&image);
                 (path, image)
             });
@@ -244,13 +260,15 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
         let slide = state.slide.as_ref().map(|slide| slide.image.clone()).filter(|path| !path.is_empty());
         if s.slide_picture.as_ref().map(|(path, _)| path) != slide.as_ref() {
             s.slide_picture = slide.map(|path| {
-                let image = images.file(&path, 1920.0, 1.0);
+                let image = images.file(&path, wide, 1.0);
                 waited(&image);
                 (path, image)
             });
         }
     }
-    let changed = version != s.seen || tick != s.tick;
+    // A frame that came while the window rested, or in the light way of drawing, needs a draw.
+    let frame = s.role == Role::Audience && (shared.feeds.background.take_wake() | shared.feeds.item.take_wake());
+    let changed = frame || version != s.seen || tick != s.tick;
     s.seen = version;
     s.tick = tick;
     s.now = now;
@@ -293,17 +311,17 @@ fn view(s: &Screen, cx: &mut Cx<Screen>) -> El {
     }
     root = match s.role {
         Role::Audience => {
-            let video = (shared.video_live.load(Ordering::Acquire) && !shared.quiet.load(Ordering::Acquire)).then_some(&shared.surface);
+            let video = shared.video_live.load(Ordering::Acquire) && !shared.quiet.load(Ordering::Acquire);
             let media = Media {
                 picture: s.picture.as_ref().map(|(_, image)| image.pixels()),
-                video: video.filter(|_| state.look.is_moving()),
+                video: video && state.look.is_moving(),
                 logo: s.logo.as_ref().map(|(_, image)| image.pixels()),
                 slide: s.slide_picture.as_ref().map(|(_, image)| image.pixels()),
                 qris: s.slide_qris.as_ref().map(|(_, image)| image.pixels()),
                 photo2: s.slide_image2.as_ref().map(|(_, image)| image.pixels()),
                 item: None,
             };
-            let item = (shared.item_live.load(Ordering::Acquire) && !shared.quiet.load(Ordering::Acquire) && state.media.as_ref().is_some_and(|item| item.kind == MediaKind::Video)).then_some(&shared.item_surface);
+            let item = shared.item_live.load(Ordering::Acquire) && !shared.quiet.load(Ordering::Acquire) && state.media.as_ref().is_some_and(|item| item.kind == MediaKind::Video);
             match demo::sheet(w, h).or_else(|| demo::direct().then(|| demo::through_notice(&state, w, h))) {
                 Some(sheet) => root.child(sheet),
                 None => root.child(audience_over(&state, w, h, media, item, Detail::Output, s.now).absolute(0.0, 0.0)),
@@ -366,6 +384,10 @@ fn apply(message: ToOutput) {
                 // A kind, worded by the operator in its own language (`why.rs` `media_problem`).
                 shared.tell(&FromOutput::MediaError("video-none".to_string()));
             }
+            if let Ok(mut limit) = shared.limit.lock() {
+                *limit = state.video;
+            }
+            artosia_slides::feed::set_enhance(state.look.enhance);
             shared.set_state(*state);
         }
         ToOutput::Identify(on) => {
@@ -749,7 +771,7 @@ pub(crate) fn make_spec(role: Role, key: String, spot: &displays::Spot, moved: b
     let _ = title;
     let base = match role {
         Role::Audience => {
-            let app = rune::App::new(spec("Artosia projector")).compositor(artosia_warp::WarpCompositor::new(warp().clone()));
+            let app = rune::App::new(spec("Artosia projector")).compositor(artosia_warp::WarpCompositor::new(warp().clone(), shared().feeds.clone()));
             WindowSpec::from_app(key, app)
         }
         Role::Stage => WindowSpec::new(key, spec("Artosia stage")),
@@ -779,7 +801,7 @@ pub(crate) fn send_hello() {
         return;
     }
     let hello = FromOutput::Hello {
-        displays: list.iter().map(|disp| DisplayInfo { name: disp.name.clone(), width: disp.size.0, height: disp.size.1, primary: disp.primary, scale: disp.scale }).collect(),
+        displays: list.iter().map(|disp| DisplayInfo { name: disp.name.clone(), width: disp.size.0, height: disp.size.1, primary: disp.primary, scale: disp.scale, rate: disp.rate }).collect(),
         audience,
         stage,
         video: cfg!(feature = "video"),
@@ -850,7 +872,7 @@ fn install_panic_restart() {
 fn from_rune(displays: &[rune::windows::Display]) -> Vec<displays::Disp> {
     displays
         .iter()
-        .map(|display| displays::Disp { name: display.name.clone().unwrap_or_default(), position: display.position, size: display.size, primary: display.primary, scale: display.scale as f32 })
+        .map(|display| displays::Disp { name: display.name.clone().unwrap_or_default(), position: display.position, size: display.size, primary: display.primary, scale: display.scale as f32, rate: 0 })
         .collect()
 }
 
@@ -951,6 +973,7 @@ fn main() {
     if let Some(path) = flag_value("--demo-video").filter(|_| !has_flag("--demo-item")) {
         let mut state = demo::lyrics();
         state.look.background = Background::Video(path);
+        state.look.enhance = has_flag("--demo-enhance");
         state.look.shadow = !has_flag("--demo-no-shadow");
         if has_flag("--demo-no-text") {
             state.slide = None;
@@ -971,11 +994,12 @@ fn main() {
     if !headless && let Some(start) = displays::enumerate() {
         plan = Some(begin(start, &mut listener));
     }
-    rune::run_windows(move |rune_displays| {
+    // No second icon in a Mac's Dock: to the person this is part of Artosia.
+    rune::run_windows_with(rune::RunOptions { accessory: true }, move |rune_displays| {
         if headless {
             // The projector draws through its compositor here too, so a snapshot shows what the
             // screen would: the corner pin, the colour and a live background.
-            let projector = rune::App::new(spec("Artosia projector")).compositor(artosia_warp::WarpCompositor::new(warp().clone()));
+            let projector = rune::App::new(spec("Artosia projector")).compositor(artosia_warp::WarpCompositor::new(warp().clone(), shared().feeds.clone()));
             let mut windows = vec![WindowSpec::from_app("audience", projector).state(Screen::new(Role::Audience, 0))];
             windows.push(WindowSpec::new("stage", spec("Artosia stage")).state(Screen::new(Role::Stage, 0)));
             return windows;

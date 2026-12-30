@@ -349,6 +349,11 @@ fn pump(
             }
             Err(RecvTimeoutError::Disconnected) => return finish(session, ctx),
         }
+        if session.networked
+            && let Some(kbps) = ctx.hub.unsent(session.vsrc.current_level_bytes())
+        {
+            ctx.reporter.info(&format!("The stream is now {kbps} kbit/s, to fit the connection."));
+        }
         let backlog = session.vsrc.current_level_bytes() > BACKLOG_BYTES / 2;
         if backlog {
             let since = backlog_since.get_or_insert_with(Instant::now);

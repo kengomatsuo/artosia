@@ -1553,6 +1553,46 @@
   "back": "All",
   "why": "one word"
  },
+ "LOOK_ENHANCE": {
+  "text": "Améliorer l'image",
+  "back": "Make the picture better",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "LOOK_ENHANCE_HINT": {
+  "text": "Lumière plus claire, couleurs plus justes, contours plus nets",
+  "back": "Clearer light, truer colours, sharper edges",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "VIDEO_SIZE": {
+  "text": "Taille de la vidéo",
+  "back": "Video size",
+  "why": "Everyday words"
+ },
+ "VIDEO_RATE": {
+  "text": "Images par seconde",
+  "back": "Pictures a second",
+  "why": "Everyday words"
+ },
+ "VIDEO_AUTO": {
+  "text": "Automatique",
+  "back": "Automatic",
+  "why": "Everyday words"
+ },
+ "VIDEO_HELD": {
+  "text": "Réduit pour rester fluide",
+  "back": "Lowered so it stays smooth",
+  "why": "Everyday words"
+ },
+ "STREAM_QUALITY": {
+  "text": "Qualité du direct",
+  "back": "Quality of the stream",
+  "why": "Everyday words"
+ },
+ "LOOK_DARKEN": {
+  "text": "Assombrir le fond",
+  "back": "Darken the background",
+  "why": "Same verb as the gallery hint"
+ },
  "LOOK_SIZE": {
   "text": "Taille du texte",
   "back": "Size of the text",

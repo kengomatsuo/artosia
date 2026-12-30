@@ -8,6 +8,7 @@
 
 use std::collections::HashMap;
 
+use artosia_slides::feed::{self, Which};
 use artosia_slides::live::{self, LiveKind};
 use rune::compose::DeviceKey;
 use rune::render::{EffectSite, Instance, KIND_EFFECT};
@@ -16,6 +17,8 @@ use rune_fx::{
     AuroraParams, Fx, FxFrame, FxLayer, FxOptions, FxRenderer, FxSlot, MeshGradientParams, MetaballParams, Rgb, Shape,
     Stops, SwirlParams, VoronoiParams, WaveParams,
 };
+
+use crate::video::{Feeds, Painter};
 
 const SHADER: &str = include_str!("live.wgsl");
 /// One slot's uniform, padded to the 256-byte offset alignment every adapter accepts.
@@ -84,6 +87,7 @@ struct Gpu {
     key: DeviceKey,
     fx: FxRenderer,
     own: Own,
+    video: Painter,
 }
 
 /// What one frame found and prepared.
@@ -103,6 +107,8 @@ pub struct LivePainter {
     gpu: Option<Gpu>,
     found: Found,
     moving: bool,
+    /// The projector's videos; none in the operator window, which shows small pictures.
+    feeds: Option<Feeds>,
 }
 
 fn colour(c: [u8; 3]) -> Rgb {
@@ -150,7 +156,12 @@ impl LivePainter {
         LivePainter::default()
     }
 
-    /// True while a live background on screen moves: the window keeps drawing frames.
+    /// A painter that draws the frames of `feeds` in their slots too.
+    pub fn with_feeds(feeds: Feeds) -> LivePainter {
+        LivePainter { feeds: Some(feeds), ..LivePainter::default() }
+    }
+
+    /// True while a live background or a video on screen moves: the window keeps drawing frames.
     pub fn moving(&self) -> bool {
         self.moving
     }
@@ -164,11 +175,16 @@ impl LivePainter {
         let mut layers: Vec<FxLayer> = Vec::new();
         let mut slots: Vec<FxSlot> = Vec::new();
         let mut scale = 1.0f32;
+        let mut videos = [false; 2];
         for (index, instance) in f.rt.instances.iter().enumerate() {
             if instance.params[1] != KIND_EFFECT {
                 continue;
             }
             let mark = effect_mark(instance);
+            if let Some((which, _)) = feed::read(mark, instance.uv).filter(|_| self.feeds.is_some()) {
+                videos[which as usize] = true;
+                continue;
+            }
             let Some((kind, colours, pace)) = live::read(mark, instance.uv) else { continue };
             scale = instance.params[3].max(0.01);
             let [x, y, w, h] = instance.rect.map(|v| v / scale);
@@ -202,7 +218,7 @@ impl LivePainter {
             self.found.by_index.insert(index as u32, paint);
             self.found.by_slot.push((mark, instance.uv.map(f32::to_bits), paint));
         }
-        if self.found.by_index.is_empty() {
+        if self.found.by_index.is_empty() && videos == [false; 2] {
             return false;
         }
         let key = f.device_key();
@@ -210,9 +226,15 @@ impl LivePainter {
         if self.gpu.as_ref().is_none_or(|g| g.key != key || g.own.slots < wanted) {
             let mut fx = FxRenderer::new(f.device, f.format, FxOptions { dither: true });
             fx.add_format(f.device, wgpu::TextureFormat::Rgba16Float);
-            self.gpu = Some(Gpu { key, fx, own: Own::new(f.device, wanted.next_power_of_two()) });
+            self.gpu = Some(Gpu { key, fx, own: Own::new(f.device, wanted.next_power_of_two()), video: Painter::new(f.device) });
         }
         let Some(gpu) = self.gpu.as_mut() else { return false };
+        if let Some(feeds) = &self.feeds {
+            for which in [Which::Background, Which::Item] {
+                if videos[which as usize] { gpu.video.load(f.device, f.queue, feeds, which) } else { gpu.video.forget(which) }
+            }
+            self.moving |= videos != [false; 2] && feeds.moving();
+        }
         gpu.fx.add_format(f.device, f.format);
         gpu.fx.set_srgb_blend(f.srgb_blend());
         let frame = FxFrame { viewport: [f.size.0, f.size.1], scale, layers: &layers, backdrop: None, sources: &[] };
@@ -230,8 +252,12 @@ impl LivePainter {
         };
         let found = &self.found;
         let (device, queue) = (f.device, f.queue);
-        let Gpu { fx, own, .. } = gpu;
+        let Gpu { fx, own, video, .. } = gpu;
         f.ui.draw_with(f.encoder, target, clear, &mut |pass: &mut wgpu::RenderPass<'_>, site: &EffectSite<'_>| {
+            if let Some((which, fill)) = feed::read(site.mark, site.data) {
+                video.draw(device, queue, pass, site.format, which, fill, site.instance.rect, site.origin, site.srgb_blend);
+                return;
+            }
             let paint = found.by_index.get(&site.index).copied().filter(|_| live::read(site.mark, site.data).is_some()).or_else(|| {
                 let data = site.data.map(f32::to_bits);
                 found.by_slot.iter().find(|(mark, d, _)| *mark == site.mark && *d == data).map(|(_, _, paint)| *paint)

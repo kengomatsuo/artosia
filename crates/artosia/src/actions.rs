@@ -1305,7 +1305,7 @@ impl App {
             self.stream_problem = Some(t::STREAM_NOTHING().to_string());
             return;
         }
-        match crate::stream::Stream::start(crate::stream::StreamOptions { address: target, record }, self.waker.clone()) {
+        match crate::stream::Stream::start(crate::stream::StreamOptions { address: target, record, quality: self.settings.stream_quality, screen: self.link.projector_screen().unwrap_or((1080, 60)) }, self.waker.clone()) {
             Ok(stream) => {
                 self.stream = Some(stream);
                 self.stream_problem = None;
@@ -2589,8 +2589,8 @@ impl App {
         if !self.demo_screens {
             return status;
         }
-        let screen = |width, height, primary, scale| artosia_slides::frame::DisplayInfo { name: String::new(), width, height, primary, scale };
-        crate::link::LinkStatus { connected: true, displays: vec![screen(1920, 1080, true, 1.25), screen(1280, 720, false, 1.0)], audience: Some(1), ..status }
+        let screen = |width, height, primary, scale| artosia_slides::frame::DisplayInfo { name: String::new(), width, height, primary, scale, rate: 60 };
+        crate::link::LinkStatus { connected: true, video: true, video_now: Some((1280, 720, 60, false)), displays: vec![screen(1920, 1080, true, 1.25), screen(1280, 720, false, 1.0)], audience: Some(1), ..status }
     }
 
     /// The Screens dialog lists each monitor with its job: the output runs and sees two or more.

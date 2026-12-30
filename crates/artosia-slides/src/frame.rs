@@ -122,6 +122,16 @@ pub struct MediaItem {
     pub volume: u8,
 }
 
+/// The size and rate of video the person chose; 0 leaves it to the program, which uses the
+/// projector's own and gives way when the computer cannot keep up.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VideoLimit {
+    /// Picture height in pixels.
+    pub height: u32,
+    /// Pictures a second.
+    pub rate: u32,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct OutputState {
     pub slide: Option<Slide>,
@@ -143,6 +153,8 @@ pub struct OutputState {
     /// A scene's music, under everything.
     #[serde(default)]
     pub music: Option<MediaItem>,
+    #[serde(default)]
+    pub video: VideoLimit,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -184,6 +196,9 @@ pub struct DisplayInfo {
     /// Physical pixels per point on this screen: 1.0 is 100%, 1.5 is 150%. 0 when unknown.
     #[serde(default)]
     pub scale: f32,
+    /// Refreshes a second. 0 when unknown.
+    #[serde(default)]
+    pub rate: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -206,10 +221,12 @@ pub enum FromOutput {
     /// The person at the projector window hid it with Escape or a click. Sent only for the
     /// window shown by `Place { here: true }`; the operator should turn its switch off.
     ProjectorHidden,
-    /// A small picture of the moving background (video or camera) as it is on the projector
-    /// now, a few times a second: `rgb` is `width * height` RGB pixels as base64
-    /// ([`crate::preview`]).
-    Preview { width: u32, height: u32, rgb: String },
+    /// A small picture of the video or camera on the projector now, up to thirty a second. The
+    /// `width * height * 3` bytes after this line are its RGB pixels ([`crate::preview`]).
+    Picture { width: u32, height: u32 },
+    /// The size and rate the projector's video plays at now, and whether that is less than it
+    /// would be on a faster computer. All 0 when none plays.
+    VideoNow { width: u32, height: u32, rate: u32, held: bool },
     /// The moving background stopped or changed; the operator drops the picture.
     PreviewEnd,
     /// A `Stop` or `Next` item reached its end.

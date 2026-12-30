@@ -1,4 +1,5 @@
-//! A looping muted background: playbin3 -> appsink (NV12, latest frame wins) -> NativeSurface.
+//! A looping muted background: playbin3 -> videoconvertscale (even sides, square
+//! pixels, the size limit) -> appsink (NV12) -> `Feed`.
 //!
 //! Looping is a segment seek: the first seek has `FLUSH | SEGMENT`, the pipeline then posts
 //! `SEGMENT_DONE` shortly before the end and every one is answered with a non-flushing
@@ -9,7 +10,8 @@ use crate::{VideoError, frames, hardware};
 use gst::prelude::*;
 use gstreamer as gst;
 use gstreamer_app as gst_app;
-use rune::NativeSurface;
+use artosia_slides::enhance::Analyst;
+use artosia_slides::feed::{self, Feed, LEAD};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -94,22 +96,40 @@ impl Shared {
     }
 }
 
-/// An appsink that turns each NV12 sample into a frame on `surface`. `sync` waits for each
-/// frame's time (a file); a live camera takes frames as they come.
-pub(crate) fn make_sink(surface: &NativeSurface, shared: &Arc<Shared>, sync: bool, discard: bool) -> gst_app::AppSink {
-    let caps = gst::Caps::builder("video/x-raw").field("format", "NV12").build();
-    let next_id = Arc::new(AtomicU64::new(1));
+/// When a buffer should be on the screen: its running time on the pipeline's clock.
+fn due(sink: &gst_app::AppSink, sample: &gst::Sample) -> Option<Instant> {
+    let running = sample.segment()?.downcast_ref::<gst::ClockTime>()?.to_running_time(sample.buffer()?.pts()?)?;
+    let target = sink.base_time()? + running;
+    let now = sink.clock()?.time();
+    let here = Instant::now();
+    Some(if target >= now { here + Duration::from(target - now) } else { here.checked_sub(Duration::from(now - target)).unwrap_or(here) })
+}
+
+/// What a decoded picture goes through: made even, square and no taller than the limit, then
+/// handed to `feed`. `sync` waits for each frame's time less `LEAD` (a file); a live camera
+/// gives its frames as they come. A picture that is already right passes untouched.
+pub(crate) fn make_sink(feed: &Feed, shared: &Arc<Shared>, sync: bool, discard: bool) -> Result<gst::Element, VideoError> {
+    let pace = Mutex::new(crate::limits::Pace::default());
+    let analyst = Mutex::new((Analyst::default(), Instant::now()));
     let on_frame = {
-        let (shared, surface) = (shared.clone(), surface.clone());
+        let (shared, frames_to) = (shared.clone(), feed.clone());
         move |sink: &gst_app::AppSink| {
             let sample = sink.pull_sample().map_err(|_| gst::FlowError::Eos)?;
-            if discard {
+            // A frame over the limit is still a sign of life.
+            let wanted = pace.lock().map_or(true, |mut pace| pace.lets(sample.buffer().and_then(|buffer| buffer.pts())));
+            if discard || !wanted {
                 shared.frame_pushed();
                 return Ok(gst::FlowSuccess::Ok);
             }
-            crate::tap::offer(&sample);
-            let pushed = frames::nv12_frame(&sample).and_then(|f| {
-                surface.push_bytes(f, next_id.fetch_add(1, Ordering::Relaxed)).map_err(VideoError::Frame)
+            let turns = sink.static_pad("sink").map_or(0, |pad| frames::orientation(&pad));
+            let pushed = frames::frame(&sample, turns).and_then(|mut frame| {
+                if let Ok(mut analyst) = analyst.lock() {
+                    let since = std::mem::replace(&mut analyst.1, Instant::now()).elapsed();
+                    frame.tone = analyst.0.look(&frame, feed::enhance(), since.as_secs_f32());
+                }
+                crate::tap::offer(&frame);
+                let due = if sync { due(sink, &sample) } else { None };
+                frames_to.push(Arc::new(frame), due.unwrap_or_else(Instant::now)).map_err(VideoError::Frame)
             });
             match pushed {
                 Ok(()) => shared.frame_pushed(),
@@ -118,13 +138,23 @@ pub(crate) fn make_sink(surface: &NativeSurface, shared: &Arc<Shared>, sync: boo
             Ok(gst::FlowSuccess::Ok)
         }
     };
-    gst_app::AppSink::builder()
-        .caps(&caps)
-        .max_buffers(1)
-        .drop(true)
-        .sync(sync)
-        .callbacks(gst_app::AppSinkCallbacks::builder().new_sample(on_frame).build())
-        .build()
+    let sink = gst_app::AppSink::builder().max_buffers(1).drop(true).sync(sync).callbacks(gst_app::AppSinkCallbacks::builder().new_sample(on_frame).build()).build();
+    if sync {
+        sink.set_property("ts-offset", -(LEAD.as_nanos() as i64));
+    }
+    let make = |factory: &'static str| gst::ElementFactory::make(factory).build().map_err(|_| VideoError::MissingElement(factory));
+    let scale = make("videoconvertscale")?;
+    let filter = make("capsfilter")?;
+    filter.set_property("caps", crate::limits::picture_caps());
+    crate::limits::follow(&filter);
+    let bin = gst::Bin::new();
+    let broken = |e: gst::glib::BoolError| VideoError::Pipeline(e.to_string());
+    bin.add_many([&scale, &filter, sink.upcast_ref()]).map_err(broken)?;
+    gst::Element::link_many([&scale, &filter, sink.upcast_ref()]).map_err(broken)?;
+    let inner = scale.static_pad("sink").ok_or(VideoError::MissingElement("videoconvertscale"))?;
+    let pad = gst::GhostPad::with_target(&inner).map_err(broken)?;
+    bin.add_pad(&pad).map_err(broken)?;
+    Ok(bin.upcast())
 }
 
 /// A running loop. Dropping it stops the pipeline and frees it.
@@ -202,7 +232,7 @@ impl VideoLoop {
     /// the UI thread) and starts playing. `surface` should already have its waker set. When the
     /// hardware decoder cannot start the file, it is tried again with a software decoder;
     /// [`VideoLoop::fallback`] says why.
-    pub fn start(path: &Path, surface: NativeSurface, options: VideoOptions) -> Result<VideoLoop, VideoError> {
+    pub fn start(path: &Path, surface: Feed, options: VideoOptions) -> Result<VideoLoop, VideoError> {
         crate::init()?;
         let uri = file_uri(path)?;
         if !options.prefer_hardware {
@@ -244,7 +274,7 @@ impl VideoLoop {
     }
 
     /// `surface` None plays the sound only.
-    fn build(uri: &str, surface: Option<&NativeSurface>, options: VideoOptions) -> Result<VideoLoop, VideoError> {
+    fn build(uri: &str, surface: Option<&Feed>, options: VideoOptions) -> Result<VideoLoop, VideoError> {
         let shared = Arc::new(Shared::default());
 
         let playbin = playbin3(uri)?;
@@ -258,7 +288,7 @@ impl VideoLoop {
         playbin.set_property("mute", muted);
         playbin.set_property("volume", options.volume.clamp(0.0, 1.0));
         if let Some(surface) = surface {
-            playbin.set_property("video-sink", make_sink(surface, &shared, true, options.discard_frames));
+            playbin.set_property("video-sink", make_sink(surface, &shared, true, options.discard_frames)?);
         }
 
         preroll(&playbin)?;

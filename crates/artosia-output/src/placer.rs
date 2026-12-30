@@ -167,7 +167,7 @@ pub fn busy() -> bool {
 }
 
 /// Every two seconds, traces how many frames each window draws and presents a second, and how
-/// many draws the video surface has seen.
+/// what became of the background's frames.
 pub fn trace_stats() {
     thread_local! {
         static LAST: RefCell<Option<Instant>> = const { RefCell::new(None) };
@@ -211,8 +211,8 @@ pub fn trace_stats() {
         }
     });
     trace(|| {
-        let (submitted, completed) = shared().surface.counts();
-        format!("video surface draws: submitted {submitted}, completed {completed}")
+        let counts = shared().feeds.background.counts();
+        format!("background frames: {} came, {} shown, {} skipped, {} late", counts.pushed, counts.shown, counts.skipped, counts.late)
     });
 }
 

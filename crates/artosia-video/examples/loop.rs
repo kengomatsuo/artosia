@@ -2,12 +2,14 @@
 //! Loops a video in a Rune window with large text over it and prints playback stats.
 
 use artosia_video::{VideoLoop, VideoOptions};
-use rune::{AppSpec, Color, Cx, El, NativeSurface, SurfaceFit, TextStyle, Tx, Waker, col, el, text};
+use artosia_slides::feed::{self, Which};
+use artosia_warp::{Feeds, WarpCompositor, WarpHandle};
+use rune::{AppSpec, Color, Cx, El, TextStyle, Tx, Waker, col, el, text};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 struct Demo {
-    surface: NativeSurface,
+    feeds: Feeds,
     video: Arc<Mutex<Option<VideoLoop>>>,
     seconds: Option<f64>,
     last_print: f64,
@@ -18,9 +20,14 @@ fn arg_value(flag: &str) -> Option<String> {
     args.iter().position(|a| a == flag).and_then(|i| args.get(i + 1)).cloned()
 }
 
+fn feeds() -> &'static Feeds {
+    static FEEDS: std::sync::OnceLock<Feeds> = std::sync::OnceLock::new();
+    FEEDS.get_or_init(Feeds::default)
+}
+
 fn state() -> Demo {
     Demo {
-        surface: NativeSurface::new(),
+        feeds: feeds().clone(),
         video: Arc::new(Mutex::new(None)),
         seconds: arg_value("--seconds").and_then(|s| s.parse().ok()),
         last_print: -1.0,
@@ -28,7 +35,7 @@ fn state() -> Demo {
 }
 
 fn setup(s: &mut Demo, waker: Waker) {
-    s.surface.set_waker(waker);
+    s.feeds.background.set_waker(waker);
     let args = rune::extra_args();
     let file = args
         .iter()
@@ -36,7 +43,7 @@ fn setup(s: &mut Demo, waker: Waker) {
         .find(|(i, a)| !a.starts_with("--") && (*i == 0 || args[*i - 1] != "--seconds"))
         .map_or_else(|| PathBuf::from("fixtures/bg30.mp4"), |(_, a)| PathBuf::from(a));
     let options = VideoOptions { prefer_hardware: !args.iter().any(|a| a == "--software"), ..VideoOptions::default() };
-    let (surface, slot) = (s.surface.clone(), s.video.clone());
+    let (surface, slot) = (s.feeds.background.clone(), s.video.clone());
     // start() blocks until the first frame, so it runs off the UI thread.
     std::thread::spawn(move || match VideoLoop::start(&file, surface, options) {
         Ok(v) => {
@@ -65,16 +72,17 @@ fn poll(s: &mut Demo, t: f64, tx: &mut Tx) -> bool {
         tx.quit();
     }
     tx.wake_after(std::time::Duration::from_millis(250));
-    false
+    s.feeds.background.take_wake()
 }
 
-fn view(s: &Demo, _: &mut Cx<Demo>) -> El {
+fn view(_: &Demo, _: &mut Cx<Demo>) -> El {
+    let (mark, data) = feed::slot(Which::Background, true);
     let big = TextStyle::new(72.0, 600.0);
     col()
         .w_full()
         .h_full()
         .fill(Color::BLACK)
-        .child(el().key("video").w_full().h_full().native_surface(&s.surface, SurfaceFit::Fill))
+        .child(el().key("video").w_full().h_full().child(rune::effect(mark).effect_data(data).w_full().h_full()))
         .child(
             col()
                 .key("lyrics")
@@ -87,5 +95,6 @@ fn view(s: &Demo, _: &mut Cx<Demo>) -> El {
 }
 
 fn main() {
-    rune::run(AppSpec { setup: Some(setup), poll: Some(poll), ..AppSpec::new("artosia-video loop", (1280.0, 720.0), state, view) });
+    let spec = AppSpec { setup: Some(setup), poll: Some(poll), ..AppSpec::new("artosia-video loop", (1280.0, 720.0), state, view) };
+    rune::App::new(spec).compositor(WarpCompositor::new(WarpHandle::default(), feeds().clone())).run();
 }

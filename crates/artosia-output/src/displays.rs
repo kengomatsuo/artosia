@@ -22,6 +22,8 @@ pub struct Disp {
     pub primary: bool,
     /// Physical pixels per point: 1.0 is 100%.
     pub scale: f32,
+    /// Refreshes a second; 0 when the system does not say.
+    pub rate: u32,
 }
 
 /// What the operator or the command line asked for, by screen name.
@@ -150,7 +152,7 @@ fn publish(list: Vec<Disp>, reason: &str, wake: fn()) -> bool {
 pub fn describe(list: &[Disp]) -> String {
     let parts: Vec<String> = list
         .iter()
-        .map(|disp| format!("{} {}x{}@{},{} x{}{}", disp.name, disp.size.0, disp.size.1, disp.position.0, disp.position.1, disp.scale, if disp.primary { " primary" } else { "" }))
+        .map(|disp| format!("{} {}x{}@{},{} x{} {} Hz{}", disp.name, disp.size.0, disp.size.1, disp.position.0, disp.position.1, disp.scale, disp.rate, if disp.primary { " primary" } else { "" }))
         .collect();
     if parts.is_empty() { "no screens".to_string() } else { parts.join(" | ") }
 }
@@ -197,7 +199,7 @@ mod sys {
     use std::ptr::{null, null_mut};
     use std::sync::OnceLock;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
-    use windows_sys::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW};
+    use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplayMonitors, EnumDisplaySettingsW, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW};
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows_sys::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForMonitor, MDT_EFFECTIVE_DPI, SetProcessDpiAwarenessContext};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
@@ -213,6 +215,22 @@ mod sys {
 
     fn wide(text: &str) -> Vec<u16> {
         text.encode_utf16().chain(std::iter::once(0)).collect()
+    }
+
+    /// The rate the screen runs at now. Windows cuts 59.94 to 59 and 143.9 to 143; the whole
+    /// number just above is what the screen is called.
+    fn rate_of(device: &[u16; 32]) -> u32 {
+        let mut mode = DEVMODEW { dmSize: size_of::<DEVMODEW>() as u16, ..Default::default() };
+        // SAFETY: `device` ends with a zero and `mode` says its own size.
+        if unsafe { EnumDisplaySettingsW(device.as_ptr(), ENUM_CURRENT_SETTINGS, &mut mode) } == 0 {
+            return 0;
+        }
+        match mode.dmDisplayFrequency {
+            // "The hardware's default rate", which is no number.
+            0 | 1 => 0,
+            rate @ (23 | 29 | 47 | 59 | 71 | 119 | 143) => rate + 1,
+            rate => rate,
+        }
     }
 
     unsafe extern "system" fn collect(monitor: HMONITOR, _dc: HDC, _rect: *mut RECT, data: LPARAM) -> i32 {
@@ -232,6 +250,7 @@ mod sys {
                 size: ((rect.right - rect.left).max(0) as u32, (rect.bottom - rect.top).max(0) as u32),
                 primary: info.monitorInfo.dwFlags & MONITORINFOF_PRIMARY != 0,
                 scale: if known { dpi_x as f32 / 96.0 } else { 1.0 },
+                rate: rate_of(&info.szDevice),
             });
         }
         1
@@ -261,15 +280,44 @@ mod sys {
         unsafe { DefWindowProcW(hwnd, message, wparam, lparam) }
     }
 
-    /// Takes the window off the taskbar and out of Alt-Tab, as a slide show is. Call it while
-    /// the window is hidden: Windows only updates the taskbar on a show.
+    /// Takes the window off the taskbar and out of Alt-Tab, as a slide show is, for as long as
+    /// it lives. Call it while the window is hidden: Windows only updates the taskbar on a show.
+    ///
+    /// Setting the style once does not last. winit writes the whole style anew, with
+    /// `WS_EX_APPWINDOW`, on every show, move to the front or change of border
+    /// (`WindowFlags::apply_diff`), so each write is corrected before Windows takes it.
     pub fn hide_from_taskbar(hwnd: isize) {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GetWindowLongPtrW, SetWindowLongPtrW, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW};
+        use windows_sys::Win32::UI::Shell::SetWindowSubclass;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GetWindowLongPtrW, SetWindowLongPtrW};
         let hwnd = hwnd as HWND;
-        // SAFETY: reads and writes the extended style of a window of this process, from the thread that owns it.
+        // SAFETY: a window of this process, from the thread that owns it; `keep_off` lives as long as the program.
         unsafe {
-            let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, (style | WS_EX_TOOLWINDOW as isize) & !(WS_EX_APPWINDOW as isize));
+            if SetWindowSubclass(hwnd, Some(keep_off), 1, 0) == 0 {
+                artosia_slides::frame::trace(|| "taskbar: the window could not be watched".to_string());
+            }
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, off_taskbar(GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32) as isize);
+        }
+    }
+
+    fn off_taskbar(style: u32) -> u32 {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{WS_EX_APPWINDOW, WS_EX_TOOLWINDOW};
+        (style | WS_EX_TOOLWINDOW) & !WS_EX_APPWINDOW
+    }
+
+    unsafe extern "system" fn keep_off(hwnd: HWND, message: u32, wparam: usize, lparam: isize, id: usize, _: usize) -> isize {
+        use windows_sys::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, STYLESTRUCT, WM_NCDESTROY, WM_STYLECHANGING};
+        // SAFETY: Windows calls this on the window's own thread, and `lparam` of
+        // WM_STYLECHANGING points to a STYLESTRUCT that the receiver may change.
+        unsafe {
+            let done = DefSubclassProc(hwnd, message, wparam, lparam);
+            if message == WM_STYLECHANGING && wparam as i32 == GWL_EXSTYLE && lparam != 0 {
+                let styles = &mut *(lparam as *mut STYLESTRUCT);
+                styles.styleNew = off_taskbar(styles.styleNew);
+            } else if message == WM_NCDESTROY {
+                RemoveWindowSubclass(hwnd, Some(keep_off), id);
+            }
+            done
         }
     }
 
@@ -300,6 +348,36 @@ mod sys {
         });
         if spawned.is_err() {
             artosia_slides::frame::trace(|| "display watcher: no thread".to_string());
+        }
+    }
+}
+
+#[cfg(all(test, windows))]
+mod window_tests {
+    use super::sys::hide_from_taskbar;
+    use std::ptr::{null, null_mut};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CreateWindowExW, DestroyWindow, GWL_EXSTYLE, GetWindowLongPtrW, SW_HIDE, SW_SHOWNOACTIVATE, SetWindowLongW, ShowWindow, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+        WS_POPUP,
+    };
+
+    /// winit shows a window and then writes its whole style, taskbar button included.
+    #[test]
+    fn a_window_stays_off_the_taskbar_when_its_style_is_written_anew() {
+        let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+        // SAFETY: a small window of this thread, made and destroyed here.
+        unsafe {
+            let hwnd = CreateWindowExW(WS_EX_APPWINDOW, class.as_ptr(), class.as_ptr(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), null_mut(), null());
+            assert!(!hwnd.is_null());
+            hide_from_taskbar(hwnd as isize);
+            for _ in 0..2 {
+                ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                SetWindowLongW(hwnd, GWL_EXSTYLE, (WS_EX_APPWINDOW | WS_EX_TOPMOST) as i32);
+                let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
+                assert_eq!((style & WS_EX_APPWINDOW, style & WS_EX_TOOLWINDOW), (0, WS_EX_TOOLWINDOW));
+                ShowWindow(hwnd, SW_HIDE);
+            }
+            DestroyWindow(hwnd);
         }
     }
 }
@@ -344,7 +422,7 @@ mod tests {
     use super::*;
 
     fn disp(name: &str, x: i32, primary: bool) -> Disp {
-        Disp { name: name.to_string(), position: (x, 0), size: (1920, 1080), primary, scale: 1.0 }
+        Disp { name: name.to_string(), position: (x, 0), size: (1920, 1080), primary, scale: 1.0, rate: 60 }
     }
 
     #[test]

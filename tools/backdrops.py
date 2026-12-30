@@ -48,7 +48,7 @@ ACCEPTED_LICENCE = re.compile(r"^(CC0|Public domain|PD[- ])", re.I)
 PICTURE_MIME = {"image/jpeg"}
 MIN_WIDTH, MIN_RATIO = 1920, 1.3
 VIDEO_SECONDS = (4.0, 90.0)
-VIDEO_MIN_WIDTH = 848
+VIDEO_MIN_WIDTH = 1280  # a smaller one is stretched to fill the wall, and looks it
 PREVIEW_WIDTH = 500  # one of Wikimedia's standard thumbnail widths; the window draws it as a tile and as a large preview
 
 

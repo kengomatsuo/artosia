@@ -174,7 +174,7 @@ pub struct WarpCompositor {
 }
 
 impl WarpCompositor {
-    pub fn new(handle: WarpHandle) -> Self {
+    pub fn new(handle: WarpHandle, feeds: crate::Feeds) -> Self {
         WarpCompositor {
             handle,
             filter: Filter::default(),
@@ -182,7 +182,7 @@ impl WarpCompositor {
             seen: 0,
             prepared: prepare(&Warp::default()),
             identity: true,
-            live: LivePainter::new(),
+            live: LivePainter::with_feeds(feeds),
         }
     }
 

@@ -3,7 +3,7 @@
 //! projector showing what it showed; a restarted operator finds it by its port. Nobody
 //! should be able to tell: it has no taskbar button, and the operator turns it on and off.
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, TcpStream};
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -36,6 +36,8 @@ pub struct LinkStatus {
     pub ended: Vec<u64>,
     /// Where the item in front is: its id, position and length in milliseconds.
     pub playing: Option<(u64, u64, u64)>,
+    /// The size and rate of the video on the projector, and whether it was turned down.
+    pub video_now: Option<(u32, u32, u32, bool)>,
     /// When the worker began waiting for the output, for telling "starting" from "stuck".
     pub waiting_since: Option<Instant>,
 }
@@ -61,7 +63,7 @@ impl OutputOptions {
 }
 
 /// The newest small picture of the projector's video or camera, which the two previews draw
-/// under the words. The output sends one a few times a second while a moving background plays
+/// under the words. The output sends up to thirty a second while a moving background plays
 /// (`artosia_slides::preview`). `Pixels::set` wakes only the windows showing it, so the window
 /// redraws once per picture and not at all between them.
 #[derive(Default)]
@@ -228,8 +230,13 @@ fn serve(stream: TcpStream, rx: &Receiver<ToOutput>, last: &mut Last, options: &
     let Ok(reader) = stream.try_clone() else { return false };
     let (reader_status, reader_waker, reader_live) = (status.clone(), waker.clone(), live.clone());
     std::thread::spawn(move || {
-        for line in BufReader::new(reader).lines() {
-            let Ok(line) = line else { break };
+        let mut reader = BufReader::new(reader);
+        let mut line = String::new();
+        loop {
+            line.clear();
+            if !matches!(reader.read_line(&mut line), Ok(read) if read > 0) {
+                break;
+            }
             match decode::<FromOutput>(&line) {
                 Some(FromOutput::Hello { displays, audience, stage, video, cameras }) => set(&reader_status, &reader_waker, |s| {
                     trace(|| format!("hello: {} screens, projector {audience:?}, stage {stage:?}, video {video}", displays.len()));
@@ -241,12 +248,18 @@ fn serve(stream: TcpStream, rx: &Receiver<ToOutput>, last: &mut Last, options: &
                 }),
                 Some(FromOutput::MediaError(reason)) => set(&reader_status, &reader_waker, |s| s.media_error = Some(reason).filter(|reason| !reason.is_empty())),
                 Some(FromOutput::ProjectorHidden) => set(&reader_status, &reader_waker, |s| s.hidden_here = true),
-                Some(FromOutput::Preview { width, height, rgb }) => {
-                    if let Some(rgba) = artosia_slides::preview::unpack(width, height, &rgb)
-                        && reader_live.accept(width, height, rgba) {
-                            reader_waker();
-                        }
+                Some(FromOutput::Picture { width, height }) => {
+                    // The pixels follow the line. A size that cannot be means the rest cannot be read either.
+                    let Some(length) = artosia_slides::preview::length(width, height) else { break };
+                    let mut rgb = vec![0; length];
+                    if reader.read_exact(&mut rgb).is_err() {
+                        break;
+                    }
+                    if reader_live.accept(width, height, artosia_slides::preview::rgba(&rgb)) {
+                        reader_waker();
+                    }
                 }
+                Some(FromOutput::VideoNow { width, height, rate, held }) => set(&reader_status, &reader_waker, |s| s.video_now = (width > 0).then_some((width, height, rate, held))),
                 Some(FromOutput::PreviewEnd) if reader_live.drop_picture() => reader_waker(),
                 Some(FromOutput::MediaEnded { id }) => set(&reader_status, &reader_waker, |s| s.ended.push(id)),
                 Some(FromOutput::MediaPlaying { id, position_ms, length_ms }) => set(&reader_status, &reader_waker, |s| s.playing = Some((id, position_ms, length_ms))),
@@ -389,6 +402,12 @@ impl Link {
         if let Some(tx) = &self.tx {
             let _ = tx.send(message);
         }
+    }
+
+    /// The height and refreshes a second of the screen the projector is on, once known.
+    pub fn projector_screen(&self) -> Option<(u32, u32)> {
+        let status = self.status.lock().ok()?;
+        status.audience.and_then(|at| status.displays.get(at)).filter(|display| display.height > 0).map(|display| (display.height, if display.rate == 0 { 60 } else { display.rate }))
     }
 
     /// The size in pixels of the screen the projector is on, once the output has reported its

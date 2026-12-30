@@ -1,12 +1,13 @@
-//! A live camera as a moving background: device source -> videoconvert -> appsink (NV12, latest
-//! frame wins) -> `NativeSurface`. Cameras are found with GStreamer's device monitor, which also
+//! A live camera as a moving background: device source -> its best mode (`modes.rs`) -> jpegdec
+//! when it sends JPEG -> the same sink as a file (`looper.rs` `make_sink`) -> `Feed`. Cameras are found with GStreamer's device monitor, which also
 //! reports one being plugged in or pulled out.
 
 use crate::VideoError;
 use crate::looper::{Shared, bus_error, make_sink};
+use crate::modes::{self, Mode};
 use gst::prelude::*;
 use gstreamer as gst;
-use rune::NativeSurface;
+use artosia_slides::feed::Feed;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::thread::JoinHandle;
@@ -88,7 +89,7 @@ impl Cameras {
 
     /// Opens the camera called `name`, or the first one when `name` is empty. Blocks until a
     /// picture arrives (up to 6 s): call it off the UI thread.
-    pub fn open(&self, name: &str, surface: &NativeSurface) -> Result<CameraLoop, VideoError> {
+    pub fn open(&self, name: &str, surface: &Feed) -> Result<CameraLoop, VideoError> {
         if is_address(name) {
             return CameraLoop::open_address(name, surface);
         }
@@ -115,27 +116,61 @@ pub struct CameraLoop {
     shared: Arc<Shared>,
     bus_thread: Option<JoinHandle<()>>,
     name: String,
+    mode: String,
 }
 
 impl CameraLoop {
-    fn start(name: &str, device: &gst::Device, surface: &NativeSurface) -> Result<CameraLoop, VideoError> {
+    /// Opens the camera in its best mode. A camera that lists a mode and then refuses it is
+    /// opened again in whatever mode GStreamer picks.
+    fn start(name: &str, device: &gst::Device, surface: &Feed) -> Result<CameraLoop, VideoError> {
+        let source = || device.create_element(None).map_err(|e| VideoError::Pipeline(e.to_string()));
+        if let Some(mode) = device.caps().as_ref().and_then(|caps| modes::best(caps, crate::limits::screen()))
+            && let Ok(camera) = Self::open_source(name, &source()?, Some(&mode), surface)
+        {
+            return Ok(camera);
+        }
+        Self::open_source(name, &source()?, None, surface)
+    }
+
+    fn open_source(name: &str, source: &gst::Element, mode: Option<&Mode>, surface: &Feed) -> Result<CameraLoop, VideoError> {
+        let make = |factory: &'static str| gst::ElementFactory::make(factory).build().map_err(|_| VideoError::MissingElement(factory));
         let shared = Arc::new(Shared::default());
-        let sink = make_sink(surface, &shared, false, false);
-        let source = device.create_element(None).map_err(|e| VideoError::Pipeline(e.to_string()))?;
-        let convert = gst::ElementFactory::make("videoconvert").build().map_err(|_| VideoError::MissingElement("videoconvert"))?;
+        let sink = make_sink(surface, &shared, false, false)?;
+        let mut chain = vec![source.clone()];
+        if let Some(mode) = mode {
+            let filter = make("capsfilter")?;
+            filter.set_property("caps", &mode.caps);
+            // A frame over the rate limit is dropped before the work of decoding it.
+            if let Some(out) = filter.static_pad("src") {
+                let pace = std::sync::Mutex::new(crate::limits::Pace::default());
+                out.add_probe(gst::PadProbeType::BUFFER, move |_, info| {
+                    let at = info.buffer().and_then(|buffer| buffer.pts());
+                    if pace.lock().map_or(true, |mut pace| pace.lets(at)) { gst::PadProbeReturn::Ok } else { gst::PadProbeReturn::Drop }
+                });
+            }
+            chain.push(filter);
+            if mode.jpeg {
+                chain.push(make("jpegdec")?);
+            }
+        }
+        chain.push(sink);
         let pipeline = gst::Pipeline::new();
-        pipeline.add_many([&source, &convert, sink.upcast_ref()]).map_err(|e| VideoError::Pipeline(e.to_string()))?;
-        gst::Element::link_many([&source, &convert, sink.upcast_ref()]).map_err(|e| VideoError::Pipeline(e.to_string()))?;
-        Self::run(pipeline, shared, name, FIRST_FRAME)
+        pipeline.add_many(&chain).map_err(|e| VideoError::Pipeline(e.to_string()))?;
+        gst::Element::link_many(&chain).map_err(|e| VideoError::Pipeline(e.to_string()))?;
+        let mut camera = Self::run(pipeline, shared, name, FIRST_FRAME)?;
+        if let Some(mode) = mode {
+            camera.mode = format!("{}x{} at {:.0} a second{}", mode.width, mode.height, mode.rate, if mode.jpeg { ", JPEG" } else { "" });
+        }
+        Ok(camera)
     }
 
     /// A camera on the network: GStreamer's `playbin3` opens the address and picks the parts
     /// for it, as it does for a video file, and only its picture is taken. Blocks until a
     /// picture arrives (up to 12 s): call it off the UI thread.
-    pub fn open_address(address: &str, surface: &NativeSurface) -> Result<CameraLoop, VideoError> {
+    pub fn open_address(address: &str, surface: &Feed) -> Result<CameraLoop, VideoError> {
         crate::init()?;
         let shared = Arc::new(Shared::default());
-        let sink = make_sink(surface, &shared, false, false);
+        let sink = make_sink(surface, &shared, false, false)?;
         let playbin = crate::looper::playbin3(address)?;
         playbin.set_property_from_str("flags", "video");
         playbin.set_property("video-sink", &sink);
@@ -173,12 +208,17 @@ impl CameraLoop {
                 .spawn(move || watch_bus(&bus, &shared))
                 .map_err(|e| VideoError::Pipeline(e.to_string()))?
         };
-        Ok(CameraLoop { pipeline, shared, bus_thread: Some(bus_thread), name: name.to_string() })
+        Ok(CameraLoop { pipeline, shared, bus_thread: Some(bus_thread), name: name.to_string(), mode: "the camera's own choice".to_string() })
     }
 
     /// The camera's name as the system lists it.
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    /// The mode it was opened in, for the trace.
+    pub fn mode(&self) -> &str {
+        &self.mode
     }
 
     /// How long since a picture arrived.
@@ -219,5 +259,32 @@ impl Drop for CameraLoop {
             let _ = t.join();
         }
         let _ = self.pipeline.set_state(gst::State::Null);
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod tests {
+    use super::*;
+
+    /// A made-up camera that sends JPEG, as most USB cameras do for a full-size picture.
+    #[test]
+    fn a_jpeg_camera_gives_pictures_at_its_full_size_and_rate() {
+        crate::init().expect("gstreamer starts");
+        if ["videotestsrc", "jpegenc", "jpegdec"].iter().any(|name| gst::ElementFactory::find(name).is_none()) {
+            eprintln!("skipped: this GStreamer has no test camera");
+            return;
+        }
+        let source = gst::parse::bin_from_description("videotestsrc is-live=true ! video/x-raw,width=1920,height=1080,framerate=30/1 ! jpegenc", true).expect("a camera");
+        let listed: gst::Caps = "video/x-raw,format=YUY2,width=1280,height=720,framerate=10/1; image/jpeg,width=1920,height=1080,framerate=30/1".parse().expect("caps");
+        let mode = modes::best(&listed, crate::limits::screen()).expect("a mode");
+        let surface = Feed::new();
+        let camera = CameraLoop::open_source("test", source.upcast_ref(), Some(&mode), &surface).expect("it opens");
+        let first = camera.frames();
+        std::thread::sleep(Duration::from_secs(2));
+        let rate = (camera.frames() - first) as f64 / 2.0;
+        println!("{}: {rate} pictures a second", camera.mode());
+        assert!(camera.error().is_none(), "{:?}", camera.error());
+        assert!(rate > 20.0, "{rate} a second");
     }
 }

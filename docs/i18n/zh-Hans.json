@@ -1549,6 +1549,46 @@
   "back": "All",
   "why": "one word"
  },
+ "LOOK_ENHANCE": {
+  "text": "增强画面",
+  "back": "Make the picture better",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "LOOK_ENHANCE_HINT": {
+  "text": "光线更清楚，颜色更准，边缘更清晰",
+  "back": "Clearer light, truer colours, sharper edges",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "VIDEO_SIZE": {
+  "text": "视频大小",
+  "back": "Video size",
+  "why": "Everyday words"
+ },
+ "VIDEO_RATE": {
+  "text": "每秒帧数",
+  "back": "Pictures a second",
+  "why": "Everyday words"
+ },
+ "VIDEO_AUTO": {
+  "text": "自动",
+  "back": "Automatic",
+  "why": "Everyday words"
+ },
+ "VIDEO_HELD": {
+  "text": "已调低以保持流畅",
+  "back": "Lowered so it stays smooth",
+  "why": "Everyday words"
+ },
+ "STREAM_QUALITY": {
+  "text": "直播画质",
+  "back": "Quality of the stream",
+  "why": "Everyday words"
+ },
+ "LOOK_DARKEN": {
+  "text": "调暗背景",
+  "back": "Darken the background",
+  "why": "Same words as the gallery hint"
+ },
  "LOOK_SIZE": {
   "text": "文字大小",
   "back": "Size of the words",

@@ -1460,6 +1460,46 @@
   "back": "All",
   "why": "One word"
  },
+ "LOOK_ENHANCE": {
+  "text": "Percantik gambar",
+  "back": "Make the picture better",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "LOOK_ENHANCE_HINT": {
+  "text": "Cahaya lebih jelas, warna lebih pas, tepi lebih tajam",
+  "back": "Clearer light, truer colours, sharper edges",
+  "why": "The words phones use for their one-tap correction"
+ },
+ "VIDEO_SIZE": {
+  "text": "Ukuran video",
+  "back": "Video size",
+  "why": "Everyday words"
+ },
+ "VIDEO_RATE": {
+  "text": "Kecepatan gambar",
+  "back": "Pictures a second",
+  "why": "Everyday words"
+ },
+ "VIDEO_AUTO": {
+  "text": "Otomatis",
+  "back": "Automatic",
+  "why": "Everyday words"
+ },
+ "VIDEO_HELD": {
+  "text": "Diturunkan supaya tetap lancar",
+  "back": "Lowered so it stays smooth",
+  "why": "Everyday words"
+ },
+ "STREAM_QUALITY": {
+  "text": "Kualitas siaran",
+  "back": "Quality of the stream",
+  "why": "Everyday words"
+ },
+ "LOOK_DARKEN": {
+  "text": "Gelapkan latar",
+  "back": "Darken the background",
+  "why": "Gelapkan is the verb the gallery hint already uses"
+ },
  "LOOK_SIZE": {
   "text": "Ukuran teks",
   "back": "Text size",

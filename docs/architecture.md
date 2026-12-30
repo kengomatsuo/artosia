@@ -2,7 +2,7 @@
 
 A free worship presentation app (songs, Bible verses, media) to replace EasiSlides. It runs on
 Windows, macOS and Linux, and on the budget old Windows PCs small churches own, so RAM is
-the first constraint, with video backgrounds playing. It must run smoothly on an Intel Celeron
+the first constraint, with video backgrounds playing (since 2026-12-29 the picture's quality comes before it, owner's call). It must run smoothly on an Intel Celeron
 with integrated graphics even when video is decoded on the CPU (owner, 2026-11-10).
 
 ## Decided
@@ -12,7 +12,7 @@ with integrated graphics even when video is decoded on the CPU (owner, 2026-11-1
 | Language | Rust, edition 2024, toolchain pinned in `rust-toolchain.toml` | Owner call, 2026-11-10 |
 | UI | [Rune](https://github.com/anomalyco/rune), pinned `dev` rev in the root `Cargo.toml` | Owner call, 2026-11-10. GPU-rendered, MIT, Windows/macOS/Linux; every app runs headless, so an agent can `--snap` a PNG and drive the UI with scripts |
 | Licence | GPL-3.0-or-later | The app is free; GPL code (FreeShow, OpenLP) and libraries are usable |
-| Output video | GStreamer on Windows, macOS and Linux: hardware decode (Direct3D 11/12, VideoToolbox, VA-API) to NV12, pushed into a Rune `NativeSurface`; software fallback | Owner call, 2026-11-10, on measurements in [research.md](research.md): 0.05 cores and 107 MB for 1080p30 against 0.27 cores and 197 MB for libVLC callbacks |
+| Output video | GStreamer on Windows, macOS and Linux: hardware decode (Direct3D 11/12, VideoToolbox, VA-API) to NV12, drawn by `artosia-warp`'s own shader; software fallback | Owner call, 2026-11-10, on measurements in [research.md](research.md): 0.05 cores and 107 MB for 1080p30 against 0.27 cores and 197 MB for libVLC callbacks |
 | Processes | Operator app in one process; projector and stage windows in a separate renderer process | Owner call, 2026-11-10, copied from Lerret so an operator crash cannot black out the screens |
 | Frame pacing | Port Lerret's cadence logic (`crates/lerret-render/src/video/cadence.rs`, GPL-3.0) | Owner call, 2026-11-10: stops 30 fps judder on 60/120 Hz screens |
 | Volunteer UX | Numbered monitor setup, no-second-screen fallback, phone remote paired by QR + PIN, practice mode, after Lerret | Owner call, 2026-11-10 |
@@ -50,7 +50,7 @@ The stack survey and RAM measurements behind this choice are in [research.md](re
 | `crates/artosia-slides` | What the screens draw, shared with the operator's previews; the messages between the two programs | yes | no |
 | `crates/artosia-core` | Songs, Bibles, search, the plan, the library file, importers. No UI | no | no |
 | `crates/artosia-remote` | The phone remote's server and its one web page | no | no |
-| `crates/artosia-video` | A looping video or a camera into a Rune `NativeSurface` | yes | yes |
+| `crates/artosia-video` | A looping video or a camera into a `Feed` of `artosia-slides` | yes | yes |
 | `crates/artosia-warp` | Corner pin and colour over the whole projector picture, as a Rune compositor | yes | no |
 | `crates/artosia-stream` | The streaming and recording program | no | yes |
 | `crates/artosia-listen` | Microphone capture, level meter, phrase cutting; speech recognition behind the `whisper` feature | no | no |
@@ -77,7 +77,7 @@ Screenshots, source files and product cards for every screen (S01–S13) are in 
 | Area | State |
 |---|---|
 | RAM and CPU with a video background | Misses the target: 0.25 to 0.45 cores and about 300 MB in the output on an Intel Iris Xe laptop. Decode is 0.07 cores; the rest is Rune redrawing the window while a video surface is mounted, which needs a change in Rune. Numbers and the change: [output.md](output.md) |
-| Frame pacing | Lerret's cadence logic needs the app to own `present`, which Rune does not allow. Not ported |
+| Frame pacing | Ported 2026-12-30 (`artosia-slides/src/cadence.rs`); it chooses the frame for the next refresh, and Rune still owns `present` |
 | Speech recognition | Built and shipped since 0.1.5 (whisper.cpp). Two models, chosen by measuring on real songs: the first for any PC, the better one offered to a PC that reads fast enough (`crates/artosia-listen/README.md`, "Measured: models and settings") |
 | Never tried | A real phone on the remote; a real streaming service; a Celeron; unplugging a screen by hand; a bent picture through the projector |
 

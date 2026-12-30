@@ -316,7 +316,6 @@ name = "artosia-slides"
 version = "0.0.1"
 dependencies = [
  "artosia-core",
- "base64 0.22.1",
  "fontique",
  "read-fonts",
  "rune",
@@ -355,6 +354,8 @@ dependencies = [
 name = "artosia-video"
 version = "0.0.1"
 dependencies = [
+ "artosia-slides",
+ "artosia-warp",
  "gstreamer",
  "gstreamer-app",
  "gstreamer-video",
@@ -366,6 +367,7 @@ name = "artosia-warp"
 version = "0.0.1"
 dependencies = [
  "artosia-slides",
+ "naga",
  "rune",
  "rune-fx",
  "wgpu",

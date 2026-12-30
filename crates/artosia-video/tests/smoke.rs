@@ -24,7 +24,7 @@ fn missing_file_is_a_clean_error() {
     assert!(matches!(err, artosia_video::VideoError::NotFound(_)));
     let err = artosia_video::VideoLoop::start(
         Path::new("does-not-exist.mp4"),
-        rune::NativeSurface::new(),
+        artosia_slides::feed::Feed::new(),
         artosia_video::VideoOptions::default(),
     )
     .err()
@@ -43,7 +43,7 @@ fn a_video_loops_twice_with_no_window_and_names_its_decoder() {
         return;
     }
     let options = artosia_video::VideoOptions { discard_frames: true, ..Default::default() };
-    let video = artosia_video::VideoLoop::start(&fixture(), rune::NativeSurface::new(), options).expect("the video starts");
+    let video = artosia_video::VideoLoop::start(&fixture(), artosia_slides::feed::Feed::new(), options).expect("the video starts");
     let began = Instant::now();
     while video.loops() < 2 {
         assert!(video.error().is_none(), "{:?}", video.error());
@@ -72,7 +72,7 @@ fn a_camera_on_the_network_gives_pictures_by_its_address() {
     )
     .expect("the sender is built");
     sender.set_state(gst::State::Playing).expect("the sender plays");
-    let camera = artosia_video::CameraLoop::open_address("srt://127.0.0.1:47963", &rune::NativeSurface::new()).expect("the camera at the address");
+    let camera = artosia_video::CameraLoop::open_address("srt://127.0.0.1:47963", &artosia_slides::feed::Feed::new()).expect("the camera at the address");
     assert!(camera.frames() > 0);
     assert!(artosia_video::is_address(camera.name()));
     drop(camera);
@@ -82,7 +82,7 @@ fn a_camera_on_the_network_gives_pictures_by_its_address() {
 #[test]
 fn an_address_nothing_answers_is_an_error_after_a_wait_with_an_end() {
     let began = std::time::Instant::now();
-    let error = artosia_video::CameraLoop::open_address("srt://127.0.0.1:47964", &rune::NativeSurface::new()).err().expect("an error");
+    let error = artosia_video::CameraLoop::open_address("srt://127.0.0.1:47964", &artosia_slides::feed::Feed::new()).err().expect("an error");
     assert!(began.elapsed() < std::time::Duration::from_secs(20), "it waited {:?}", began.elapsed());
     assert!(!error.to_string().is_empty());
 }

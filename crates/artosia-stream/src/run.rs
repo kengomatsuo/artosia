@@ -23,7 +23,7 @@ const PICTURE_OK: u8 = 0;
 const PICTURE_WAITING: u8 = 1;
 
 /// Runs the program for parsed arguments and returns the exit code.
-pub fn run(args: Args) -> i32 {
+pub fn run(mut args: Args) -> i32 {
     win::install_ctrl_handler();
     if let Err(e) = gst::init() {
         let r = Reporter::new(Redactor::default());
@@ -56,7 +56,7 @@ pub fn run(args: Args) -> i32 {
     });
 
     // The encoder: the first one that can encode a test picture.
-    let Some((kind, skipped)) = choose_encoder(&args) else {
+    let Some((kind, skipped)) = choose_encoder(&mut args) else {
         // A Linux has no encoder of its own: it is a part of GStreamer the distribution packs.
         let words = if cfg!(target_os = "linux") {
             "No video encoder works on this computer. Install GStreamer's x264 or OpenH264 plugin."
@@ -77,13 +77,17 @@ pub fn run(args: Args) -> i32 {
         let _ = why;
     }
     reporter.info(&format!(
-        "Encoder: {} ({}).",
+        "Encoder: {} ({}), {}x{} at {}, {} kbit/s.",
         kind.factory(),
         if kind.is_hardware() {
             "hardware"
         } else {
             "software"
-        }
+        },
+        args.width,
+        args.height,
+        args.fps,
+        args.video_kbps
     ));
 
     let hub = Hub::new();
@@ -316,20 +320,47 @@ fn spawn_stdin_reader(quit: Arc<AtomicBool>, stop_on_eof: bool) {
     });
 }
 
+/// How much faster than the stream an encoder has to be: the projector is drawn meanwhile.
+const ROOM: f64 = 1.5;
+
 /// Tries each encoder with a few test frames. Returns the first that works and the ones skipped.
-fn choose_encoder(args: &Args) -> Option<(Kind, Vec<(Kind, String)>)> {
+/// With `auto` it also settles the size and rate: the best the encoder keeps up with.
+fn choose_encoder(args: &mut Args) -> Option<(Kind, Vec<(Kind, String)>)> {
     let mut skipped = Vec::new();
     for kind in encoder::order(args.encoder) {
-        match probe(kind, args) {
-            Ok(()) => return Some((kind, skipped)),
-            Err(why) => skipped.push((kind, why)),
+        if !args.auto {
+            match probe(kind, args) {
+                Ok(_) => return Some((kind, skipped)),
+                Err(why) => skipped.push((kind, why)),
+            }
+            continue;
         }
+        let mut rungs = encoder::RUNGS.into_iter().filter(|rung| rung.1 <= args.height.max(720) && rung.2 <= args.fps.max(30)).peekable();
+        let mut why = String::new();
+        while let Some((width, height, fps, kbps)) = rungs.next() {
+            // Sixty a second on the processor would take it from the projector.
+            if fps > 30 && !kind.is_hardware() {
+                continue;
+            }
+            let tried = Args { width, height, fps, video_kbps: kbps, ..args.clone() };
+            match probe(kind, &tried) {
+                // The lowest rung is taken as it is: something slow beats no stream.
+                Ok(speed) if speed >= f64::from(fps) * ROOM || rungs.peek().is_none() => {
+                    *args = tried;
+                    return Some((kind, skipped));
+                }
+                Ok(_) => {}
+                Err(problem) => why = problem,
+            }
+        }
+        skipped.push((kind, why));
     }
     None
 }
 
 /// Runs a short test pattern through the encoder, on the same path the real picture takes.
-pub fn probe(kind: Kind, args: &Args) -> Result<(), String> {
+/// Returns how many pictures a second it managed once it was under way.
+pub fn probe(kind: Kind, args: &Args) -> Result<f64, String> {
     let pipeline = gst::Pipeline::new();
     let make = |f: &str| {
         gst::ElementFactory::make(f)
@@ -337,7 +368,7 @@ pub fn probe(kind: Kind, args: &Args) -> Result<(), String> {
             .map_err(|_| format!("{f} is missing"))
     };
     let src = make("videotestsrc")?;
-    src.set_property("num-buffers", 20i32);
+    src.set_property("num-buffers", if args.auto { 60i32 } else { 20 });
     let raw = gst::ElementFactory::make("capsfilter")
         .property(
             "caps",
@@ -384,6 +415,19 @@ pub fn probe(kind: Kind, args: &Args) -> Result<(), String> {
                 .map_err(|e| e.to_string())?,
         );
     }
+    // Counted from the first picture that comes out, so an encoder's start is not held against it.
+    let seen = Arc::new(std::sync::Mutex::new((0u32, None::<(Instant, Instant)>)));
+    if let Some(out) = enc.static_pad("src") {
+        let seen = Arc::clone(&seen);
+        out.add_probe(gst::PadProbeType::BUFFER, move |_, _| {
+            if let Ok(mut seen) = seen.lock() {
+                let now = Instant::now();
+                seen.0 += 1;
+                seen.1 = Some((seen.1.map_or(now, |(first, _)| first), now));
+            }
+            gst::PadProbeReturn::Ok
+        });
+    }
     chain.push(enc);
     chain.push(sink);
     pipeline.add_many(chain.iter()).map_err(|e| e.to_string())?;
@@ -399,7 +443,11 @@ pub fn probe(kind: Kind, args: &Args) -> Result<(), String> {
             &[gst::MessageType::Eos, gst::MessageType::Error],
         ) {
             Some(m) => match m.view() {
-                gst::MessageView::Eos(_) => break Ok(()),
+                gst::MessageView::Eos(_) => {
+                    let (count, times) = seen.lock().map(|seen| *seen).unwrap_or_default();
+                    let took = times.map_or(0.0, |(first, last)| (last - first).as_secs_f64());
+                    break Ok(f64::from(count.saturating_sub(1)) / took.max(0.001));
+                }
                 gst::MessageView::Error(e) => break Err(e.error().to_string()),
                 _ => {}
             },

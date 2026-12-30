@@ -9,6 +9,9 @@ use gstreamer::prelude::*;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
+
+use crate::rate::Rate;
 
 /// How many packets one destination may fall behind before it skips ahead to a keyframe.
 /// Thirty seconds of video and audio at 30 fps.
@@ -41,6 +44,8 @@ pub struct Hub {
     video_caps: Mutex<Option<gst::Caps>>,
     audio_caps: Mutex<Option<gst::Caps>>,
     encoder: Mutex<Option<gst::Element>>,
+    /// The bitrate, once the encoder runs, and when it began.
+    rate: Mutex<Option<(Rate, Instant)>>,
     /// Video frames the encoder produced.
     pub frames_encoded: AtomicU64,
     /// Frames lost before or after the encoder.
@@ -60,10 +65,25 @@ impl Hub {
     }
 
     /// Remembers the encoder element, so a new destination can ask it for a keyframe.
-    pub fn set_encoder(&self, encoder: gst::Element) {
+    pub fn set_encoder(&self, encoder: gst::Element, kbps: u32) {
+        if let Ok(mut rate) = self.rate.lock() {
+            *rate = Some((Rate::new(kbps), Instant::now()));
+        }
         if let Ok(mut e) = self.encoder.lock() {
             *e = Some(encoder);
         }
+    }
+
+    /// A connection has this many bytes of video it could not send yet: the bitrate follows.
+    /// Returns the new one when it changed.
+    pub fn unsent(&self, bytes: u64) -> Option<u32> {
+        let kbps = {
+            let mut rate = self.rate.lock().ok()?;
+            let (rate, began) = rate.as_mut()?;
+            rate.heard(rate.milliseconds(bytes), began.elapsed().as_secs())?
+        };
+        let encoder = self.encoder.lock().ok()?.clone()?;
+        crate::encoder::set_bitrate(&encoder, kbps).then_some(kbps)
     }
 
     /// Asks the encoder for a keyframe with fresh headers. Safe to call at any time.

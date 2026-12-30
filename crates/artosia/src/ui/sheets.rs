@@ -73,6 +73,7 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
     let lines = [2usize, 3, 4, 6, 0];
     let line_at = lines.iter().position(|n| *n == look.max_lines);
     let sizes = [0.8f32, 1.0, 1.2];
+    let dims = [0.0f32, 0.2, 0.35, 0.5];
     let size_at = sizes.iter().position(|v| (*v - look.size).abs() < 0.05);
     let place_at = match look.place {
         Place::Top => 0,
@@ -129,6 +130,30 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
                 ))
                 .child(text(background).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0)),
         ))
+        // Only a picture, a video, a camera or a moving background is darkened (`Look::is_media`).
+        .children(look.is_media().then(|| {
+            setting(
+                k,
+                t::LOOK_DARKEN(),
+                SegmentedControl::new(&["0%", "20%", "35%", "50%"], dims.iter().position(|dim| (*dim - look.darken).abs() < 0.01))
+                    .label(t::LOOK_DARKEN())
+                    .fit()
+                    .on_pick(move |s: &mut App, i, _: &mut Tx| {
+                        let mut look = s.look();
+                        look.darken = dims[i.min(dims.len() - 1)];
+                        s.set_look(look);
+                    })
+                    .build(k)
+                    .key("look-darken"),
+            )
+        }))
+        .children(look.is_moving().then(|| {
+            switch_row(k, "look-enhance", t::LOOK_ENHANCE(), t::LOOK_ENHANCE_HINT(), look.enhance, |s| {
+                let mut look = s.look();
+                look.enhance = !look.enhance;
+                s.set_look(look);
+            })
+        }))
         // Backgrounds that move by themselves, drawn by the graphics chip (LIVEBG1).
         .children(super::moving::rows(k, &look))
         // What is wrong with the background is said here too, over the camera rows, where it was just chosen:
@@ -521,7 +546,42 @@ fn wall(s: &App, k: &Kit) -> El {
         .child(stepper(k, t::WALL_COLOUR(), percent(warp.saturation), 2, 0.05))
 }
 
-fn screens(s: &App, k: &Kit, layer: &mut Vec<El>) {
+/// The size and rate of video on the projector, as Windows offers a screen's: automatic first,
+/// then the fixed ones. Beside them, what plays now, and whether it was turned down.
+fn video_rows(s: &App, k: &Kit) -> El {
+    let (heights, rates) = ([0u32, 1080, 720, 480], [0u32, 60, 30, 15]);
+    let limit = s.settings.video;
+    let size = SegmentedControl::new(&[t::VIDEO_AUTO(), "1080p", "720p", "480p"], heights.iter().position(|height| *height == limit.height))
+        .label(t::VIDEO_SIZE())
+        .fit()
+        .on_pick(move |s: &mut App, i, _: &mut Tx| {
+            s.settings.video.height = heights[i.min(3)];
+            s.touch_settings();
+        })
+        .build(k)
+        .key("video-size");
+    let rate = SegmentedControl::new(&[t::VIDEO_AUTO(), "60", "30", "15"], rates.iter().position(|rate| *rate == limit.rate))
+        .label(t::VIDEO_RATE())
+        .fit()
+        .on_pick(move |s: &mut App, i, _: &mut Tx| {
+            s.settings.video.rate = rates[i.min(3)];
+            s.touch_settings();
+        })
+        .build(k)
+        .key("video-rate");
+    let now = s.screens_status().video_now;
+    let mut rows = col().w_full().gap(space::S2).child(setting(k, t::VIDEO_SIZE(), size)).child(setting(k, t::VIDEO_RATE(), rate));
+    if let Some((width, height, rate, held)) = now {
+        let mut line = row().key("video-now").w_full().gap(space::S3).center_y().child(text(format!("{width} x {height}, {rate} fps")).font(type_::SMALL.features("'tnum' 1")).color(k.c.text_muted));
+        if held {
+            line = line.child(text(t::VIDEO_HELD()).font(type_::SMALL).color(theme::warn_ink()).truncate());
+        }
+        rows = rows.child(line);
+    }
+    rows
+}
+
+fn screens(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     let status = s.screens_status();
     let started = s.link.is_started() || s.demo_screens;
     let options = s.output_options();
@@ -635,8 +695,12 @@ fn screens(s: &App, k: &Kit, layer: &mut Vec<El>) {
         }
     }
     if started {
+        if status.video {
+            body = body.child(crate::ui::widgets::divider(k)).child(video_rows(s, k));
+        }
         body = body.child(crate::ui::widgets::divider(k)).child(wall(s, k));
     }
+    let body = col().w_full().max_h((tall - 84.0).max(240.0)).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(body).scroll_bar(k);
     Dialog::new("screens", t::BTN_SCREENS()).open(true).width(660.0).fit().on_close(|s: &mut App| {
         if s.identify {
             s.identify = false;
@@ -838,6 +902,22 @@ fn stream(s: &App, k: &Kit, layer: &mut Vec<El>) {
                     TextInput::new(&s.stream_key).width(None).label(t::STREAM_KEY()).secure().disabled(on).on_edit(|s: &mut App| &mut s.stream_key).build(k),
                 )),
         )
+        .child(setting(
+            k,
+            t::STREAM_QUALITY(),
+            SegmentedControl::new(&[t::VIDEO_AUTO(), "1080p 60", "1080p 30", "720p"], crate::stream::Quality::ALL.iter().position(|quality| *quality == s.settings.stream_quality))
+                .label(t::STREAM_QUALITY())
+                .fit()
+                .on_pick(|s: &mut App, i, _: &mut Tx| {
+                    // What runs now keeps its size: a service drops a stream that changes it.
+                    if s.stream.is_none() {
+                        s.settings.stream_quality = crate::stream::Quality::ALL[i.min(3)];
+                        s.touch_settings();
+                    }
+                })
+                .build(k)
+                .key("stream-quality"),
+        ))
         .child(switch_row(k, "record-switch", t::STREAM_RECORD(), t::STREAM_RECORD_HINT(), s.settings.stream_record, |s| {
             if s.stream.is_none() {
                 s.settings.stream_record = !s.settings.stream_record;
@@ -1133,7 +1213,7 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     match s.sheet {
         Sheet::None => {}
         Sheet::Settings => settings(s, k, layer, tall),
-        Sheet::Screens => screens(s, k, layer),
+        Sheet::Screens => screens(s, k, layer, tall),
         Sheet::Remote => remote(s, k, layer),
         Sheet::Import => import(s, k, layer),
         Sheet::Keys => keys(s, k, layer, tall),
