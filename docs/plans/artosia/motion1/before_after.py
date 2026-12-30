@@ -1,8 +1,8 @@
 """The same presses in the build before MOTION1 and in this one, side by side, played four times slower.
 
-    python before_after.py <folder of the old programs> <folder of the new programs> <out.mp4>
+    python before_after.py <folder of the programs before> <folder of the programs now> <out.mp4>
 
-The old build is 212fb8e with the `steps` scene of `crates/artosia-output/src/demo.rs` added. Needs Pillow and ffmpeg.
+The programs before are built from 212fb8e with the `steps` scene of `crates/artosia-output/src/demo.rs` added. Needs Pillow and ffmpeg.
 """
 import json
 import os

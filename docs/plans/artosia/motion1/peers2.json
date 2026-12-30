@@ -226,7 +226,7 @@
     "differs": "One button that opens the system's colour dialog; ours shows the designer's sets beside the card"
    }
   ],
-  "affects": "The volunteer who works by keyboard: Tab lands on the first colour instead of the one in use, and an arrow then gives the card the second colour",
+  "affects": "The volunteer who gives an announcement its colours by keyboard, or hears the window read aloud",
   "verdict": "KEEP",
   "input": "Tab into the colours with the third one in use: it lands on the third, and an arrow gives the card the fourth",
   "issues": [
@@ -296,7 +296,7 @@
     "differs": "Counts what is downloaded, not the pages: no page says how many there are"
    }
   ],
-  "affects": "A volunteer who sets the program up with a screen reader hears neither the page's number nor how many there are; everyone else sees both",
+  "affects": "A volunteer who sets the program up with a screen reader: it says which page this is and how many there are",
   "verdict": "KEEP",
   "input": "the first run's third page with a screen reader on: it hears a progress bar, the page's number and how many there are",
   "issues": [
@@ -327,7 +327,7 @@
     "differs": "A flag for each dialog, so all that were opened are still there; ours keeps the page alone, so a dialog between it and the top one is not returned to"
    }
   ],
-  "affects": "The volunteer who closes a dialog and lands in Settings, or loses Settings, in the middle of a service",
+  "affects": "The volunteer who opens a dialog from Settings in the middle of a service",
   "verdict": "KEEP",
   "input": "Settings, then Languages, then Bibles by Ctrl K: Settings is still the page that comes back",
   "issues": [
@@ -359,7 +359,7 @@
     "differs": "Goes back from a button the popup draws; ours goes back from every way of closing"
    }
   ],
-  "affects": "The volunteer who closes a dialog and lands in Settings, or loses Settings, in the middle of a service",
+  "affects": "The volunteer who closes a dialog in the middle of a service and has to land where it was opened",
   "verdict": "KEEP",
   "input": "a dialog opened over Settings, then the key sheet by Ctrl /: closing it goes to the program, since what was kept belongs to the other dialog",
   "issues": [
@@ -422,7 +422,7 @@
     "differs": "The changelog as text under a download button, before the update; ours is after it, with a clip"
    }
   ],
-  "affects": "The volunteer who opens the lessons by keyboard: the list stands on the first lesson not done, Tab lands on the first of all, and Down then picks the second",
+  "affects": "The volunteer who goes through the lessons by keyboard",
   "verdict": "KEEP",
   "input": "the lessons with the first two done: Tab lands on the third, where the list stands, and Down picks the fourth",
   "issues": [
@@ -465,26 +465,26 @@
    {
     "peer": "crate:rune",
     "at": "crates/rune/src/tooling/script.rs:151",
-    "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
+    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
     "theirs": "let f = f * f * (3.0 - 2.0 * f);",
     "differs": "Eases in and out with 120 moves a second, one curve for the pointer and what it carries; ours slows into the end with ten moves a second, which is every picture of the clip, on the curve that draws the pointer"
    },
    {
     "peer": "repo:microsoft/playwright-python",
     "at": "playwright/_impl/locator.py:305",
-    "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
+    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
     "theirs": "steps=steps,",
     "differs": "Passes the number of steps to the browser and draws no pointer"
    },
    {
     "peer": "npm:ghost-cursor",
     "at": "lib/mouse-helper.js:78",
-    "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
+    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
     "theirs": "box.style.left = \"\".concat(event.pageX, \"px\");",
     "differs": "The drawn pointer stands where the event was; ours works both out from one formula"
    }
   ],
-  "affects": "Whoever watches how the plan is put in order: the drawn pointer runs ahead of the row it carries",
+  "affects": "Whoever watches how the plan is put in order: the drawn pointer has to stay on the row it carries",
   "verdict": "KEEP",
   "input": "plan-order: the row is under the drawn pointer in every picture of the drag, both on pointer_at's curve",
   "issues": [
@@ -647,7 +647,7 @@
     "differs": "Takes one file and checks how many before it runs; ours checks each name against the clips there are"
    }
   ],
-  "affects": "Whoever records: a mistyped option is taken for a step and ends in a KeyError, and after one clip fails every other is still recorded before it says so",
+  "affects": "Whoever records the clips again after a screen changed",
   "verdict": "KEEP",
   "input": "--stesp tour-show: argparse names the option it does not know; a clip that fails stops the ones not yet begun",
   "issues": [
@@ -841,7 +841,7 @@
     "differs": "Asks only that new frames came; ours sets a limit in milliseconds too"
    }
   ],
-  "affects": "Whoever checks one motion after a change: a mistyped name measures nothing and the check passes",
+  "affects": "Whoever checks one motion, or all of them, after a change",
   "verdict": "KEEP",
   "input": "check-motion.py \"next slyde\": it names the action it does not know and exits 1",
   "issues": [
