@@ -35,9 +35,9 @@
   "why": "No full stop"
  },
  "tab_live": {
-  "text": "Live",
-  "back": "Live",
-  "why": "Same word as the computer"
+  "text": "Màn lớn",
+  "back": "Big screen",
+  "why": "same name as on the computer"
  },
  "tab_plan": {
   "text": "Thứ tự",
@@ -55,9 +55,9 @@
   "why": "Names what the button opens"
  },
  "live": {
-  "text": "Live",
-  "back": "Live",
-  "why": "Same word as the computer, drawn in three places"
+  "text": "Màn lớn",
+  "back": "Big screen",
+  "why": "same name as on the computer"
  },
  "next_btn": {
   "text": "Tiếp",
@@ -100,14 +100,14 @@
   "why": "Same word as the computer's tile"
  },
  "logo": {
-  "text": "Logo",
-  "back": "Logo",
-  "why": "Same word as the computer's tile"
+  "text": "Huy hiệu",
+  "back": "Emblem",
+  "why": "logo to huy hiệu"
  },
  "logo_needs": {
-  "text": "Hãy chọn logo trên máy tính trước",
-  "back": "First choose a logo on the computer",
-  "why": "One sentence"
+  "text": "Hãy chọn huy hiệu trên máy tính trước",
+  "back": "Please choose the emblem on the computer first",
+  "why": "logo to huy hiệu"
  },
  "text_cleared": {
   "text": "Đang ẩn chữ",
@@ -120,9 +120,9 @@
   "why": "A state"
  },
  "logo_showing": {
-  "text": "Đang chiếu logo",
-  "back": "Showing the logo",
-  "why": "A state"
+  "text": "Đang chiếu huy hiệu",
+  "back": "Showing the emblem",
+  "why": "logo to huy hiệu"
  },
  "jump": {
   "text": "Nhảy tới phần",
@@ -135,9 +135,9 @@
   "why": "Carries the item's title"
  },
  "plan_live": {
-  "text": "Live",
-  "back": "Live",
-  "why": "One word"
+  "text": "Màn lớn",
+  "back": "Big screen",
+  "why": "same name as on the computer"
  },
  "plan_empty": {
   "text": "Thứ tự lễ còn trống",
@@ -250,9 +250,9 @@
   "why": "Same as the computer"
  },
  "keys_text": {
-  "text": "Space hoặc mũi tên xuống: trang sau. Mũi tên lên: lùi một trang. Phím /: mở tìm kiếm. C: tới Điệp khúc. V: tới Lời sau. B: tới Đoạn nối. 1 đến 9: tới phần đó. F1: ẩn chữ. F2: màn đen. F3: chiếu logo. F6: bật hoặc tắt máy chiếu.",
-  "back": "Space or the down arrow: next slide. Up arrow: one slide back. The / key: open search. C: to Chorus. V: to the next Verse. B: to Bridge. Digits 1 to 9: to that part. F1: hide the words. F2: black screen. F3: show the logo. F6: switch the projector on or off.",
-  "why": "Part keys are C, V and B as the program fixes them"
+  "text": "Phím cách hoặc mũi tên xuống: trang sau. Mũi tên lên: trang trước. Phím /: tìm kiếm. C: tới Điệp khúc. V: tới Lời sau. B: tới Đoạn nối. 1 đến 9: tới phần đó. F1: ẩn chữ. F2: màn đen. F3: chiếu huy hiệu. F6: bật hoặc tắt máy chiếu.",
+  "back": "Space key or down arrow: next slide. Up arrow: previous slide. / key: search. C: to the Chorus. V: to the next Verse. B: to the Bridge. 1 to 9: to that part. F1: hide words. F2: black screen. F3: show the emblem. F6: turn the projector on or off.",
+  "why": "logo to huy hiệu, the space key named natively"
  },
  "lost": {
   "text": "Mất kết nối với máy tính",

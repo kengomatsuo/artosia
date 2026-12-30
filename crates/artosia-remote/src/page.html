@@ -31,6 +31,14 @@ button:disabled { opacity: 0.45; cursor: default; }
 svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* A pressed control moves a hair; the look never waits on the network. */
 .press { transition: transform 80ms, filter 80ms; }
+/* What covers the screen comes from the foot of it, where the thumb asked for it, and goes back there.
+   A change of screen or of slide is there at once. */
+@keyframes from-foot { from { transform: translateY(100%); } }
+@keyframes darken { from { background-color: transparent; } }
+#sheet { animation: from-foot 220ms cubic-bezier(0, 0, 0, 1); }
+#confirm { animation: darken 160ms; }
+#confirm .card { animation: from-foot 180ms cubic-bezier(0, 0, 0, 1); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .press:not(:disabled):active { transform: scale(0.97); filter: brightness(0.88); }
 .pill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 3px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
 .pill:empty { display: none; }
@@ -459,11 +467,11 @@ const STR = {
     wrong_pin: "PIN salah",
     too_many: "Terlalu banyak percobaan. Tunggu semenit.",
     unreachable: "Komputer tidak bisa dihubungi",
-    tab_live: "Live",
-    tab_plan: "Rundown",
+    tab_live: "Tayang",
+    tab_plan: "Susunan",
     tab_search: "Cari",
     tab_more: "Lainnya",
-    live: "Live",
+    live: "Tayang",
     next_btn: "Maju",
     back: "Mundur",
     nothing_open: "Belum ada yang dibuka",
@@ -480,8 +488,8 @@ const STR = {
     projector_off: "Proyektor mati",
     jump: "Loncat ke bagian lagu",
     plan_show: "Tayangkan {0}",
-    plan_live: "Live",
-    plan_empty: "Rundown masih kosong",
+    plan_live: "Tayang",
+    plan_empty: "Susunan masih kosong",
     search_ph: "Cari lagu atau ayat",
     search_hint: "Judul lagu, sebaris lirik, atau ayat, contoh Mazmur 23 1",
     searching: "Mencari",
@@ -491,7 +499,7 @@ const STR = {
     add: "Tambah",
     added: "Ditambah",
     show_aria: "Tayangkan {0} sekarang",
-    add_aria: "Tambah {0} ke rundown",
+    add_aria: "Tambah {0} ke susunan",
     message: "Pesan ke jemaat",
     message_ph: "Tulis pesan di sini",
     message_show: "Tayangkan",
@@ -503,7 +511,7 @@ const STR = {
     stop: "Hentikan",
     language: "Bahasa",
     keys_title: "Pintasan",
-    keys_text: "Space atau panah bawah maju, panah atas mundur. Tombol / membuka pencarian. R ke reff, B ke bridge. Angka 1 sampai 9 ke bagian itu. F1 sembunyikan teks, F2 hitam, F3 logo, F6 nyalakan atau matikan proyektor",
+    keys_text: "Spasi atau panah bawah maju, panah atas mundur. Tombol / membuka pencarian. R ke reff, B ke bridge. Angka 1 sampai 9 ke bagian itu. F1 sembunyikan teks, F2 hitam, F3 logo, F6 nyalakan atau matikan proyektor",
     lost: "Terputus dari komputer",
     retrying: "Mencoba tersambung lagi",
     pair_second: "Pakai PIN kedua untuk ubah teks",
@@ -904,7 +912,7 @@ function renderSections(s, v) {
   /* The chip of the part being sung stays in view when the row is longer than the phone. */
   const liveChip = box.children[v.at];
   if (liveChip && changed("liveChip", [v.at, s.sections.length]) && box.scrollWidth > box.clientWidth) {
-    box.scrollTo({ left: liveChip.offsetLeft - (box.clientWidth - liveChip.offsetWidth) / 2, behavior: "smooth" });
+    box.scrollTo({ left: liveChip.offsetLeft - (box.clientWidth - liveChip.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" });
   }
 }
 
@@ -1320,10 +1328,14 @@ function confirmDelete() {
     ? { cmd: "edit", kind: "person_delete", id: sheet.id, rev: sheet.rev }
     : { cmd: "edit", kind: "event_delete", id: sheet.id, original: sheet.when, rev: sheet.rev });
 }
+const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+/* One movement of an element, or none where the phone asks for stillness. */
+const slide = (e, frames, ms) => still.matches || !e.animate ? null : e.animate(frames, { duration: ms, easing: "cubic-bezier(0, 0, 0, 1)", fill: "forwards" });
 function closeSheet() {
   sheet = null;
-  $("sheet").hidden = true;
-  $("confirm").hidden = true;
+  const gone = () => { if (!sheet) { $("sheet").hidden = true; $("confirm").hidden = true; } };
+  const leaving = slide($("sheet"), [{ transform: "none" }, { transform: "translateY(100%)" }], 140);
+  if (leaving) leaving.onfinish = () => { gone(); leaving.cancel(); }; else gone();
 }
 /* The sheet is as tall as what the keyboard leaves, so its header and the field stay in view. */
 function fitSheet() {
@@ -1355,7 +1367,10 @@ $("go-search").addEventListener("click", () => setScreen("search"));
 $("go-more").addEventListener("click", () => setScreen("more"));
 $("fab").addEventListener("click", () => setScreen("search"));
 $("handle").addEventListener("click", () => {
+  const from = $("drawer").getBoundingClientRect().top;
   const open = $("drawer").classList.toggle("open");
+  const moved = slide($("drawer"), [{ transform: `translateY(${from - $("drawer").getBoundingClientRect().top}px)` }, { transform: "none" }], 220);
+  if (moved) moved.onfinish = () => moved.cancel();
   $("handle").setAttribute("aria-expanded", String(open));
 });
 $("msg").addEventListener("input", () => { msgDirty = true; refreshMsgShow(); });

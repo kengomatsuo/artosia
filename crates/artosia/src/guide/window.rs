@@ -14,6 +14,15 @@ pub enum Action {
     Press(&'static str),
 }
 
+/// Stands for the first song of the plan that is not live, whatever its row's key is.
+pub const FIRST_SONG: &str = "first-song";
+
+fn first_song(app: &App) -> Option<String> {
+    let live = app.live.as_ref().and_then(|live| live.item);
+    let songs = || app.plan.items.iter().filter(|item| matches!(item.entry, artosia_core::plan::PlanEntry::Song { .. }));
+    songs().find(|item| Some(item.id) != live).or_else(|| songs().next()).map(|item| format!("plan-{}", item.id))
+}
+
 pub struct Window<'a> {
     pub app: &'a App,
     pub layout: &'a dyn Fn(&str) -> Option<[f32; 4]>,
@@ -30,6 +39,8 @@ impl World<Action> for Window<'_> {
                 vec![Anchor { key: key.to_string(), place: Place::Bar, visible, enabled: true, presses: 1 }]
             }
             Action::Press(key) => {
+                let song = (key == FIRST_SONG).then(|| first_song(self.app)).flatten();
+                let key = song.as_deref().unwrap_or(key);
                 let visible = (self.layout)(key).is_some_and(|[_, _, w, h]| w > 0.0 && h > 0.0);
                 vec![Anchor { key: key.to_string(), place: Place::Panel, visible, enabled: true, presses: 1 }]
             }
@@ -52,7 +63,8 @@ impl World<Action> for Window<'_> {
 }
 
 /// Every state name `holds` knows; the lesson test checks each step against it.
-pub const KNOWN: [&str; 28] = [
+pub const KNOWN: [&str; 33] = [
+    "song-in-preview", "slide-live", "slide-moved", "screen-black", "screen-back",
     "screens-open", "phone-open", "settings-open", "no-dialog", "plan-tab", "calendar-tab", "people-tab", "giving-tab",
     "notices-tab", "gallery-open", "gallery-closed", "look-tab", "search-open", "event-form-open", "gift-form-open", "person-form-open",
     "notice-draft", "add-menu-open", "listen-open", "no-projector", "no-monitor-list",
@@ -64,6 +76,11 @@ pub const KNOWN: [&str; 28] = [
 /// lesson uses against this match.
 pub fn holds(app: &App, state: &str) -> bool {
     match state {
+        "song-in-preview" => app.open.as_ref().is_some_and(|open| open.item.is_some() && matches!(open.deck.source, artosia_core::deck::DeckSource::Song(_))),
+        "slide-live" => app.live.is_some(),
+        "slide-moved" => app.live.as_ref().is_some_and(|live| live.index > 0),
+        "screen-black" => app.black,
+        "screen-back" => !app.black,
         "screens-open" => app.sheet == Sheet::Screens,
         "phone-open" => app.sheet == Sheet::Remote,
         "settings-open" => app.sheet == Sheet::Settings,

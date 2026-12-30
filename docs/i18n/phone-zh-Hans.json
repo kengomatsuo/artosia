@@ -250,9 +250,9 @@
   "why": "one word"
  },
  "keys_text": {
-  "text": "按 Space 或向下箭头，前进一张幻灯片。按向上箭头，退回一张。按 / 键，打开搜索。按 C 跳到副歌，按 V 跳到下一个主歌，按 B 跳到桥段。按数字 1 到 9，跳到对应的段落。按 F1 隐藏文字，按 F2 变黑屏，按 F3 显示标志，按 F6 开启或关闭投影屏。",
-  "back": "Press Space or the down arrow to go forward one slide. The up arrow goes back one. The / key opens the search. C jumps to the chorus, V to the next verse, B to the bridge. The digits 1 to 9 jump to that part. F1 hides the words, F2 makes the screen black, F3 shows the emblem, F6 switches the projector on or off.",
-  "why": "key names as printed"
+  "text": "按空格键或向下箭头，前进一张幻灯片。按向上箭头，退回一张。按 / 键，打开搜索。按 C 跳到副歌，按 V 跳到下一段主歌，按 B 跳到桥段。按数字 1 到 9，跳到对应的段落。按 F1 隐藏文字，按 F2 变黑屏，按 F3 显示标志，按 F6 开启或关闭投影屏。",
+  "back": "Press the space bar or the down arrow to go forward one slide. Up arrow goes back one. Press / to open search. C jumps to the chorus, V to the next verse, B to the bridge. Digits 1 to 9 jump to that part. F1 hides the text, F2 makes the screen black, F3 shows the logo, F6 turns the projector on or off.",
+  "why": "the space bar carries no print, and Space puzzles an older volunteer"
  },
  "lost": {
   "text": "与电脑的连接中断了",
@@ -380,9 +380,9 @@
   "why": "parallel to the computer label"
  },
  "busy": {
-  "text": "电脑那边正在改同一项，没有保存。请稍后再试",
-  "back": "The computer is editing the same item, so it was not saved. Try again shortly",
-  "why": "what is going on, then what to do"
+  "text": "电脑那边正在改同一项，没有保存。请稍后再试。",
+  "back": "The same item is being changed on the computer, not saved. Please try again later.",
+  "why": "two sentences each end with a stop"
  },
  "gone": {
   "text": "电脑上已经没有这一项了",

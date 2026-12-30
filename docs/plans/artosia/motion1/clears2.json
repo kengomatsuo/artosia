@@ -1,0 +1,68 @@
+{
+ "D3:crates/artosia/src/guide/lessons.rs:every_card_plays_a_clip: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/ui/tour.rs:a_card_goes_where_it_covers_nothing_it_talks_about: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/guide/window.rs:first_song: used 1 time(s)": {
+  "cleared": "It names a real thing, the song the lesson points at: one that is not live, or else the first"
+ },
+ "D3:crates/artosia/src/ui/tour.rs:finish_lesson: used 1 time(s)": {
+  "cleared": "It names a real step, a lesson gone through to its end, ticked in the church's own settings even while the practice library is open"
+ },
+ "D3:crates/artosia/src/ui/tour.rs:lessons_view: used 1 time(s)": {
+  "cleared": "One of the window's views, beside the news view, which shares its card: each is called once a frame"
+ },
+ "D3:crates/artosia/src/ui/tour.rs:glyph_of: used 1 time(s)": {
+  "cleared": "The table of the features' pictures, a match of ten arms that would hide the row it is drawn in"
+ },
+ "D3:crates/artosia/src/ui/motion.rs:by_keys: used 1 time(s)": {
+  "cleared": "Called from the program's key handler in main.rs; it keeps the pointer's place private to motion.rs"
+ },
+ "D3:tools/record-guide.py:pointer_at: used 1 time(s)": {
+  "cleared": "It names a real thing, where the pointer is at a moment of the clip, worked out apart from the drawing"
+ },
+ "D3:tools/record-guide.py:draw_pointer: used 1 time(s)": {
+  "cleared": "It names a real thing, the pointer and the ring of its press, drawn into every picture of a clip"
+ },
+ "D5:crates/artosia/src/ui/sheets.rs:/// A name asked for when it is drawn, in the window's language of that moment.": {
+  "cleared": "The words asked for say when the program reads the name, not who wanted it: no history"
+ },
+ "D12:crates/artosia/src/ui/gallery.rs:pub fn glyph(template: Template) -> &'static rune::Icon {": {
+  "cleared": "A picture for each kind of announcement; the one it resembles has the window's pages, another type with other pictures"
+ },
+ "B2:crates/artosia/src/ui/announcements.rs:strip": {
+  "cleared": "It draws a part of the window and parses nothing: the check read the letters int( in .hint("
+ },
+ "B2:crates/artosia/src/ui/mod.rs:statusbar": {
+  "cleared": "It draws a part of the window and parses nothing: the check read the letters int( in key_hint("
+ },
+ "B2:crates/artosia/src/ui/sheets.rs:settings": {
+  "cleared": "It draws a part of the window and parses nothing: the check read the letters int( in season_hint("
+ },
+ "B2:crates/artosia/src/ui/sheets.rs:settings_page": {
+  "cleared": "It draws a part of the window and parses nothing: the check read the letters int( in .hint("
+ },
+ "B2:crates/artosia/src/ui/shell.rs:preview_pane": {
+  "cleared": "It draws a part of the window and parses nothing: the check read the letters int( in key_hint("
+ },
+ "B2:tools/record-guide.py:point": {
+  "cleared": "A Python function that returns an action: the check read the letters int( in its own name, and serde is a Rust crate"
+ },
+ "B2:tools/record-guide.py:draw_pointer": {
+  "cleared": "Python that rounds a ring's opacity to a whole number; it parses nothing, and serde is a Rust crate"
+ },
+ "B2:tools/record-guide.py:room": {
+  "cleared": "Python that rounds a grey to a whole number; it parses nothing, and serde is a Rust crate"
+ },
+ "B2:tools/record-guide.py:record": {
+  "cleared": "Python that writes its script with the json module; the check read the letters int( in print(, and serde is a Rust crate"
+ },
+ "B2:tools/record-guide.py:main": {
+  "cleared": "serde is a Rust crate and cannot read a Python script's arguments; Python's own argparse can, and is owed under this function's X1 row"
+ },
+ "B2:tools/check-motion.py:main": {
+  "cleared": "Python that prints a line for each action; the check read the letters int( in print(, and serde is a Rust crate"
+ }
+}

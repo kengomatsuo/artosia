@@ -8,6 +8,7 @@ use rune_kit::{Checkbox, Dialog, Kit, ScrollBar, TextInput};
 use super::calendar::field;
 use super::plan::volume_slider;
 use super::widgets::{btn, divider};
+use crate::ui::motion::OverWindow;
 use crate::run::{Layer, Pick};
 use crate::state::App;
 use crate::strings as t;
@@ -81,5 +82,5 @@ pub fn dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(spacer())
         .child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.close_scene_form()))
         .child(btn(t::BTN_ADD_TO_PLAN()).primary().disabled(!s.scene_ready()).focusable().build(k, |s, _| s.save_scene()).key("scene-save"));
-    Dialog::new("scene", t::RUN_SCENE_NEW()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.close_scene_form()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("scene", t::RUN_SCENE_NEW()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.close_scene_form()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).show(k, layer);
 }

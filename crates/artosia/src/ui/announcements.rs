@@ -422,8 +422,8 @@ fn head(s: &App, k: &Kit, form: &Notices, stage: Option<&Stage>) -> El {
         .child(btn(if s.looping { t::BTN_LOOP_STOP() } else { t::BTN_LOOP_START() }).icon(&icons::LOOP).active(s.looping).disabled(s.announcements.is_empty() && !s.looping).focusable().build(k, |s, tx| {
             s.toggle_loop();
             tx.blur();
-        }))
-        .child(btn(t::BTN_SHOW_NOW()).icon(&icons::SEND).disabled(!can_show).focusable().build(k, |s, _| s.show_form_notice_now()));
+        }).key("notice-loop"))
+        .child(btn(t::BTN_SHOW_NOW()).icon(&icons::SEND).disabled(!can_show).focusable().build(k, |s, _| s.show_form_notice_now()).key("notice-show-now"));
     // The name has the line to itself: beside three buttons Indonesian cut it to "Jadwal iba...".
     col().key("notice-header").w_full().h(STAGE_HEAD).px(space::S5).gap(6.0).justify_center().child(named).child(acts)
 }

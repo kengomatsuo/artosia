@@ -6,6 +6,7 @@ use artosia_core::plan::{Clears, PlanEntry, PlanItem, RunEnd};
 use rune::{Anim, Color, Cursor, Drag, El, Key, Phase, ScrollSpec, Tx, col, el, icon, row, text};
 use rune_kit::{Kit, Menu, MenuItem, ScrollBar};
 
+use crate::ui::motion::OverWindow;
 use crate::palette::Scope;
 use crate::run::Pick;
 use crate::state::{App, DropPane, PlanDrag};
@@ -151,7 +152,6 @@ pub(crate) fn item_row(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
     };
     body.child(slot)
         .hover(k.c.hover)
-        .press(k.c.pressed)
         .cursor(Cursor::Pointer)
         .on_press_tx(move |s: &mut App, tx: &mut Tx| {
             // The press that ends a drag put the row down; it opens nothing.
@@ -360,7 +360,7 @@ fn draggable(s: &App, body: El, id: u64, at: usize, heights: &Rc<[f32]>) -> El {
         if drag.id == id && out_of_list(&drag) {
             body = body.opacity(0.4);
         } else {
-            body = body.offset(0.0, drag_shift(&drag, at, heights));
+            body = body.offset(0.0, drag_shift(&drag, at, heights)).offset_motion(crate::ui::motion::ASIDE);
         }
         if drag.id == id {
             // The carried row follows the pointer exactly, opaque, over the rows it passes.
@@ -452,7 +452,7 @@ pub(crate) fn row_menu(s: &App, k: &Kit, item: &PlanItem, at: usize, layer: &mut
         menu = menu.separator();
     }
     menu.item(MenuItem::new(t::PLAN_REMOVE()).icon(&icons::TRASH).danger(true).on_select(move |s: &mut App| s.remove_plan_item(id)))
-        .build(k, layer)
+        .show(k, layer)
 }
 
 pub(crate) fn empty(k: &Kit) -> El {
@@ -506,7 +506,7 @@ pub(crate) fn add_bar(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
             s.add_heading();
             s.add_menu = false;
         }))
-        .build(k, layer);
+        .show(k, layer);
     row().key("plan-add").w_full().padding(space::S2).gap(space::S1).center_y().child(menu.grow(1.0)).child(crate::ui::tour::help_mark(s, k, crate::guide::lessons::Feature::Plan))
 }
 

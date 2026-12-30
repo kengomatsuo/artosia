@@ -248,27 +248,26 @@ plan `docs/plans/artosia/tour-room.md`): `start_tour` saves what waits, sets the
 `App::church` and swaps in `App::load_in(None)`, so every stop shows songs, a plan and the church's
 windows filled in. Done or Skip gives the church's app back as it was left; nothing the tour showed is
 saved, and the practice app never starts the projector, so the room keeps its last picture. The tour
-is the whole course (TOURFULL1): its five stops, then each feature's lesson in `ui::tour::COURSE`, the
-card naming the part ("Part 3 of 15: Calendar"), Skip for one lesson and End tour for all; the
+is the whole course (TOURFULL1): its five stops, then the service itself done once (`SERVICE`), then each
+feature's lesson in `ui::tour::COURSE`, the card naming the part ("Part 3 of 15: Songs"), Skip for one lesson and End tour for all; the
 PowerPoint lesson opens a made-up PowerPoint inside it. A lesson
 from a help mark or What's new stays on the church's own data: the person is mid-task, and a lesson
-saves nothing itself.
+saves nothing itself. The service's own lesson is the exception: its steps press Show and Black, so it
+always runs on the practice library, whatever opened it.
 
 A first start on a library, and every practice run, opens a tour of this window (`ui/tour.rs`, 2026-11-11, owner-asked: "Not even a tutorial onboarding phase at all? Especially one that can be re-triggered easily?"). It has five stops over the real window and its plan, one part ringed in the accent colour at each, with a card beside it holding the stop's words, "2 of 5", and three buttons of one fixed width, each with an icon: Skip, Back, and Next (the filled one, a tick and Done at the end). Headless `--snap` runs never start it; the scenes `tour-plan`, `tour-preview`, `tour-show`, `tour-live` and `tour-search` render each stop.
 
-The research the shape follows (`ux-principles/principles.md`, section 5): tutorials mostly fail when they are long or in the way, so five stops of a few words each, Skip on every stop, never shown again by itself once finished or skipped (`Settings::toured`), and findable again.
+The research the shape follows (`ux-principles/principles.md`, section 5): tutorials mostly fail when they are long or in the way, so five stops, each a playing clip and two lines (owner, 2026-12-30: "tutorials without animation playing in the card, only text, is just going to get skipped"), Skip on every stop, never shown again by itself once finished or skipped (`Settings::toured`), and findable again.
 
 The stops and their words are one table, `STOPS` in `tour.rs`, so the words can change without touching the drawing. A ring goes round a container the shell keys, never one button, because the buttons are rearranged often.
 
-| Stop | Ring (key) | Says |
-|---|---|---|
-| 1 | The plan (`plan`) | It holds everything to show, in order; drag to move |
-| 2 | Preview's slide list (`slide-list`) | It is the slide that comes next; nothing here reaches the room |
-| 3 | The buttons under Preview (`preview-controls`) | Show moves Preview into Live; the room sees it only while the projector is on |
-| 4 | The buttons under Live (`transport`) | Live is what the room sees; the Live button switches the projector on and off |
-| 5 | The search box (`search-button`) | It finds any song or verse; open it, then Add to plan |
-
-Stops 3 and 4 are written to the model the owner gave on 2026-11-11: Show moves Preview into the Live view, and a separate Live button turns the projector on and off. If that model changes again, change those four strings and nothing else.
+| Stop | Ring (key) | Its clip plays | Says |
+|---|---|---|---|
+| 1 | The plan (`plan`) | Three lines pressed, each opening in Preview | The plan is the service, top to bottom |
+| 2 | Preview's slide list (`slide-list`) | Two slides pressed while the wall does not change | What you are about to show |
+| 3 | The buttons under Preview (`preview-controls`) | Show pressed, and the slide lights the wall | Show puts it on the projector |
+| 4 | The buttons under Live (`transport`) | Next twice, then Live off and on, with the wall beside it | These buttons work the projector |
+| 5 | The search box (`search-button`) | A word typed, Enter, and the song in Preview | Not in the plan? Search for it |
 
 **It teaches the model, never keys, and it owns the keyboard while open.** Enter or Right is next, Left is back, Esc skips, and every other key is taken and does nothing, so nothing in it can change the projector (`App::tour_key`, called first in `on_key`). Enter is left to a focused button, which Rune presses itself, so the window does not step twice. The card is a Rune modal: the background is inert and Tab stays on the card's buttons, which take focus as dialogs' buttons do; Next has it first.
 
@@ -518,6 +517,24 @@ All fifteen goals were reached; these are the places where the tester had to gue
 
 Rendering a scene shows how a screen looks, and only a script shows what a key or a click does: the Save and Escape defects above passed every scene render. Played through scripts on 2026-11-10: type to search, open, show, Space, F2, click a slide; Ctrl S in the editor; Escape in the editor with and without changes; Undo from the toast; a plan row's menu; adding an announcement; "Add the next verse"; turning the phone remote on. Not yet played: the file pickers, drag and drop, the Screens dialog with two screens, the Look dialog's controls, moving a plan row, the logo.
 
+## How things move (MOTION1, 2026-12-30)
+
+The owner found the fades excessive, badly placed and slow. Rune fades every element that comes or goes, so each page change was 0.7 s of two pages seen through each other. `ui/motion.rs` now holds all of it, and `tools/check-motion.py` measures it from Rune's own trace.
+
+| What | Before | Now |
+|---|---|---|
+| Next slide, Preview's ring, Black, a plan item, a page, an announcement, a style, a part of Settings, the search opening | 0.68 to 0.77 s | The next frame |
+| A menu | Opened over 0.77 s, closed over 0.28 s | There at once, gone at once |
+| A dialog | Faded in the middle over 0.77 s | Solid from its first frame, growing from the press that opened it (from the middle for a key); a short fade out |
+| A message | Faded in over Show and Next, covering them | Comes up from the foot into the foot's own line, covering no key |
+| The tour's ring | Faded out and in | Travels from one control to the next |
+| The search | In the middle of the window, under a dark scrim | Where the search box is |
+| The room: words to words | Two verses crossed for 0.3 s | The old words are gone in 0.08 s, the new ones come in 0.16 s |
+| The room: sheet to sheet | Dipped to the background between them | The new sheet is whole under the old one, which clears off it |
+| The phone's sheet and drawer | No movement | Come from the foot of the screen and go back there; none where the phone asks for less motion |
+
+A row being carried is the one place in the window that moves on its own: the rows it passes step aside. From Apple's guidelines (avoid motion on what happens often, let motion say where a thing came from) and Microsoft's (150 to 300 ms at most, under 50 ms for a press or a selection, no cross-fade between items). FreeShow switches pages with no transition and fades its menus for 80 to 100 ms, ChurchPresenter crosses its tabs in 120 ms, and Quelea fades only on the projector.
+
 ## The window's look and its pages (REWORK1, 2026-12-29)
 
 The owner found the window generic, and the ways to reach, add and change announcements and designs hard. The look is now the brand's own: black, white and one condensed face (Archivo SemiCondensed), flat plates with corners of 2 to 4 points, no tint, no gradient, no pill.
@@ -666,12 +683,15 @@ Plan and research: `docs/plans/artosia/guide.md`, `~/Shared/research/artosia-gui
 | Actions | `guide/window.rs` `Action` | A command (`Run`), a tab (`Tab`, its pill is the control) or a window's own keyed button (`Press`). States a step waits for are named in `KNOWN` and read from `App`; a test checks every lesson against them. |
 | Which control | `guide/rank.rs`, `guide/anchors.rs` | A button declares the command it fires while the window is drawn (`Btn::anchor`); the control on screen wins, then the open panel, then the bars, then a menu, then fewest presses; the search is always last. |
 | Lessons and words | `guide/lessons.rs` | One lesson per feature, each step's headline and line, and its clip. |
-| Clips | `assets/guide/*.png`, `tools/record-guide.py`, `examples/guide_clip.rs` | Each step's move recorded headless from the real program, the pointer drawn along the script's path and the press ringed, built in as animated PNG; Rune's image cache plays them. Only the clip on screen stays decoded (about 6 MB of frames). Record again when a screen a lesson points at changes. |
+| Clips | `assets/guide/<language>/<step>.webp`, `tools/record-guide.py`, `build.rs` | Every card plays one, in the window's language, over its whole width and above the words: the pointer goes to the control, presses it, and what that causes follows, on the wall of a drawn room where it reaches the projector. Recorded headless from the real program with every way to the internet shut (a clip once caught a real song's words from a lyrics site), so only made-up songs are in them. `build.rs` builds in what the folder holds; a test fails a step or a language without one. Only the clip on screen stays decoded. Record again when a screen a lesson points at changes. |
 | Bubble and help marks | `ui/tour.rs` | The ringed control stays pressable and the dim around it takes presses. The ring reads `Cx::window_layout`, where the window shows the part after its list scrolled, and the poll scrolls a ringed part into view once (`reveal_ring`). A step only the search reaches gets the centred card, which names what to find and opens the search with it typed. A card for a part inside a dialog sits beside the dialog when the window has room. A help mark in each data window, and a help row at the top of each dialog (Screens, Phone, Listen, Stream, songs from the internet, PowerPoint import), opens what it is for and Show me. The five-stop tour is the first lesson. |
 | Checking | `tools/check-lessons.py`, scene `lesson-from-env`, `tools/check-help.py` | Walks every lesson in the real program headless: presses what the guide rings (or Next, or the search card), renders again, and fails a lesson that cannot reach its end. The second renders each feature's window and fails one whose help mark or help row is gone. Run both after changing a screen a lesson points at. |
+| Lessons | `ui/tour.rs` `lessons_view`, `Settings::lessons_done` | Every lesson in one list with the clip beside it and a tick on the ones done: from the search ("lessons", "belajar"), the Start list once the tour was taken, the keys page, About, and All lessons on each help card. |
 | What's new | `guide/news.rs`, `ui/tour.rs` `news_view` | Each release's features; opens once after an update that brought some (`Settings::news_seen`), and from the search. The features as a list, the picked one's clip beside it, Try starts its lesson. |
 
-Every text is written in ten languages from its brief (`docs/i18n/brief.json`).
+How others teach, looked at on 2026-12-30: [Gamma](https://mobbin.com/screens/da9f6fb8-9285-4791-9519-1c55fd2d0ea5), [Trello](https://mobbin.com/screens/063fdefa-7195-4f0f-974d-c0dbea514c36), [Reddit](https://mobbin.com/screens/f6ae82df-30ec-4577-9659-487316082356) and [HoneyBook](https://mobbin.com/screens/1afc2e24-60be-4d9d-a318-9b89fafd2004) put a playing picture at the top of the card, then the action, then what it does. FreeShow's guide (`src/frontend/components/guide/guideSteps.ts`) rings sixteen parts with text alone and ends by sending the person to the web; Proclaim and ProPresenter teach by video outside the program; OpenLP has a first-time wizard and no tour. Apple's guidelines ask for the same two things Artosia does: "Teach through interactivity" and "preferring animation or graphics to educate instead of a lengthy description".
+
+Every text is written in ten languages from its brief (`docs/i18n/brief.json`), by a writer who sees no other language's words. A foreign word stays only where an ordinary church member would find the native one stranger.
 
 ### What a card's dates cover (SCHEDRANGE1, BDAYRANGE1, built 2026-11-14)
 

@@ -22,6 +22,18 @@ const fn point(id: &'static str, key: &'static str, needs: &'static str, back: &
     Step { id, goal: Goal::Point(key), needs: Some(needs), done: None, restore: Some(back) }
 }
 
+/// The service itself, done once for real on the practice library: a song into Preview, up on the
+/// screen, on to its next slide, the screen dark and back. What a volunteer has to know on a Sunday.
+const SERVICE_STEPS: [Step<Action>; 8] = [
+    go("service-pick", Action::Press(super::window::FIRST_SONG), "song-in-preview"),
+    point("service-preview", "slide-list", "song-in-preview", "service-pick"),
+    go("service-show", Action::Press("show-key"), "slide-live"),
+    go("service-next", Action::Press("next-key"), "slide-moved"),
+    go("service-black", Action::Press("black-key"), "screen-black"),
+    go("service-back", Action::Press("black-key"), "screen-back"),
+    point("service-colours", "live-pane", "slide-live", "service-show"),
+    point("service-after", "preview-pane", "slide-live", "service-show"),
+];
 const SCREENS_STEPS: [Step<Action>; 3] = [
     go("screens-open", Action::Run(Command::Screens), "screens-open"),
     Step { done: Some("no-projector"), ..point("screens-switch", "projector-switch", "screens-open", "screens-open") },
@@ -58,30 +70,42 @@ const PPTX_STEPS: [Step<Action>; 5] = [
     point("pptx-way", "pptx-ways", "pptx-open", "pptx-open"),
     point("pptx-import", "pptx-go", "pptx-open", "pptx-open"),
 ];
-const NOTICES_STEPS: [Step<Action>; 3] = [
+const NOTICES_STEPS: [Step<Action>; 5] = [
     go("notices-tab", Action::Tab(Tab::Notices), "notices-tab"),
     on_tab("notices-new", Action::Press("notice-add"), "notices-tab", "gallery-open", "notices-tab"),
     on_tab("templates-use", Action::Press("tpl-use"), "gallery-open", "gallery-closed", "notices-new"),
+    point("notices-style", "notice-panel", "notices-tab", "notices-tab"),
+    point("notices-show", "notice-header", "notices-tab", "notices-tab"),
 ];
-const LOOK_STEPS: [Step<Action>; 2] = [go("look-tab", Action::Tab(Tab::Look), "look-tab"), point("look-for", "look-for", "look-tab", "look-tab")];
-const PLAN_STEPS: [Step<Action>; 3] = [
+const LOOK_STEPS: [Step<Action>; 3] = [
+    go("look-tab", Action::Tab(Tab::Look), "look-tab"),
+    point("look-pick", "design-settings", "look-tab", "look-tab"),
+    point("look-for", "look-for", "look-tab", "look-tab"),
+];
+const PLAN_STEPS: [Step<Action>; 5] = [
     go("plan-tab", Action::Tab(Tab::Plan), "plan-tab"),
-    point("plan-explain", "plan-add", "plan-tab", "plan-tab"),
+    point("plan-explain", "plan-list", "plan-tab", "plan-tab"),
+    point("plan-order", "plan-list", "plan-tab", "plan-tab"),
+    point("plan-others", "plans-strip", "plan-tab", "plan-tab"),
     on_tab("plan-add", Action::Press("plan-add-button"), "plan-tab", "add-menu-open", "plan-tab"),
 ];
-const CALENDAR_STEPS: [Step<Action>; 2] = [
+const CALENDAR_STEPS: [Step<Action>; 3] = [
     go("calendar-tab", Action::Tab(Tab::Calendar), "calendar-tab"),
     on_tab("calendar-new", Action::Press("cal-new"), "calendar-tab", "event-form-open", "calendar-tab"),
+    point("calendar-save", "event-save", "event-form-open", "calendar-new"),
 ];
-const PEOPLE_STEPS: [Step<Action>; 2] = [
+const PEOPLE_STEPS: [Step<Action>; 3] = [
     go("people-tab", Action::Tab(Tab::People), "people-tab"),
     on_tab("people-add", Action::Press("people-add"), "people-tab", "person-form-open", "people-tab"),
+    point("people-save", "person-save", "person-form-open", "people-add"),
 ];
-const GIVING_STEPS: [Step<Action>; 2] = [
+const GIVING_STEPS: [Step<Action>; 3] = [
     go("giving-tab", Action::Tab(Tab::Giving), "giving-tab"),
     on_tab("giving-add", Action::Press("giving-add"), "giving-tab", "gift-form-open", "giving-tab"),
+    point("giving-save", "gift-save", "gift-form-open", "giving-add"),
 ];
 
+pub const SERVICE: Lesson<Action> = Lesson { id: "service", steps: &SERVICE_STEPS };
 pub const SCREENS: Lesson<Action> = Lesson { id: "screens", steps: &SCREENS_STEPS };
 pub const CALENDAR: Lesson<Action> = Lesson { id: "calendar", steps: &CALENDAR_STEPS };
 pub const PEOPLE: Lesson<Action> = Lesson { id: "people", steps: &PEOPLE_STEPS };
@@ -98,11 +122,12 @@ pub const SONGS: Lesson<Action> = Lesson { id: "songs", steps: &SONGS_STEPS };
 pub const BIBLE: Lesson<Action> = Lesson { id: "bible", steps: &BIBLE_STEPS };
 
 /// Every lesson, for the lesson list and the test that runs each one.
-pub const ALL: [Lesson<Action>; 14] = [SCREENS, CALENDAR, PEOPLE, GIVING, NOTICES, LOOK, PLAN, PHONE, LISTEN, STREAM, WEB, PPTX, SONGS, BIBLE];
+pub const ALL: [Lesson<Action>; 15] = [SERVICE, SCREENS, CALENDAR, PEOPLE, GIVING, NOTICES, LOOK, PLAN, PHONE, LISTEN, STREAM, WEB, PPTX, SONGS, BIBLE];
 
 /// A feature with a help mark: its name, what it is for, and the lesson that shows it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Feature {
+    Service,
     Calendar,
     People,
     Giving,
@@ -122,6 +147,7 @@ pub enum Feature {
 impl Feature {
     pub fn key(self) -> &'static str {
         match self {
+            Feature::Service => "help-service",
             Feature::Calendar => "help-calendar",
             Feature::People => "help-people",
             Feature::Giving => "help-giving",
@@ -142,6 +168,7 @@ impl Feature {
     /// The feature's name, as its tab or its dialog is named.
     pub fn name(self) -> &'static str {
         match self {
+            Feature::Service => t::GUIDE_SERVICE(),
             Feature::Screens => t::BTN_SCREENS(),
             Feature::Phone => t::BTN_PHONE(),
             Feature::Listen => t::BTN_LISTEN(),
@@ -164,7 +191,7 @@ impl Feature {
             Feature::Look => Tab::Look,
             // The PowerPoint import adds announcements, and its button is on their tab.
             Feature::Pptx => Tab::Notices,
-            Feature::Plan | Feature::Screens | Feature::Phone | Feature::Listen | Feature::Stream | Feature::WebSongs | Feature::Songs | Feature::Bible => Tab::Plan,
+            Feature::Service | Feature::Plan | Feature::Screens | Feature::Phone | Feature::Listen | Feature::Stream | Feature::WebSongs | Feature::Songs | Feature::Bible => Tab::Plan,
         }
     }
 
@@ -172,6 +199,7 @@ impl Feature {
     /// lesson's first step.
     pub fn about(self) -> &'static str {
         match self {
+            Feature::Service => t::HELP_SERVICE(),
             Feature::Calendar => t::HELP_CALENDAR(),
             Feature::People => t::HELP_PEOPLE(),
             Feature::Giving => t::HELP_GIVING(),
@@ -192,6 +220,7 @@ impl Feature {
     /// The clip that shows the feature best: its window's own button being pressed.
     pub fn clip_step(self) -> &'static str {
         match self {
+            Feature::Service => "service-show",
             Feature::Calendar => "calendar-new",
             Feature::People => "people-add",
             Feature::Giving => "giving-add",
@@ -212,6 +241,7 @@ impl Feature {
     /// The feature's lesson, which Show me starts.
     pub fn lesson(self) -> Lesson<Action> {
         match self {
+            Feature::Service => SERVICE,
             Feature::Calendar => CALENDAR,
             Feature::People => PEOPLE,
             Feature::Giving => GIVING,
@@ -230,38 +260,37 @@ impl Feature {
     }
 }
 
-/// The recorded clip of a step: the real window, the pointer moving to the control and pressing
-/// it, made by `tools/record-guide.py` as an animated PNG that the window plays by itself.
+mod clips {
+    include!(concat!(env!("OUT_DIR"), "/guide_clips.rs"));
+}
+
+/// The recorded clip of a step, in the window's language: the real window, the pointer moving to the
+/// control and pressing it, and what that causes, on the wall of a drawn room where it reaches one. Made
+/// by `tools/record-guide.py`; the window plays it by itself.
 pub fn clip(step: &str) -> Option<&'static [u8]> {
-    Some(match step {
-        "screens-open" => include_bytes!("../../../../assets/guide/screens-open.png"),
-        "calendar-tab" => include_bytes!("../../../../assets/guide/calendar-tab.png"),
-        "calendar-new" => include_bytes!("../../../../assets/guide/calendar-new.png"),
-        "people-tab" => include_bytes!("../../../../assets/guide/people-tab.png"),
-        "people-add" => include_bytes!("../../../../assets/guide/people-add.png"),
-        "giving-tab" => include_bytes!("../../../../assets/guide/giving-tab.png"),
-        "giving-add" => include_bytes!("../../../../assets/guide/giving-add.png"),
-        "templates-use" => include_bytes!("../../../../assets/guide/templates-use.png"),
-        "notices-tab" => include_bytes!("../../../../assets/guide/notices-tab.png"),
-        "notices-new" => include_bytes!("../../../../assets/guide/notices-new.png"),
-        "look-tab" => include_bytes!("../../../../assets/guide/look-tab.png"),
-        "plan-tab" => include_bytes!("../../../../assets/guide/plan-tab.png"),
-        "plan-add" => include_bytes!("../../../../assets/guide/plan-add.png"),
-        "phone-open" => include_bytes!("../../../../assets/guide/phone-open.png"),
-        "listen-open" => include_bytes!("../../../../assets/guide/listen-open.png"),
-        "stream-open" => include_bytes!("../../../../assets/guide/stream-open.png"),
-        "web-open" => include_bytes!("../../../../assets/guide/web-open.png"),
-        "pptx-open" => include_bytes!("../../../../assets/guide/pptx-open.png"),
-        "song-new" => include_bytes!("../../../../assets/guide/song-new.png"),
-        "bible-open" => include_bytes!("../../../../assets/guide/bible-open.png"),
-        _ => return None,
-    })
+    clips::bytes(t::language_code(), step).or_else(|| clips::bytes("en", step))
 }
 
 /// The headline and the line under it for a step.
 pub fn words(step: &str) -> (String, &'static str) {
     let tab = |feature: Feature| (t::guide_open_tab(feature.name()), feature.about());
     match step {
+        "service-pick" => (t::GUIDE_SERVICE_PICK().to_string(), t::GUIDE_SERVICE_PICK_MORE()),
+        "service-preview" => (t::GUIDE_SERVICE_PREVIEW().to_string(), t::GUIDE_SERVICE_PREVIEW_MORE()),
+        "service-show" => (t::GUIDE_SERVICE_SHOW().to_string(), t::GUIDE_SERVICE_SHOW_MORE()),
+        "service-next" => (t::GUIDE_SERVICE_NEXT().to_string(), t::GUIDE_SERVICE_NEXT_MORE()),
+        "service-black" => (t::GUIDE_SERVICE_BLACK().to_string(), t::GUIDE_SERVICE_BLACK_MORE()),
+        "service-back" => (t::GUIDE_SERVICE_BACK().to_string(), t::GUIDE_SERVICE_BACK_MORE()),
+        "service-colours" => (t::GUIDE_SERVICE_COLOURS().to_string(), t::GUIDE_SERVICE_COLOURS_MORE()),
+        "service-after" => (t::GUIDE_SERVICE_AFTER().to_string(), t::GUIDE_SERVICE_AFTER_MORE()),
+        "plan-order" => (t::GUIDE_PLAN_ORDER().to_string(), t::GUIDE_PLAN_ORDER_MORE()),
+        "plan-others" => (t::GUIDE_PLAN_OTHERS().to_string(), t::GUIDE_PLAN_OTHERS_MORE()),
+        "notices-style" => (t::GUIDE_NOTICE_STYLE().to_string(), t::GUIDE_NOTICE_STYLE_MORE()),
+        "notices-show" => (t::GUIDE_NOTICE_SHOW().to_string(), t::GUIDE_NOTICE_SHOW_MORE()),
+        "look-pick" => (t::GUIDE_LOOK_PICK().to_string(), t::GUIDE_LOOK_PICK_MORE()),
+        "calendar-save" => (t::GUIDE_CAL_SAVE().to_string(), t::GUIDE_CAL_SAVE_MORE()),
+        "people-save" => (t::GUIDE_PEOPLE_SAVE().to_string(), t::GUIDE_PEOPLE_SAVE_MORE()),
+        "giving-save" => (t::GUIDE_GIVING_SAVE().to_string(), t::GUIDE_GIVING_SAVE_MORE()),
         "screens-open" => (t::GUIDE_SCREENS_OPEN().to_string(), t::GUIDE_SCREENS_OPEN_MORE()),
         "calendar-tab" => tab(Feature::Calendar),
         "calendar-new" => (t::GUIDE_CAL_NEW().to_string(), t::GUIDE_CAL_NEW_MORE()),
@@ -307,6 +336,16 @@ pub fn words(step: &str) -> (String, &'static str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_card_plays_a_clip() {
+        let stops = crate::ui::tour::BASICS.steps.iter().map(|step| crate::ui::tour::clip_name(step.id));
+        for step in ALL.iter().flat_map(|lesson| lesson.steps).map(|step| step.id.to_string()).chain(stops) {
+            for language in crate::languages::LANGUAGES.iter() {
+                assert!(clips::bytes(language.code, &step).is_some(), "{step} has no clip in {}", language.code);
+            }
+        }
+    }
 
     #[test]
     fn every_step_has_words_and_every_state_it_names_is_known() {

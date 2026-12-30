@@ -1,0 +1,283 @@
+{
+ "crates/artosia/src/actions.rs:set_notice_colourway": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/drawer/pages/Templates.svelte:175",
+    "ours": "self.notice_change(|form| form.colourway = id.to_string());",
+    "theirs": "history({ id: \"TEMPLATE\", newData: { id: templateId, data: { createItems: true, shiftItems: e?.shiftKey } }",
+    "differs": "A template there goes through the history, so Ctrl Z takes it back; ours was saved outside the card's history until this change"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/services/notice/NoticeDialog.java:113",
+    "ours": "self.notice_change(|form| form.colourway = id.to_string());",
+    "theirs": "Notice notice = NoticeEntryDialog.getNotice(noticeList.getSelectionModel().getSelectedItem(), false);",
+    "differs": "A notice's colour is set in a second dialog and applied on OK, with no undo; ours changes the slide at once and Undo takes it back"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsTab.kt:118",
+    "ours": "self.notice_change(|form| form.colourway = id.to_string());",
+    "theirs": "LaunchedEffect(appSettings.announcementsSettings) {\n        viewModel.syncFromSettings(appSettings.announcementsSettings)",
+    "differs": "One announcement whose settings are the app's own; ours keeps the colours on each card"
+   }
+  ],
+  "affects": "The volunteer who tries a colour on Saturday night: with no Save, only Undo gives the old one back",
+  "verdict": "KEEP",
+  "input": "a press on a colour followed by Undo: Quelea and ChurchPresenter keep the new colour",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/2717"
+  ]
+ },
+ "crates/artosia/src/ui/announcements.rs:strip": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/drawer/pages/Templates.svelte:80",
+    "ours": "for (at, item) in s.announcements.iter().enumerate() {",
+    "theirs": "const batch = lazyLoader === 0 ? 4 : Math.min(32, lazyLoader * 2)",
+    "differs": "Pictures are drawn in batches so the first frame is not held; ours draws every card each frame and a test holds 27 slides under a frame"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/services/notice/NoticeDialog.java:150",
+    "ours": "let card = draft.as_ref().filter(|_| picked).unwrap_or(item);",
+    "theirs": "noticeList = new ListView<>();",
+    "differs": "The notices are a list of text rows in a dialog; ours are the slides themselves, the open one as it is being written"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsTab.kt:155",
+    "ours": "let card = draft.as_ref().filter(|_| picked).unwrap_or(item);",
+    "theirs": "AnnouncementsLeftColumn(viewModel)",
+    "differs": "One text box and one timer, no list: a second announcement replaces the first"
+   }
+  ],
+  "affects": "The volunteer looking for last week's card among a dozen",
+  "verdict": "KEEP",
+  "input": "ten cards called Announcement: a list of titles does not tell them apart, a slide does",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/3",
+   "https://github.com/ChurchApps/FreeShow/issues/1037"
+  ]
+ },
+ "crates/artosia/src/ui/gallery.rs:slide_or_note": {
+  "peers": [
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/main/widgets/DisplayPreview.java:71",
+    "ours": "let height = s.slide_height(width);",
+    "theirs": "double ratio = getRatio();",
+    "differs": "The preview takes the projection window's own ratio; ours was 16 by 9 whatever the projector, corrected by this comparison"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/drawer/pages/TemplateSlide.svelte:32",
+    "ours": "let height = s.slide_height(width);",
+    "theirs": "$: resolution = getResolution(null, { $outputs, $styles })",
+    "differs": "The tile takes the first output's resolution; the same correction"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsRightColumn.kt:159",
+    "ours": "let height = s.slide_height(width);",
+    "theirs": ".aspectRatio(previewOutput.size.aspectRatio, matchHeightConstraintsFirst = true)",
+    "differs": "The preview takes the chosen output's ratio; the same correction"
+   }
+  ],
+  "affects": "A church with a 4 by 3 projector: the preview showed a slide whole that the room saw cut at its right",
+  "verdict": "KEEP",
+  "input": "a birthday card in a month with no birthdays: all three draw an empty slide, ours says why there is none",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/116"
+  ]
+ },
+ "crates/artosia/src/ui/shell.rs:preview_pane": {
+  "peers": [
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/main/widgets/DisplayPreview.java:66",
+    "ours": "footer: foot(size, picture(s, &state, size.picture, false), preview_controls(s, k)),",
+    "theirs": "double width = getWidth() - 20;",
+    "differs": "The picture takes the pane's whole width less 20; ours was 41 percent of the pane and is now the width less 16"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/output/ShowActions.svelte:101",
+    "ours": "footer: foot(size, picture(s, &state, size.picture, false), preview_controls(s, k)),",
+    "theirs": "<MaterialButton title=\"preview._previous_slide [Arrow Left]\"",
+    "differs": "Its buttons are icons whose key is in the tooltip; ours carry the word, the next item's title and the key"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "live-output/src/main/kotlin/org/churchpresenter/liveoutput/preview/LivePreviewPanel.kt:113",
+    "ours": "footer: foot(size, picture(s, &state, size.picture, false), preview_controls(s, k)),",
+    "theirs": ".then(if (fills) Modifier else Modifier.verticalScroll(rememberScrollState())),",
+    "differs": "One picture for each output, scrolling, and no preview of what is next beside it"
+   }
+  ],
+  "affects": "The volunteer at the desk who checks the next song before the room sees it",
+  "verdict": "KEEP",
+  "input": "the next song opened while another is live: FreeShow and ChurchPresenter have one panel for both",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/27",
+   "https://github.com/ChurchPresenter/ChurchPresenter/issues/710"
+  ]
+ },
+ "crates/artosia/src/ui/sheets.rs:settings_page": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/settings/SettingsTabs.svelte:21",
+    "ours": ".role(\"tablist\").focus_group()",
+    "theirs": "if (e.key === \"ArrowDown\") {",
+    "differs": "The arrows walk its parts; ours could not be reached by the keyboard, added by this comparison"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/options/PreferencesDialog.java:87",
+    "ours": "Sheet::Screens => (t::BTN_SCREENS(), screens(s, k)),",
+    "theirs": "initModality(Modality.APPLICATION_MODAL);",
+    "differs": "A modal dialog that covers the service until OK; ours is a page with the live bar under it"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/dialogs/OptionsDialog.kt:206",
+    "ours": "Sheet::Screens => (t::BTN_SCREENS(), screens(s, k)),",
+    "theirs": "onOk = {\n                                applySettings()\n                                onDismiss()",
+    "differs": "Changes wait for Apply or OK; ours take effect at once"
+   }
+  ],
+  "affects": "The volunteer who must reach Black while someone changes a setting",
+  "verdict": "KEEP",
+  "input": "a setting changed in the middle of a song: the two dialogs cover Next and Black",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/706"
+  ]
+ },
+ "crates/artosia/src/ui/sheets.rs:settings": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/settings/Settings.svelte:80",
+    "ours": "match s.settings_part {",
+    "theirs": "{#if tabId === \"general\"}",
+    "differs": "The same switch over one part at a time"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/options/PreferencesDialog.java:119",
+    "ours": "s.settings.learn = !s.settings.learn;",
+    "theirs": "savePreferences(preferencesFx);",
+    "differs": "Every part is built when the dialog opens and saved together; ours saves the one thing changed"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/dialogs/OptionsDialog.kt:155",
+    "ours": "s.settings.learn = !s.settings.learn;",
+    "theirs": "settingsManager.saveSettings(currentSettings)",
+    "differs": "A working copy saved on Apply"
+   }
+  ],
+  "affects": "The one volunteer who sets the program up",
+  "verdict": "KEEP",
+  "input": "closing the window with the cross after a change: both dialogs lose it",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/706"
+  ]
+ },
+ "crates/artosia/src/ui/sheets.rs:remote": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/settings/tabs/Connection.svelte:45",
+    "ours": "s.set_remote(on);",
+    "theirs": "activePopup.set(\"connect\")",
+    "differs": "The address and code open in a second popup; ours stand under the switch"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/options/OptionsServerSettingsPanel.java:99",
+    "ours": "if let Some(problem) = &s.remote_problem {",
+    "theirs": "return IntegerRangeValidator.between(1029, 49151, LabelGrabber.INSTANCE.getLabel(\"enter.valid.port\")).validate(portNum);",
+    "differs": "A port and a password to type and a restart; ours picks the port and says what failed"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "server-ui/src/main/kotlin/org/churchpresenter/serverui/ServerSettingsTab.kt:250",
+    "ours": "if let Some(code) = &s.remote_qr {",
+    "theirs": "ServerPortField(",
+    "differs": "Port, host, API key and uploads are fields on one card and the address is a line to copy; ours shows the address with a code to scan and asks for nothing"
+   }
+  ],
+  "affects": "The worship leader who joins with a phone five minutes before the service",
+  "verdict": "KEEP",
+  "input": "a Windows firewall that refuses the port: the settings pages of all three say nothing (ChurchPresenter's store package adds the rule itself), ours says it and how to allow it",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/312"
+  ]
+ },
+ "crates/artosia/src/ui/slide_edit.rs:slide_size": {
+  "peers": [
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/main/widgets/DisplayPreview.java:72",
+    "ours": "let (sw, sh) = if wide * 9.0 / 16.0 <= high { (wide, wide * 9.0 / 16.0) } else { (high * 16.0 / 9.0, high) };",
+    "theirs": "if (currentRatio < ratio) { //height too big",
+    "differs": "The same fit, to the projector's ratio; a sheet being edited keeps the 16 by 9 its boxes are worked out in"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/helpers/output.ts:1",
+    "ours": "let (sw, sh) = if wide * 9.0 / 16.0 <= high { (wide, wide * 9.0 / 16.0) } else { (high * 16.0 / 9.0, high) };",
+    "theirs": "return styleRatio || { width: 16, height: 9 }",
+    "differs": "16 by 9 when no style sets a ratio"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsRightColumn.kt:159",
+    "ours": "let (sw, sh) = if wide * 9.0 / 16.0 <= high { (wide, wide * 9.0 / 16.0) } else { (high * 16.0 / 9.0, high) };",
+    "theirs": "matchHeightConstraintsFirst = true",
+    "differs": "The layout engine fits it; Rune has no aspect constraint"
+   }
+  ],
+  "affects": "Whoever writes an announcement on a small laptop",
+  "verdict": "KEEP",
+  "input": "the offer of a second slide under the sheet: the height it needs is taken first",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/116"
+  ]
+ },
+ "crates/artosia/src/song_languages.rs:slide_height": {
+  "peers": [
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/main/widgets/DisplayPreview.java:71",
+    "ours": "(width / wide * high).round()",
+    "theirs": "double currentRatio = width / height;\n        double ratio = getRatio();",
+    "differs": "Reads the projection window's size and falls back to 4 by 3; ours reads what the projector program reported and falls back to 16 by 9"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/helpers/output.ts:1",
+    "ours": "(width / wide * high).round()",
+    "theirs": "return styleRatio || { width: 16, height: 9 }",
+    "differs": "The ratio comes from the output's style and its cropping; ours has no cropping"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsRightColumn.kt:159",
+    "ours": "(width / wide * high).round()",
+    "theirs": ".aspectRatio(previewOutput.size.aspectRatio, matchHeightConstraintsFirst = true)",
+    "differs": "The layout engine keeps the ratio; Rune sizes an element by numbers"
+   }
+  ],
+  "affects": "A church with a 4 by 3 projector sees in the window what the room sees",
+  "verdict": "KEEP",
+  "input": "a projector not started yet: Quelea draws 4 by 3 until it is, and every line break moves when it comes on",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/116"
+  ]
+ }
+}

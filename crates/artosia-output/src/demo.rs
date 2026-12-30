@@ -173,6 +173,35 @@ pub fn missing_font() -> OutputState {
     OutputState { look, ..lyrics() }
 }
 
+/// What a service puts up one after another, for a script that presses a key between them: how the room's
+/// screen goes from each to the next is measured and filmed from this (`tools/check-motion.py`).
+static STEP: Mutex<Option<usize>> = Mutex::new(None);
+
+pub fn step() -> Option<OutputState> {
+    let mut step = STEP.lock().ok()?;
+    let at = step.map_or(0, |at| at + 1);
+    *step = Some(at);
+    let verse = || {
+        let mut state = lyrics();
+        state.slide = stage_info().next;
+        state
+    };
+    let steps: [&dyn Fn() -> OutputState; 7] = [
+        &lyrics,
+        &verse,
+        &black,
+        &lyrics,
+        &|| notice(NoticeStyle::Warm, NoticeKind::Birthdays),
+        &|| notice(NoticeStyle::Warm, NoticeKind::Schedule),
+        &message,
+    ];
+    Some(steps[at % steps.len()]())
+}
+
+pub fn stepping() -> bool {
+    STEP.lock().is_ok_and(|step| step.is_some())
+}
+
 pub fn black() -> OutputState {
     OutputState { black: true, ..lyrics() }
 }

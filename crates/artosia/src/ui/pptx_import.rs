@@ -7,6 +7,7 @@ use rune_kit::{Dialog, Kit, Progress, ScrollBar};
 
 use super::calendar::tick;
 use super::widgets::{btn, divider, enter_key, section_label, wrapped};
+use crate::ui::motion::OverWindow;
 use crate::pptx_import::{Kind, Made, Pick, PptxImport};
 use crate::state::App;
 use crate::strings as t;
@@ -171,5 +172,5 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     let scrolling = col().w_full().max_h((tall - 84.0 - 60.0).max(240.0)).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(body).scroll_bar(k);
     let go = btn(t::PEOPLE_IMPORT()).icon(&icons::IMPORT).primary().hint(t::KEY_IMPORT()).disabled(!import.ready()).focusable().build(k, |s, _| s.apply_pptx_import()).key("pptx-go");
     let foot = row().w_full().px(space::S4).py(space::S3).gap(space::S2).center_y().child(spacer()).child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.close_pptx_import()).key("pptx-cancel")).child(go);
-    Dialog::new("pptx-import-dialog", t::CMD_IMPORT_PPTX()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.close_pptx_import()).child(col().w_full().on_key(import_key).child(scrolling).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("pptx-import-dialog", t::CMD_IMPORT_PPTX()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.close_pptx_import()).child(col().w_full().on_key(import_key).child(scrolling).child(divider(k)).child(foot)).show(k, layer);
 }

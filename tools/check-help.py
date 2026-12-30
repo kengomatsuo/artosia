@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXE = Path(os.environ.get("ARTOSIA_EXE", ROOT / "target" / "debug" / ("artosia.exe" if os.name == "nt" else "artosia")))
 # The help key of each feature (`Feature::key` in guide/lessons.rs) and a scene that opens it.
 PLACES = [
+    ("help-service", "start"),
     ("help-plan", "start"),
     ("help-notices", "tab-notices"),
     ("help-calendar", "tab-calendar"),

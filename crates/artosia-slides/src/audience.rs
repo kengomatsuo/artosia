@@ -6,7 +6,7 @@
 use std::hash::{Hash, Hasher};
 
 use artosia_core::deck::{Slide, SlideKind};
-use rune::{Align, Color, El, NativeSurface, Pixels, SurfaceFit, TextStyle, Transition, col, el, row, text};
+use rune::{Align, Color, El, NativeSurface, Pixels, Spring, SpringPair, SurfaceFit, TextStyle, Transition, col, el, row, text};
 
 use crate::frame::{Countdown, OutputState};
 use crate::fonts;
@@ -64,7 +64,7 @@ fn key_of(slide: &Slide) -> String {
 }
 
 fn background(look: &Look, w: f32, h: f32, media: Media, detail: Detail) -> El {
-    let layer = el().key("background").absolute(0.0, 0.0).size(w, h).a11y_hidden();
+    let layer = el().key("background").absolute(0.0, 0.0).size(w, h).transition(whole()).instant_changes().a11y_hidden();
     match &look.background {
         Background::Solid(color) => layer.fill(rgb(*color)),
         Background::Gradient(top, bottom) => layer.gradient(rgb(*top), rgb(*bottom)),
@@ -84,6 +84,31 @@ fn background(look: &Look, w: f32, h: f32, media: Media, detail: Detail) -> El {
             }
         }
     }
+}
+
+// How the projector goes from one thing to the next. The old picture is drawn over the new one while it
+// leaves, which is what each pair of times counts on. The operator's previews show every change at once:
+// they sit inside an element that lands its changes (`El::instant_changes`).
+
+/// Words over the background: the old ones are nearly gone before the new ones can be read, so the room
+/// never sees two verses on top of each other.
+fn words() -> Transition {
+    fading(0.16, 0.08)
+}
+
+/// A sheet or a picture that covers the background: the new one is whole at once and the old one clears
+/// off it, so the background never shows through between two of them.
+fn sheet() -> Transition {
+    fading(0.05, 0.2)
+}
+
+/// What goes with Black, and the logo.
+fn whole() -> Transition {
+    fading(0.2, 0.12)
+}
+
+fn fading(come: f32, leave: f32) -> Transition {
+    Transition::opacity().springs(SpringPair::new(Spring::new(come, 0.0), Spring::new(leave, 0.0)))
 }
 
 struct Sizes {
@@ -205,7 +230,7 @@ fn slide_picture(slide: &Slide, picture: &Pixels, w: f32, h: f32) -> El {
     let wordless = slide.heading.trim().is_empty() && slide.text.trim().is_empty();
     let (mx, my) = ((w * 0.04).round(), (h * 0.05).round());
     let tall = if wordless { h - 2.0 * my } else { (h * PICTURE_SHARE).round() - my };
-    el().key(format!("{}-picture", key_of(slide))).absolute(mx, my).size(w - 2.0 * mx, tall).pixels_fit(picture, SurfaceFit::Fit).transition(Transition::opacity()).a11y_hidden()
+    el().key(format!("{}-picture", key_of(slide))).absolute(mx, my).size(w - 2.0 * mx, tall).pixels_fit(picture, SurfaceFit::Fit).transition(sheet()).a11y_hidden()
 }
 
 /// How much of the screen's height a picture takes when words sit under it.
@@ -286,7 +311,7 @@ fn slide_text(slide: &Slide, look: &Look, w: f32, h: f32, detail: Detail, under_
         // A Korean word is never cut in two where a line of a song wraps.
         dressed(look, detail, h, box_w, color, |paint| text(artosia_core::text::keep_words(content).into_owned()).font(style).color(paint).align(align).w(box_w).wrap())
     };
-    let mut block = col().key(key_of(slide)).absolute(mx, my).size(box_w, box_h).gap(s.gap).transition(Transition::opacity());
+    let mut block = col().key(key_of(slide)).absolute(mx, my).size(box_w, box_h).gap(s.gap).transition(words()).instant_changes();
     block = match look.place {
         Place::Top => block.justify_start(),
         Place::Middle => block.justify_center(),
@@ -322,7 +347,7 @@ fn slide_text(slide: &Slide, look: &Look, w: f32, h: f32, detail: Detail, under_
     if !slide.second.is_empty() {
         block = block.child(line(&slide.second, s.second, ink.alpha(0.86)).key("second"));
     }
-    let mut layer = el().key("text-layer").absolute(0.0, 0.0).size(w, h).child(block);
+    let mut layer = el().key("text-layer").absolute(0.0, 0.0).size(w, h).transition(words()).child(block);
     if !slide.caption.is_empty() {
         let style = TextStyle::new((30.0 * u).round().max(3.0), 500.0).family(fonts::family(&look.font));
         layer = layer.child(
@@ -334,7 +359,7 @@ fn slide_text(slide: &Slide, look: &Look, w: f32, h: f32, detail: Detail, under_
                 .w(box_w)
                 .truncate()
                 .absolute(mx, h - my - (38.0 * u).round())
-                .transition(Transition::opacity()),
+                .transition(words()),
         );
     }
     if let Some((at, of)) = slide.part {
@@ -348,7 +373,7 @@ fn slide_text(slide: &Slide, look: &Look, w: f32, h: f32, detail: Detail, under_
                 .w(box_w)
                 .truncate()
                 .absolute(mx, h - my - (38.0 * u).round())
-                .transition(Transition::opacity()),
+                .transition(words()),
         );
     }
     layer
@@ -360,7 +385,7 @@ fn countdown(countdown: &Countdown, look: &Look, w: f32, h: f32, now: f64) -> El
     let family = fonts::family(&look.font);
     let digits = TextStyle::new((260.0 * u).round(), 700.0).family(family).features("'tnum' 1");
     let label = TextStyle::new((54.0 * u).round(), 500.0).family(family);
-    let mut stack = col().key("countdown").absolute(0.0, 0.0).size(w, h).center().gap((12.0 * u).round());
+    let mut stack = col().key("countdown").absolute(0.0, 0.0).size(w, h).transition(words()).center().gap((12.0 * u).round());
     if !countdown.label.is_empty() {
         stack = stack.child(text(countdown.label.clone()).font(label).color(ink.alpha(0.8)));
     }
@@ -378,9 +403,10 @@ fn message(message: &str, w: f32, h: f32) -> El {
         .max_w(w * 0.86)
         .fill(Color::BLACK.alpha(0.82))
         .border((2.0 * u).max(1.0), Color::WHITE.alpha(0.22))
-        .transition(Transition::opacity())
+        // It hangs from the top of the screen, so it comes down from there.
+        .transition(whole().combined(Transition::offset(0.0, -h * 0.04)))
         .child(text(message).font(style).color(Color::WHITE).align(Align::Center).wrap());
-    col().key("message-layer").absolute(0.0, (h * 0.045).round()).w(w).center().child(pill)
+    col().key("message-layer").absolute(0.0, (h * 0.045).round()).w(w).transition(whole()).center().child(pill.instant_changes())
 }
 
 /// The whole audience screen at `w` by `h` points. `now` is seconds since the Unix epoch.
@@ -398,10 +424,10 @@ pub fn audience_over(state: &OutputState, w: f32, h: f32, media: Media, item: Op
     }
     root = root.child(background(look, w, h, media, detail));
     if look.is_media() && look.dim > 0.0 {
-        root = root.child(el().key("dim").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK.alpha(look.dim.clamp(0.0, 1.0))).a11y_hidden());
+        root = root.child(el().key("dim").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK.alpha(look.dim.clamp(0.0, 1.0))).transition(whole()).a11y_hidden());
     }
     if let Some(item) = item {
-        root = root.child(el().key("item").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK).native_surface(item, SurfaceFit::Fit).a11y_hidden());
+        root = root.child(el().key("item").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK).native_surface(item, SurfaceFit::Fit).transition(whole()).a11y_hidden());
     } else if let Some(picture) = media.item.filter(|_| state.media.as_ref().is_some_and(|item| item.kind == crate::frame::MediaKind::Video)) {
         root = root.child(el().key("item").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK).pixels_fit(picture, SurfaceFit::Fit).a11y_hidden());
     }
@@ -413,12 +439,12 @@ pub fn audience_over(state: &OutputState, w: f32, h: f32, media: Media, item: Op
                 .absolute(((w - lw) / 2.0).round(), ((h - lh) / 2.0).round())
                 .size(lw, lh)
                 .pixels_fit(logo, SurfaceFit::Fit)
-                .transition(Transition::opacity()),
+                .transition(whole()),
         );
     } else {
         match state.slide.as_ref().filter(|_| !state.text_hidden && !state.logo_on) {
             Some(slide) if notice::draws_notice(slide, look) => {
-                root = root.child(notice::notice(slide, look, w, h, &crate::warta::Pics { photo: media.slide, photo2: media.photo2, qris: media.qris }).key(format!("{}-notice", key_of(slide))).transition(Transition::opacity()));
+                root = root.child(notice::notice(slide, look, w, h, &crate::warta::Pics { photo: media.slide, photo2: media.photo2, qris: media.qris }).key(format!("{}-notice", key_of(slide))).transition(sheet()).instant_changes());
             }
             Some(slide) => {
                 let picture = media.slide.filter(|_| !slide.image.is_empty());

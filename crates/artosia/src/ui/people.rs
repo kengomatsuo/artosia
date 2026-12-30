@@ -14,6 +14,7 @@ use rune_kit::{Cell, Dialog, Kit, ScrollBar, SegmentedControl, Select, SelectApp
 
 use super::calendar::{field, short, tick};
 use super::widgets::{btn, divider, enter_key, tag_chip};
+use crate::ui::motion::OverWindow;
 use crate::people::{PREVIEW, Part, YEARS};
 use crate::state::App;
 use crate::strings as t;
@@ -340,7 +341,7 @@ fn person_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.close_person()))
         .child(btn(t::BTN_SAVE()).primary().disabled(!form.ready()).focusable().build(k, |s, _| s.save_person()).key("person-save"));
     let title = if id == 0 { t::PEOPLE_ADD() } else { t::PEOPLE_EDIT() };
-    Dialog::new("person", title).open(true).width(DIALOG).fit().on_close(|s: &mut App| s.close_person()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("person", title).open(true).width(DIALOG).fit().on_close(|s: &mut App| s.close_person()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).show(k, layer);
     layer.extend(popups);
 }
 
@@ -441,6 +442,6 @@ fn import_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     let ready = !import.found.people.is_empty();
     let go = btn(t::PEOPLE_IMPORT()).icon(&icons::IMPORT).primary().disabled(!ready).focusable().build(k, |s, _| s.apply_import()).key("import-go");
     let foot = row().w_full().px(space::S4).py(space::S3).gap(space::S2).center_y().child(spacer()).child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.close_import())).child(if ready { go.autofocus() } else { go });
-    Dialog::new("people-import-dialog", t::PEOPLE_IMPORT_LIST()).open(true).width(WIDE).fit().on_close(|s: &mut App| s.close_import()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("people-import-dialog", t::PEOPLE_IMPORT_LIST()).open(true).width(WIDE).fit().on_close(|s: &mut App| s.close_import()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).show(k, layer);
     layer.extend(popups);
 }

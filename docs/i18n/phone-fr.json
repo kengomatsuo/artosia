@@ -360,9 +360,9 @@
   "why": "Statement"
  },
  "use_theirs": {
-  "text": "Prendre le sien",
-  "back": "Take theirs",
-  "why": "Pairs"
+  "text": "Garder l'autre",
+  "back": "Keep the other",
+  "why": "'le sien' had no person behind it"
  },
  "keep_mine": {
   "text": "Garder le mien",

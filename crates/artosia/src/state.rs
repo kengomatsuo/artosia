@@ -160,6 +160,9 @@ pub struct Settings {
     pub toured: bool,
     /// The newest version whose What's new was seen; empty before the first.
     pub news_seen: String,
+    /// The lessons gone through to their end, by id, which the list of lessons ticks.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lessons_done: Vec<String>,
     /// The first run was begun and not finished or skipped: it opens again at the next start.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub first_run_open: bool,
@@ -245,6 +248,7 @@ impl Default for Settings {
             welcomed: false,
             toured: false,
             news_seen: String::new(),
+            lessons_done: Vec::new(),
             first_run_open: false,
             country: String::new(),
             remote_on: false,
@@ -666,7 +670,7 @@ pub struct App {
     pub spare_edit: TextEdit,
     pub sheet: Sheet,
     /// The page of Settings a dialog was opened from, shown again when it closes.
-    pub sheet_behind: Sheet,
+    pub sheet_behind: Option<(Sheet, Sheet)>,
     /// Which part of the program's own settings is open.
     pub settings_part: usize,
     /// Which of its sample slides the look page shows large.
@@ -707,6 +711,8 @@ pub struct App {
     pub help: Option<crate::guide::lessons::Feature>,
     /// What's new is open, on the entry picked (the first when it opens).
     pub news: Option<usize>,
+    /// The list of lessons is open, on the entry picked.
+    pub lessons: Option<usize>,
     /// The clock when Enter last moved the tour. If Rune also presses the focused button for
     /// the same Enter, that press is the same step and is dropped.
     pub tour_entered_at: f64,
@@ -991,7 +997,7 @@ impl App {
             editor: None,
             spare_edit: TextEdit::new(""),
             sheet: Sheet::None,
-            sheet_behind: Sheet::None,
+            sheet_behind: None,
             settings_part: 0,
             design_sample: 0,
             tab: Tab::Plan,
@@ -1013,6 +1019,7 @@ impl App {
             lesson: None,
             help: None,
             news: None,
+            lessons: None,
             notices: None,
             looping: false,
             resume: None,

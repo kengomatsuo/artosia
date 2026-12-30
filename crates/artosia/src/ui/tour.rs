@@ -9,6 +9,7 @@
 use rune::{Align, Cx, El, Key, Side, Tx, col, el, icon, row, spacer, text};
 use rune_kit::Kit;
 
+use crate::ui::motion::{OverWindow, placed, travels};
 use crate::guide::lessons::Feature;
 use crate::guide::window::{Action, Window};
 use crate::guide::{Goal, Lesson, Runner, Show, Step};
@@ -48,7 +49,8 @@ const STOPS: [Stop; 5] = [
 
 /// The whole tour after its five stops: each feature's lesson, in the order a volunteer meets
 /// them, from the plan and its songs to the church's windows and the dialogs.
-pub(crate) const COURSE: [Feature; 14] = [
+pub(crate) const COURSE: [Feature; 15] = [
+    Feature::Service,
     Feature::Plan,
     Feature::Songs,
     Feature::Bible,
@@ -86,6 +88,18 @@ impl App {
     /// tour shows is saved, and the practice app never starts the projector, so the room keeps
     /// its last picture (TOURROOM1, `docs/plans/artosia/tour-room.md`).
     pub fn start_tour(&mut self) {
+        self.enter_practice();
+        // The five stops open the whole tour; every feature's lesson follows them.
+        self.course = Some(0);
+        self.lesson = None;
+        self.sheet = Sheet::None;
+        self.close_palette();
+        self.tour = Some(0);
+        self.tour_focus = true;
+    }
+
+    /// Puts the practice library in the window, with the church's own app waiting in `church`.
+    fn enter_practice(&mut self) {
         if self.folder.is_some() && self.church.is_none() {
             // Nothing of the church's waits unsaved while its app is set aside.
             self.save_pending();
@@ -99,13 +113,15 @@ impl App {
             let church = std::mem::replace(self, practice);
             self.church = Some(Box::new(church));
         }
-        // The five stops open the whole tour; every feature's lesson follows them.
-        self.course = Some(0);
-        self.lesson = None;
-        self.sheet = Sheet::None;
-        self.close_palette();
-        self.tour = Some(0);
-        self.tour_focus = true;
+    }
+
+    /// The church's own library comes back as it was left, with the lessons done in practice ticked.
+    fn leave_practice(&mut self) {
+        let Some(church) = self.church.take() else { return };
+        let mut church = *church;
+        church.images = self.images.take();
+        t::set_language(&church.settings.language);
+        *self = church;
     }
 
     /// Next, or Done on the last stop.
@@ -172,13 +188,7 @@ impl App {
             if course {
                 self.lesson = None;
             }
-            // The church's own library comes back as it was left.
-            if let Some(church) = self.church.take() {
-                let mut church = *church;
-                church.images = self.images.take();
-                t::set_language(&church.settings.language);
-                *self = church;
-            }
+            self.leave_practice();
             if !self.settings.toured {
                 self.settings.toured = true;
                 self.touch_settings();
@@ -218,7 +228,34 @@ impl App {
             self.next_course_lesson();
         } else {
             self.lesson = None;
+            // The service's lesson runs on the practice library by itself.
+            self.leave_practice();
         }
+    }
+
+    /// A lesson gone through to its end: the church's list of lessons ticks it.
+    fn finish_lesson(&mut self, id: &str) {
+        let owner = match self.church.as_mut() {
+            Some(church) => church.as_mut(),
+            None => self,
+        };
+        if !owner.settings.lessons_done.iter().any(|done| done == id) {
+            owner.settings.lessons_done.push(id.to_string());
+            owner.touch_settings();
+        }
+        self.end_lesson();
+    }
+
+    /// The list of every lesson, on the first one not done yet.
+    pub fn open_lessons(&mut self) {
+        self.close_sheet();
+        self.close_palette();
+        self.help = None;
+        self.lessons = Some(COURSE.iter().position(|feature| !self.lesson_done(*feature)).unwrap_or(0));
+    }
+
+    fn lesson_done(&self, feature: Feature) -> bool {
+        self.settings.lessons_done.iter().any(|done| done == feature.lesson().id)
     }
 
     /// Next on a lesson's explanation step: the step counts as read.
@@ -268,6 +305,12 @@ impl App {
     /// The help card's Show me: the feature's lesson starts and the card closes.
     pub fn show_me(&mut self, feature: Feature) {
         self.help = None;
+        self.lessons = None;
+        if feature == Feature::Service {
+            // Its steps press Show and Black for real, so the room must not see them.
+            self.enter_practice();
+            self.open_tab(crate::state::Tab::Plan);
+        }
         self.start_lesson(feature.lesson());
     }
 }
@@ -295,24 +338,29 @@ fn lesson_view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
             REVEAL.with(|reveal| reveal.borrow_mut().0 = Some(key.clone()));
             let Some([x, y, w, h]) = cx.window_layout(&key) else { return };
             let (x0, y0) = ((x - PAD).max(0.0), (y - PAD).max(0.0));
-            let (x1, y1) = (x + w + PAD, y + h + PAD);
+            let window = cx.layout_size("window").unwrap_or([1366.0, 768.0]);
+            // A part longer than the window, in a scrolled dialog, is ringed as far as it is seen.
+            let (x1, y1) = ((x + w + PAD).min(window[0]), (y + h + PAD).min(window[1]));
             // The dim takes presses so only the ringed control can be pressed (Driver's overlay).
             let strip = || el().fill(dim).a11y_hidden().on_press_tx(|_: &mut App, _: &mut Tx| {});
-            layer.push(strip().key("lesson-dim-top").pin(Some(0.0), Some(0.0), Some(0.0), None).h(y0));
-            layer.push(strip().key("lesson-dim-bottom").pin(Some(0.0), Some(y1), Some(0.0), Some(0.0)));
-            layer.push(strip().key("lesson-dim-left").pin(Some(0.0), Some(y0), None, None).w(x0).h(y1 - y0));
-            layer.push(strip().key("lesson-dim-right").pin(Some(x1), Some(y0), Some(0.0), None).h(y1 - y0));
-            layer.push(el().key("lesson-ring").absolute(x0, y0).size(x1 - x0, y1 - y0).radius(k.radius.lg).border(3.0, theme::accent()).a11y_hidden());
-            let window = cx.layout_size("window").unwrap_or([1366.0, 768.0]);
+            layer.push(travels(strip().key("lesson-dim-top").pin(Some(0.0), Some(0.0), Some(0.0), None).h(y0)));
+            layer.push(travels(strip().key("lesson-dim-bottom").pin(Some(0.0), Some(y1), Some(0.0), Some(0.0))));
+            layer.push(travels(strip().key("lesson-dim-left").pin(Some(0.0), Some(y0), None, None).w(x0).h(y1 - y0)));
+            layer.push(travels(strip().key("lesson-dim-right").pin(Some(x1), Some(y0), Some(0.0), None).h(y1 - y0)));
+            layer.push(travels(el().key("lesson-ring").absolute(x0, y0).size(x1 - x0, y1 - y0).radius(k.radius.lg).border(3.0, theme::accent()).a11y_hidden()));
             let card = bubble(s, k, lesson.steps[step].id, step, total, None);
             // A kit dialog's box is keyed by its sheet's name; the part may sit inside it.
             let dialog = (s.sheet != Sheet::None).then(|| format!("{:?}-dialog", s.sheet).to_lowercase()).and_then(|key| cx.layout(&key));
-            let tall = cx.layout("lesson-card").map_or(260.0, |rect| rect[3]);
+            let tall = cx.layout("lesson-card").map_or(CARD_TALL, |rect| rect[3]);
             match dialog.filter(|[dx, dy, dw, dh]| x >= *dx && y >= *dy && x + w <= dx + dw && y + h <= dy + dh).and_then(|box_| beside(box_, y0, window, tall)) {
-                Some((bx, by)) => layer.push(card.absolute(bx, by)),
+                Some((bx, by)) => layer.push(travels(placed(card, "lesson-place").absolute(bx, by))),
                 None => {
-                    let side = if y1 + 220.0 < window[1] { Side::Bottom } else { Side::Top };
-                    layer.push(card.anchored(&key, side, Align::Start, space::S3));
+                    let place = placed(card, "lesson-place");
+                    layer.push(travels(match side_for([x0, y0, x1, y1], tall + 2.0 * space::S3, window) {
+                        Some(side) => place.anchored(&key, side, Align::Start, space::S3),
+                        // The part fills the window: the card lies over its last corner.
+                        None => place.absolute(window[0] - CARD - space::S5, (window[1] - tall - space::S5).max(space::S3)),
+                    }));
                 }
             }
         }
@@ -322,8 +370,8 @@ fn lesson_view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
                 crate::guide::Goal::Run(action) => Some(action),
                 _ => None,
             };
-            layer.push(el().key("lesson-dim").absolute(0.0, 0.0).w_full().h_full().fill(dim).a11y_hidden().on_press_tx(|_: &mut App, _: &mut Tx| {}));
-            layer.push(col().key("lesson-centre").absolute(0.0, 0.0).w_full().h_full().center().child(bubble(s, k, lesson.steps[step].id, step, total, command)));
+            layer.push(travels(el().key("lesson-dim").absolute(0.0, 0.0).w_full().h_full().fill(dim).a11y_hidden().on_press_tx(|_: &mut App, _: &mut Tx| {})));
+            layer.push(travels(col().key("lesson-centre").absolute(0.0, 0.0).w_full().h_full().center().child(bubble(s, k, lesson.steps[step].id, step, total, command))));
         }
     }
 }
@@ -331,6 +379,26 @@ fn lesson_view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
 /// Where a lesson card goes when the part it explains is inside a dialog: beside the dialog at the
 /// part's height, right first, so the card never covers the dialog it explains. None when the
 /// window has no room on either side.
+/// The card's height before it was ever drawn: its clip, three lines and the buttons.
+const CARD_TALL: f32 = 400.0;
+
+/// The side of a ringed part that has room for the whole card, so it never lies over what it talks about:
+/// under it, over it, then beside it. A part that fills the window has none.
+fn side_for([x0, y0, x1, y1]: [f32; 4], tall: f32, window: [f32; 2]) -> Option<Side> {
+    let wide = CARD + 2.0 * space::S3;
+    if window[1] - y1 >= tall {
+        Some(Side::Bottom)
+    } else if y0 >= tall {
+        Some(Side::Top)
+    } else if window[0] - x1 >= wide {
+        Some(Side::Right)
+    } else if x0 >= wide {
+        Some(Side::Left)
+    } else {
+        None
+    }
+}
+
 fn beside(dialog: [f32; 4], top: f32, window: [f32; 2], tall: f32) -> Option<(f32, f32)> {
     let [dx, _, dw, _] = dialog;
     let gap = space::S3;
@@ -360,11 +428,7 @@ pub(crate) fn settle_lesson(app: &mut App) -> bool {
             true
         }
         (None, Some((lesson, _))) if lesson.id == id => {
-            if app.course.is_some() {
-                app.next_course_lesson();
-            } else {
-                app.lesson = None;
-            }
+            app.finish_lesson(id);
             true
         }
         _ => false,
@@ -410,13 +474,11 @@ fn clip_of(s: &App, id: &str) -> Option<rune::Image> {
     // walking through every lesson must not hold them all.
     Some(CLIPS.with(|clips| {
         let mut clips = clips.borrow_mut();
-        clips.retain(|kept, _| kept == id);
-        clips.entry(id.to_string()).or_insert_with(|| images.load(bytes)).clone()
+        let name = format!("{} {id}", t::language_code());
+        clips.retain(|kept, _| *kept == name);
+        clips.entry(name).or_insert_with(|| images.load(bytes)).clone()
     }))
 }
-
-/// The clip's size in the bubble: the card's width inside its padding, at 16 to 9.
-const CLIP_W: f32 = CARD - 2.0 * space::S4;
 
 /// The step's bubble: where it is in the lesson, its words, its clip of the move, Skip, and the
 /// search when the control is not on screen. No Next: the step ends on the person's own press.
@@ -439,32 +501,44 @@ fn bubble(s: &App, k: &Kit, id: &str, step: usize, total: usize, search: Option<
     if explains {
         buttons = buttons.child(row().w(BUTTON).child(btn(t::TOUR_NEXT()).icon(&icons::ARROW_RIGHT).primary().grow().focusable().build(k, |s, _| s.lesson_next()).key("lesson-next")));
     }
+    // Within the whole tour the card names the part, and the steps of the part are counted beside it.
+    let part = s.course.filter(|started| *started > 0).and_then(|started| COURSE.get(started - 1).map(|feature| t::course_part(started, COURSE.len(), feature.name())));
+    let place = row()
+        .w_full()
+        .gap(space::S2)
+        .children(part.map(|part| text(part).key("course-part").font(type_::SMALL_STRONG).color(k.c.text_base)))
+        .child(text(t::tour_place(step + 1, total)).key(format!("lesson-step-{id}")).font(type_::SMALL).color(k.c.text_muted));
+    teaching(s, k, "lesson-card", id, place, main, more, buttons)
+}
+
+/// A card that teaches: the clip of what it talks about over its whole width, playing, then what to do,
+/// then what that does. Gamma, Trello and Reddit lay theirs out so; words alone are skipped.
+fn teaching(s: &App, k: &Kit, key: &str, clip: &str, place: El, main: &str, more: &str, buttons: El) -> El {
     col()
-        .key("lesson-card")
+        .key(key)
         .role("dialog")
         .w(CARD)
-        .padding(space::S4)
-        .gap(space::S3)
         .radius(k.radius.lg)
+        .clip_rounded(k.radius.lg)
         .fill(k.c.layer_04)
         .border(1.0, k.c.border_strong)
         .shadow(8.0, 24.0, rune::Color::BLACK.alpha(0.4))
+        .children(clip_of(s, clip).map(|clip| el().key("lesson-clip").size(CARD, (CARD * 9.0 / 16.0).round()).pixels_fit(clip.pixels(), rune::SurfaceFit::Fill).a11y_hidden()))
         .child(
             col()
                 .w_full()
-                .gap(space::S1)
-                .children(s.course.filter(|started| *started > 0).and_then(|started| COURSE.get(started - 1)).map(|feature| {
-                    let started = s.course.unwrap_or(1);
-                    text(t::course_part(started, COURSE.len(), feature.name())).key("course-part").font(type_::SMALL_STRONG).color(theme::accent())
-                }))
-                .child(text(t::tour_place(step + 1, total)).key(format!("lesson-step-{id}")).font(type_::SMALL).color(k.c.text_muted))
-                .child(crate::ui::widgets::wrapped(main).font(type_::TITLE).color(k.c.text_base).wrap())
-                .child(crate::ui::widgets::wrapped(more).font(type_::BODY).color(k.c.text_muted).wrap()),
+                .padding(space::S4)
+                .gap(space::S3)
+                .child(
+                    col()
+                        .w_full()
+                        .gap(space::S1)
+                        .child(place)
+                        .child(crate::ui::widgets::wrapped(main).font(type_::TITLE).color(k.c.text_base).wrap())
+                        .child(crate::ui::widgets::wrapped(more).font(type_::BODY).color(k.c.text_muted).wrap()),
+                )
+                .child(buttons),
         )
-        .children(clip_of(s, id).map(|clip| {
-            el().key("lesson-clip").size(CLIP_W, (CLIP_W * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base).pixels_fit(clip.pixels(), rune::SurfaceFit::Fill).a11y_hidden()
-        }))
-        .child(buttons)
 }
 
 /// A question mark in a ring, on the 16 point grid of the window's own icons.
@@ -504,6 +578,7 @@ fn help_card(s: &App, k: &Kit, layer: &mut Vec<El>) {
         .w_full()
         .gap(space::S2)
         .center_y()
+        .child(btn(t::GUIDE_ALL()).ghost().focusable().build(k, |s, _| s.open_lessons()).key("help-all"))
         .child(spacer())
         .child(btn(t::BTN_CLOSE()).icon(&icons::CLOSE).ghost().focusable().build(k, |s, _| s.help = None))
         .child(btn(t::GUIDE_SHOW_ME()).icon(&icons::ARROW_RIGHT).primary().focusable().build(k, move |s, _| s.show_me(feature)).key("help-show-me"));
@@ -521,12 +596,10 @@ fn help_card(s: &App, k: &Kit, layer: &mut Vec<El>) {
         .child(text(feature.name()).font(type_::TITLE).color(k.c.text_base))
         .child(crate::ui::widgets::wrapped(feature.about()).font(type_::BODY).color(k.c.text_muted).wrap())
         .child(buttons);
-    layer.push(card.anchored(feature.key(), Side::Bottom, Align::End, space::S2));
+    layer.push(crate::ui::motion::at_once(card.anchored(feature.key(), Side::Bottom, Align::End, space::S2)));
 }
 
-/// What's new: the release's features as a list, and the picked one's clip playing beside it
-/// with what it is for and Try (VS Code's walkthrough layout in the research). One clip plays,
-/// so one clip is decoded, and the list fits any window.
+/// What's new: the release's features, each with its clip.
 fn news_view(s: &App, k: &Kit, layer: &mut Vec<El>) {
     let Some(picked) = s.news else { return };
     let running = env!("CARGO_PKG_VERSION");
@@ -537,31 +610,78 @@ fn news_view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         Some((latest, features)) if unseen.is_empty() => (*latest, features.to_vec()),
         _ => (crate::guide::news::newest(running).unwrap_or(running), unseen),
     };
-    let Some(&current) = shown.get(picked.min(shown.len().saturating_sub(1))) else { return };
+    features_card(s, k, layer, FeatureList { label: t::CMD_WHATSNEW(), title: t::whats_new_title(version), shown: &shown, picked, ticks: false, pick: |s, at| s.news = Some(at), go: t::WHATSNEW_TRY(), start: App::try_news, close: App::close_news });
+}
+
+/// Every lesson, with the ones done ticked: the way back to any of them, for as long as Artosia is used.
+fn lessons_view(s: &App, k: &Kit, layer: &mut Vec<El>) {
+    let Some(picked) = s.lessons else { return };
+    let done = COURSE.iter().filter(|feature| s.lesson_done(**feature)).count();
+    features_card(s, k, layer, FeatureList { label: t::CMD_LESSONS(), title: t::lessons_title(done, COURSE.len()), shown: &COURSE, picked, ticks: true, pick: |s, at| s.lessons = Some(at), go: t::GUIDE_SHOW_ME(), start: App::show_me, close: |s| s.lessons = None });
+}
+
+fn glyph_of(feature: Feature) -> &'static rune::Icon {
+    match feature {
+        Feature::Service => &icons::PLAY,
+        Feature::Songs => &icons::SONG,
+        Feature::Bible => &icons::BOOK,
+        Feature::WebSongs => &icons::GLOBE,
+        Feature::Pptx => &icons::IMPORT,
+        Feature::Screens => &icons::SCREEN,
+        Feature::Phone => &icons::PHONE,
+        Feature::Listen => &icons::MIC,
+        Feature::Stream => &icons::STREAM,
+        tabbed => crate::ui::tabs::glyph(tabbed.tab()),
+    }
+}
+
+/// A list of features, and what a press on each part of its card does.
+struct FeatureList<'a> {
+    label: &'static str,
+    title: String,
+    shown: &'a [Feature],
+    picked: usize,
+    /// Whether a feature whose lesson is done carries a tick.
+    ticks: bool,
+    pick: fn(&mut App, usize),
+    go: &'static str,
+    start: fn(&mut App, Feature),
+    close: fn(&mut App),
+}
+
+/// The features as a list, and the picked one's clip playing beside it with what it is for and the
+/// button that starts its lesson (VS Code's walkthrough layout in the research). One clip plays, so
+/// one clip is decoded, and the list fits any window.
+fn features_card(s: &App, k: &Kit, layer: &mut Vec<El>, of: FeatureList<'_>) {
+    let Some(&current) = of.shown.get(of.picked.min(of.shown.len().saturating_sub(1))) else { return };
+    let (pick, start, close) = (of.pick, of.start, of.close);
     let mut list = col().key("news-list").role("list").w(NEWS_LIST_W).gap(2.0).focus_group().focus_follows();
-    for (at, feature) in shown.iter().copied().enumerate() {
+    for (at, feature) in of.shown.iter().copied().enumerate() {
         let on = feature == current;
+        let ink = if on { k.c.page } else { k.c.text_base };
+        let line = row()
+            .key(format!("news-{}", feature.key()))
+            .role("listitem")
+            .label(feature.name())
+            .w_full()
+            .h(if of.ticks { 28.0 } else { 40.0 })
+            .px(space::S3)
+            .gap(space::S2)
+            .center_y()
+            .radius(k.radius.md)
+            .cursor(rune::Cursor::Pointer)
+            .focusable(true)
+            .focus_selected(on)
+            .on_press(move |s: &mut App| pick(s, at));
+        let line = if on { line.fill(k.c.text_base) } else { line.hover(k.c.hover) };
+        let glyph = glyph_of(feature);
         list = list.child(
-            row()
-                .key(format!("news-{}", feature.key()))
-                .role("listitem")
-                .label(feature.name())
-                .w_full()
-                .h(40.0)
-                .px(space::S3)
-                .gap(space::S2)
-                .center_y()
-                .radius(k.radius.md)
-                .fill(if on { k.c.layer_03 } else { rune::Color::TRANSPARENT })
-                .hover(k.c.hover)
-                .cursor(rune::Cursor::Pointer)
-                .focusable(true)
-                .on_press(move |s: &mut App| s.news = Some(at))
-                .child(icon(crate::ui::tabs::glyph(feature.tab()), 16.0).color(if on { k.c.text_base } else { k.c.text_muted }).a11y_hidden())
-                .child(text(feature.name()).font(if on { type_::BODY_STRONG } else { type_::BODY }).color(k.c.text_base)),
+            line.child(icon(glyph, 16.0).color(ink).a11y_hidden())
+                .child(text(feature.name()).font(if on { type_::BODY_STRONG } else { type_::BODY }).color(ink).truncate().grow(1.0).min_w(0.0))
+                .children((of.ticks && s.lesson_done(feature)).then(|| icon(&icons::CHECK, 14.0).color(ink).label(t::TOUR_DONE()))),
         );
     }
-    let mut detail = col().key("news-detail").grow(1.0).gap(space::S3);
+    let mut detail = col().key("news-detail").grow(1.0).min_w(0.0).gap(space::S3);
     detail = match clip_of(s, current.clip_step()) {
         Some(clip) => detail.child(el().key("news-clip").size(NEWS_CLIP_W, (NEWS_CLIP_W * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base).pixels_fit(clip.pixels(), rune::SurfaceFit::Fill).a11y_hidden()),
         None => detail,
@@ -569,24 +689,23 @@ fn news_view(s: &App, k: &Kit, layer: &mut Vec<El>) {
     detail = detail
         .child(text(current.name()).font(type_::TITLE).color(k.c.text_base))
         .child(crate::ui::widgets::wrapped(current.about()).font(type_::BODY).color(k.c.text_muted).wrap())
-        .child(row().child(btn(t::WHATSNEW_TRY()).icon(&icons::ARROW_RIGHT).primary().focusable().build(k, move |s, _| s.try_news(current)).key("news-try")));
+        .child(row().child(btn(of.go).icon(&icons::ARROW_RIGHT).primary().focusable().build(k, move |s, _| start(s, current)).key("news-try")));
     let card = col()
         .key("news-card")
         .role("dialog")
-        .label(t::CMD_WHATSNEW())
+        .label(of.label)
         .w(NEWS_W)
         .padding(space::S5)
         .gap(space::S4)
         .radius(k.radius.lg)
-        .fill(k.c.layer_04)
+        .fill(k.c.layer_02)
         .border(1.0, k.c.border_strong)
         .shadow(8.0, 24.0, rune::Color::BLACK.alpha(0.4))
-        .child(text(t::whats_new_title(version)).font(type_::HEADING).color(k.c.text_base))
+        .child(row().w_full().center_y().child(text(of.title).font(type_::HEADING).color(k.c.text_base)).child(spacer()).child(btn(t::BTN_CLOSE()).icon(&icons::CLOSE).small().ghost().focusable().build(k, move |s, _| close(s)).key("news-close")))
         .child(row().w_full().gap(space::S5).child(list).child(detail))
-        .child(row().w_full().child(spacer()).child(btn(t::BTN_CLOSE()).icon(&icons::CLOSE).focusable().build(k, |s, _| s.close_news()).key("news-close")))
-        .modal(true, |s: &mut App| s.close_news());
-    layer.push(el().key("news-dim").absolute(0.0, 0.0).w_full().h_full().fill(rune::Color::BLACK.alpha(0.45)).a11y_hidden());
-    layer.push(col().key("news-centre").absolute(0.0, 0.0).w_full().h_full().center().child(card));
+        .modal(true, move |s: &mut App| close(s));
+    layer.push(crate::ui::motion::at_once(el().key("news-dim").absolute(0.0, 0.0).w_full().h_full().fill(rune::Color::BLACK.alpha(0.45)).a11y_hidden()));
+    layer.push(crate::ui::motion::at_once(col().key("news-centre").absolute(0.0, 0.0).w_full().h_full().center().child(card)));
 }
 
 /// A downloaded update offered: what it is, that restarting is short, Later and Restart now
@@ -607,24 +726,25 @@ fn update_card(s: &App, k: &Kit, layer: &mut Vec<El>) {
                 .child(btn(t::UPDATE_LATER()).focusable().build(k, |s, _| s.update_card = false).key("update-later"))
                 .child(btn(t::UPDATE_RESTART()).icon(&icons::IMPORT).primary().focusable().build(k, |s, tx| s.restart_to_update(tx)).key("update-restart").autofocus()),
         );
-    rune_kit::Dialog::new("update", t::update_ready(version)).open(true).width(440.0).fit().on_close(|s: &mut App| s.update_card = false).child(body).build(k, layer);
+    rune_kit::Dialog::new("update", t::update_ready(version)).open(true).width(440.0).fit().on_close(|s: &mut App| s.update_card = false).child(body).show(k, layer);
 }
 
 /// What's new's width, its list's width and the picked entry's clip.
 const NEWS_W: f32 = 760.0;
-const NEWS_LIST_W: f32 = 200.0;
+const NEWS_LIST_W: f32 = 220.0;
 const NEWS_CLIP_W: f32 = 480.0;
 
 /// The dim around the part a stop points at, the ring, and the card.
 pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
     update_card(s, k, layer);
     news_view(s, k, layer);
+    lessons_view(s, k, layer);
     help_card(s, k, layer);
     lesson_view(s, cx, k, layer);
     let Some(at) = s.tour else { return };
     let stop = &STOPS[at.min(STOP_COUNT - 1)];
     let dim = rune::Color::BLACK.alpha(0.38);
-    let card = card(k, at, stop);
+    let card = card(s, k, at, stop);
     let shown = {
         let layout = |key: &str| cx.layout(key);
         Runner::starting_at(BASICS, at).advance(&Window { app: s, layout: &layout })
@@ -639,22 +759,27 @@ pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
             let (x1, y1) = (x + w + PAD, y + h + PAD);
             let strip = || el().fill(dim).a11y_hidden();
             // Four strips leave the part itself undimmed.
-            layer.push(strip().key("tour-dim-top").pin(Some(0.0), Some(0.0), Some(0.0), None).h(y0));
-            layer.push(strip().key("tour-dim-bottom").pin(Some(0.0), Some(y1), Some(0.0), Some(0.0)));
-            layer.push(strip().key("tour-dim-left").pin(Some(0.0), Some(y0), None, None).w(x0).h(y1 - y0));
-            layer.push(strip().key("tour-dim-right").pin(Some(x1), Some(y0), Some(0.0), None).h(y1 - y0));
-            layer.push(el().key("tour-ring").absolute(x0, y0).size(x1 - x0, y1 - y0).radius(k.radius.lg).border(3.0, theme::accent()).a11y_hidden());
-            layer.push(card.anchored(&key, stop.side, stop.align, space::S3));
+            layer.push(travels(strip().key("tour-dim-top").pin(Some(0.0), Some(0.0), Some(0.0), None).h(y0)));
+            layer.push(travels(strip().key("tour-dim-bottom").pin(Some(0.0), Some(y1), Some(0.0), Some(0.0))));
+            layer.push(travels(strip().key("tour-dim-left").pin(Some(0.0), Some(y0), None, None).w(x0).h(y1 - y0)));
+            layer.push(travels(strip().key("tour-dim-right").pin(Some(x1), Some(y0), Some(0.0), None).h(y1 - y0)));
+            layer.push(travels(el().key("tour-ring").absolute(x0, y0).size(x1 - x0, y1 - y0).radius(k.radius.lg).border(3.0, theme::accent()).a11y_hidden()));
+            layer.push(travels(placed(card, "tour-place").anchored(&key, stop.side, stop.align, space::S3)));
         }
         // The part is not on screen (an editor has the Preview pane): dim all of it and centre the card.
         None => {
-            layer.push(el().key("tour-dim").absolute(0.0, 0.0).w_full().h_full().fill(dim).a11y_hidden());
-            layer.push(col().key("tour-centre").absolute(0.0, 0.0).w_full().h_full().center().child(card));
+            layer.push(travels(el().key("tour-dim").absolute(0.0, 0.0).w_full().h_full().fill(dim).a11y_hidden()));
+            layer.push(travels(col().key("tour-centre").absolute(0.0, 0.0).w_full().h_full().center().child(card)));
         }
     }
 }
 
-fn card(k: &Kit, at: usize, stop: &Stop) -> El {
+/// The clip of a stop, by the stop's step.
+pub(crate) fn clip_name(step: &str) -> String {
+    format!("tour-{step}")
+}
+
+fn card(s: &App, k: &Kit, at: usize, stop: &Stop) -> El {
     let last = at + 1 == STOP_COUNT;
     // One size whatever the language, each with its icon; Back stays as an empty place on the first stop.
     let fixed = |button: El| row().w(BUTTON).child(button);
@@ -664,27 +789,8 @@ fn card(k: &Kit, at: usize, stop: &Stop) -> El {
     }
     let (label, glyph) = if last { (t::TOUR_DONE(), &icons::CHECK) } else { (t::TOUR_NEXT(), &icons::ARROW_RIGHT) };
     buttons = buttons.child(fixed(btn(label).icon(glyph).primary().grow().focusable().build(k, |s, _| s.tour_press_next()).key("tour-next")));
-    col()
-        .key("tour-card")
-        .role("dialog")
-        .label(t::CMD_TOUR())
-        .w(CARD)
-        .padding(space::S4)
-        .gap(space::S3)
-        .radius(k.radius.lg)
-        .fill(k.c.layer_04)
-        .border(1.0, k.c.border_strong)
-        .shadow(8.0, 24.0, rune::Color::BLACK.alpha(0.4))
-        .child(
-            col()
-                .w_full()
-                .gap(space::S1)
-                .child(text(t::tour_place(at + 1, STOP_COUNT)).font(type_::SMALL).color(k.c.text_muted))
-                .child(crate::ui::widgets::wrapped((stop.main)()).font(type_::TITLE).color(k.c.text_base).wrap())
-                .child(crate::ui::widgets::wrapped((stop.more)()).font(type_::BODY).color(k.c.text_muted).wrap()),
-        )
-        .child(buttons)
-        .modal(false, |s: &mut App| s.end_tour())
+    let place = text(t::tour_place(at + 1, STOP_COUNT)).font(type_::SMALL).color(k.c.text_muted);
+    teaching(s, k, "tour-card", &clip_name(BASICS_STEPS[at.min(STOP_COUNT - 1)].id), place, (stop.main)(), (stop.more)(), buttons).label(t::CMD_TOUR()).modal(false, |s: &mut App| s.end_tour())
 }
 
 #[cfg(test)]
@@ -699,6 +805,16 @@ mod tests {
         let (_, low) = beside([258.0, 20.0, 483.0, 700.0], 700.0, window, 200.0).unwrap();
         assert!(low + 200.0 <= window[1], "a part low in the window pulls the card up");
         assert_eq!(beside([403.0, 80.0, 560.0, 600.0], 100.0, window, 200.0), None, "no room either side");
+    }
+
+    #[test]
+    fn a_card_goes_where_it_covers_nothing_it_talks_about() {
+        let window = [1366.0, 768.0];
+        assert_eq!(side_for([500.0, 60.0, 700.0, 100.0], 420.0, window), Some(Side::Bottom), "a button at the top");
+        assert_eq!(side_for([500.0, 660.0, 700.0, 730.0], 420.0, window), Some(Side::Top), "a button at the foot");
+        assert_eq!(side_for([100.0, 84.0, 356.0, 598.0], 420.0, window), Some(Side::Right), "the plan's list");
+        assert_eq!(side_for([1022.0, 44.0, 1366.0, 650.0], 420.0, window), Some(Side::Left), "the styles' panel");
+        assert_eq!(side_for([255.0, 66.0, 1111.0, 768.0], 420.0, window), None, "a dialog as tall as the window");
     }
 
     #[test]

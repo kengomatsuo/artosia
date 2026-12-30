@@ -333,6 +333,10 @@ fn on_key(s: &mut Screen, key: &rune::KeyEvent, _tx: &mut Tx) -> bool {
         hide_projector_window();
         return true;
     }
+    if demo::stepping() && let Some(state) = demo::step() {
+        shared().set_state(state);
+        return true;
+    }
     false
 }
 
@@ -421,6 +425,7 @@ fn listen(listener: TcpListener) {
 type Scene = (&'static str, fn(&mut Screen));
 
 const SCENES: &[Scene] = &[
+    ("steps", |_| shared().set_state(demo::step().unwrap_or_default())),
     ("lyrics", |_| shared().set_state(demo::lyrics())),
     ("lyrics-two-languages", |_| shared().set_state(demo::two_languages())),
     ("languages-two", |_| shared().set_state(demo::languages(&["id", "en"], "Midnight", false))),

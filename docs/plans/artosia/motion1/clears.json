@@ -1,0 +1,68 @@
+{
+ "D3:crates/artosia-setup/build.rs:windows_file: used 1 time(s)": {
+  "cleared": "The part of the build that names winresource, which only a Windows build has: a cfg cannot stand on half of main's body as plainly"
+ },
+ "D3:crates/artosia-slides/src/warta/mod.rs:a_sheet_is_whole_on_a_projector_of_any_shape: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/edit_slide.rs:undo_restyle: used 1 time(s)": {
+  "cleared": "The other half of notice_apply, called by App::undo beside the eleven other undo arms, one method each"
+ },
+ "D3:crates/artosia/src/edit_slide.rs:a_data_box_opens_what_it_reads_and_is_never_typed_in: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/edit_slide.rs:a_card_whose_window_is_empty_has_no_slide: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/edit_slide.rs:one_press_gives_every_card_the_open_card_s_style_colours_and_faces: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/templates.rs:house_style: used 1 time(s)": {
+  "cleared": "The church's own style is a rule of its own, held by a test through new_card"
+ },
+ "D3:crates/artosia/src/templates.rs:a_new_card_is_serif_italic_until_the_church_s_cards_agree_on_a_style: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/templates.rs:a_press_in_the_gallery_adds_a_card_and_opens_it: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/templates.rs:the_gallery_and_the_styles_build_their_slides_well_inside_a_frame: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/ui/languages.rs:live_chip: used 1 time(s)": {
+  "cleared": "Already there before this change; only its colours moved"
+ },
+ "D3:crates/artosia/src/ui/languages.rs:live_chips: used 1 time(s)": {
+  "cleared": "Already there before this change; only its colours moved"
+ },
+ "D3:crates/artosia/src/ui/mod.rs:projector_says: used 1 time(s)": {
+  "cleared": "Eight states of the projector in one place, moved out of the old top bar unchanged"
+ },
+ "D3:crates/artosia/src/ui/shell.rs:list_row: used 1 time(s)": {
+  "cleared": "Already there before this change: the row of the two lists"
+ },
+ "D3:crates/artosia/src/ui/shell.rs:preview_controls: used 1 time(s)": {
+  "cleared": "Already there before this change; its keys moved into one line"
+ },
+ "D3:crates/artosia/src/ui/shell.rs:preview_pane: used 1 time(s)": {
+  "cleared": "Already there before this change: one of the window's three columns"
+ },
+ "D3:crates/artosia/src/ui/shell.rs:live_pane: used 1 time(s)": {
+  "cleared": "Already there before this change: one of the window's three columns"
+ },
+ "D3:crates/artosia/src/ui/shell.rs:the_picture_fills_its_pane_and_leaves_the_list_the_most_of_the_height: used 0 time(s)": {
+  "cleared": "A test: the harness calls it, no code does"
+ },
+ "D3:crates/artosia/src/ui/slide_edit.rs:slide_size: used 1 time(s)": {
+  "cleared": "Already there before this change; the panel it left room for is gone"
+ },
+ "D3:crates/artosia/src/ui/widgets.rs:hold_keys: used 1 time(s)": {
+  "cleared": "Called from the frame in ui/mod.rs with the keys Rune reports; it keeps the atomic private to widgets.rs"
+ },
+ "D3:crates/artosia/src/ui/widgets.rs:keys_in_words: used 1 time(s)": {
+  "cleared": "The tooltip's reading of a chord, kept apart from keycaps, which draws it"
+ },
+ "D3:tools/record-guide.py:rect_of: used 1 time(s)": {
+  "cleared": "Already there before this change; an argument was removed"
+ }
+}

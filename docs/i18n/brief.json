@@ -3512,196 +3512,552 @@
  {
   "key": "TOUR_PLAN",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. First stop; it points at the plan column.",
-  "moment": "The person sees the plan for the first time.",
-  "role": "bubble line one",
-  "does": "Explains that the left column is the list of everything to be shown in the service, in the order they come.",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "First stop of five. Says this column is the running order of the whole service, read downward.",
   "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
    "plan",
-   "plan_item"
+   "preview"
   ],
-  "notes": "One sentence."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "TOUR_PLAN_MORE",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. First stop, the lighter second line.",
-  "moment": "Same stop.",
-  "role": "bubble line two",
-  "does": "Teaches that dragging a row with the mouse changes its place.",
-  "budget": 36,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Explains cause and effect: pressing one entry opens what it holds in the neighbouring pane, and the projector does not change.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
    "plan",
-   "plan_item"
+   "preview"
   ],
-  "notes": "One short sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "TOUR_PREVIEW",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. Second stop; it points at the middle list.",
-  "moment": "The person meets Preview.",
-  "role": "bubble line one",
-  "does": "Explains that the middle pane holds the slide which will come next.",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Second stop. Names the middle pane and says it is the volunteer's own look ahead.",
   "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
    "preview",
-   "slide"
+   "projector"
   ],
-  "notes": "One sentence. Use the same name for this pane as the pane's title."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "TOUR_PREVIEW_MORE",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. Second stop, second line.",
-  "moment": "Same stop.",
-  "role": "bubble line two",
-  "does": "Reassures that what is in this pane is never seen by the people in the room.",
-  "budget": 44,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says any slide in this pane can be chosen as the one to start with, and that this alone never alters what the room sees.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
-   "preview"
+   "preview",
+   "projector"
   ],
-  "notes": "Important reassurance."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "TOUR_SHOW",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. Third stop; it points at the big Show tile under the middle list.",
-  "moment": "The person meets the Show tile.",
-  "role": "bubble line one",
-  "does": "Explains that this control moves what is in the middle pane into the live pane.",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Third stop. Says what the big button does: it sends the waiting slide out to the room.",
   "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
-   "show",
-   "preview",
-   "live",
-   "on_projector"
+   "on_projector",
+   "preview"
   ],
-  "notes": "Use the same names as the pane titles and the tile."
+  "notes": "A few words. No full stop at the end. Quote by the name on the button: BTN_SHOW (the writer's own table holds each name)."
  },
  {
   "key": "TOUR_SHOW_MORE",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. Third stop, second line.",
-  "moment": "Same stop.",
-  "role": "bubble line two",
-  "does": "Warns that the room only sees it when the projector is switched on.",
-  "budget": 52,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Explains both results of one press: the marked slide appears to all, and the look-ahead pane advances without being asked.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
-   "show",
-   "projector",
-   "live_switch"
+   "on_projector",
+   "preview"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "TOUR_LIVE",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. Fourth stop; it points at the row of small tiles under the right-hand list.",
-  "moment": "The person meets Live.",
-  "role": "bubble line one",
-  "does": "Explains that the live pane holds what the people in the room see at this moment.",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Fourth stop. Says the row of buttons under the right pane controls what the room is looking at.",
   "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
-   "live"
+   "live",
+   "switched_on"
   ],
-  "notes": "Call it the Live pane or panel, with the word a volunteer uses for a part of a window; not a list. One sentence, no full stop."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "TOUR_LIVE_MORE",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. Fourth stop, second line.",
-  "moment": "Same stop.",
-  "role": "bubble line two",
-  "does": "Says that the red tile named Live under this list is what turns the projector's output off and back on, with the key F6.",
-  "budget": 52,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Tells what each of the four does, using their names: two step through slides, one covers the slide for a time, one turns the output off or on.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
    "live",
-   "live_switch",
-   "projector",
    "switched_on"
   ],
-  "notes": "Make plain that this is the red tile, not the list above it. One sentence, no full stop."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one. Quote by the name on the button: BTN_NEXT, BTN_PREV, BTN_BLACK, LIVE (the writer's own table holds each name)."
  },
  {
   "key": "TOUR_SEARCH",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. Fifth and last stop; it points at the search box in the top bar.",
-  "moment": "The person meets the search.",
-  "role": "bubble line one",
-  "does": "Explains that one box locates every song and every Bible passage.",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Fifth and last stop, at the search box. For the moment someone asks for a song nobody prepared.",
   "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
    "search",
    "song",
-   "passage"
+   "passage",
+   "preview"
   ],
-  "notes": "One sentence."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "TOUR_SEARCH_MORE",
   "kind": "const",
-  "screen": "Tour: a small speech bubble pointing at a part of the main window, with a bold first line, a lighter second line and the buttons Skip and Next; a count such as 2 of 5 sits beside the buttons. Fifth stop, second line.",
-  "moment": "Same stop.",
-  "role": "bubble line two",
-  "does": "Tells how to get a found thing into the plan: first open it, afterwards use the add button.",
-  "budget": 44,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Lists what can be typed (a name, any words sung in it, a Bible reference, giving a reference as your language writes John 3:16) and what the Enter key then does.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "tour",
    "search",
-   "plan"
+   "song",
+   "passage",
+   "preview"
   ],
-  "notes": "The add button's label is the same as the one in the search panel."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SERVICE",
+  "kind": "const",
+  "screen": "The list of lessons, the help cards and the search.",
+  "moment": "The person looks through the lessons.",
+  "role": "name in a list",
+  "does": "The name of the first and most important lesson: showing songs to the room during worship, start to finish. A short name in a list of lessons.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "HELP_SERVICE",
+  "kind": "const",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person wonders what the lesson or the question mark beside it is about.",
+  "role": "explanation",
+  "does": "Says what the first lesson teaches: getting words up for the room, keeping pace with the congregation, and covering the picture during prayer or speech.",
+  "budget": 130,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector",
+   "slide_words"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "CMD_LESSONS",
+  "kind": "const",
+  "screen": "The list of lessons, the help cards and the search.",
+  "moment": "The person wants to learn or relearn something.",
+  "role": "command and button",
+  "does": "Names the list of every short lesson, where any of them can be taken again. It is a button, a command in the search and the name of the list.",
+  "budget": 16,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "tour"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "CMD_LESSONS_DETAIL",
+  "kind": "const",
+  "screen": "The list of lessons, the help cards and the search.",
+  "moment": "The person reads what the command opens.",
+  "role": "grey line beside the command",
+  "does": "Says the list plays a film for each part of the program and lets the person do it themselves afterwards.",
+  "budget": 60,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "tour"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_ALL",
+  "kind": "const",
+  "screen": "The list of lessons, the help cards and the search.",
+  "moment": "The person has read one help card and wants the rest.",
+  "role": "button",
+  "does": "A quiet button on a help card that opens the full list of lessons.",
+  "budget": 20,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "tour"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SERVICE_PICK",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed line of the plan, which is a song.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "plan_item",
+   "preview"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SERVICE_PICK_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what follows: the parts of the song appear in the look-ahead pane, visible to the volunteer alone.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "plan_item",
+   "preview"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SERVICE_PREVIEW",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Points at the list in the middle pane and says what the lines are.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "preview"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SERVICE_PREVIEW_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says which of them the room will see first, and how to choose a different start.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "preview"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SERVICE_SHOW",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the big button, by its name.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector",
+   "preview"
+  ],
+  "notes": "A few words. No full stop at the end. Quote by the name on the button: BTN_SHOW (the writer's own table holds each name)."
+ },
+ {
+  "key": "GUIDE_SERVICE_SHOW_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the room now has the words, that the look-ahead pane has already advanced, and which key is the shortcut.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector",
+   "preview"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SERVICE_NEXT",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the button by name, and says when: as the congregation reaches the end of the words shown.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector"
+  ],
+  "notes": "A few words. No full stop at the end. Quote by the name on the button: BTN_NEXT (the writer's own table holds each name)."
+ },
+ {
+  "key": "GUIDE_SERVICE_NEXT_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the change is immediate, names the shortcut key and the button that returns to the slide before.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one. Quote by the name on the button: BTN_PREV (the writer's own table holds each name)."
+ },
+ {
+  "key": "GUIDE_SERVICE_BLACK",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the button by name.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "projector"
+  ],
+  "notes": "A few words. No full stop at the end. Quote by the name on the button: BTN_BLACK (the writer's own table holds each name)."
+ },
+ {
+  "key": "GUIDE_SERVICE_BLACK_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the room sees nothing lit, what that is good for, and that the slide is kept, not lost.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "projector"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SERVICE_BACK",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a second press on the same button.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector"
+  ],
+  "notes": "A few words. No full stop at the end. Quote by the name on the button: BTN_BLACK (the writer's own table holds each name)."
+ },
+ {
+  "key": "GUIDE_SERVICE_BACK_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what was covered is back exactly where it was, which saves searching.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SERVICE_COLOURS",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Teaches the two colours of the right pane's title: one says the room sees it, the other says it is covered.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector",
+   "live"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SERVICE_COLOURS_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Repeats it as cause and effect, naming the two buttons that cover a slide.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector",
+   "live"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one. Quote by the name on the button: BTN_BLACK, BTN_NO_TEXT (the writer's own table holds each name)."
+ },
+ {
+  "key": "GUIDE_SERVICE_AFTER",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Points at the middle pane and says the coming item is ready there without any work.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "preview",
+   "plan_item"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SERVICE_AFTER_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what to do at the end of a song, and sums up the whole job in a rhythm of two buttons, by name.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "preview",
+   "plan_item"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one. Quote by the name on the button: BTN_SHOW, BTN_NEXT (the writer's own table holds each name)."
  },
  {
   "key": "START_SONGS",
@@ -19912,39 +20268,38 @@
  {
   "key": "GUIDE_SCREENS_OPEN",
   "kind": "const",
-  "screen": "A lesson bubble of the program's guide: a card about 430 points wide beside a button the guide has ringed in colour, with the rest of the window dimmed. The card shows '1 of 1' above, this headline, one grey line under it, and a Skip button. The ringed button is the top bar's button that opens the Screens dialog, where the person chooses which monitor is the projector and which is the stage screen.",
-  "moment": "The person asked the guide to show how to set up the projector screen. The guide waits for them to press the ringed button themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it opens the dialog for setting up the projector's monitors.",
-  "budget": 48,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button at the foot of the window.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "screens_dialog",
+   "monitor",
    "projector"
   ],
-  "notes": "An instruction to press; the button is ringed, so no need to name its colour or place. No full stop if the language allows."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_SCREENS_OPEN_MORE",
   "kind": "const",
-  "screen": "The same lesson bubble, the grey line under the headline that tells the person to press the ringed button that opens the Screens dialog.",
-  "moment": "The person is reading what the dialog is for before pressing.",
-  "role": "explanation line of a guide step",
-  "does": "Says the dialog lets them choose one monitor for the congregation and another for the people on stage.",
-  "budget": 80,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what opens: every display connected at this moment.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "screens_dialog",
-   "projector",
-   "stage_screen"
+   "monitor",
+   "projector"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_OPEN_SEARCH",
@@ -20390,167 +20745,254 @@
  {
   "key": "HELP_CALENDAR",
   "kind": "const",
-  "screen": "The help card of the Calendar window, under the window's name; also the grey line of the guide's first step that opens the Calendar tab.",
-  "moment": "The person asked what the Calendar window is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the help on this page, or its lesson.",
   "role": "explanation",
-  "does": "Says the Calendar stores the church's recurring services and events, typed in a single time, and that the schedule announcement slide takes its content from them automatically.",
-  "budget": 110,
+  "does": "Says things are recorded here a single time, and that the notice with the week's times takes its text from this page.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "church_calendar",
    "announcement"
   ],
-  "notes": "One or two short sentences."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "HELP_PEOPLE",
   "kind": "const",
-  "screen": "The help card of the People window (the congregation's list), under the window's name; also the grey line of the guide's first step that opens that tab.",
-  "moment": "The person asked what the People window is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the help on this page, or its lesson.",
   "role": "explanation",
-  "does": "Says it stores the names and birthdays of the church members, and that the birthday announcement slide takes its data from this list.",
-  "budget": 110,
+  "does": "Says the page holds the church's members with dates of birth, and that the notice for birthdays takes the week's names from it.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "member",
    "announcement"
   ],
-  "notes": "One or two short sentences."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "HELP_GIVING",
   "kind": "const",
-  "screen": "The help card of the Offerings window, under the window's name; also the grey line of the guide's first step that opens that tab.",
-  "moment": "The person asked what the Offerings window is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the help on this page, or its lesson.",
   "role": "explanation",
-  "does": "Says it stores gifts and offerings along with the sums given, and that the announcement slide calculates the total.",
-  "budget": 110,
+  "does": "Says gifts of money are recorded here one after another, and that the notice about them works out the sum.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "offering",
    "announcement"
   ],
-  "notes": "One or two short sentences."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_CAL_NEW",
   "kind": "const",
-  "screen": "A guide bubble beside a button ringed in colour, the rest of the window dimmed. The ringed button is the Calendar window's button that adds a new event.",
-  "moment": "The guide waits for the person to press the ringed button themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it starts a new event.",
-  "budget": 48,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button, which opens a form for a service or event.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "church_calendar"
-  ],
-  "notes": "Use the same verb and the same word for 'ringed button' as the other guide steps of the program if its table has them (GUIDE_SCREENS_OPEN)."
+  "concepts": [],
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_CAL_NEW_MORE",
   "kind": "const",
-  "screen": "The grey line under the headline of the step that asks to press the add-event button.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says they will pick the event's days and time, and that a weekly service is entered only once.",
-  "budget": 80,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says something that happens every week needs only a single entry.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_CAL_SAVE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Sums up the form in three short actions, ending with the ringed button.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "church_calendar"
+   "announcement"
   ],
-  "notes": "One sentence."
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_CAL_SAVE_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says where the result shows: on this page straight away, and in the notice of the week's times on the projector.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_PEOPLE_ADD",
   "kind": "const",
-  "screen": "A guide bubble beside the People window's ringed button that adds a person to the list.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it starts a new person.",
-  "budget": 48,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button, which opens a small form.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "member"
-  ],
-  "notes": "Same pattern as the other guide steps."
+  "concepts": [],
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_PEOPLE_ADD_MORE",
   "kind": "const",
-  "screen": "The grey line under the headline of the step that asks to press the add-person button.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says they will enter the name and choose the birthday date.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the only two things needed.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_PEOPLE_SAVE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Sums up the form in three short actions, ending with the ringed button.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "member"
+   "announcement"
   ],
-  "notes": "One sentence."
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_PEOPLE_SAVE_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what the program then does unasked: it shows this name in the right week.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_GIVING_ADD",
   "kind": "const",
-  "screen": "A guide bubble beside the Offerings window's ringed button that adds a gift.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it starts a new gift.",
-  "budget": 48,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button, which opens a small form for a gift of money.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "offering"
-  ],
-  "notes": "Same pattern as the other guide steps."
+  "concepts": [],
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_GIVING_ADD_MORE",
   "kind": "const",
-  "screen": "The grey line under the headline of the step that asks to press the add-gift button.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says they will enter the amount, and the sum is calculated without more work.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says which single thing is required and that naming the person who gave is a choice.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_GIVING_SAVE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Sums up the form in two short actions, ending with the ringed button.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "offering"
+   "announcement"
   ],
-  "notes": "One sentence."
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_GIVING_SAVE_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the sums are updated immediately on this page and on the slide for the room.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_TPL_USE",
   "kind": "const",
-  "screen": "A guide bubble beside the ringed first tile of the New announcement dialog, which shows six kinds of announcement as pictures: service schedule, birthdays, offering, offering transfer, verse of the week, plain text.",
-  "moment": "The person pressed Add; the guide waits for a press on one of the pictures.",
-  "role": "headline of a guide step",
-  "does": "Tells the person to press the kind of announcement they need.",
-  "budget": 48,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the first kind, the list of this week's services.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -20558,16 +21000,16 @@
   "concepts": [
    "announcement"
   ],
-  "notes": "Name no button: the picture itself is pressed."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_TPL_USE_MORE",
   "kind": "const",
-  "screen": "The grey line under the headline of the step that asks to press a kind of announcement.",
-  "moment": "The person reads what happens next.",
-  "role": "explanation line of a guide step",
-  "does": "Says the new announcement fills itself from the church's own calendar, members and offerings.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says its text comes from the church's own calendar with nothing to type, and that two other kinds behave alike.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -20575,7 +21017,81 @@
   "concepts": [
    "announcement"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_NOTICE_STYLE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on any of the ready-made appearances in the side panel.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement",
+   "design",
+   "plan"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_NOTICE_STYLE_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the effect is immediate, and that a pair of buttons over them spreads the choice to every notice or only the open plan's.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement",
+   "design",
+   "plan"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_NOTICE_SHOW",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Points at the buttons over the slide and names the two ways to put notices before the room.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement",
+   "on_projector"
+  ],
+  "notes": "A few words. No full stop at the end. Quote by the name on the button: BTN_SHOW_NOW, BTN_LOOP_START (the writer's own table holds each name)."
+ },
+ {
+  "key": "GUIDE_NOTICE_SHOW_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Explains the difference: one runs through all of them unattended as the congregation arrives, one shows just the open one.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement",
+   "on_projector"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "guide_open_tab",
@@ -21255,11 +21771,11 @@
  {
   "key": "HELP_NOTICES",
   "kind": "const",
-  "screen": "The help card of the Announcements window, under the window's name; also the grey line of the guide's first step that opens that tab.",
-  "moment": "The person asked what the Announcements window is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the help on this page, or its lesson.",
   "role": "explanation",
-  "does": "Says it stores the slides shown ahead of the service and in the gaps between its parts (welcome, schedule, birthdays, offerings).",
-  "budget": 110,
+  "does": "Says these are shown while people arrive, and that three kinds fill in their own text from the church's calendar, members and offerings.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21267,34 +21783,70 @@
   "concepts": [
    "announcement"
   ],
-  "notes": "One or two short sentences."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "HELP_LOOK",
   "kind": "const",
-  "screen": "The help card of the Theme window, under the window's name; also the grey line of the guide's first step that opens that tab.",
-  "moment": "The person asked what the Theme window is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the help on this page, or its lesson.",
   "role": "explanation",
-  "does": "Says it sets how the projector's output looks: the picture or video behind everything, the font and colour of the words, and the logo.",
-  "budget": 110,
+  "does": "Says the page decides the appearance of everything the room sees: the picture behind, the lettering, and the church's emblem.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
    "design",
-   "projector"
+   "slide_words"
   ],
-  "notes": "One or two short sentences."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_LOOK_PICK",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on any of the small backgrounds.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "design",
+   "slide_words"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_LOOK_PICK_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the big example shows the result immediately, and where the lettering and the emblem are set.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "design",
+   "slide_words"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "HELP_PLAN",
   "kind": "const",
-  "screen": "The help card of the service rundown (the plan of the service, its first tab), under the window's name; also the grey line of the guide's first step that opens that tab.",
-  "moment": "The person asked what the rundown is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the help beside the plan, or the lesson about it.",
   "role": "explanation",
-  "does": "Says it is the running order for the whole service, with songs, scripture readings, scenes, videos and announcements shown in sequence.",
-  "budget": 110,
+  "does": "Says what the column is for: all that goes on the projector, arranged as the service goes, and worked through downward.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21302,16 +21854,16 @@
   "concepts": [
    "plan"
   ],
-  "notes": "One or two short sentences."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_NOTICE_NEW",
   "kind": "const",
-  "screen": "A guide bubble beside the Announcements window's ringed button that adds an announcement, the rest of the window dimmed.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it starts a new announcement.",
-  "budget": 48,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button, which starts a new notice.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21319,34 +21871,33 @@
   "concepts": [
    "announcement"
   ],
-  "notes": "Same verb and the same words for the ringed button as the program's other guide steps (GUIDE_CAL_NEW, GUIDE_PEOPLE_ADD)."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_NOTICE_NEW_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says they can begin from a ready template or compose a plain one themselves.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what opens: half a dozen sorts, each shown as a finished picture.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "announcement",
-   "slide_template"
+   "announcement"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_LOOK_FOR",
   "kind": "const",
-  "screen": "A guide bubble pointing at two buttons in the Theme window: one applies the look to every service, the other gives only this service its own look. The bubble has Next.",
-  "moment": "The guide explains a choice; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Says the look can apply to every service, or to this service only.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Says the two ringed buttons choose how far a change reaches.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21355,16 +21906,16 @@
    "design",
    "plan"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_LOOK_FOR_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says a service that has a look of its own keeps that look when the person moves to another service and back.",
-  "budget": 80,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Explains each: one is the standing appearance, the other belongs to the open plan only, with two occasions as examples.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21373,33 +21924,90 @@
    "design",
    "plan"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_PLAN_EXPLAIN",
   "kind": "const",
-  "screen": "A guide bubble pointing at the bar under the service rundown, with its add button. The bubble has Next.",
-  "moment": "The guide explains the rundown; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Says this list holds all the material for the service.",
-  "budget": 50,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Says a press on any entry of the plan opens it.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "plan"
+   "plan_item",
+   "song",
+   "passage",
+   "announcement"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_PLAN_EXPLAIN_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Names what can go in, in running order: songs, Bible passages read aloud, announcements, videos and scenes.",
-  "budget": 80,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Lists the kinds of thing the plan can hold and says they stay ready there.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "plan_item",
+   "song",
+   "passage",
+   "announcement"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_PLAN_ORDER",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Says entries are rearranged by pulling them with the pointer held down.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "plan_item"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_PLAN_ORDER_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Describes what is seen while pulling, and says the small button with three dots is where an entry is removed.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "plan_item"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_PLAN_OTHERS",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Points at the list of plans at the foot of the column and says every service keeps a separate one.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21407,373 +22015,377 @@
   "concepts": [
    "plan"
   ],
-  "notes": "A list, no full stop needed."
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_PLAN_OTHERS_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the button with a plus sign creates one for a different day and hour, and pressing a listed name switches to it.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "plan"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_PLAN_ADD",
   "kind": "const",
-  "screen": "A guide bubble beside the ringed button under the rundown that adds something to the service.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it adds an item to the service.",
-  "budget": 48,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button, which adds an entry.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "plan"
+   "plan",
+   "divider"
   ],
-  "notes": "Same pattern as the other guide steps."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_PLAN_ADD_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what happens next.",
-  "role": "explanation line of a guide step",
-  "does": "Says a list opens and they pick the item to put in.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Names four kinds that can be chosen and says the choice becomes part of the plan.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "plan"
+   "plan",
+   "divider"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "HELP_SCREENS",
   "kind": "const",
-  "screen": "The first row inside a dialog: a grey band with a small question-mark icon, this text, and a button that starts a short guided lesson. The dialog is the Screens dialog; the same text is also the grey line of the guide step that opens it.",
-  "moment": "The person opened the Screens dialog and wonders what it is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the page or its lesson.",
   "role": "explanation",
-  "does": "Says this dialog decides which connected monitor shows the picture to the congregation and which shows it to the musicians and singers on stage.",
-  "budget": 100,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "screens_dialog",
-   "projector",
-   "stage_screen"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "HELP_PHONE",
-  "kind": "const",
-  "screen": "The first row inside a dialog: a grey band with a small question-mark icon, this text, and a button that starts a short guided lesson. The dialog is the phone remote dialog; the same text is also the grey line of the guide step that opens it.",
-  "moment": "The person opened the phone remote dialog and wonders what it is for.",
-  "role": "explanation",
-  "does": "Says any phone connected to the church's wireless network can change the slides from any spot in the room.",
-  "budget": 90,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "HELP_LISTEN",
-  "kind": "const",
-  "screen": "The first row inside a dialog: a grey band with a small question-mark icon, this text, and a button that starts a short guided lesson. The dialog is the microphone helper's dialog; the same text is also the grey line of the guide step that opens it.",
-  "moment": "The person opened the microphone helper's dialog and wonders what it is for.",
-  "role": "explanation",
-  "does": "Says the program uses a microphone to hear the room and proposes the song or Bible verse being sung or read; it puts nothing on screen on its own.",
-  "budget": 110,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "listener",
-   "suggestion"
-  ],
-  "notes": "One or two short sentences."
- },
- {
-  "key": "GUIDE_SCREENS_SWITCH",
-  "kind": "const",
-  "screen": "A guide bubble pointing at the switch at the top of the Screens dialog that turns the projector on and off. The bubble has Next.",
-  "moment": "The guide explains the switch; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Says this switch starts and stops the projector output.",
-  "budget": 50,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "projector",
-   "switched_on"
-  ],
-  "notes": "Short."
- },
- {
-  "key": "GUIDE_SCREENS_SWITCH_MORE",
-  "kind": "const",
-  "screen": "The grey line under the headline of a guide bubble pointing at the switch at the top of the Screens dialog that turns the projector on and off (the headline says just that).",
-  "moment": "The person reads the detail before pressing Next.",
-  "role": "explanation line",
-  "does": "Says that while the switch is off, the congregation's screen receives no output from the program.",
-  "budget": 70,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "projector",
-   "switched_on"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_PHONE_OPEN",
-  "kind": "const",
-  "screen": "A guide bubble beside the ringed phone remote button in the top bar, the rest of the window dimmed.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it opens the phone remote.",
-  "budget": 48,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "Same verb and the same words for the ringed button as the program's other guide steps (GUIDE_CAL_NEW, GUIDE_NOTICE_NEW)."
- },
- {
-  "key": "GUIDE_PHONE_OPEN_MORE",
-  "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says every phone connected to the same wireless network can act as a remote for the slides.",
-  "budget": 60,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_PHONE_SWITCH",
-  "kind": "const",
-  "screen": "A guide bubble pointing at the switch in the phone remote dialog. Once on, the dialog shows a square code to scan with the phone's camera, a web address and a short number (a PIN). The bubble has Next.",
-  "moment": "The guide explains how a phone joins; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks them to turn the switch on, then point the phone's camera at the code to read it.",
-  "budget": 55,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote",
-   "switched_on"
-  ],
-  "notes": "Short."
- },
- {
-  "key": "GUIDE_PHONE_SWITCH_MORE",
-  "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says the phone next asks for the short number displayed here; once entered, the phone can change the slides.",
-  "budget": 80,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote",
-   "slide"
-  ],
-  "notes": "One sentence. The short number is a PIN; use the word people in that country use for it."
- },
- {
-  "key": "GUIDE_LISTEN_OPEN",
-  "kind": "const",
-  "screen": "A guide bubble beside the ringed microphone helper button in the top bar, the rest of the window dimmed.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it opens the microphone helper.",
-  "budget": 48,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "listener"
-  ],
-  "notes": "Same verb and the same words for the ringed button as the program's other guide steps (GUIDE_CAL_NEW, GUIDE_NOTICE_NEW)."
- },
- {
-  "key": "GUIDE_LISTEN_OPEN_MORE",
-  "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says the program uses a microphone to listen to the room.",
-  "budget": 60,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "listener"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_LISTEN_MICS",
-  "kind": "const",
-  "screen": "A guide bubble pointing at the list of microphones in the microphone helper's dialog: the computer's own, any others plugged in, and the sound the computer itself plays. The bubble has Next.",
-  "moment": "The guide explains the choice; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks them to choose the microphone that is placed to capture the room.",
-  "budget": 50,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "listener"
-  ],
-  "notes": "Short."
- },
- {
-  "key": "GUIDE_LISTEN_MICS_MORE",
-  "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says what the program heard is proposed in a band over the Preview, and the projector gets nothing without a person's action.",
-  "budget": 90,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "suggestion",
-   "preview",
-   "projector"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_SCREENS_JOBS",
-  "kind": "const",
-  "screen": "A guide bubble pointing at the first monitor's row in the Screens dialog. Each connected monitor is a row with its name and three choices side by side: the program's words for the projector, the stage and not used (keys SCREEN_PROJECTOR, SCREEN_STAGE, SCREEN_UNUSED). The bubble has Next.",
-  "moment": "The guide explains the rows; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks them to assign a role to every monitor.",
-  "budget": 45,
+  "does": "Says the page is where each display gets its purpose: one for the congregation, one for the band. Artosia is the program's name.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
    "monitor",
-   "screens_dialog"
+   "projector"
   ],
-  "notes": "Short."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "HELP_PHONE",
+  "kind": "const",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the page or its lesson.",
+  "role": "explanation",
+  "does": "Says a phone can step through slides from anywhere, and that nothing has to be installed on it: its web browser is enough.",
+  "budget": 130,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "HELP_LISTEN",
+  "kind": "const",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the page or its lesson.",
+  "role": "explanation",
+  "does": "Says the program hears the room and proposes what is being sung or read, and that putting it up is always the person's decision.",
+  "budget": 130,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "suggestion",
+   "on_projector"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SCREENS_SWITCH",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Points at the switch and says what it controls.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "switched_on",
+   "projector"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SCREENS_SWITCH_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what being off means and when that is useful: rehearsing without anyone seeing.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "switched_on",
+   "projector"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_PHONE_OPEN",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button at the foot of the window.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_PHONE_OPEN_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the one condition, the same wireless network, and what the phone will be able to do.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_PHONE_SWITCH",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for two actions: the switch, then pointing a phone's camera at the square code that appears.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_PHONE_SWITCH_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Walks through what follows: a web page opens, a four-digit number from this screen is typed, and then it works.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_LISTEN_OPEN",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button at the foot of the window.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "suggestion"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_LISTEN_OPEN_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what a microphone makes possible. Artosia is the program's name.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "suggestion"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_LISTEN_MICS",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a choice in the ringed list of microphones.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "suggestion",
+   "preview"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_LISTEN_MICS_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says how to tell the choice is right (the level bar reacts to sound), and where proposals turn up and that they can be taken or left.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "suggestion",
+   "preview"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SCREENS_JOBS",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Points at the choices beside each display and asks for one purpose per display.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "monitor",
+   "projector"
+  ],
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_SCREENS_JOBS_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Names the three jobs with the same words the row shows: one for the congregation, one for the musicians on stage, or not used.",
-  "budget": 90,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Explains the two purposes by what is seen on each.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "projector",
-   "stage_screen",
-   "monitor"
+   "monitor",
+   "projector"
   ],
-  "notes": "Use exactly the program's words for the three choices, read from the table, so the line matches the row."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "HELP_STREAM",
   "kind": "const",
-  "screen": "The first row inside a dialog: a grey band with a small question-mark icon, this text, and a button that starts a short guided lesson. The dialog is the stream dialog; the same text is also the grey line of the guide step that opens it.",
-  "moment": "The person opened the stream dialog and wonders what it is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the page or its lesson.",
   "role": "explanation",
-  "does": "Says it broadcasts the picture from the projector together with the room's audio, as it happens, onto a video website.",
-  "budget": 90,
+  "does": "Says the service can be watched from home as it happens: what the projector shows together with the sound. YouTube is a name.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "stream",
-   "projector"
+   "stream"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "HELP_WEB",
   "kind": "const",
-  "screen": "The first row inside a dialog: a grey band with a small question-mark icon, this text, and a button that starts a short guided lesson. The dialog finds songs on the internet: a search field and results on the left, the chosen song's words on the right, an import button below.",
-  "moment": "The person opened the dialog and wonders what it is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the dialog or its lesson.",
   "role": "explanation",
-  "does": "Says it looks up the lyrics of a song on the internet, lets the person review them, then copies them into the program's own songs.",
-  "budget": 90,
+  "does": "Says the words of a song are looked up online and land in the church's own collection, cut into parts.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
    "song",
-   "library",
-   "lyrics_service"
+   "library"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "HELP_PPTX",
   "kind": "const",
-  "screen": "The first row inside a dialog: a grey band with a small question-mark icon, this text, and a button that starts a short guided lesson. The dialog imports a PowerPoint file as announcement slides.",
-  "moment": "The person opened the dialog and wonders what it is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the dialog, or its lesson. PowerPoint is a name and stays.",
   "role": "explanation",
-  "does": "Says a PowerPoint file is brought in either exactly like the original, or with its text redrawn in the program's own design.",
-  "budget": 90,
+  "does": "Says what the dialog does with such a file and the two ways its pages can arrive: untouched, or drawn afresh in a style of the program.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
    "import",
-   "announcement",
-   "design"
+   "announcement"
   ],
-  "notes": "One sentence. PowerPoint is a product name; keep it."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_STREAM_OPEN",
   "kind": "const",
-  "screen": "A guide bubble beside the ringed stream button in the top bar, the rest of the window dimmed.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it opens the live stream.",
-  "budget": 48,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button at the foot of the window.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21781,34 +22393,33 @@
   "concepts": [
    "stream"
   ],
-  "notes": "Same verb and the same words for the ringed button as the program's other guide steps (GUIDE_CAL_NEW, GUIDE_NOTICE_NEW, GUIDE_PHONE_OPEN)."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_STREAM_OPEN_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says the projector's picture is broadcast as it happens, along with the room's audio.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what those who stay at home will see and hear.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "stream",
-   "projector"
+   "stream"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_STREAM_FIELDS",
   "kind": "const",
-  "screen": "A guide bubble pointing at two fields in the stream dialog: the stream address and the stream key. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks them to copy into these fields the address and the key that their video website supplies.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for two pieces of text to be pasted in the ringed fields: a web address and a secret code.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21816,16 +22427,16 @@
   "concepts": [
    "stream"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_STREAM_FIELDS_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says the video website shows both on the page where a broadcast is set up.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says where they are found, that it is a one-time job, and that the program keeps them. Artosia is the program's name.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21833,16 +22444,16 @@
   "concepts": [
    "stream"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_STREAM_START",
   "kind": "const",
-  "screen": "A guide bubble pointing at the stream dialog's start button. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks them to press the start control at the moment the service begins.",
-  "budget": 45,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button at the right moment.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21850,16 +22461,16 @@
   "concepts": [
    "stream"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_STREAM_START_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says that turning on recording also saves the video as a file stored on this computer.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says how it ends, and that a separate switch also stores the video here.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21867,16 +22478,16 @@
   "concepts": [
    "stream"
   ],
-  "notes": "One sentence. Not the microphone helper's sound recordings."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_WEB_OPEN",
   "kind": "const",
-  "screen": "A guide bubble beside the ringed button that opens the dialog for songs from the internet, the rest of the window dimmed.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it opens the search for songs online.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed line.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21884,33 +22495,33 @@
   "concepts": [
    "song"
   ],
-  "notes": "Same verb and the same words for the ringed button as the program's other guide steps (GUIDE_CAL_NEW, GUIDE_NOTICE_NEW, GUIDE_PHONE_OPEN)."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_WEB_OPEN_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says the program searches song websites and displays the lyrics it finds.",
-  "budget": 60,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says the person gives a name and the program searches a number of websites. Artosia is the program's name.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "lyrics_service"
+   "song"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_WEB_FIND",
   "kind": "const",
-  "screen": "A guide bubble pointing at the search field of the dialog for songs from the internet. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks them to enter either the title of a song, the number of a hymn, or the web address of a page.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Lists three things that can be typed in the ringed field.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21918,16 +22529,16 @@
   "concepts": [
    "song"
   ],
-  "notes": "Short. A hymn number is like KJ 4, a number in the church's hymn book."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_WEB_FIND_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says picking one of the results displays its lyrics in the right-hand part.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says a press on something found shows the full text beside it, so it can be checked first.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21935,16 +22546,16 @@
   "concepts": [
    "song"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_WEB_BROWSER",
   "kind": "const",
-  "screen": "A guide bubble pointing at the button that opens the person's own web browser on a search for the song. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks, if the song is not found, to search in their own web browser.",
-  "budget": 45,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "For when nothing suitable was found: points at the button that opens the computer's web browser.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21952,16 +22563,16 @@
   "concepts": [
    "song"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_WEB_BROWSER_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says to copy the web link of the page they pick in the browser, then paste that link into this search field.",
-  "budget": 70,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Explains the way round: take the page's link, put it in this field, and the program picks the text out. Artosia is the program's name.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -21969,52 +22580,54 @@
   "concepts": [
    "song"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_WEB_IMPORT",
   "kind": "const",
-  "screen": "A guide bubble pointing at the dialog's import button. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Says the import button saves the song among the church's own songs.",
-  "budget": 45,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the button that finishes.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
    "song",
-   "library",
-   "import"
+   "search",
+   "library"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_WEB_IMPORT_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says to review the lyrics before pressing import, since nothing is stored until then.",
-  "budget": 65,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says where the song goes, and that it can be found later with no connection.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "song"
+   "song",
+   "search",
+   "library"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_PPTX_OPEN",
   "kind": "const",
-  "screen": "A guide bubble beside the ringed button in the Announcements window that imports a PowerPoint, the rest of the window dimmed.",
-  "moment": "The guide waits for the person to press it and then choose a file.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control, then the pick of a PowerPoint file.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed button, then for a file. PowerPoint is a name.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -22022,95 +22635,92 @@
   "concepts": [
    "import"
   ],
-  "notes": "Same verb and the same words for the ringed button as the program's other guide steps (GUIDE_CAL_NEW, GUIDE_NOTICE_NEW, GUIDE_PHONE_OPEN). PowerPoint is a product name; keep it."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_PPTX_OPEN_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says the slides of the file are displayed first, with nothing yet saved.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Reassures: the pages are shown before anything is kept, and only the person's own go-ahead adds them.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "slide"
+   "import"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_PPTX_WAY",
   "kind": "const",
-  "screen": "A guide bubble pointing at two choices side by side in the PowerPoint import dialog: keep each slide as made, or redraw it. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Says the slides can be kept as they were made, or drawn again.",
-  "budget": 50,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Says the ringed pictures are the choices: untouched, or one of the styles.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "slide"
+   "import"
   ],
-  "notes": "Short. Reuse the table's words for the two choices (PPTX_AS_MADE, PPTX_REDRAW) if the table has them."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_PPTX_WAY_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says redrawing puts the words in the program's look, and offers the people and gifts found in its tables to the Members and Offerings windows.",
-  "budget": 95,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says what choosing a style does to the text, and that people's names and sums of money found in the file can go to the church's lists.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "design",
-   "member",
-   "offering"
+   "import"
   ],
-  "notes": "One sentence. Use the table's names of the Members and Offerings windows."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_PPTX_IMPORT",
   "kind": "const",
-  "screen": "A guide bubble pointing at the PowerPoint import dialog's import button. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Says the import button saves the slides among the announcements.",
-  "budget": 45,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the button that finishes.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "announcement",
-   "import"
+   "announcement"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_PPTX_IMPORT_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says the slides are not saved until the import button is pressed.",
-  "budget": 50,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says where the pages end up and that they are edited in the ordinary way.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "import"
+   "announcement"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "guide_find",
@@ -22138,152 +22748,11 @@
  {
   "key": "HELP_SONGS",
   "kind": "const",
-  "screen": "The song editor, where a new song is written or a song is changed. A small question-mark mark beside the title opens a card with this text and a button that starts a short guided lesson; the same text is also the grey line of the guide step that opens it.",
-  "moment": "The person wonders what the song editor is for.",
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the help in the song editor, or its lesson.",
   "role": "explanation",
-  "does": "Says a song is written once, its words and its parts, and can then be shown any time.",
-  "budget": 90,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "song",
-   "section"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "HELP_BIBLE",
-  "kind": "const",
-  "screen": "The search, switched to the Bible: a grid of the Bible's books. A small question-mark mark beside the title opens a card with this text and a button that starts a short guided lesson; the same text is also the grey line of the guide step that opens it.",
-  "moment": "The person wonders how to find a Bible passage.",
-  "role": "explanation",
-  "does": "Says a passage can be located by its book, its chapter and its verse, or through words that occur in it.",
-  "budget": 90,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "passage",
-   "search"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_SONG_NEW",
-  "kind": "const",
-  "screen": "A guide bubble beside the ringed button that starts a new song, the rest of the window dimmed.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it begins a new song of the church's own.",
-  "budget": 50,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "song"
-  ],
-  "notes": "Same verb and the same words for the ringed button as the program's other guide steps (GUIDE_CAL_NEW, GUIDE_NOTICE_NEW, GUIDE_PHONE_OPEN)."
- },
- {
-  "key": "GUIDE_SONG_NEW_MORE",
-  "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says the words can also be pasted from anywhere.",
-  "budget": 55,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "song"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_SONG_WORDS",
-  "kind": "const",
-  "screen": "A guide bubble pointing at the big field for a song's words in the song editor. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks them to enter the lyrics in this box, either typed or copied in.",
-  "budget": 40,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "song"
-  ],
-  "notes": "Short."
- },
- {
-  "key": "GUIDE_SONG_WORDS_MORE",
-  "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says a blank line begins the following slide.",
-  "budget": 50,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "slide"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_SONG_PARTS",
-  "kind": "const",
-  "screen": "A guide bubble pointing at a row of buttons above the words, one per kind of part: verse, chorus, pre-chorus, bridge, ending. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Tells the person to name each part of the song, for example verse, chorus, bridge.",
-  "budget": 50,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "section",
-   "verse",
-   "chorus",
-   "bridge"
-  ],
-  "notes": "Short. Use the table's words for verse, chorus and bridge."
- },
- {
-  "key": "GUIDE_SONG_PARTS_MORE",
-  "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says to click inside a section of the lyrics, then press the button carrying that section's name.",
-  "budget": 60,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "section"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_SONG_SAVE",
-  "kind": "const",
-  "screen": "A guide bubble pointing at the song editor's save button. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Says the save button stores the song among the church's own songs.",
-  "budget": 45,
+  "does": "Says songs are typed a single time and can be used again at any service after.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -22292,34 +22761,16 @@
    "song",
    "library"
   ],
-  "notes": "Short."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
-  "key": "GUIDE_SONG_SAVE_MORE",
+  "key": "HELP_BIBLE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says the search afterwards locates the song through its title or its lyrics.",
-  "budget": 60,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "search",
-   "song"
-  ],
-  "notes": "One sentence."
- },
- {
-  "key": "GUIDE_BIBLE_OPEN",
-  "kind": "const",
-  "screen": "A guide bubble beside the ringed button that opens the search on the Bible, the rest of the window dimmed.",
-  "moment": "The guide waits for the person to press it themselves.",
-  "role": "headline of a guide step",
-  "does": "Asks for a press on the highlighted control; it opens the lookup of a Bible passage.",
-  "budget": 52,
+  "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
+  "moment": "The person opened the help in the Bible search, or its lesson.",
+  "role": "explanation",
+  "does": "Names the two ways to a Bible text: its reference, or a phrase that comes to mind.",
+  "budget": 130,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -22327,16 +22778,156 @@
   "concepts": [
    "passage"
   ],
-  "notes": "Same verb and the same words for the ringed button as the program's other guide steps (GUIDE_CAL_NEW, GUIDE_NOTICE_NEW, GUIDE_PHONE_OPEN)."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
-  "key": "GUIDE_BIBLE_OPEN_MORE",
+  "key": "GUIDE_SONG_NEW",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads what comes next.",
-  "role": "explanation line of a guide step",
-  "does": "Says the passage appears in the Bible version that the church selected.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed line, which opens the editor empty.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SONG_NEW_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Names the two ways to fill it in.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SONG_WORDS",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Points at the big field for the text of the song.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide_words"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SONG_WORDS_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Explains the one rule for cutting text into slides: a blank line begins another.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide_words"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SONG_PARTS",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Points at the row of names for the parts of a song and asks for the right one.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "section",
+   "song_order"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SONG_PARTS_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Gives the reason: with the parts marked the program can bring back the repeated one, and colours tell them apart. Artosia is the program's name.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "section",
+   "song_order"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_SONG_SAVE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the button that finishes.",
+  "budget": 52,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "search"
+  ],
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_SONG_SAVE_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says two ways the song can be found afterwards.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "search"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+ },
+ {
+  "key": "GUIDE_BIBLE_OPEN",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Asks for a press on the ringed line.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -22344,77 +22935,96 @@
   "concepts": [
    "bible_translation"
   ],
-  "notes": "One sentence."
+  "notes": "A few words. No full stop at the end."
+ },
+ {
+  "key": "GUIDE_BIBLE_OPEN_MORE",
+  "kind": "const",
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says which version appears: the one the church has chosen.",
+  "budget": 140,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "bible_translation"
+  ],
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_BIBLE_BOOKS",
   "kind": "const",
-  "screen": "A guide bubble pointing at the grid of the Bible's books in the search. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Asks them to choose a book of the Bible, followed by the chapter and the verses.",
-  "budget": 50,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Describes three presses in a row, each narrowing the choice.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "passage"
+   "passage",
+   "preview"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_BIBLE_BOOKS_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Says the passage then arrives in the Preview and is prepared for display.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Says where the text lands and that it is cut to fit the projector without any work.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "preview",
-   "passage"
+   "passage",
+   "preview"
   ],
-  "notes": "One sentence."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "GUIDE_BIBLE_TYPE",
   "kind": "const",
-  "screen": "A guide bubble pointing at the search field at the top of the search. The bubble has Next.",
-  "moment": "The guide explains this part; the person reads and presses Next.",
-  "role": "headline of a guide explanation",
-  "does": "Says they have a second way: entering a reference, or some words taken from the verse.",
-  "budget": 50,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "bold line: what to do",
+  "does": "Offers the quicker way: the keyboard, in the ringed field.",
+  "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "search",
-   "passage"
+   "passage",
+   "search"
   ],
-  "notes": "Short."
+  "notes": "A few words. No full stop at the end."
  },
  {
   "key": "GUIDE_BIBLE_TYPE_MORE",
   "kind": "const",
-  "screen": "The grey line under that headline.",
-  "moment": "The person reads the detail.",
-  "role": "explanation line",
-  "does": "Gives an example: a reference such as the third chapter of John, verse sixteen, or whatever words they recall.",
-  "budget": 55,
+  "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
+  "moment": "The film above is playing.",
+  "role": "lighter line: what then happens and how it works",
+  "does": "Gives the two things that can be written (book, chapter and verse in the usual notation of your language, or a remembered phrase) and the key that finishes.",
+  "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "passage"
+   "passage",
+   "search"
   ],
-  "notes": "One sentence. Write the example reference with this language's own name of the book John, as its Bibles write it."
+  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
  },
  {
   "key": "PART_NEW",
@@ -22521,6 +23131,37 @@
    "guide"
   ],
   "notes": "Keep the tokens {at}, {total} and {name} exactly."
+ },
+ {
+  "key": "lessons_title",
+  "kind": "sentence",
+  "screen": "The heading at the top of the list of lessons.",
+  "moment": "The list just opened.",
+  "role": "heading",
+  "does": "Tells how many of the lessons the person has finished, out of all there are; before the first one it only says how many lessons there are.",
+  "budget": 36,
+  "variables": [
+   {
+    "name": "done",
+    "meaning": "how many are finished",
+    "example": "3"
+   },
+   {
+    "name": "total",
+    "meaning": "how many there are",
+    "example": "15"
+   }
+  ],
+  "cases": [
+   "none",
+   "some"
+  ],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "tour"
+  ],
+  "notes": "Case none uses only {total}. Case some uses both."
  },
  {
   "key": "PART_TOO_LONG",

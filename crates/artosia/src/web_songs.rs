@@ -63,6 +63,9 @@ pub struct WebSongs {
     want: Option<Found>,
     /// The number of the call out now; only one is.
     inflight: Option<u64>,
+    /// The words of the practice results, which are made up: a picture or a clip of this dialog must never
+    /// read a real song from the internet.
+    made_up: Vec<Fetched>,
 }
 
 /// The Gema SABDA index of titles, shared by every opening of the dialog.
@@ -78,7 +81,7 @@ impl WebSongs {
     pub fn new() -> WebSongs {
         let mut query = TextEdit::new("");
         query.focused = true;
-        WebSongs { query, found: Vec::new(), problem: None, picked: None, words: Words::Nothing, searching: false, ask_at: None, want: None, inflight: None }
+        WebSongs { query, found: Vec::new(), problem: None, picked: None, words: Words::Nothing, searching: false, ask_at: None, want: None, inflight: None, made_up: Vec::new() }
     }
 
     /// The text typed, trimmed.
@@ -296,6 +299,10 @@ impl App {
         }
         web.picked = Some(at);
         web.words = Words::Loading;
+        if let Some(made_up) = web.made_up.iter().find(|page| page.url == found.url) {
+            web.words = Words::Ready(Ready::of(made_up.clone()));
+            return;
+        }
         web.want = Some(found);
     }
 
@@ -374,6 +381,13 @@ impl App {
                     song("4", "Hold the Lantern High", "Sample Choir", "LRCLIB", "https://lrclib.example.test/api/get/4"),
                 ];
                 web.picked = Some(0);
+                let page = |at: usize, text: &str| Fetched { title: web.found[at].title.clone(), artist: web.found[at].artist.clone(), text: text.into(), source: web.found[at].source.clone(), url: web.found[at].url.clone() };
+                web.made_up = vec![
+                    page(1, "Down in the valley a light is burning\nSomeone is waiting for our returning\n\nLift up the lantern, lead us along\nFill up the evening with a new song\n"),
+                    page(2, "Hang the lantern on the gate\nWe are walking and it is late\n\nOne more hill and then the door\nOne more friend to sing one more\n"),
+                    page(3, "Hold the lantern high tonight\nLet the smallest have the light\n\nHand to hand and near to near\nNo one walks in darkness here\n"),
+                    sample.clone(),
+                ];
                 web.words = ready(sample);
             }
         }

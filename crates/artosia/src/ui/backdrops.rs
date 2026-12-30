@@ -9,6 +9,7 @@ use artosia_core::backdrops::{self, Entry, Kind};
 use rune::{Cursor, El, GrowthSpec, Icon, ScrollSpec, SurfaceFit, col, el, icon, row, spacer, text};
 use rune_kit::{Dialog, Kit, Progress, ScrollBar, TextInput};
 
+use crate::ui::motion::OverWindow;
 use crate::backdrops::COLUMNS;
 use crate::state::App;
 use crate::strings as t;
@@ -288,5 +289,5 @@ pub(crate) fn mark() -> &'static Icon {
 /// closing it goes back to Design, where it was opened and where the sample is.
 pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
     let body = col().w_full().px(space::S4).pb(space::S4).child(panel(s, k, layer));
-    Dialog::new("backdrops", t::BACKDROPS_TITLE()).open(true).width(WIDTH + 2.0 * space::S4).fit().on_close(|s: &mut App| s.close_backdrops()).child(body).build(k, layer);
+    Dialog::new("backdrops", t::BACKDROPS_TITLE()).open(true).width(WIDTH + 2.0 * space::S4).fit().on_close(|s: &mut App| s.close_backdrops()).child(body).show(k, layer);
 }

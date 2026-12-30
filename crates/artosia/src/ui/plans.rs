@@ -4,6 +4,7 @@
 use rune::{Cursor, El, ScrollSpec, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, TextInput};
 
+use crate::ui::motion::OverWindow;
 use crate::plans::{Editing, PlanRow, clock_words, is_unnamed, slot_words};
 use crate::state::App;
 use crate::strings as t;
@@ -65,7 +66,6 @@ pub(crate) fn title_bar(s: &App, k: &Kit, layer: &mut Vec<El>, tools: El, tall: 
         .fill(if open { k.c.layer_03 } else { k.c.layer_02 })
         .border(1.0, k.c.border_base)
         .hover(k.c.hover)
-        .press(k.c.pressed)
         .cursor(Cursor::Pointer)
         .child(text(name).font(type_::BODY_STRONG).color(k.c.text_base).truncate().min_w(0.0))
         // An empty text that may shrink still draws its ellipsis, so it is left out.
@@ -138,7 +138,7 @@ pub(crate) fn title_bar(s: &App, k: &Kit, layer: &mut Vec<El>, tools: El, tall: 
             s.delete_plan();
         }));
     let mounted = layer.len();
-    let built = menu.build(k, layer);
+    let built = menu.show(k, layer);
     // The kit lets a menu run to the foot of the window. This one stops at about three fifths
     // of it and scrolls, fading where more waits (owner, 2026-11-11: "The plans dont have the
     // max height?"). The surface is the last thing the menu mounted.
@@ -187,7 +187,6 @@ fn strip_row(s: &App, k: &Kit, plan: &PlanRow, layer: &mut Vec<El>) -> El {
         .radius(k.radius.md)
         .fill(if open { k.c.layer_03 } else { rune::Color::TRANSPARENT })
         .hover(k.c.hover)
-        .press(k.c.pressed)
         .hover_group()
         .cursor(Cursor::Pointer);
     // The open plan carries a tick as well as its fill, which alone a tester took for a hover;
@@ -241,7 +240,7 @@ fn strip_row(s: &App, k: &Kit, plan: &PlanRow, layer: &mut Vec<El>) -> El {
         .item(MenuItem::new(t::PLAN_RENAME()).icon(&icons::TIMER).on_select(move |s: &mut App| s.begin_edit(id)))
         .item(MenuItem::new(t::PLAN_DUPLICATE()).icon(&icons::COPY).on_select(move |s: &mut App| s.begin_copy(id)))
         .item(MenuItem::new(t::PLAN_DELETE()).icon(&icons::TRASH).danger(true).on_select(move |s: &mut App| s.delete_plan_id(id)))
-        .build(k, layer);
+        .show(k, layer);
     line.child(menu).on_press_tx(move |s: &mut App, tx: &mut Tx| {
         s.switch_plan(id);
         tx.blur();
@@ -416,5 +415,5 @@ pub(crate) fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         .child(col().w_full().gap(space::S1).child(section_label(k, t::PLAN_NAME_LABEL())).child(name))
         .child(el().h(space::S1))
         .child(foot);
-    Dialog::new("plan-edit", title).open(true).width(572.0).fit().on_close(|s: &mut App| s.finish_edit(false)).child(body).build(k, layer);
+    Dialog::new("plan-edit", title).open(true).width(572.0).fit().on_close(|s: &mut App| s.finish_edit(false)).child(body).show(k, layer);
 }

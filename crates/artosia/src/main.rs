@@ -131,6 +131,7 @@ fn mac_switch(letter: char) -> Option<fn(&mut App)> {
 }
 
 fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
+    ui::motion::by_keys();
     // The tour takes every key, so none of them reaches the projector.
     if s.tour.is_some() {
         s.tour_key(&ev.key);
@@ -1004,6 +1005,10 @@ Until we reach the house
     }),
     ("lesson-calendar", |s| s.start_lesson(crate::guide::lessons::CALENDAR)),
     ("whats-new", |s| s.news = Some(0)),
+    ("lessons", |s| {
+        s.settings.lessons_done = vec!["service".to_string(), "plan".to_string()];
+        s.open_lessons();
+    }),
     ("lesson-plan", |s| s.start_lesson(crate::guide::lessons::PLAN)),
     ("help-plan", |s| s.help = Some(crate::guide::lessons::Feature::Plan)),
     ("lesson-phone", |s| {

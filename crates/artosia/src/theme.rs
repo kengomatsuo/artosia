@@ -115,6 +115,8 @@ fn kit_of(dark: bool) -> Kit {
     for style in [&mut ty.ui, &mut ty.ui_medium, &mut ty.ui_compact, &mut ty.small, &mut ty.small_medium, &mut ty.body, &mut ty.body_medium, &mut ty.text_small, &mut ty.text_small_medium, &mut ty.text_xsmall, &mut ty.text_xsmall_medium] {
         *style = face(*style);
     }
+    // A switch or a box answers a press on the next frame (`ui::motion`).
+    kit.motion = rune_kit::Motion { control: rune::Spring::NONE, overlay: rune::Spring::new(0.12, 0.0), disclosure: rune::Spring::NONE };
     kit.radius = Radius { xs: 1.0, sm: 2.0, md: 3.0, lg: 4.0, xl: 6.0 };
     kit
 }

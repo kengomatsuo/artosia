@@ -144,6 +144,7 @@ impl Ui {
 
     /// Feeds one event to the machine and does what it says, including the events those things cause.
     fn send(&mut self, event: Event, tx: &mut Tx) {
+        let before = self.model.screen;
         let mut queue = vec![event];
         while let Some(event) = queue.pop() {
             for command in self.model.on(event) {
@@ -161,6 +162,11 @@ impl Ui {
                     }
                 }
             }
+        }
+        // One screen gives way to the next at once: two pages of words seen through each other read as
+        // neither. The bar still moves on its own.
+        if self.model.screen != before {
+            tx.instant();
         }
         HOLD.store(self.model.screen == Screen::Removing || (self.model.screen == Screen::Installing && !self.model.can_cancel()), Ordering::SeqCst);
     }

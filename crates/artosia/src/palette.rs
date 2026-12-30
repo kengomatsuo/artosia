@@ -87,6 +87,7 @@ pub enum Command {
     Bibles,
     Tour,
     FirstRun,
+    Lessons,
     WhatsNew,
     /// Which languages a song's slides show together (board card MULTI1).
     Languages,
@@ -95,7 +96,7 @@ pub enum Command {
 }
 
 impl Command {
-    pub const ALL: [Command; 51] = [
+    pub const ALL: [Command; 52] = [
         Command::StartService,
         Command::Next,
         Command::Previous,
@@ -145,6 +146,7 @@ impl Command {
         Command::Keys,
         Command::Tour,
         Command::FirstRun,
+        Command::Lessons,
         Command::WhatsNew,
         Command::CheckUpdate,
     ];
@@ -180,6 +182,7 @@ impl Command {
             Command::Keys => t::CMD_KEYS(),
             Command::Tour => t::CMD_TOUR(),
             Command::FirstRun => t::CMD_FIRST_RUN(),
+            Command::Lessons => t::CMD_LESSONS(),
             Command::WhatsNew => t::CMD_WHATSNEW(),
             Command::Languages => t::LANGUAGES_ON_SLIDE(),
             Command::AllLanguages => t::CMD_ALL_LANGUAGES(),
@@ -236,6 +239,7 @@ impl Command {
             Command::Keys => t::CMD_KEYS_DETAIL(),
             Command::Tour => t::CMD_TOUR_DETAIL(),
             Command::FirstRun => t::CMD_FIRST_RUN_DETAIL(),
+            Command::Lessons => t::CMD_LESSONS_DETAIL(),
             Command::WhatsNew => t::CMD_WHATSNEW_DETAIL(),
             Command::Languages => t::LANGUAGES_HINT(),
             // A command that changes which languages show is named by what it belongs to, as a look is.
@@ -297,6 +301,7 @@ impl Command {
             Command::Keys => &["shortcuts", "help", "hotkeys", "pintasan", "tombol", "bantuan"],
             Command::Tour => &["tutorial", "help", "guide", "walkthrough", "intro", "onboarding", "panduan", "bantuan", "tur", "pengenalan", "cara pakai"],
             Command::FirstRun => &["setup", "set up", "first run", "first start", "welcome", "onboarding", "again", "language", "country", "region"],
+            Command::Lessons => &["lessons", "learn", "help", "tutorial", "how to", "guide", "training", "practice", "pelajaran", "belajar", "latihan", "cara pakai", "panduan", "bantuan"],
             Command::WhatsNew => &["what's new", "whats new", "new", "news", "update", "release", "yang baru", "fitur baru", "pembaruan"],
             Command::Languages => &["language", "languages", "translation", "translations", "lyrics language", "bilingual", "bahasa", "bahasa lagu", "terjemahan", "dua bahasa"],
             Command::AllLanguages => &["language", "languages", "both", "together", "every language", "bahasa", "semua bahasa", "bersama"],
@@ -1150,6 +1155,7 @@ impl App {
             Command::Keys => self.sheet = Sheet::Keys,
             Command::Tour => self.start_tour(),
             Command::FirstRun => self.start_onboarding(),
+            Command::Lessons => self.open_lessons(),
             Command::WhatsNew => self.news = Some(0),
             Command::Languages => self.open_languages(self.plan.languages.is_some()),
             Command::AllLanguages => self.show_all_languages(),

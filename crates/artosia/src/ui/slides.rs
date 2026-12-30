@@ -21,7 +21,6 @@ fn way(k: &Kit, label: &'static str, detail: &'static str, glyph: &'static rune:
         .center_y()
         .fill(theme::surf().raised)
         .hover(k.c.hover)
-        .press(k.c.pressed)
         .cursor(Cursor::Pointer)
         .child(icon(glyph, 18.0).color(k.c.text_base).a11y_hidden())
         .child(text(label).font(type_::TITLE).color(k.c.text_base).truncate().w(168.0))
@@ -45,7 +44,8 @@ pub(crate) fn start(s: &App, k: &Kit) -> El {
             if s.announcements.is_empty() { s.run(Command::Announcements) } else { s.open_announcements() }
         }));
     // The tour is offered last, while there is nothing else to do.
-    ways = ways.child(way(k, t::CMD_TOUR(), t::CMD_TOUR_DETAIL(), &icons::PLAY, |s, _| s.start_tour()));
+    // The tour is taken once; after it, this is the way to every lesson.
+    ways = ways.child(if s.settings.toured { way(k, t::CMD_LESSONS(), t::CMD_LESSONS_DETAIL(), &icons::PLAY, |s, _| s.open_lessons()) } else { way(k, t::CMD_TOUR(), t::CMD_TOUR_DETAIL(), &icons::PLAY, |s, _| s.start_tour()) });
     // EasiSlides is brought over from the search ("import"), never offered here: the first
     // screen is for a church that starts with Artosia (owner, 2026-11-11).
     if s.songs.is_empty() {

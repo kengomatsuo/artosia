@@ -195,9 +195,9 @@
   "why": "Same as the button"
  },
  "CMD_LOOKS_DETAIL": {
-  "text": "Hình nền, kiểu chữ và logo nhà thờ",
-  "back": "Background, font and the church logo",
-  "why": "logo is what volunteers say"
+  "text": "Hình nền, kiểu chữ và huy hiệu nhà thờ",
+  "back": "Background, lettering and church emblem",
+  "why": "logo to huy hiệu"
  },
  "CMD_SETTINGS": {
   "text": "Cài đặt",
@@ -240,9 +240,9 @@
   "why": "Proper name kept"
  },
  "CMD_IMPORT_ZIP": {
-  "text": "Lấy bài hát từ tệp zip",
-  "back": "Get songs from a zip file",
-  "why": "Matches the folder command"
+  "text": "Lấy bài hát từ tệp ZIP",
+  "back": "Get songs from a ZIP file",
+  "why": "ZIP in capitals everywhere"
  },
  "CMD_IMPORT_ZIP_DETAIL": {
   "text": "Dùng tệp như đã tải về, khỏi giải nén",
@@ -255,9 +255,9 @@
   "why": "One sentence"
  },
  "IMPORT_ZIP_EMPTY": {
-  "text": "Tệp zip này không có bài hát nào",
-  "back": "This zip file has no songs",
-  "why": "Echoes the folder toast"
+  "text": "Tệp ZIP này không có bài hát nào",
+  "back": "This ZIP file has no songs",
+  "why": "ZIP in capitals everywhere"
  },
  "CMD_IMPORT": {
   "text": "Lấy từ EasiSlides",
@@ -270,9 +270,9 @@
   "why": "Plain"
  },
  "CMD_STREAM": {
-  "text": "Livestream và ghi hình",
-  "back": "Livestream and recording",
-  "why": "Livestream is the word volunteers use"
+  "text": "Phát trực tiếp và ghi hình",
+  "back": "Broadcast live and record",
+  "why": "livestream to trực tiếp"
  },
  "CMD_STREAM_DETAIL": {
   "text": "Gửi hình đang chiếu lên trang video hoặc lưu tệp",
@@ -280,9 +280,9 @@
   "why": "Not màn hình"
  },
  "BTN_STREAM": {
-  "text": "Livestream",
-  "back": "Livestream",
-  "why": "Exactly ten characters"
+  "text": "Trực tiếp",
+  "back": "Live broadcast",
+  "why": "livestream to the word every television viewer knows"
  },
  "BTN_LISTEN": {
   "text": "Micro",
@@ -340,9 +340,9 @@
   "why": "State"
  },
  "STREAM_MISSING": {
-  "text": "Bản cài này thiếu phần Livestream nên chưa dùng được.",
-  "back": "This install lacks the Livestream part so it cannot be used yet.",
-  "why": "No bug or error"
+  "text": "Bản cài này thiếu phần phát trực tiếp nên chưa dùng được.",
+  "back": "This installation lacks the live broadcast part, so it cannot be used yet.",
+  "why": "livestream to trực tiếp"
  },
  "STREAM_NOTHING": {
   "text": "Hãy nhập địa chỉ phát hoặc bật lưu bản ghi hình",
@@ -505,9 +505,9 @@
   "why": "Musician's word"
  },
  "LISTEN_BPM": {
-  "text": "BPM",
-  "back": "BPM",
-  "why": "International abbreviation"
+  "text": "nhịp",
+  "back": "beats",
+  "why": "BPM is English, the heading above says tempo"
  },
  "LISTEN_TEMPO_HALF": {
   "text": "Nửa tốc độ",
@@ -600,9 +600,9 @@
   "why": "Plain"
  },
  "CMD_LOGO_DETAIL": {
-  "text": "Logo nhà thờ thay cho trang",
-  "back": "The church logo replaces the slide",
-  "why": "Plain"
+  "text": "Huy hiệu nhà thờ thay cho trang",
+  "back": "The church emblem in place of the slide",
+  "why": "logo to huy hiệu"
  },
  "CMD_STOP_COUNTDOWN": {
   "text": "Tắt đếm ngược",
@@ -715,9 +715,9 @@
   "why": "Names folder"
  },
  "OUTPUT_KEEPS_CLOSING": {
-  "text": "Phần máy chiếu vừa mở là tự tắt, cứ lặp lại",
-  "back": "The projector part closes as soon as it opens, again and again",
-  "why": "Plain"
+  "text": "Phần máy chiếu cứ mở lên là lại tự tắt",
+  "back": "The projector part shuts itself off every time it opens",
+  "why": "read as translated"
  },
  "output_failed": {
   "text": "Không khởi động được máy chiếu: {problem}",
@@ -770,9 +770,9 @@
   "why": "Plain"
  },
  "PLAN_ITEM_MENU": {
-  "text": "Thêm",
-  "back": "More",
-  "why": "One word"
+  "text": "Việc khác",
+  "back": "Other things",
+  "why": "Thêm means add, this button holds other actions"
  },
  "PLAN_MOVE_UP": {
   "text": "Chuyển lên",
@@ -945,54 +945,54 @@
   "why": "One word"
  },
  "TOUR_PLAN": {
-  "text": "Cột này liệt kê những gì sẽ chiếu, theo thứ tự",
-  "back": "This column lists what will be shown, in order",
-  "why": "Not stiff"
+  "text": "Thứ tự của cả buổi lễ, đi từ trên xuống dưới",
+  "back": "The order of the whole service, going from top to bottom",
+  "why": "names the column by its own name"
  },
  "TOUR_PLAN_MORE": {
-  "text": "Kéo một dòng để đổi chỗ",
-  "back": "Drag a row to change its place",
-  "why": "Short"
+  "text": "Bấm vào một mục thì nội dung mở ra ở Xem trước ngay bên cạnh. Máy chiếu vẫn giữ nguyên.",
+  "back": "Press an item and its content opens in Preview right beside it. The projector stays as it is.",
+  "why": "cause, then what does not change"
  },
  "TOUR_PREVIEW": {
-  "text": "Xem trước là nơi giữ trang sẽ chiếu tiếp theo",
-  "back": "Preview is where the page to be shown next waits",
-  "why": "Pane title kept"
+  "text": "Xem trước là chỗ chỉ mình bạn thấy",
+  "back": "Preview is the place only you see",
+  "why": "says what the pane is for in one breath"
  },
  "TOUR_PREVIEW_MORE": {
-  "text": "Người trong phòng không thấy gì ở đây",
-  "back": "People in the room see nothing here",
-  "why": "Reassurance"
+  "text": "Bấm vào trang nào thì lát nữa sẽ chiếu từ trang đó. Chọn ở đây không làm đổi những gì mọi người đang xem.",
+  "back": "Whichever slide you press, showing will start from it in a moment. Choosing here does not change what everyone is watching.",
+  "why": "takes away the fear of pressing"
  },
  "TOUR_SHOW": {
-  "text": "Chiếu đưa trang từ Xem trước sang Live",
-  "back": "Show moves the page from Preview to Live",
-  "why": "Same names as the tile and panes"
+  "text": "Nút Chiếu đưa trang đang chờ ra cho mọi người",
+  "back": "The Show button brings the waiting slide out to everyone",
+  "why": "the button by its own name"
  },
  "TOUR_SHOW_MORE": {
-  "text": "Mọi người chỉ thấy khi máy chiếu đang bật",
-  "back": "People only see it when the projector is on",
-  "why": "bật is the on of the pair"
+  "text": "Bấm một lần, trang đang chọn được chiếu cho cả hội chúng. Xem trước tự chuyển sang mục kế tiếp.",
+  "back": "Press once and the chosen slide is shown to the whole congregation. Preview moves on to the next item by itself.",
+  "why": "two results in order"
  },
  "TOUR_LIVE": {
-  "text": "Phần Live là những gì mọi người đang thấy",
-  "back": "The Live part is what everyone is seeing",
-  "why": "Phần, not khung"
+  "text": "Hàng nút này điều khiển hình mọi người đang xem",
+  "back": "This row of buttons controls the picture everyone is watching",
+  "why": "plain pointing sentence"
  },
  "TOUR_LIVE_MORE": {
-  "text": "Nút Live đỏ bên dưới bật hoặc tắt máy chiếu (F6)",
-  "back": "The red Live button below switches the projector on or off (F6)",
-  "why": "Red tile, not the list"
+  "text": "Tiếp và Trước chuyển từng trang, Màn đen tạm che trang đang chiếu. Màn lớn tắt hoặc bật máy chiếu.",
+  "back": "Next and Back move one slide at a time, Black covers the shown slide for a while. Big screen turns the projector off or on.",
+  "why": "all four buttons as they read"
  },
  "TOUR_SEARCH": {
-  "text": "Một ô tìm mọi bài hát và đoạn Kinh Thánh",
-  "back": "One box finds every song and Bible passage",
-  "why": "Short so Kinh Thánh does not break"
+  "text": "Có người xin bài chưa chuẩn bị? Tìm ở đây",
+  "back": "Someone asks for a song not prepared? Find it here",
+  "why": "the very moment a volunteer meets"
  },
  "TOUR_SEARCH_MORE": {
-  "text": "Mở kết quả trước, rồi bấm Thêm vào thứ tự lễ",
-  "back": "Open the result first, then press Add to the order of service",
-  "why": "Same label as the button"
+  "text": "Gõ tên bài, vài chữ trong lời hát hoặc câu như Giăng 3:16. Nhấn Enter để mở ở Xem trước.",
+  "back": "Type the song's name, a few words of its lyrics or a verse such as John 3:16. Press Enter to open it in Preview.",
+  "why": "Vietnamese way of writing John 3:16"
  },
  "START_SONGS": {
   "text": "Bài hát",
@@ -1070,9 +1070,9 @@
   "why": "Said all day"
  },
  "LIVE": {
-  "text": "Live",
-  "back": "Live",
-  "why": "Loan word volunteers say, and 8 characters is the limit"
+  "text": "Màn lớn",
+  "back": "Big screen",
+  "why": "Live to what everyone sees, within eight characters"
  },
  "BTN_NEXT": {
   "text": "Tiếp",
@@ -1090,14 +1090,14 @@
   "why": "A state"
  },
  "BTN_LOGO": {
-  "text": "Logo",
-  "back": "Logo",
-  "why": "Loan word volunteers say"
+  "text": "Huy hiệu",
+  "back": "Emblem",
+  "why": "logo to huy hiệu"
  },
  "LOGO_MISSING": {
-  "text": "Chưa chọn logo, vào Hiển thị để chọn",
-  "back": "No logo chosen, go to Design to choose",
-  "why": "Names Design as the button does"
+  "text": "Chưa chọn huy hiệu, vào Hiển thị để chọn",
+  "back": "No emblem chosen yet, go to Display to choose",
+  "why": "logo to huy hiệu"
  },
  "STATE_BLACK": {
   "text": "Đang chiếu màn đen",
@@ -1105,9 +1105,9 @@
   "why": "chiếu verb"
  },
  "STATE_LOGO": {
-  "text": "Đang chiếu logo",
-  "back": "Showing the logo",
-  "why": "chiếu verb"
+  "text": "Đang chiếu huy hiệu",
+  "back": "Showing the emblem",
+  "why": "logo to huy hiệu"
  },
  "STATE_MESSAGE": {
   "text": "Đang chiếu lời nhắn",
@@ -1185,9 +1185,9 @@
   "why": "State"
  },
  "TIP_SHOW": {
-  "text": "Chiếu: chuyển sang Live",
-  "back": "Show: move to Live",
-  "why": "Tooltip"
+  "text": "Chiếu: đưa trang này ra Màn lớn",
+  "back": "Show: bring this slide out to Big screen",
+  "why": "Live to Màn lớn"
  },
  "TIP_PREV": {
   "text": "Lùi một trang",
@@ -1230,9 +1230,9 @@
   "why": "Same pattern as the Shift hint"
  },
  "HINT_PICK": {
-  "text": "Chọn trang Live",
-  "back": "Pick a Live page",
-  "why": "Same pattern as the Ctrl hint"
+  "text": "Chọn trang ở Màn lớn",
+  "back": "Choose a slide in Big screen",
+  "why": "Live to Màn lớn"
  },
  "HINT_LET_GO": {
   "text": "Nhả Shift để chiếu",
@@ -1603,9 +1603,9 @@
   "why": "One word"
  },
  "LOOK_LOGO": {
-  "text": "Logo",
-  "back": "Logo",
-  "why": "Same word as the Logo tile"
+  "text": "Huy hiệu",
+  "back": "Emblem",
+  "why": "logo to huy hiệu"
  },
  "LOOK_CHOOSE_LOGO": {
   "text": "Chọn ảnh",
@@ -1728,14 +1728,14 @@
   "why": "Not Thêm, which is the row menu"
  },
  "LOOK_CAMERA": {
-  "text": "Camera",
-  "back": "Camera",
-  "why": "Loan word everyone says"
+  "text": "Máy quay",
+  "back": "Camera (filming machine)",
+  "why": "camera to máy quay"
  },
  "LOOK_CAMERA_FAR": {
-  "text": "Camera qua mạng",
+  "text": "Máy quay qua mạng",
   "back": "Camera over the network",
-  "why": "Two words"
+  "why": "camera to máy quay"
  },
  "LOOK_CAMERA_FAR_USE": {
   "text": "Dùng",
@@ -1743,9 +1743,9 @@
   "why": "One short verb"
  },
  "LOOK_CAMERA_FAR_NOTE": {
-  "text": "Điện thoại làm camera được, qua ứng dụng gửi RTSP hoặc SRT.",
-  "back": "A phone can be the camera, through an app that sends RTSP or SRT.",
-  "why": "RTSP and SRT kept"
+  "text": "Điện thoại cũng làm máy quay được, qua ứng dụng gửi RTSP, SRT.",
+  "back": "A phone can be the camera too, through an app that sends RTSP, SRT.",
+  "why": "camera to máy quay"
  },
  "SCREENS_HERE": {
   "text": "Chiếu trong cửa sổ trên màn hình này",
@@ -1813,9 +1813,9 @@
   "why": "ví dụ in full"
  },
  "LOOK_FONT": {
-  "text": "Phông chữ",
-  "back": "Typeface",
-  "why": "What volunteers say"
+  "text": "Kiểu chữ",
+  "back": "Lettering style",
+  "why": "phông is a borrowed sound, kiểu chữ is what people say"
  },
  "LOOK_FONT_DEFAULT": {
   "text": "Mặc định của phần mềm",
@@ -1823,14 +1823,14 @@
   "why": "A phrase"
  },
  "LOOK_FONT_SEARCH": {
-  "text": "Gõ tên phông chữ",
-  "back": "Type a typeface name",
-  "why": "Invitation to type"
+  "text": "Gõ tên kiểu chữ",
+  "back": "Type the name of a lettering style",
+  "why": "phông to kiểu chữ"
  },
  "LOOK_FONT_NONE": {
-  "text": "Không có phông nào khớp",
-  "back": "No typeface matches",
-  "why": "No full stop"
+  "text": "Không có kiểu chữ nào khớp",
+  "back": "No lettering style matches",
+  "why": "phông to kiểu chữ"
  },
  "LOOK_OUTLINE": {
   "text": "Viền chữ",
@@ -2054,9 +2054,9 @@
   "why": "Lấy"
  },
  "CMD_IMPORT_PPTX_DETAIL": {
-  "text": "Ảnh hoặc soạn lại chữ; bảng điền Tín hữu, Dâng hiến",
-  "back": "Pictures or words composed again; tables fill Believers, Offering",
-  "why": "Tab names as in the table"
+  "text": "Lấy ảnh hoặc chữ, bảng đưa vào Tín hữu, Dâng hiến",
+  "back": "Takes pictures or words, tables go into Members, Offerings",
+  "why": "semicolon removed, shorter"
  },
  "CMD_IMPORT_BIRTHDAYS": {
   "text": "Lấy bảng sinh nhật từ tệp",
@@ -2064,9 +2064,9 @@
   "why": "Bảng says many, not one"
  },
  "CMD_IMPORT_BIRTHDAYS_DETAIL": {
-  "text": "Word, PowerPoint, Excel hoặc csv; bước sau chọn cột",
-  "back": "Word, PowerPoint, Excel or csv; the next step chooses columns",
-  "why": "File kinds and the next step"
+  "text": "Word, PowerPoint, Excel hoặc csv, sau đó chọn cột",
+  "back": "Word, PowerPoint, Excel or csv, then choose columns",
+  "why": "semicolon removed"
  },
  "BIRTHDAYS_NONE_FOUND": {
   "text": "Không thấy dòng nào có cả tên và ngày sinh",
@@ -2164,9 +2164,9 @@
   "why": "Full day name"
  },
  "WEEKDAYS[6]": {
-  "text": "Chủ nhật",
-  "back": "Sunday",
-  "why": "Full day name"
+  "text": "Chúa nhật",
+  "back": "Sunday (the Lord's day)",
+  "why": "the word on church notices, as in Chúa Nhật Cải Chánh"
  },
  "could_not_read": {
   "text": "Không mở được tệp: {problem}",
@@ -2278,9 +2278,9 @@
   "why": "Short title"
  },
  "PRACTICE_NOTICES[3].1": {
-  "text": "Chủ nhật\t08:00\tThờ phượng\nChủ nhật\t16:30\tLễ chiều\nThứ Tư\t19:00\tCầu nguyện\nThứ Bảy\t15:00\tThanh niên",
-  "back": "Sunday 08:00 Worship / Sunday 16:30 Afternoon service / Wednesday 19:00 Prayer / Saturday 15:00 Youth",
-  "why": "Real tabs between the three parts"
+  "text": "Chúa nhật\t08:00\tThờ phượng\nChúa nhật\t16:30\tLễ chiều\nThứ Tư\t19:00\tCầu nguyện\nThứ Bảy\t15:00\tThanh niên",
+  "back": "Sunday 08:00 Worship, Sunday 16:30 Evening service, Wednesday 19:00 Prayer, Saturday 15:00 Youth",
+  "why": "one word for Sunday"
  },
  "ANNOUNCEMENT_TEMPLATES[0].0": {
   "text": "Chào mừng",
@@ -2298,9 +2298,9 @@
   "why": "Also the card title"
  },
  "ANNOUNCEMENT_TEMPLATES[1].1": {
-  "text": "Chủ nhật 08:00 và 16:30, thứ Tư 19:00",
+  "text": "Chúa nhật 08:00 và 16:30, thứ Tư 19:00",
   "back": "Sunday 08:00 and 16:30, Wednesday 19:00",
-  "why": "Made-up times"
+  "why": "one word for Sunday"
  },
  "ANNOUNCEMENT_TEMPLATES[2].0": {
   "text": "Trong tuần",
@@ -2388,9 +2388,9 @@
   "why": "Fragment"
  },
  "KEYS_SHOWING_ROWS[4].1": {
-  "text": "Chọn trang trong Live, thả Shift để chiếu",
-  "back": "Pick a slide in Live, let go of Shift to show",
-  "why": "Fragment"
+  "text": "Chọn trang ở Màn lớn, thả Shift để chiếu",
+  "back": "Choose a slide in Big screen, let go of Shift to show it",
+  "why": "Live to Màn lớn"
  },
  "KEYS_SHOWING_ROWS[5].1": {
   "text": "Chọn trang trong Xem trước, rồi Enter để chiếu",
@@ -2438,9 +2438,9 @@
   "why": "Fragment"
  },
  "KEYS_SHOWING_ROWS[14].1": {
-  "text": "Chiếu logo nhà thờ",
-  "back": "Show the church logo",
-  "why": "Fragment"
+  "text": "Chiếu huy hiệu nhà thờ",
+  "back": "Show the church emblem",
+  "why": "logo to huy hiệu"
  },
  "KEYS_SHOWING_ROWS[15].1": {
   "text": "Đưa bài mà micro nghe ra vào Xem trước",
@@ -2523,9 +2523,9 @@
   "why": "Fragment"
  },
  "KEYS_PLAN_ROWS[6].1": {
-  "text": "Mở thứ tự lễ kế, vòng về đầu, kèm Shift thì lùi",
-  "back": "Open the next order of service, round to the first, with Shift go back",
-  "why": "Fragment"
+  "text": "Thứ tự lễ kế tiếp, hết thì về đầu, Shift để lùi",
+  "back": "The next order of service, from the last back to the first, Shift to go back",
+  "why": "was clumsy"
  },
  "KEYS_PLAN_ROWS[7].1": {
   "text": "Mở hộp lập thứ tự lễ cho buổi lễ khác",
@@ -2994,29 +2994,29 @@
   "why": "About the PC"
  },
  "MEDIA_CAMERA_NONE": {
-  "text": "Chưa cắm camera. Sau chữ chỉ có màu đen.",
+  "text": "Chưa cắm máy quay. Sau chữ chỉ có màu đen.",
   "back": "No camera plugged in. Behind the words there is only black.",
-  "why": "News first"
+  "why": "camera to máy quay"
  },
  "media_camera_missing": {
-  "text": "Camera {name} chưa cắm. Sau chữ chỉ có màu đen.",
-  "back": "The camera {name} is not plugged in. Behind the words there is only black.",
-  "why": "Name early"
+  "text": "Máy quay {name} chưa cắm. Sau chữ chỉ có màu đen.",
+  "back": "Camera {name} is not plugged in. Behind the words there is only black.",
+  "why": "camera to máy quay"
  },
  "MEDIA_CAMERA_BUSY": {
-  "text": "Camera không bắt đầu được. Có thể ứng dụng khác đang dùng.",
-  "back": "The camera cannot start. Another app may be using it.",
-  "why": "Two statements"
+  "text": "Không mở được máy quay. Có thể ứng dụng khác đang dùng.",
+  "back": "The camera cannot be opened. Another app may be using it.",
+  "why": "camera to máy quay"
  },
  "MEDIA_CAMERA_STOPPED": {
-  "text": "Camera ngừng gửi hình. Sau chữ tạm thời là màu đen.",
-  "back": "The camera stopped sending its picture. Behind the words it is black for now.",
-  "why": "Two statements"
+  "text": "Máy quay ngừng gửi hình. Sau chữ tạm thời là màu đen.",
+  "back": "The camera stopped sending pictures. Behind the words it is black for now.",
+  "why": "camera to máy quay"
  },
  "MEDIA_CAMERA_FAR": {
-  "text": "Camera qua mạng không trả lời. Đang thử lại.",
-  "back": "The network camera does not answer. Trying again.",
-  "why": "Same words as the Design row"
+  "text": "Máy quay qua mạng không trả lời. Đang thử lại.",
+  "back": "The camera over the network does not answer. Trying again.",
+  "why": "camera to máy quay"
  },
  "media_video_missing": {
   "text": "Không thấy tệp video {file}",
@@ -3029,14 +3029,14 @@
   "why": "News then name"
  },
  "MEDIA_VIDEO_SOFTWARE": {
-  "text": "Card đồ họa không phát được, CPU phát thay. Máy cũ có thể giật.",
-  "back": "The graphics card cannot play it, the processor plays instead. An old computer may stutter.",
-  "why": "Calm"
+  "text": "Video đang phát theo cách chậm hơn. Máy cũ có thể bị giật hình.",
+  "back": "The video is playing in a slower way. On an old computer the picture may stutter.",
+  "why": "card đồ họa and CPU mean nothing to a volunteer"
  },
  "MEDIA_VIDEO_NONE": {
-  "text": "Bản Artosia này không hỗ trợ video hay camera làm nền.",
-  "back": "This Artosia does not support video or camera as a background.",
-  "why": "About the program"
+  "text": "Bản Artosia này không dùng được video hay máy quay làm nền.",
+  "back": "This Artosia cannot use a video or a camera as background.",
+  "why": "camera to máy quay"
  },
  "LISTEN_MODEL_DAMAGED": {
   "text": "Tệp nhận dạng lời hỏng. Hãy tải lại bằng nút trên.",
@@ -3224,9 +3224,9 @@
   "why": "Reason after colon"
  },
  "WHY_OFFLINE": {
-  "text": "máy tính chưa có mạng internet",
-  "back": "the computer has no internet network",
-  "why": "Lower case clause"
+  "text": "máy tính chưa nối mạng",
+  "back": "the computer is not connected to the network",
+  "why": "internet dropped"
  },
  "WHY_SLOW": {
   "text": "chờ phản hồi quá lâu",
@@ -3501,9 +3501,9 @@
   "why": "Names stay"
  },
  "ONBOARD_SONGS_ZIP": {
-  "text": "Từ một tệp zip",
-  "back": "From a zip file",
-  "why": "Parallels the folder row"
+  "text": "Từ một tệp ZIP",
+  "back": "From a ZIP file",
+  "why": "ZIP in capitals everywhere"
  },
  "ONBOARD_SONGS_ZIP_HINT": {
   "text": "Chọn tệp như đã tải, khỏi giải nén",
@@ -4744,14 +4744,14 @@
   "why": "Zero says nothing changed"
  },
  "GUIDE_SCREENS_OPEN": {
-  "text": "Bấm nút được khoanh để chọn máy chiếu",
-  "back": "Press the circled button to choose the projector",
-  "why": "máy chiếu as in the table"
+  "text": "Bấm nút Màn hình ở mép dưới cửa sổ",
+  "back": "Press the Monitors button at the bottom edge of the window",
+  "why": "button by name and place"
  },
  "GUIDE_SCREENS_OPEN_MORE": {
-  "text": "Chọn màn hình cho hội chúng và màn hình cho ban nhạc",
-  "back": "Pick the screen for the congregation and the screen for the band",
-  "why": "Table words"
+  "text": "Mọi màn hình đang nối với máy tính, kể cả máy chiếu, sẽ được liệt kê ra",
+  "back": "Every monitor now connected to the computer, the projector included, is listed",
+  "why": "what opens"
  },
  "GUIDE_OPEN_SEARCH": {
   "text": "Mở tìm kiếm",
@@ -4824,9 +4824,9 @@
   "why": "plain word"
  },
  "RUN_LAYER_LOGO": {
-  "text": "Logo",
-  "back": "Logo",
-  "why": "as the logo button"
+  "text": "Huy hiệu",
+  "back": "Emblem",
+  "why": "logo to huy hiệu"
  },
  "RUN_CLEARS": {
   "text": "Gỡ khi video phát xong",
@@ -5000,9 +5000,9 @@
   "why": "Short action"
  },
  "WEB_BROWSER_HELP": {
-  "text": "Mở trình duyệt tìm từ vừa gõ kèm lirik trên Google. Dán địa chỉ trang đã chọn vào ô",
-  "back": "Opens the browser to search the typed words plus lirik on Google. Paste the address of the chosen page into the box",
-  "why": "lirik kept"
+  "text": "Mở Google tìm những chữ vừa gõ kèm từ lirik. Chọn được trang có lời thì dán địa chỉ trang đó vào ô",
+  "back": "Opens Google to search the words just typed plus the word lirik. Once you pick a page with the words, paste its address into the field",
+  "why": "read as translated"
  },
  "WEB_LICENCE": {
   "text": "Lời bài hát trên mạng vẫn thuộc về người viết. Chiếu lên màn hình cần giấy phép, thường là CCLI",
@@ -5025,64 +5025,64 @@
   "why": "Short offer"
  },
  "HELP_CALENDAR": {
-  "text": "Lịch lưu các buổi nhóm và sự kiện của hội thánh, chỉ cần nhập một lần. Thông báo lịch tự điền theo.",
-  "back": "The calendar stores the church's meetings and events, only needs entering once. The schedule announcement fills itself along.",
-  "why": "Lịch and thông báo from the table"
+  "text": "Buổi lễ và sự kiện chỉ cần ghi ở đây một lần. Thông báo Giờ lễ tự lấy giờ trong tuần từ lịch này.",
+  "back": "Services and events need writing here only once. The Service times announcement takes the week's times from this calendar.",
+  "why": "once, then reused"
  },
  "HELP_PEOPLE": {
-  "text": "Danh sách tên và ngày sinh của tín hữu. Thông báo sinh nhật đọc từ danh sách này.",
-  "back": "List of believers' names and birth dates. The birthday announcement reads from this list.",
-  "why": "Tín hữu as the tab word"
+  "text": "Danh sách tín hữu của nhà thờ kèm ngày sinh. Thông báo Sinh nhật tự lấy tên người có sinh nhật trong tuần.",
+  "back": "The church's list of members with dates of birth. The Birthdays announcement takes the names of this week's birthdays by itself.",
+  "why": "what it holds, what uses it"
  },
  "HELP_GIVING": {
-  "text": "Ghi các khoản dâng kèm số tiền. Tổng tự cộng cho thông báo.",
-  "back": "Record the giving items with their amount. The total adds itself for the announcement.",
-  "why": "Khoản dâng as in GIVING_ADD"
+  "text": "Ghi từng khoản dâng vào đây. Thông báo Dâng hiến sẽ tự cộng tổng số.",
+  "back": "Write each gift down here. The Offerings announcement will add up the total by itself.",
+  "why": "record, then automatic sum"
  },
  "GUIDE_CAL_NEW": {
-  "text": "Bấm nút được khoanh để thêm sự kiện",
-  "back": "Press the circled button to add an event",
-  "why": "Same wording as GUIDE_SCREENS_OPEN"
+  "text": "Bấm nút được khoanh để ghi một buổi lễ, sự kiện",
+  "back": "Press the circled button to write down a service or event",
+  "why": "one action"
  },
  "GUIDE_CAL_NEW_MORE": {
-  "text": "Bạn chọn ngày và giờ. Buổi nhóm hằng tuần chỉ nhập một lần.",
-  "back": "You choose the day and time. A weekly meeting is entered only once.",
-  "why": "Bạn, familiar register"
+  "text": "Việc diễn ra hằng tuần chỉ cần ghi một lần, các tuần sau tự có",
+  "back": "Something that happens weekly needs writing once, the later weeks are there by themselves",
+  "why": "the time it saves"
  },
  "GUIDE_PEOPLE_ADD": {
-  "text": "Bấm nút được khoanh để thêm tín hữu",
-  "back": "Press the circled button to add a believer",
-  "why": "Matches PEOPLE_ADD"
+  "text": "Bấm nút được khoanh để thêm một người",
+  "back": "Press the circled button to add a person",
+  "why": "one action"
  },
  "GUIDE_PEOPLE_ADD_MORE": {
-  "text": "Gõ tên rồi chọn ngày sinh.",
-  "back": "Type the name then pick the birth date.",
-  "why": "Plain"
+  "text": "Chỉ cần họ tên và ngày sinh là đủ",
+  "back": "Full name and date of birth are enough",
+  "why": "only two things"
  },
  "GUIDE_GIVING_ADD": {
-  "text": "Bấm nút được khoanh để thêm khoản dâng",
-  "back": "Press the circled button to add a giving item",
-  "why": "Matches GIVING_ADD"
+  "text": "Bấm nút được khoanh để ghi một khoản dâng",
+  "back": "Press the circled button to record a gift",
+  "why": "one action"
  },
  "GUIDE_GIVING_ADD_MORE": {
-  "text": "Gõ số tiền. Tổng tự cộng.",
-  "back": "Type the amount. The total adds itself.",
-  "why": "Short"
+  "text": "Chỉ bắt buộc có số tiền. Tên người dâng ghi cũng được, để trống cũng được.",
+  "back": "Only the amount is required. The giver's name may be written or left blank.",
+  "why": "required, then optional"
  },
  "GUIDE_TPL_USE": {
-  "text": "Bấm loại bạn cần",
-  "back": "Press the kind you need",
-  "why": "The picture is pressed, so no button is named"
+  "text": "Bấm loại đầu tiên: Giờ lễ",
+  "back": "Press the first kind: Service times",
+  "why": "the kind by its name"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "Nội dung tự điền từ dữ liệu của hội thánh.",
-  "back": "The content fills itself from the church's data.",
-  "why": "One sentence"
+  "text": "Nội dung tự lấy từ Lịch, bạn không phải gõ gì. Sinh nhật và Dâng hiến cũng tự điền như vậy.",
+  "back": "The content is taken from Calendar by itself, you type nothing. Birthdays and Offerings fill themselves the same way.",
+  "why": "benefit, then the two alike"
  },
  "guide_open_tab": {
-  "text": "Mở tab {tab}",
-  "back": "Open the {tab} tab",
-  "why": "Mở as in Mở tìm kiếm"
+  "text": "Mở cửa sổ {tab}",
+  "back": "Open the {tab} window",
+  "why": "tab to cửa sổ, the program's own word for these"
  },
  "WHATSNEW_TRY": {
   "text": "Dùng thử",
@@ -5095,9 +5095,9 @@
   "why": "Common phrase for update notes."
  },
  "CMD_WHATSNEW_DETAIL": {
-  "text": "Tính năng mới của bản này, mỗi tính năng có clip ngắn",
-  "back": "New features of this build, each feature has a short clip",
-  "why": "Fragment, no full stop."
+  "text": "Tính năng mới của bản này, mỗi tính năng có một đoạn phim ngắn",
+  "back": "New features of this version, each with a short film",
+  "why": "clip to phim ngắn, as in the lessons"
  },
  "whats_new_title": {
   "text": "Artosia {version} có gì mới",
@@ -5105,124 +5105,124 @@
   "why": "Reads naturally, token kept."
  },
  "HELP_NOTICES": {
-  "text": "Các slide chiếu trước buổi lễ và giữa các phần: chào mừng, lịch, sinh nhật, dâng hiến.",
-  "back": "The slides shown before the service and between the parts: welcome, schedule, birthdays, offerings.",
-  "why": "Words from the table"
+  "text": "Chiếu trong lúc mọi người đang đến. Giờ lễ, Sinh nhật, Dâng hiến tự điền từ những gì đã ghi ở Lịch, Tín hữu và Dâng hiến.",
+  "back": "Shown while people are arriving. Service times, Birthdays and Offerings fill themselves from what was written in Calendar, Members and Offerings.",
+  "why": "when, then the three self-filling kinds"
  },
  "HELP_LOOK": {
-  "text": "Hiển thị quyết định máy chiếu hiện gì: hình hoặc video nền, phông chữ, màu chữ và logo.",
-  "back": "Display decides what the projector shows: background picture or video, font, text colour and logo.",
-  "why": "Hiển thị is the table's design word"
+  "text": "Chọn hình nền sau chữ, kiểu chữ và huy hiệu nhà thờ. Mọi trang chiếu ra đều theo cách chọn ở đây.",
+  "back": "Choose the background behind the words, the lettering and the church emblem. Every slide shown follows what is chosen here.",
+  "why": "the three things, then their reach"
  },
  "HELP_PLAN": {
-  "text": "Thứ tự buổi lễ: bài hát, đoạn Kinh Thánh, thông báo, video và cảnh, lần lượt từng mục.",
-  "back": "Order of the service: songs, Bible passages, announcements, videos and scenes, one item at a time.",
-  "why": "Tab word"
+  "text": "Mọi thứ sẽ chiếu trong buổi lễ, xếp theo đúng trình tự diễn ra. Cứ làm lần lượt từ trên xuống.",
+  "back": "Everything to be shown in the service, arranged in the order it happens. Just work through it from the top down.",
+  "why": "what it holds, how to use it"
  },
  "GUIDE_NOTICE_NEW": {
-  "text": "Bấm nút được khoanh để thêm thông báo",
-  "back": "Press the ringed button to add an announcement",
-  "why": "Same phrase as GUIDE_CAL_NEW"
+  "text": "Bấm nút được khoanh để làm thông báo mới",
+  "back": "Press the circled button to make a new announcement",
+  "why": "one action"
  },
  "GUIDE_NOTICE_NEW_MORE": {
-  "text": "Bắt đầu từ mẫu hoặc tự viết một cái đơn giản",
-  "back": "Start from a template or write a simple one yourself",
-  "why": "Mẫu is the template word"
+  "text": "Sáu loại thông báo hiện ra. Loại nào cũng có hình mẫu làm sẵn để bạn nhìn mà chọn.",
+  "back": "Six kinds of announcement appear. Each has a ready-made sample picture so you can choose by looking.",
+  "why": "six kinds as in the program"
  },
  "GUIDE_LOOK_FOR": {
-  "text": "Một kiểu hiển thị cho mọi buổi lễ, hoặc chỉ buổi này",
-  "back": "One display style for every service, or only this one",
-  "why": "Keeps the window name"
+  "text": "Hai nút này: đổi cho mọi buổi lễ hay chỉ một buổi",
+  "back": "These two buttons: change it for every service or just one",
+  "why": "the choice itself"
  },
  "GUIDE_LOOK_FOR_MORE": {
-  "text": "Buổi lễ có kiểu riêng vẫn giữ kiểu đó khi bạn chuyển buổi lễ",
-  "back": "A service with its own style keeps that style when you switch services",
-  "why": "Bạn, plain"
+  "text": "Nút bên trái là kiểu dùng hằng tuần. Nút bên phải chỉ đổi thứ tự lễ đang mở, như lễ Giáng Sinh hay lễ cưới.",
+  "back": "The left button is the look used every week. The right button changes only the open order of service, such as a Christmas service or a wedding.",
+  "why": "two occasions every church has"
  },
  "GUIDE_PLAN_EXPLAIN": {
-  "text": "Mọi thứ của buổi lễ nằm trong danh sách này",
-  "back": "Everything of the service sits in this list",
-  "why": "Short"
+  "text": "Bấm vào mục nào thì mở mục đó",
+  "back": "Press any item and that item opens",
+  "why": "the natural paired phrase"
  },
  "GUIDE_PLAN_EXPLAIN_MORE": {
-  "text": "Bài hát, đoạn Kinh Thánh, thông báo, video, cảnh, theo thứ tự",
-  "back": "Songs, Bible passages, announcements, videos, scenes, in order",
-  "why": "List"
+  "text": "Thứ tự lễ chứa được bài hát, đoạn Kinh Thánh, thông báo và video. Tất cả nằm sẵn ở đây chờ đến lượt.",
+  "back": "The order of service can hold songs, Bible passages, announcements and videos. All of them stay ready here waiting their turn.",
+  "why": "kinds, then readiness"
  },
  "GUIDE_PLAN_ADD": {
-  "text": "Bấm nút được khoanh để thêm vào buổi lễ",
-  "back": "Press the ringed button to add to the service",
-  "why": "Same pattern"
+  "text": "Bấm nút được khoanh để thêm một mục",
+  "back": "Press the circled button to add an item",
+  "why": "one action and its purpose"
  },
  "GUIDE_PLAN_ADD_MORE": {
-  "text": "Chọn mục cần thêm trong danh sách vừa mở",
-  "back": "Choose the item to add in the list that just opened",
-  "why": "Plain"
+  "text": "Chọn bài hát, Kinh Thánh, thông báo hoặc đề mục. Chọn xong, mục đó nằm ngay trong thứ tự lễ.",
+  "back": "Choose a song, the Bible, announcements or a heading. Once chosen, it is right there in the order of service.",
+  "why": "four kinds by their names"
  },
  "HELP_SCREENS": {
-  "text": "Chọn màn hình nào hội chúng thấy và màn hình nào ban nhạc thấy trên sân khấu.",
-  "back": "Choose which screen the congregation sees and which screen the band sees on stage.",
-  "why": "table terms reused, plain register"
+  "text": "Cho Artosia biết màn hình nào dùng làm gì: một cái cho hội chúng, một cái cho ban nhạc",
+  "back": "Tell Artosia which monitor is for what: one for the congregation, one for the band",
+  "why": "purpose of the dialog"
  },
  "HELP_PHONE": {
-  "text": "Điện thoại cùng wifi nhà thờ có thể chuyển trang từ bất cứ đâu trong phòng.",
-  "back": "A phone on the church's wifi can turn pages from anywhere in the room.",
-  "why": "table terms reused, plain register"
+  "text": "Cầm điện thoại chuyển trang từ bất cứ chỗ nào trong nhà thờ. Không phải cài gì, chỉ cần trình duyệt có sẵn.",
+  "back": "Change slides with a phone in hand from anywhere in the church. Nothing to install, the browser already there is enough.",
+  "why": "freedom, then no installing"
  },
  "HELP_LISTEN": {
-  "text": "Nghe phòng qua micro và gợi ý bài hát hoặc câu Kinh Thánh. Tự nó không chiếu gì.",
-  "back": "Listens to the room through the micro and suggests a song or Bible verse. By itself it projects nothing.",
-  "why": "table terms reused, plain register"
+  "text": "Artosia nghe trong phòng rồi gợi ý bài đang hát hay câu đang đọc. Có chiếu hay không luôn do bạn quyết định.",
+  "back": "Artosia listens in the room and suggests the song being sung or the verse being read. Whether to show it is always your decision.",
+  "why": "help, never control"
  },
  "GUIDE_SCREENS_SWITCH": {
-  "text": "Nút gạt này bật và tắt máy chiếu",
-  "back": "This toggle turns the projector on and off",
-  "why": "table terms reused, plain register"
+  "text": "Công tắc này bật hoặc tắt máy chiếu",
+  "back": "This switch turns the projector on or off",
+  "why": "the one pair on and off"
  },
  "GUIDE_SCREENS_SWITCH_MORE": {
-  "text": "Khi tắt, không có gì lên màn hình của hội thánh",
-  "back": "When off, nothing goes onto the church's screen",
-  "why": "plain volunteer register, table words reused"
+  "text": "Khi tắt, mọi người không thấy gì cả. Bạn cứ thoải mái tập trước mà không ai hay.",
+  "back": "When it is off, people see nothing at all. You can rehearse freely without anyone knowing.",
+  "why": "meaning, then use"
  },
  "GUIDE_PHONE_OPEN": {
-  "text": "Bấm nút được khoanh để mở điện thoại điều khiển",
-  "back": "Press the ringed button to open the phone remote",
-  "why": "table terms reused, plain register"
+  "text": "Bấm nút Điện thoại ở mép dưới cửa sổ",
+  "back": "Press the Phone button at the bottom edge of the window",
+  "why": "button by name and place"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "Điện thoại nào cùng wifi cũng thành điều khiển được",
-  "back": "Any phone on the same wifi can become a controller",
-  "why": "table terms reused, plain register"
+  "text": "Điện thoại phải vào cùng Wi-Fi với máy tính này. Sau đó bạn chuyển trang, tìm bài hát, gửi lời nhắn ngay trên điện thoại.",
+  "back": "The phone must be on the same Wi-Fi as this computer. After that you change slides, find songs and send messages right on the phone.",
+  "why": "condition, then abilities"
  },
  "GUIDE_PHONE_SWITCH": {
-  "text": "Bật lên, rồi quét mã bằng camera điện thoại",
-  "back": "Turn it on, then scan the code with the phone camera",
-  "why": "table terms reused, plain register"
+  "text": "Bật công tắc, rồi đưa điện thoại quét mã QR",
+  "back": "Turn on the switch, then hold the phone up to scan the QR code",
+  "why": "two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Điện thoại sẽ hỏi mã PIN hiện ở đây, rồi chuyển trang được",
-  "back": "The phone will ask for the PIN shown here, then can turn pages",
-  "why": "table terms reused, plain register"
+  "text": "Một trang web mở ra trên điện thoại. Gõ mã PIN bốn số đang hiện trên máy tính này là dùng được.",
+  "back": "A web page opens on the phone. Type the four-digit PIN showing on this computer and it works.",
+  "why": "what follows, in order"
  },
  "GUIDE_LISTEN_OPEN": {
-  "text": "Bấm nút được khoanh để mở micro",
-  "back": "Press the ringed button to open the micro",
-  "why": "table terms reused, plain register"
+  "text": "Bấm nút Micro ở mép dưới cửa sổ",
+  "back": "Press the Microphone button at the bottom edge of the window",
+  "why": "button by name and place"
  },
  "GUIDE_LISTEN_OPEN_MORE": {
-  "text": "Chương trình nghe phòng qua micro",
-  "back": "The program listens to the room through the micro",
-  "why": "table terms reused, plain register"
+  "text": "Có micro thì Artosia nghe được hội chúng và nhận ra bài đang hát hoặc câu Kinh Thánh đang đọc",
+  "back": "With a microphone Artosia can hear the congregation and recognise the song being sung or the verse being read",
+  "why": "what it makes possible"
  },
  "GUIDE_LISTEN_MICS": {
-  "text": "Chọn micro nghe được phòng",
-  "back": "Choose the micro that hears the room",
-  "why": "table terms reused, plain register"
+  "text": "Chọn micro của bạn trong danh sách này",
+  "back": "Choose your microphone in this list",
+  "why": "one action"
  },
  "GUIDE_LISTEN_MICS_MORE": {
-  "text": "Điều nghe được hiện thành gợi ý phía trên Xem trước, không gì tự chiếu lên",
-  "back": "What it hears shows as a suggestion above Preview, nothing goes up by itself",
-  "why": "table terms reused, plain register"
+  "text": "Nói thử vài tiếng, thấy vạch âm thanh nhảy là đúng micro. Gợi ý hiện ở đầu Xem trước, dùng hay bỏ qua tùy bạn.",
+  "back": "Say a few words, and if the sound bar jumps it is the right microphone. Suggestions appear at the top of Preview, use or skip them as you like.",
+  "why": "a test anyone can do"
  },
  "CAL_EVERY_2_WEEKS": {
   "text": "Mỗi 2 tuần",
@@ -5356,129 +5356,129 @@
   "why": "Not deleted"
  },
  "GUIDE_SCREENS_JOBS": {
-  "text": "Giao việc cho từng màn hình",
-  "back": "Assign work to each screen",
-  "why": "plain volunteer register, table words reused"
+  "text": "Chọn từng màn hình dùng cho ai",
+  "back": "Choose who each monitor is for",
+  "why": "one purpose per display"
  },
  "GUIDE_SCREENS_JOBS_MORE": {
-  "text": "Máy chiếu cho hội thánh, Ban nhạc cho nhóm nhạc, hoặc Không dùng",
-  "back": "Projector for the church, Band for the music group, or Not used",
-  "why": "plain volunteer register, table words reused"
+  "text": "Máy chiếu có lời hát trên hình nền cho hội chúng. Ban nhạc có lời đang hát, trang kế tiếp và đồng hồ.",
+  "back": "Projector has the lyrics on the background for the congregation. Band has the words being sung, the next slide and a clock.",
+  "why": "both choices by what is seen"
  },
  "HELP_STREAM": {
-  "text": "Phát hình từ máy chiếu cùng âm thanh trong phòng trực tiếp lên trang video.",
-  "back": "Broadcast the projector's picture with the room sound live to a video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "Người ở nhà xem được buổi lễ ngay lúc đang diễn ra, chẳng hạn trên YouTube. Có cả hình đang chiếu và âm thanh.",
+  "back": "People at home can watch the service as it happens, for example on YouTube. Both the picture being shown and the sound.",
+  "why": "who gains, then what they get"
  },
  "HELP_WEB": {
-  "text": "Tìm lời bài hát trên mạng, xem lại rồi lấy vào kho bài hát.",
-  "back": "Find a song's words on the net, look them over, then bring into the song store",
-  "why": "table words reused; plain volunteer register"
+  "text": "Tìm lời bài hát trên mạng rồi đưa vào thư viện của nhà thờ, đã chia sẵn thành từng phần",
+  "back": "Finds song words online and brings them into the church's library, already divided into parts",
+  "why": "start to finish in one sentence"
  },
  "HELP_PPTX": {
-  "text": "Lấy PowerPoint về y như bản gốc, hoặc soạn lại chữ theo giao diện của chương trình.",
-  "back": "Bring in a PowerPoint exactly like the original, or rewrite its text in the program's interface look",
-  "why": "table words reused; plain volunteer register"
+  "text": "Đưa các trang PowerPoint vào thành thông báo. Để nguyên như bản gốc, hoặc soạn lại theo một kiểu của Artosia.",
+  "back": "Brings PowerPoint pages in as announcements. Leave them as the original, or set them again in one of Artosia's styles.",
+  "why": "what it does and the two ways"
  },
  "GUIDE_STREAM_OPEN": {
-  "text": "Bấm nút được khoanh để mở Livestream",
-  "back": "Press the ringed button to open Livestream",
-  "why": "table words reused; plain volunteer register"
+  "text": "Bấm nút Trực tiếp ở mép dưới cửa sổ",
+  "back": "Press the Live broadcast button at the bottom edge of the window",
+  "why": "button by name and place"
  },
  "GUIDE_STREAM_OPEN_MORE": {
-  "text": "Hình từ máy chiếu phát trực tiếp, kèm âm thanh trong phòng",
-  "back": "The projector's picture airs live, with the room sound",
-  "why": "table words reused; plain volunteer register"
+  "text": "Người ở nhà thấy đúng những gì máy chiếu đang chiếu và nghe được tiếng trong nhà thờ",
+  "back": "People at home see exactly what the projector is showing and hear the sound in the church",
+  "why": "picture and sound"
  },
  "GUIDE_STREAM_FIELDS": {
-  "text": "Dán địa chỉ và mã khóa lấy từ trang video",
-  "back": "Paste the address and key taken from the video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "Dán địa chỉ phát và mã khóa phát vào hai ô này",
+  "back": "Paste the broadcast address and the broadcast key code into these two fields",
+  "why": "the fields by their labels"
  },
  "GUIDE_STREAM_FIELDS_MORE": {
-  "text": "Cả hai có trên trang phát trực tiếp của trang video.",
-  "back": "Both are on the video site's live broadcast page.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Hai thứ này có trên trang video của nhà thờ, như YouTube. Chỉ làm một lần, Artosia sẽ nhớ giúp.",
+  "back": "Both are found on the church's video site, such as YouTube. Do it only once, Artosia will remember for you.",
+  "why": "where, once, kept"
  },
  "GUIDE_STREAM_START": {
-  "text": "Bấm Bắt đầu phát khi buổi lễ bắt đầu",
-  "back": "Press Start broadcasting when the service starts",
-  "why": "table words reused; plain volunteer register"
+  "text": "Đến giờ lễ thì bấm Bắt đầu phát",
+  "back": "When it is service time, press Start broadcasting",
+  "why": "button with its moment"
  },
  "GUIDE_STREAM_START_MORE": {
-  "text": "Bật ghi hình thì máy này cũng lưu một tệp video.",
-  "back": "Turn on recording and this computer also keeps a video file.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Lễ xong, bấm Dừng phát. Muốn giữ video trên máy này thì bật thêm Lưu bản ghi hình.",
+  "back": "When the service is over, press Stop broadcasting. To keep the video on this computer, also turn on Save a recording.",
+  "why": "end, then the extra switch"
  },
  "GUIDE_WEB_OPEN": {
-  "text": "Bấm nút được khoanh để tìm bài hát trên mạng",
-  "back": "Press the ringed button to find songs on the net",
-  "why": "table words reused; plain volunteer register"
+  "text": "Bấm vào dòng Bài hát trên mạng",
+  "back": "Press the line Songs online",
+  "why": "the line by its name"
  },
  "GUIDE_WEB_OPEN_MORE": {
-  "text": "Chương trình tìm trên các trang bài hát và hiện lời.",
-  "back": "The program searches song sites and shows the words found.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Bạn gõ tên bài hát, Artosia tìm giúp trên nhiều trang web",
+  "back": "You type the song's name, Artosia searches many websites for you",
+  "why": "who does what"
  },
  "GUIDE_WEB_FIND": {
-  "text": "Gõ tên bài, số thánh ca hoặc địa chỉ trang web",
-  "back": "Type a song name, hymn number or web page address",
-  "why": "table words reused; plain volunteer register"
+  "text": "Gõ tên bài, số thánh ca hoặc dán địa chỉ trang web",
+  "back": "Type the song's name, a hymn number or paste a web page address",
+  "why": "three things"
  },
  "GUIDE_WEB_FIND_MORE": {
-  "text": "Chọn một kết quả, lời bài hát hiện ở bên phải",
-  "back": "Choose a result, the words show on the right",
-  "why": "table words reused; plain volunteer register"
+  "text": "Bấm vào một kết quả để xem đủ lời ở bên cạnh. Đọc lại cho chắc rồi hãy lấy về.",
+  "back": "Press a result to see the full words beside it. Read them over to be sure before taking them.",
+  "why": "look first"
  },
  "GUIDE_WEB_BROWSER": {
-  "text": "Không thấy? Tìm trong trình duyệt",
-  "back": "Not found? Search in the browser",
-  "why": "table words reused; plain volunteer register"
+  "text": "Chưa thấy bài cần tìm? Bấm Tìm trong trình duyệt",
+  "back": "Don't see the song you need? Press Search in the browser",
+  "why": "the button by its name"
  },
  "GUIDE_WEB_BROWSER_MORE": {
-  "text": "Chép địa chỉ trang đã chọn rồi dán vào ô tìm kiếm này",
-  "back": "Copy the chosen page's address then paste it into this search box",
-  "why": "table words reused; plain volunteer register"
+  "text": "Gặp trang có lời bài hát, sao chép địa chỉ trang rồi dán vào ô này. Artosia sẽ tự lấy phần lời ra.",
+  "back": "When you come across a page with the words, copy its address and paste it into this field. Artosia will pick out the words itself.",
+  "why": "steps in order"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "Nút lấy về thêm bài hát vào kho bài hát",
-  "back": "The import button adds the song to the song store",
-  "why": "table words reused; plain volunteer register"
+  "text": "Bấm nút được khoanh để lấy bài hát về",
+  "back": "Press the circled button to take the song",
+  "why": "last action"
  },
  "GUIDE_WEB_IMPORT_MORE": {
-  "text": "Xem lời trước, bấm nút thì mới lưu",
-  "back": "Look at the words first, only pressing the button saves",
-  "why": "table words reused; plain volunteer register"
+  "text": "Bài hát nằm trong thư viện của nhà thờ. Lần sau tìm là có, không cần mạng.",
+  "back": "The song is in the church's library. Next time you search it is there, no connection needed.",
+  "why": "where, then benefit"
  },
  "GUIDE_PPTX_OPEN": {
-  "text": "Bấm nút được khoanh rồi chọn tệp PowerPoint",
-  "back": "Press the ringed button then choose a PowerPoint file",
-  "why": "table words reused; plain volunteer register"
+  "text": "Bấm nút được khoanh, rồi chọn tệp PowerPoint",
+  "back": "Press the circled button, then choose the PowerPoint file",
+  "why": "two actions in order"
  },
  "GUIDE_PPTX_OPEN_MORE": {
-  "text": "Các slide hiện trước, chưa thêm gì cả",
-  "back": "The slides show first, nothing added yet",
-  "why": "table words reused; plain volunteer register"
+  "text": "Các trang hiện ra cho bạn xem, chưa có gì được lưu. Bạn đồng ý thì mới thêm vào.",
+  "back": "The pages appear for you to look at, nothing is saved yet. They are added only when you agree.",
+  "why": "reassurance"
  },
  "GUIDE_PPTX_WAY": {
-  "text": "Giữ slide như bản gốc hoặc soạn lại",
-  "back": "Keep slides like the original or rewrite",
-  "why": "table words reused; plain volunteer register"
+  "text": "Chọn Ảnh giống bản gốc hoặc một kiểu có sẵn",
+  "back": "Choose Pictures like the original or a ready style",
+  "why": "first choice named as it reads"
  },
  "GUIDE_PPTX_WAY_MORE": {
-  "text": "Soạn lại dùng giao diện chương trình, đưa người và khoản dâng tìm thấy sang Tín hữu, Dâng hiến",
-  "back": "Rewriting uses the program's interface look, sends people and gifts found to Tín hữu and Dâng hiến",
-  "why": "table words reused; plain volunteer register"
+  "text": "Chọn kiểu thì chữ được xếp lại theo kiểu đó. Tên người và số tiền trong tệp có thể đưa luôn vào Tín hữu và Dâng hiến.",
+  "back": "Choose a style and the words are arranged again in it. People's names and amounts in the file can go straight into Members and Offerings.",
+  "why": "effect, then the bonus"
  },
  "GUIDE_PPTX_IMPORT": {
-  "text": "Nút lấy về thêm slide vào thông báo",
-  "back": "The import button adds the slides to the announcements",
-  "why": "table words reused; plain volunteer register"
+  "text": "Bấm nút được khoanh để đưa các trang vào",
+  "back": "Press the circled button to bring the pages in",
+  "why": "last action"
  },
  "GUIDE_PPTX_IMPORT_MORE": {
-  "text": "Bấm nút thì mới thêm",
-  "back": "Only pressing the button adds",
-  "why": "table words reused; plain volunteer register"
+  "text": "Các trang nằm chung với những thông báo khác. Muốn sửa thì mở ra sửa như thường.",
+  "back": "The pages sit together with the other announcements. To change one, open it and edit as usual.",
+  "why": "where, then how to edit"
  },
  "NOTICE_NEXT_WEEK": {
   "text": "Tuần sau",
@@ -5546,9 +5546,9 @@
   "why": ""
  },
  "NOTICE_CUT": {
-  "text": "Ngày nổi bật đã được cắt cho vừa khoảng của thẻ, hoặc khoảng tự chọn dừng ở một năm",
-  "back": "The highlighted days were cut to fit the card's stretch, or the self-chosen stretch stops at one year",
-  "why": ""
+  "text": "Ngày nổi bật đã rút ngắn cho vừa khoảng của thông báo, hoặc khoảng tự chọn chỉ lấy tới một năm",
+  "back": "The highlighted days were shortened to fit the announcement's stretch, or the hand-set stretch goes only up to one year",
+  "why": "thẻ named an announcement a second way"
  },
  "SETTINGS_WEEK_START": {
   "text": "Tuần bắt đầu từ",
@@ -5568,84 +5568,84 @@
   "why": "table word tìm kiếm"
  },
  "HELP_SONGS": {
-  "text": "Viết bài hát một lần, cả lời bài hát lẫn các phần, rồi trình chiếu lúc nào cũng được.",
-  "back": "Write a song once, both its words and parts, then show it any time.",
-  "why": "Bấm nút được khoanh"
+  "text": "Mỗi bài hát chỉ phải gõ một lần. Từ đó về sau, buổi lễ nào cũng dùng lại được.",
+  "back": "Each song has to be typed only once. From then on it can be used again at any service.",
+  "why": "effort once, use forever"
  },
  "HELP_BIBLE": {
-  "text": "Tìm đoạn Kinh Thánh theo sách, chương, câu, hoặc theo vài chữ trong đó.",
-  "back": "Find a Bible passage by book, chapter, verse, or by a few words in it.",
-  "why": "Bấm nút được khoanh"
+  "text": "Tìm theo sách, chương và câu. Không nhớ nằm ở đâu thì gõ vài chữ bạn còn thuộc.",
+  "back": "Search by book, chapter and verse. If you don't remember where it is, type a few words you still know by heart.",
+  "why": "two ways"
  },
  "GUIDE_SONG_NEW": {
-  "text": "Bấm nút được khoanh để viết bài hát mới",
-  "back": "Press the ringed button to write a new song",
-  "why": "Bấm nút được khoanh"
+  "text": "Bấm vào dòng Bài hát mới để bắt đầu soạn",
+  "back": "Press the line New song to start writing",
+  "why": "the line by its name"
  },
  "GUIDE_SONG_NEW_MORE": {
-  "text": "Cũng có thể dán lời từ bất cứ đâu.",
-  "back": "You can also paste the words from anywhere.",
-  "why": "Bấm nút được khoanh"
+  "text": "Tự gõ lời vào, hoặc sao chép lời từ nơi khác rồi dán",
+  "back": "Type the words yourself, or copy them from elsewhere and paste",
+  "why": "two ways"
  },
  "GUIDE_SONG_WORDS": {
-  "text": "Gõ hoặc dán lời bài hát vào đây",
-  "back": "Type or paste the song words here",
-  "why": "Bấm nút được khoanh"
+  "text": "Gõ hoặc dán lời hát vào ô lớn này",
+  "back": "Type or paste the lyrics into this large field",
+  "why": "points at the field"
  },
  "GUIDE_SONG_WORDS_MORE": {
-  "text": "Một dòng trống bắt đầu slide kế tiếp.",
-  "back": "An empty line starts the next slide.",
-  "why": "Bấm nút được khoanh"
+  "text": "Cứ để trống một dòng là sang trang mới. Muốn ngắt trang ở đâu thì chừa dòng trống ở đó.",
+  "back": "Each time you leave a line blank a new slide begins. Wherever you want the slide to break, leave a blank line there.",
+  "why": "the one rule and how to use it"
  },
  "GUIDE_SONG_PARTS": {
-  "text": "Đặt tên cho từng phần: lời, điệp khúc, đoạn nối",
-  "back": "Name each part: verse, chorus, bridge",
-  "why": "Bấm nút được khoanh"
+  "text": "Chọn đúng tên phần: Lời, Điệp khúc, Đoạn nối",
+  "back": "Choose the right part name: Verse, Chorus, Bridge",
+  "why": "the names as on the buttons"
  },
  "GUIDE_SONG_PARTS_MORE": {
-  "text": "Đặt con trỏ vào một phần, rồi bấm nút mang tên nó.",
-  "back": "Put the cursor in a part, then press the button bearing its name.",
-  "why": "Bấm nút được khoanh"
+  "text": "Có tên phần thì Artosia biết lúc nào lặp lại Điệp khúc. Mỗi loại một màu, nhìn là phân biệt được ngay.",
+  "back": "With part names Artosia knows when to repeat the Chorus. Each kind has a colour, so you tell them apart at a glance.",
+  "why": "the reason"
  },
  "GUIDE_SONG_SAVE": {
-  "text": "Lưu là bài hát vào kho của hội thánh",
-  "back": "Save and the song is in the church's store",
-  "why": "Bấm nút được khoanh"
+  "text": "Xong thì bấm Lưu",
+  "back": "When done, press Save",
+  "why": "the button by its name"
  },
  "GUIDE_SONG_SAVE_MORE": {
-  "text": "Sau đó ô tìm kiếm thấy bài theo tên hoặc lời.",
-  "back": "Then the search box finds it by name or words.",
-  "why": "Bấm nút được khoanh"
+  "text": "Sau này gõ tên bài hoặc một dòng lời bất kỳ là tìm ra",
+  "back": "Later, type the song's name or any line of its words and it is found",
+  "why": "two ways"
  },
  "GUIDE_BIBLE_OPEN": {
-  "text": "Bấm nút được khoanh để tìm đoạn Kinh Thánh",
-  "back": "Press the ringed button to find a Bible passage",
-  "why": "Bấm nút được khoanh"
+  "text": "Bấm vào dòng Kinh Thánh được khoanh",
+  "back": "Press the circled Bible line",
+  "why": "one action"
  },
  "GUIDE_BIBLE_OPEN_MORE": {
-  "text": "Đoạn hiện theo bản Kinh Thánh hội thánh đã chọn.",
-  "back": "The passage shows in the Bible version the church chose.",
-  "why": "Bấm nút được khoanh"
+  "text": "Kinh Thánh mở ra theo bản dịch nhà thờ đã chọn",
+  "back": "The Bible opens in the translation the church has chosen",
+  "why": "which version"
  },
  "GUIDE_BIBLE_BOOKS": {
-  "text": "Chọn một sách, rồi chương và các câu",
-  "back": "Pick a book, then the chapter and verses",
-  "why": "Bấm nút được khoanh"
+  "text": "Bấm chọn sách, rồi chương, rồi câu",
+  "back": "Press to choose the book, then the chapter, then the verse",
+  "why": "three presses"
  },
  "GUIDE_BIBLE_BOOKS_MORE": {
-  "text": "Đoạn đó vào mục Xem trước, sẵn sàng trình chiếu.",
-  "back": "That passage goes into Preview, ready to project.",
-  "why": "Bấm nút được khoanh"
+  "text": "Đoạn Kinh Thánh mở ra ở Xem trước. Đoạn dài thì tự chia thành nhiều trang cho vừa máy chiếu.",
+  "back": "The passage opens in Preview. A long one divides itself into several slides to fit the projector.",
+  "why": "where, then automatic cutting"
  },
  "GUIDE_BIBLE_TYPE": {
-  "text": "Hoặc gõ địa chỉ câu, hoặc vài chữ trong câu",
-  "back": "Or type a verse address, or a few words in the verse",
-  "why": "Bấm nút được khoanh"
+  "text": "Nhanh hơn nữa: gõ thẳng vào ô này",
+  "back": "Even quicker: type straight into this field",
+  "why": "offers the quicker way"
  },
  "GUIDE_BIBLE_TYPE_MORE": {
-  "text": "Như Giăng 3:16, hoặc những chữ còn nhớ.",
-  "back": "Like John 3:16, or the words still remembered.",
-  "why": "Bấm nút được khoanh"
+  "text": "Gõ sách, chương, câu như Giăng 3:16, hoặc vài chữ bạn còn nhớ. Gõ xong thì nhấn Enter.",
+  "back": "Type book, chapter, verse such as John 3:16, or a few words you remember. When done typing, press Enter.",
+  "why": "two things, then the key"
  },
  "PART_NEW": {
   "text": "Phần mới",
@@ -5724,9 +5724,9 @@
   "why": "Poster look"
  },
  "STYLE_NEON": {
-  "text": "Neon",
-  "back": "Neon",
-  "why": "Loan word"
+  "text": "Đèn màu",
+  "back": "Coloured lights",
+  "why": "neon to a native picture of lights at night"
  },
  "STYLE_SPLIT": {
   "text": "Chia đôi",
@@ -5734,9 +5734,9 @@
   "why": "Says the cut"
  },
  "ANNOUNCEMENT_QRIS": {
-  "text": "Ảnh QRIS",
-  "back": "QRIS picture",
-  "why": "Ảnh is the table's picture word"
+  "text": "Ảnh mã QRIS",
+  "back": "Picture of the QRIS code",
+  "why": "says what QRIS is, the name stays"
  },
  "SETTINGS_CHURCH": {
   "text": "Tên nhà thờ",
@@ -5799,14 +5799,14 @@
   "why": "program's own words for update and projector, plain volunteer register"
  },
  "KEYS_EDITING_ROWS[6].1": {
-  "text": "Chuyển sang phần tiếp theo của slide, rồi đến các nút",
-  "back": "Move on to the next part of the slide, then to the buttons",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
+  "text": "Chọn phần kế tiếp trên trang, sau cùng là các nút",
+  "back": "Pick the next part on the slide, the buttons last",
+  "why": "slide to trang"
  },
  "KEYS_EDITING_ROWS[7].1": {
-  "text": "Sửa chữ đã chọn ngay trên slide",
+  "text": "Sửa chữ đã chọn ngay trên trang",
   "back": "Edit the picked words right on the slide",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
+  "why": "slide to trang"
  },
  "KEYS_EDITING_ROWS[8].1": {
   "text": "Lùi một bước: con trỏ, phần đã chọn, thông báo",
@@ -5884,19 +5884,19 @@
   "why": "Reuses table words: thông báo, slide, chữ, tab names"
  },
  "EDIT_CONTINUE": {
-  "text": "Tiếp tục ở slide sau",
+  "text": "Tiếp tục ở trang sau",
   "back": "Continue on the next slide",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
+  "why": "slide to trang"
  },
  "EDIT_NEXT_STARTS": {
-  "text": "Slide sau bắt đầu từ đây",
-  "back": "The next slide starts from here",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
+  "text": "Trang sau bắt đầu từ đây",
+  "back": "The next slide starts here",
+  "why": "slide to trang"
  },
  "EDIT_ADDS_SLIDE": {
-  "text": "Tạo slide mới ngay sau slide này",
-  "back": "Makes a new slide right after this slide",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
+  "text": "Tạo trang mới ngay sau trang này",
+  "back": "Makes a new slide right after this one",
+  "why": "slide to trang"
  },
  "EDIT_OPEN_CALENDAR": {
   "text": "Đến Lịch",
@@ -5959,14 +5959,14 @@
   "why": "Reuses table words: thông báo, slide, chữ, tab names"
  },
  "NOTICE_CONTINUED": {
-  "text": "Đã tạo slide mới cho phần chữ còn lại",
-  "back": "A new slide was made for the remaining words",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
+  "text": "Đã tạo trang mới cho phần chữ còn lại",
+  "back": "Made a new slide for the remaining words",
+  "why": "slide to trang"
  },
  "NOTICE_CONTINUE_FAILED": {
-  "text": "Không tạo được slide mới, mọi thứ giữ nguyên",
-  "back": "New slide could not be made, everything stays",
-  "why": "Reuses table words: thông báo, slide, chữ, tab names"
+  "text": "Không tạo được trang mới, mọi thứ giữ nguyên",
+  "back": "Could not make a new slide, everything stays as it was",
+  "why": "slide to trang"
  },
  "SLIDE_CHURCH_NEWS": {
   "text": "Bản tin",
@@ -6026,9 +6026,9 @@
   "why": "Bộ màu is a group of colours, numbered by place"
  },
  "STYLE_SERIF_ITALIC": {
-  "text": "Serif nghiêng",
-  "back": "Slanted serif",
-  "why": "names the letter or layout look, apart from the other style names in this table"
+  "text": "Chữ nghiêng",
+  "back": "Slanted letters",
+  "why": "serif is a printer's foreign term"
  },
  "STYLE_SWISS_NUMERALS": {
   "text": "Số lớn",
@@ -6331,9 +6331,9 @@
   "why": "thứ tự lễ is the table's plan word"
  },
  "SPLIT_PANES": {
-  "text": "Độ rộng Xem trước và Live",
-  "back": "Width of Xem trước and Live",
-  "why": "Pane names as in the table"
+  "text": "Độ rộng Xem trước và Màn lớn",
+  "back": "Width of Preview and Big screen",
+  "why": "Live to Màn lớn"
  },
  "drop_unknown": {
   "text": {
@@ -6345,5 +6345,198 @@
    "more": "Cannot open {name} and {more} other files"
   },
   "why": "tệp is the common word for file"
+ },
+ "GUIDE_SERVICE": {
+  "text": "Chiếu bài hát trong lễ",
+  "back": "Showing songs in the service",
+  "why": "short lesson name with the one verb for showing"
+ },
+ "HELP_SERVICE": {
+  "text": "Cách chiếu lời hát, chuyển trang cho kịp hội chúng và để màn đen lúc cầu nguyện hay giảng",
+  "back": "How to show the lyrics, change slides in time with the congregation and leave the screen black during prayer or preaching",
+  "why": "the three skills in order"
+ },
+ "CMD_LESSONS": {
+  "text": "Bài hướng dẫn",
+  "back": "Lessons (guiding lessons)",
+  "why": "a noun that works as button, command and heading"
+ },
+ "CMD_LESSONS_DETAIL": {
+  "text": "Xem phim ngắn về từng phần, rồi tự tay làm thử",
+  "back": "Watch a short film about each part, then try it with your own hands",
+  "why": "watch, then do"
+ },
+ "GUIDE_ALL": {
+  "text": "Các bài hướng dẫn",
+  "back": "The lessons",
+  "why": "same name as the list"
+ },
+ "GUIDE_SERVICE_PICK": {
+  "text": "Bấm vào bài hát được khoanh",
+  "back": "Press the circled song",
+  "why": "the ring, said as people say it"
+ },
+ "GUIDE_SERVICE_PICK_MORE": {
+  "text": "Các phần của bài hát mở ra ở Xem trước. Lúc này chỉ mình bạn thấy.",
+  "back": "The parts of the song open in Preview. For now only you see them.",
+  "why": "result and reassurance"
+ },
+ "GUIDE_SERVICE_PREVIEW": {
+  "text": "Mỗi dòng ở đây là một trang của bài hát",
+  "back": "Each line here is one slide of the song",
+  "why": "says what the lines are"
+ },
+ "GUIDE_SERVICE_PREVIEW_MORE": {
+  "text": "Trang đang chọn sẽ được chiếu trước tiên. Muốn bắt đầu từ chỗ khác, bấm vào trang đó.",
+  "back": "The chosen slide will be shown first. To start somewhere else, press that slide.",
+  "why": "rule, then the exception"
+ },
+ "GUIDE_SERVICE_SHOW": {
+  "text": "Bấm nút Chiếu",
+  "back": "Press the Show button",
+  "why": "one action"
+ },
+ "GUIDE_SERVICE_SHOW_MORE": {
+  "text": "Mọi người đã thấy lời hát, còn Xem trước đã sang mục kế tiếp. Lần sau chỉ cần nhấn phím Enter.",
+  "back": "Everyone now sees the lyrics, and Preview has moved to the next item. Next time just press the Enter key.",
+  "why": "result, then shortcut"
+ },
+ "GUIDE_SERVICE_NEXT": {
+  "text": "Bấm Tiếp khi hội chúng sắp hát hết trang",
+  "back": "Press Next when the congregation is about to finish the slide",
+  "why": "action with its moment"
+ },
+ "GUIDE_SERVICE_NEXT_MORE": {
+  "text": "Trang sau được chiếu ngay, nhấn phím cách (Space) cũng vậy. Lỡ tay thì bấm Trước để lùi lại.",
+  "back": "The next slide is shown at once, and the space key does the same. If your hand slipped, press Back to go back.",
+  "why": "key named natively and as printed"
+ },
+ "GUIDE_SERVICE_BLACK": {
+  "text": "Bấm nút Màn đen",
+  "back": "Press the Black button",
+  "why": "one action"
+ },
+ "GUIDE_SERVICE_BLACK_MORE": {
+  "text": "Máy chiếu tối hẳn, hợp với lúc cầu nguyện hoặc nghe giảng. Trang đang chiếu vẫn còn đó, không mất.",
+  "back": "The projector goes fully dark, right for prayer or listening to the sermon. The slide is still there, not lost.",
+  "why": "what, when, reassurance"
+ },
+ "GUIDE_SERVICE_BACK": {
+  "text": "Bấm Màn đen lần nữa",
+  "back": "Press Black once more",
+  "why": "one action"
+ },
+ "GUIDE_SERVICE_BACK_MORE": {
+  "text": "Trang lúc nãy trở lại đúng chỗ cũ, khỏi phải tìm",
+  "back": "The slide from a moment ago is back in its old place, no need to search",
+  "why": "says the benefit"
+ },
+ "GUIDE_SERVICE_COLOURS": {
+  "text": "Đỏ là mọi người đang thấy, vàng là đang bị che",
+  "back": "Red means everyone sees it, yellow means it is covered",
+  "why": "two colours, two meanings"
+ },
+ "GUIDE_SERVICE_COLOURS_MORE": {
+  "text": "Trang đang được chiếu thì tên cột Màn lớn màu đỏ. Bấm Màn đen hoặc Ẩn chữ thì tên cột chuyển sang màu vàng.",
+  "back": "While the slide is being shown the name Big screen is red. Press Black or Hide words and the name turns yellow.",
+  "why": "cause and effect with both buttons"
+ },
+ "GUIDE_SERVICE_AFTER": {
+  "text": "Mục kế tiếp đã có sẵn ở Xem trước",
+  "back": "The next item is already there in Preview",
+  "why": "no work needed"
+ },
+ "GUIDE_SERVICE_AFTER_MORE": {
+  "text": "Hát xong một bài, bấm Chiếu để sang mục sau. Cả buổi lễ chỉ có vậy: Chiếu, rồi Tiếp cho đến hết bài.",
+  "back": "When a song is over, press Show to go to the next item. The whole service is just that: Show, then Next to the end of the song.",
+  "why": "the rhythm of two buttons"
+ },
+ "GUIDE_PLAN_ORDER": {
+  "text": "Giữ chuột rồi kéo để đổi chỗ các mục",
+  "back": "Hold the mouse and pull to change the items' places",
+  "why": "the hand movement"
+ },
+ "GUIDE_PLAN_ORDER_MORE": {
+  "text": "Mục đi theo con trỏ, thả ở đâu thì nằm ở đó. Muốn bỏ một mục, bấm nút ba chấm ở cuối dòng.",
+  "back": "The item follows the pointer and stays where you let go. To remove an item, press the three-dot button at the end of its line.",
+  "why": "what is seen, then removal"
+ },
+ "GUIDE_PLAN_OTHERS": {
+  "text": "Mỗi buổi lễ có một thứ tự lễ riêng ở đây",
+  "back": "Every service has its own order of service here",
+  "why": "points at the list"
+ },
+ "GUIDE_PLAN_OTHERS_MORE": {
+  "text": "Bấm nút dấu cộng để lập thứ tự lễ cho ngày giờ khác. Bấm vào một tên trong danh sách để chuyển sang buổi đó.",
+  "back": "Press the plus button to make an order of service for another day and time. Press a name in the list to switch to that service.",
+  "why": "two actions"
+ },
+ "GUIDE_LOOK_PICK": {
+  "text": "Bấm vào một hình nền bất kỳ",
+  "back": "Press any background picture",
+  "why": "one action"
+ },
+ "GUIDE_LOOK_PICK_MORE": {
+  "text": "Trang mẫu lớn đổi theo ngay. Muốn chỉnh chữ hay huy hiệu, mở phần Chữ hoặc phần Huy hiệu.",
+  "back": "The large sample slide changes at once. To adjust the words or the emblem, open the Words part or the Emblem part.",
+  "why": "names both tabs as they read"
+ },
+ "GUIDE_NOTICE_STYLE": {
+  "text": "Bấm thử một kiểu ở cột bên phải",
+  "back": "Try pressing a style in the column on the right",
+  "why": "inviting, low risk"
+ },
+ "GUIDE_NOTICE_STYLE_MORE": {
+  "text": "Thông báo đổi theo ngay. Hai nút phía trên cho phép dùng kiểu đó cho mọi thông báo, hoặc chỉ cho thứ tự lễ đang mở.",
+  "back": "The announcement changes at once. The two buttons above let you use that style for every announcement, or only for the open order of service.",
+  "why": "effect, then reach"
+ },
+ "GUIDE_NOTICE_SHOW": {
+  "text": "Muốn chiếu, bấm Chiếu ngay hoặc Chiếu luân phiên",
+  "back": "To show, press Show now or Show in turn",
+  "why": "both buttons as they read"
+ },
+ "GUIDE_NOTICE_SHOW_MORE": {
+  "text": "Chiếu luân phiên tự chạy hết các thông báo trong lúc mọi người vào chỗ. Chiếu ngay chỉ chiếu thông báo đang mở.",
+  "back": "Show in turn runs through all the announcements by itself while people take their seats. Show now shows only the open announcement.",
+  "why": "one sentence for each button"
+ },
+ "GUIDE_CAL_SAVE": {
+  "text": "Gõ tên, chọn ngày giờ, rồi bấm Lưu",
+  "back": "Type the name, choose day and time, then press Save",
+  "why": "three short actions"
+ },
+ "GUIDE_CAL_SAVE_MORE": {
+  "text": "Sự kiện có ngay trong lịch này. Khi chiếu thông báo Giờ lễ của tuần đó, mọi người cũng thấy.",
+  "back": "The event is in this calendar at once. When the Service times announcement for that week is shown, everyone sees it too.",
+  "why": "here first, then the projector"
+ },
+ "GUIDE_PEOPLE_SAVE": {
+  "text": "Gõ họ tên, chọn ngày sinh, rồi bấm nút được khoanh",
+  "back": "Type the full name, choose the date of birth, then press the circled button",
+  "why": "three short actions"
+ },
+ "GUIDE_PEOPLE_SAVE_MORE": {
+  "text": "Đến đúng tuần sinh nhật, tên người này tự có trong thông báo Sinh nhật",
+  "back": "When the birthday week comes, this person's name is in the Birthdays announcement by itself",
+  "why": "nothing to remember"
+ },
+ "GUIDE_GIVING_SAVE": {
+  "text": "Gõ số tiền, rồi bấm nút được khoanh",
+  "back": "Type the amount, then press the circled button",
+  "why": "two short actions"
+ },
+ "GUIDE_GIVING_SAVE_MORE": {
+  "text": "Tổng số được cộng lại ngay, cả ở đây lẫn trên trang chiếu cho mọi người",
+  "back": "The totals are added up again at once, both here and on the slide for everyone",
+  "why": "both places"
+ },
+ "lessons_title": {
+  "text": {
+   "none": "{total} bài hướng dẫn",
+   "some": "Đã học {done} trên {total} bài"
+  },
+  "back": "none: {total} lessons. some: Learned {done} of {total} lessons",
+  "why": "same word for the lessons as the list's name"
  }
 }

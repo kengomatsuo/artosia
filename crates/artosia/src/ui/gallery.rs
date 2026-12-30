@@ -6,6 +6,7 @@ use rune::{Cursor, El, ScrollSpec, col, el, icon, row, spacer, text};
 use rune_kit::{Dialog, Kit, ScrollBar};
 
 use super::widgets::{btn, enter_key};
+use crate::ui::motion::OverWindow;
 use crate::state::App;
 use crate::strings as t;
 use crate::templates::{Target, name};
@@ -155,7 +156,7 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(spacer())
         .child(text(t::birthdays_on_file(s.people.len())).font(type_::SMALL).color(k.c.text_muted));
     let body = col().w_full().max_h((tall - 84.0).max(240.0)).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(col().w_full().px(space::S4).pb(space::S4).gap(space::S4).child(grid).child(bring)).scroll_bar(k);
-    Dialog::new("gallery-dialog", t::ANNOUNCEMENT_NEW()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.gallery = false).child(body).build(k, layer);
+    Dialog::new("gallery-dialog", t::ANNOUNCEMENT_NEW()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.gallery = false).child(body).show(k, layer);
 }
 
 /// A colourway's diameter among the colours of a style.
@@ -181,6 +182,7 @@ fn colours(k: &Kit, style: NoticeStyle, colourway: &str) -> Option<El> {
             .center()
             .cursor(Cursor::Pointer)
             .focusable(true)
+            .focus_selected(on)
             .on_key(enter_key)
             .child(el().size(SWATCH / 2.0 - 2.0, SWATCH / 2.0 - 2.0).radius(SWATCH / 4.0).fill(colours.accent).a11y_hidden())
             .on_press(move |s: &mut App| s.set_notice_colourway(&id))

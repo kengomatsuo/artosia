@@ -412,7 +412,8 @@ Pendaftaran di meja informasi sampai 6 Desember");
                 })
                 .fold(0.0, f64::max)
         };
-        let worst = POSTERS.iter().map(|style| keys(*style)).fold(0.0, f64::max);
+        // The quietest of three rounds: what else the machine runs meanwhile is not this work's cost.
+        let worst = (0..3).map(|_| POSTERS.iter().map(|style| keys(*style)).fold(0.0, f64::max)).fold(f64::MAX, f64::min);
         let started = std::time::Instant::now();
         for _ in 0..100 {
             let _ = layout(&slide, NoticeStyle::Split, &Pics::default());

@@ -16,6 +16,7 @@ use rune_kit::{Cell, Dialog, Kit, Placement, Popover, ScrollBar, Select, SelectA
 use super::calendar::{cap, dot, field, label, month_grid, picker, short, tick};
 use super::colour::ColourFor;
 use super::widgets::{btn, divider, enter_key, section_label};
+use crate::ui::motion::OverWindow;
 use crate::calendar::date_words;
 use crate::giving::{Part, Window};
 use crate::state::App;
@@ -230,7 +231,7 @@ fn dates_filter(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
         |s, date| s.giving_pick_date(date),
         foot,
     );
-    let popover = Popover::new("giving-dates-popover").trigger(trigger).open(open).placement(Placement::BottomStart).padding(space::S3).on_close(|s: &mut App| s.giving_close_part()).child(el().w(280.0).child(grid)).build(k, layer);
+    let popover = Popover::new("giving-dates-popover").trigger(trigger).open(open).placement(Placement::BottomStart).padding(space::S3).on_close(|s: &mut App| s.giving_close_part()).child(el().w(280.0).child(grid)).show(k, layer);
     col().gap(2.0).w(DATES_W).child(label(k, t::GIVING_DATES())).child(popover)
 }
 
@@ -261,7 +262,7 @@ fn list(s: &App, k: &Kit, choice: Choice, layer: &mut Vec<El>) -> El {
                 on_pick(s, at);
             }
         })
-        .build(k, layer);
+        .show(k, layer);
     col().gap(2.0).w(width).child(label(k, name)).child(picked)
 }
 
@@ -539,7 +540,7 @@ fn gift_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.close_gift()))
         .child(btn(t::BTN_SAVE()).primary().disabled(!form.ready()).focusable().build(k, |s, _| s.save_gift()).key("gift-save"));
     let title = if id == 0 { t::GIVING_ADD() } else { t::GIVING_EDIT() };
-    Dialog::new("gift", title).open(true).width(DIALOG).fit().on_close(|s: &mut App| s.close_gift()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("gift", title).open(true).width(DIALOG).fit().on_close(|s: &mut App| s.close_gift()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).show(k, layer);
     layer.extend(popups);
 }
 
@@ -594,7 +595,7 @@ fn funds_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(btn(t::GIVING_DELETE_FUND()).icon(&icons::TRASH).ghost().disabled(s.fund_of(picked).is_none()).focusable().build(k, |s, _| s.delete_fund()).key("funds-delete"))
         .child(spacer())
         .child(btn(t::BTN_CLOSE()).primary().focusable().build(k, |s, _| s.close_funds()));
-    Dialog::new("giving-funds-dialog", t::GIVING_FUNDS()).open(true).width(FUNDS).fit().on_close(|s: &mut App| s.escape_funds()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("giving-funds-dialog", t::GIVING_FUNDS()).open(true).width(FUNDS).fit().on_close(|s: &mut App| s.escape_funds()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).show(k, layer);
 }
 
 // ---------------------------------------------------------------- the account dialog
@@ -624,5 +625,5 @@ fn account_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(spacer())
         .child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.close_account()))
         .child(btn(t::BTN_SAVE()).primary().focusable().build(k, |s, _| s.save_account()).key("account-save"));
-    Dialog::new("giving-account-dialog", t::GIVING_ACCOUNT()).open(true).width(ACCOUNT).fit().on_close(|s: &mut App| s.close_account()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("giving-account-dialog", t::GIVING_ACCOUNT()).open(true).width(ACCOUNT).fit().on_close(|s: &mut App| s.close_account()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).show(k, layer);
 }

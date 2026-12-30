@@ -9,6 +9,7 @@ pub(crate) mod colour;
 mod editor;
 mod languages;
 mod moving;
+pub(crate) mod motion;
 pub(crate) mod onboard;
 pub(crate) mod live;
 pub(crate) mod look;
@@ -32,7 +33,7 @@ pub(crate) mod tour;
 pub mod widgets;
 
 use artosia_slides::audience::Media;
-use rune::{Align, Cursor, Cx, El, Side, Transition, Tx, col, el, icon, row, spacer, text};
+use rune::{Cursor, Cx, El, Tx, col, el, icon, row, spacer, text};
 use rune_kit::Kit;
 
 use crate::palette::Scope;
@@ -120,7 +121,6 @@ pub(crate) fn topbar(s: &App, k: &Kit, insets: rune::ChromeInsets) -> El {
         .radius(k.radius.md)
         .fill(k.c.layer_02)
         .hover(k.c.hover)
-        .press(k.c.pressed)
         .cursor(Cursor::Text)
         .child(icon(&rune_kit::glyphs::SEARCH, 16.0).color(k.c.text_muted).a11y_hidden())
         .child(text(t::SEARCH_PLACEHOLDER()).font(type_::BODY).color(k.c.text_muted).truncate().min_w(0.0).a11y_hidden())
@@ -269,17 +269,15 @@ pub(crate) fn toast(s: &App, k: &Kit) -> Option<El> {
     let toast = s.toast.as_ref()?;
     let mut body = row()
         .key("toast")
-        .h(44.0)
-        .px(space::S4)
+        .h(size::STATUS)
+        .max_w(720.0)
+        .pl(space::S3)
+        .pr(space::S1)
         .gap(space::S3)
         .center_y()
-        .radius(k.radius.lg)
-        .fill(k.c.layer_04)
-        .border(1.0, k.c.border_strong)
-        .shadow(8.0, 24.0, rune::Color::BLACK.alpha(0.4))
+        .fill(k.c.text_base)
         .live_region(rune::LiveRegion::Polite)
-        .transition(Transition::opacity())
-        .child(text(toast.text.clone()).font(type_::BODY).color(k.c.text_base).truncate());
+        .child(text(toast.text.clone()).font(type_::BODY_STRONG).color(k.c.page).truncate().min_w(0.0).pr(space::S2));
     if toast.undo.is_some() {
         // A date of a repeating event that was just dropped elsewhere can take the whole series along.
         if matches!(toast.undo, Some(crate::state::Undo::Moved { .. })) {
@@ -288,7 +286,9 @@ pub(crate) fn toast(s: &App, k: &Kit) -> Option<El> {
         // The key is printed on the button: a tester guessed it.
         body = body.child(btn(t::BTN_UNDO()).small().hint("Ctrl Z").build(k, |s, _| s.undo()));
     }
-    Some(body.anchored("statusbar", Side::Top, Align::Center, space::S3))
+    let keys = rune::memo::window_layout("statusbar").zip(rune::memo::window_layout("keys-button")).map_or(104.0, |(bar, keys)| bar[0] + bar[2] - keys[0] + space::S2);
+    // In the foot's own line, left of the keys' button: over it, it covered Show and Next.
+    Some(motion::message(row().key("toast-place").pin(None, None, Some(keys), Some(0.0)).child(body)))
 }
 
 /// The open page, and under it what the room sees. The service's own page has Preview and Live, so
@@ -352,6 +352,7 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
     cx.caption_color(k.c.text_base);
     let insets = cx.chrome_insets();
     let mut layer: Vec<El> = Vec::new();
+    motion::begin_frame(cx.layout_size("window"));
     let sf = theme::surf();
     let body = col()
         .key("window")
@@ -384,5 +385,5 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
     layer.extend(toast(s, k));
     tour::view(s, cx, k, &mut layer);
     onboard::view(s, cx, k, &mut layer);
-    rune_kit::root(body, layer)
+    rune_kit::root(motion::body(body, s.plan_drag.is_some() || s.carried.is_some()), layer).motion(rune::Spring::NONE)
 }

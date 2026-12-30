@@ -45,9 +45,9 @@
   "why": ""
  },
  "SEARCH_SECTIONS": {
-  "text": "후렴, 벌스 1, 가사 한 줄 입력",
-  "back": "Type chorus, verse 1, or a line of words",
-  "why": ""
+  "text": "후렴, 1절, 가사 한 줄 입력",
+  "back": "Type chorus, verse 1, or a line of lyrics",
+  "why": "벌스 is 절"
  },
  "IN_PLAN": {
   "text": "이미 예배 순서에 있어요",
@@ -240,9 +240,9 @@
   "why": ""
  },
  "CMD_IMPORT_ZIP": {
-  "text": "zip 파일에서 곡 가져오기",
-  "back": "Import songs from a zip file",
-  "why": "Same pattern as the folder command"
+  "text": "ZIP 파일에서 곡 가져오기",
+  "back": "Bring in songs from a ZIP file",
+  "why": "ZIP spelling"
  },
  "CMD_IMPORT_ZIP_DETAIL": {
   "text": "풀지 않고 받은 그대로 가져와요",
@@ -255,9 +255,9 @@
   "why": ""
  },
  "IMPORT_ZIP_EMPTY": {
-  "text": "이 zip 파일에 곡이 없어요",
-  "back": "There are no songs in this zip file",
-  "why": "Uses the folder message's ending"
+  "text": "이 ZIP 파일에 곡이 없어요",
+  "back": "This ZIP file has no songs",
+  "why": "ZIP spelling"
  },
  "CMD_IMPORT": {
   "text": "EasiSlides에서 가져오기",
@@ -310,9 +310,9 @@
   "why": "녹화 is video, 녹음 is sound"
  },
  "STREAM_RECORD_HINT": {
-  "text": "이 컴퓨터의 Artosia 데이터 폴더에 저장돼요",
-  "back": "Saved in the Artosia data folder on this computer",
-  "why": ""
+  "text": "이 컴퓨터의 Artosia 자료 폴더에 저장돼요",
+  "back": "Saved in the Artosia materials folder on this computer",
+  "why": "데이터 is 자료"
  },
  "BTN_STREAM_START": {
   "text": "방송 시작",
@@ -500,9 +500,9 @@
   "why": "names sound, not just storing"
  },
  "LISTEN_TEMPO": {
-  "text": "템포",
-  "back": "Tempo",
-  "why": "musicians say 템포"
+  "text": "빠르기",
+  "back": "Speed (music)",
+  "why": "템포 is 빠르기"
  },
  "LISTEN_BPM": {
   "text": "BPM",
@@ -560,9 +560,9 @@
   "why": ""
  },
  "CMD_KEYS_DETAIL": {
-  "text": "프로그램이 반응하는 모든 키를 보여줘요",
-  "back": "Shows every key the program responds to",
-  "why": ""
+  "text": "쓸 수 있는 단축키를 모두 보여 줘요",
+  "back": "Shows all the shortcut keys you can use",
+  "why": "Read as translated"
  },
  "CMD_START": {
   "text": "예배 시작",
@@ -700,9 +700,9 @@
   "why": ""
  },
  "OUTPUT_PRACTICE": {
-  "text": "연습 모드: 프로젝터로 나가지 않아요",
-  "back": "Practice mode: nothing goes to the projector",
-  "why": ""
+  "text": "연습 중이라 프로젝터로 나가지 않아요",
+  "back": "Practising, so nothing goes to the projector",
+  "why": "No 모드"
  },
  "OUTPUT_STARTING": {
   "text": "프로젝터를 켜고 있어요",
@@ -945,54 +945,54 @@
   "why": ""
  },
  "TOUR_PLAN": {
-  "text": "왼쪽에는 예배에서 보여 줄 것이 순서대로 있어요",
-  "back": "On the left is what will be shown in the service, in order",
-  "why": ""
+  "text": "왼쪽은 예배 순서, 위에서 아래로 진행해요",
+  "back": "On the left is the service order, it goes from top to bottom",
+  "why": "Says what the column is"
  },
  "TOUR_PLAN_MORE": {
-  "text": "줄을 끌어서 순서를 바꿔요",
-  "back": "Drag a row to change the order",
-  "why": ""
+  "text": "항목을 누르면 그 내용이 옆의 미리보기에 열려요. 프로젝터 화면은 바뀌지 않아요.",
+  "back": "Press an item and its content opens in the preview beside it. The projector's picture does not change.",
+  "why": "Cause, then reassurance"
  },
  "TOUR_PREVIEW": {
-  "text": "가운데 미리보기에는 다음에 띄울 슬라이드가 있어요",
-  "back": "In the middle Preview is the slide to put up next",
-  "why": ""
+  "text": "가운데 미리보기는 나만 미리 보는 곳이에요",
+  "back": "The preview in the middle is where only I look ahead",
+  "why": "Private look"
  },
  "TOUR_PREVIEW_MORE": {
-  "text": "여기 내용은 모인 사람들에게 안 보여요",
-  "back": "What is here is not seen by the people gathered",
-  "why": ""
+  "text": "어느 슬라이드든 눌러 시작할 곳으로 고를 수 있어요. 고르기만 해서는 프로젝터 화면이 바뀌지 않아요.",
+  "back": "You can press any slide to pick it as the starting place. Just picking does not change the projector's picture.",
+  "why": "Picking is safe"
  },
  "TOUR_SHOW": {
-  "text": "띄우기를 누르면 미리보기의 슬라이드가 라이브로 가요",
-  "back": "Press Show and the slide in Preview goes to Live",
-  "why": ""
+  "text": "‘띄우기’로 고른 슬라이드를 프로젝터에 띄워요",
+  "back": "With 'Show' you put the picked slide on the projector",
+  "why": "Uses the one verb 띄우다"
  },
  "TOUR_SHOW_MORE": {
-  "text": "프로젝터가 켜져 있어야 모인 사람들에게 보여요",
-  "back": "The people gathered see it only if the projector is on",
-  "why": ""
+  "text": "고른 슬라이드가 프로젝터에 떠서 모두에게 보여요. 미리보기는 저절로 다음 항목으로 넘어가요.",
+  "back": "The picked slide goes up on the projector and everyone sees it. The preview moves to the next item by itself.",
+  "why": "Two results in order"
  },
  "TOUR_LIVE": {
-  "text": "오른쪽 라이브에는 지금 보이는 화면이 있어요",
-  "back": "On the right, Live holds what is on view now",
-  "why": ""
+  "text": "오른쪽 아래 버튼들로 프로젝터 화면을 바꿔요",
+  "back": "With the buttons at the lower right you change the projector's picture",
+  "why": "Place and purpose"
  },
  "TOUR_LIVE_MORE": {
-  "text": "아래 빨간 라이브 버튼(F6)이 프로젝터를 켜고 꺼요",
-  "back": "The red Live button below (F6) turns the projector on and off",
-  "why": ""
+  "text": "‘다음’과 ‘이전’은 슬라이드를 넘기고, ‘검정’은 화면을 잠시 까맣게 가려요. ‘프로젝터’는 프로젝터를 켜고 꺼요.",
+  "back": "'Next' and 'Previous' turn the slides, 'Black' covers the screen in black for a while. 'Projector' switches the projector on and off.",
+  "why": "All four by name"
  },
  "TOUR_SEARCH": {
-  "text": "이 검색창 하나로 모든 곡과 성경 구절을 찾아요",
-  "back": "This one box finds every song and Bible passage",
-  "why": ""
+  "text": "준비 안 한 곡을 부탁받으면 여기서 찾으세요",
+  "back": "If you are asked for a song that was not prepared, find it here",
+  "why": "The real moment"
  },
  "TOUR_SEARCH_MORE": {
-  "text": "곡을 열고 ‘예배 순서에 추가’를 눌러요",
-  "back": "Open the song and press Add to plan",
-  "why": ""
+  "text": "제목, 가사 한 구절, 요 3:16 같은 성경 구절을 입력하세요. Enter를 누르면 미리보기에 열려요.",
+  "back": "Type a title, a bit of the lyrics, or a Bible passage such as John 3:16. Press Enter and it opens in the preview.",
+  "why": "Usual Korean short reference"
  },
  "START_SONGS": {
   "text": "곡",
@@ -1070,9 +1070,9 @@
   "why": ""
  },
  "LIVE": {
-  "text": "라이브",
-  "back": "Live",
-  "why": "one word for the pane, the pill and the tile"
+  "text": "프로젝터",
+  "back": "Projector",
+  "why": "라이브 replaced: names what the room sees and the tile that switches it"
  },
  "BTN_NEXT": {
   "text": "다음",
@@ -1085,9 +1085,9 @@
   "why": ""
  },
  "BTN_BLACK": {
-  "text": "블랙",
+  "text": "검정",
   "back": "Black",
-  "why": "what sound and projection volunteers say"
+  "why": "블랙 is 검정"
  },
  "BTN_LOGO": {
   "text": "로고",
@@ -1100,9 +1100,9 @@
   "why": ""
  },
  "STATE_BLACK": {
-  "text": "프로젝터가 블랙이에요",
-  "back": "The projector is black",
-  "why": ""
+  "text": "프로젝터 화면이 까매요",
+  "back": "The projector's screen is black",
+  "why": "No 블랙"
  },
  "STATE_LOGO": {
   "text": "프로젝터에 로고 띄움",
@@ -1185,9 +1185,9 @@
   "why": ""
  },
  "TIP_SHOW": {
-  "text": "미리보기 내용을 라이브로 띄워요",
-  "back": "Puts what is in Preview up in Live",
-  "why": ""
+  "text": "미리보기를 프로젝터에 띄워요",
+  "back": "Puts the preview up on the projector",
+  "why": "No 라이브"
  },
  "TIP_PREV": {
   "text": "이전 슬라이드로 가요",
@@ -1230,9 +1230,9 @@
   "why": "the ring is named by its meaning"
  },
  "HINT_PICK": {
-  "text": "라이브 슬라이드 고르기",
-  "back": "Pick a Live slide",
-  "why": ""
+  "text": "프로젝터 슬라이드 고르기",
+  "back": "Pick a projector slide",
+  "why": "No 라이브"
  },
  "HINT_LET_GO": {
   "text": "떼면 선택한 슬라이드 띄움",
@@ -1330,9 +1330,9 @@
   "why": "slash as songbooks write it"
  },
  "FIELD_KEY": {
-  "text": "조(키)",
-  "back": "Key",
-  "why": "조 is the musical key, 키 is what volunteers say"
+  "text": "곡의 조",
+  "back": "The song's key",
+  "why": "Loanword 키 dropped"
  },
  "FIELD_COPYRIGHT": {
   "text": "저작권",
@@ -1365,9 +1365,9 @@
   "why": ""
  },
  "ORDER_CHORUS_EACH": {
-  "text": "벌스마다 후렴 넣기",
+  "text": "절마다 후렴 넣기",
   "back": "Put the chorus after every verse",
-  "why": ""
+  "why": "벌스 is 절"
  },
  "BTN_TIDY": {
   "text": "가사 정리",
@@ -1375,9 +1375,9 @@
   "why": ""
  },
  "TIDY_HELP": {
-  "text": "부분 이름 줄은 표시로, 코드만 있는 줄은 삭제해요",
-  "back": "Lines naming a part become markers, chord-only lines are deleted",
-  "why": ""
+  "text": "부분 이름 줄은 표시로 바꾸고, 기타 코드만 있는 줄은 지워요",
+  "back": "Turns part-name lines into markers and removes lines with only guitar chords",
+  "why": "Clear which 코드 is meant"
  },
  "SUGGEST_LABEL": {
   "text": "같은 제목의 곡",
@@ -1395,9 +1395,9 @@
   "why": ""
  },
  "LICENCE_NOTE": {
-  "text": "교회에서 가사를 띄우려면 보통 CCLI 라이선스가 필요해요",
-  "back": "To put song words up in church you usually need a CCLI licence",
-  "why": ""
+  "text": "교회에서 가사를 띄우려면 보통 CCLI 사용 허가가 필요해요",
+  "back": "To show lyrics in church you usually need CCLI permission",
+  "why": "라이선스 is 사용 허가"
  },
  "suggest_web": {
   "text": {
@@ -1413,9 +1413,9 @@
   "why": ""
  },
  "MARK_VERSE": {
-  "text": "벌스",
-  "back": "Verse",
-  "why": ""
+  "text": "절",
+  "back": "Verse (of a song)",
+  "why": "벌스 is 절"
  },
  "MARK_CHORUS": {
   "text": "후렴",
@@ -1428,9 +1428,9 @@
   "why": ""
  },
  "MARK_PRECHORUS": {
-  "text": "프리코러스",
-  "back": "Pre-chorus",
-  "why": ""
+  "text": "후렴 앞",
+  "back": "Before the chorus",
+  "why": "프리코러스 is 후렴 앞"
  },
  "MARK_ENDING": {
   "text": "마무리",
@@ -1523,9 +1523,9 @@
   "why": ""
  },
  "LOOK_BACKGROUND": {
-  "text": "이미지 또는 영상",
-  "back": "Image or video",
-  "why": "does not repeat the tab heading 배경"
+  "text": "사진 또는 영상",
+  "back": "Photo or video",
+  "why": "이미지 is 사진"
  },
  "LOOK_CHOOSE_FILE": {
   "text": "파일 선택",
@@ -1608,14 +1608,14 @@
   "why": "same as the Logo tile"
  },
  "LOOK_CHOOSE_LOGO": {
-  "text": "이미지 선택",
-  "back": "Choose an image",
-  "why": "이미지 is the one word for a picture file"
+  "text": "그림 선택",
+  "back": "Choose a picture",
+  "why": "이미지 is 그림"
  },
  "LOOK_LICENCE": {
-  "text": "CCLI 라이선스",
-  "back": "CCLI licence",
-  "why": ""
+  "text": "CCLI 허가 번호",
+  "back": "CCLI permission number",
+  "why": "라이선스 is 허가"
  },
  "LOOK_LICENCE_HINT": {
   "text": "번호",
@@ -1623,9 +1623,9 @@
   "why": ""
  },
  "BACKGROUND_UNKNOWN": {
-  "text": "이미지나 지원되는 영상 파일이 아니에요",
-  "back": "Not an image or a supported video file",
-  "why": ""
+  "text": "사진이나 쓸 수 있는 영상 파일이 아니에요",
+  "back": "Not a photo or a usable video file",
+  "why": "이미지 is 사진"
  },
  "bible_failed": {
   "text": "성경을 열지 못했어요 ({code}): {problem}",
@@ -1633,9 +1633,9 @@
   "why": ""
  },
  "SCREENS_OFF": {
-  "text": "연습 모드에서는 프로젝터가 항상 꺼져 있어요",
-  "back": "In practice mode the projector is always off",
-  "why": ""
+  "text": "연습 중에는 프로젝터가 항상 꺼져 있어요",
+  "back": "While practising the projector is always off",
+  "why": "No 모드"
  },
  "SCREENS_ONE": {
   "text": "프로젝터를 연결하면 자동으로 작동해요",
@@ -1733,9 +1733,9 @@
   "why": ""
  },
  "LOOK_CAMERA_FAR": {
-  "text": "네트워크 카메라",
-  "back": "Network camera",
-  "why": ""
+  "text": "인터넷 카메라",
+  "back": "Internet camera",
+  "why": "네트워크 카메라 is 인터넷 카메라"
  },
  "LOOK_CAMERA_FAR_USE": {
   "text": "사용",
@@ -1753,9 +1753,9 @@
   "why": ""
  },
  "SCREENS_HERE_HINT": {
-  "text": "창 위에 포인터를 두고 Esc를 누르면 닫혀요",
-  "back": "Put the pointer over the window and press Esc to close it",
-  "why": ""
+  "text": "창 위에 마우스를 두고 Esc를 누르면 닫혀요",
+  "back": "Put the mouse over the window and press Esc to close it",
+  "why": "포인터 is 마우스"
  },
  "LOOK_WINDOW": {
   "text": "창 밝기",
@@ -1803,9 +1803,9 @@
   "why": ""
  },
  "LOOK_COLOUR_HEX": {
-  "text": "색상 코드",
-  "back": "Colour code",
-  "why": "reuses the table word"
+  "text": "색 번호",
+  "back": "Colour number",
+  "why": "색상 코드 is 색 번호"
  },
  "LOOK_COLOUR_HEX_HINT": {
   "text": "예를 들어 #FFD400",
@@ -1919,9 +1919,9 @@
   "why": ""
  },
  "REMOTE_SCAN": {
-  "text": "휴대폰 카메라로 코드를 찍거나 주소를 입력하세요",
-  "back": "Scan the code with the phone camera or type the address",
-  "why": ""
+  "text": "휴대폰 카메라로 QR 코드를 찍거나 주소를 입력하세요",
+  "back": "Take the QR code with the phone camera or type the address",
+  "why": "Bare 코드 was unclear"
  },
  "REMOTE_PIN": {
   "text": "PIN",
@@ -1974,12 +1974,12 @@
    "nothing_changed": "폴더의 곡이 이미 모두 있어요",
    "only_kept": "새로 바뀐 곡은 없어요. 직접 고친 곡은 그대로 뒀어요: {kept}",
    "changed_added": "{added} 추가했어요",
-   "changed_updated": "{updated} 업데이트했어요",
-   "changed_both": "{added} 추가, {updated} 업데이트했어요",
+   "changed_updated": "{updated} 새 내용으로 바꿨어요",
+   "changed_both": "{added} 추가, {updated} 새 내용으로 바꿨어요",
    "changed_and_kept": "{changed}. 직접 고친 곡은 그대로 뒀어요: {kept}"
   },
-  "back": "all songs already here / nothing new, edited ones left alone / added / updated / added and updated / changed, edited ones left alone",
-  "why": ""
+  "back": "updated: changed {updated} to the new content; other cases unchanged",
+  "why": "업데이트 of songs is 새 내용으로 바꾸다"
  },
  "files_unreadable": {
   "text": {
@@ -2039,14 +2039,14 @@
   "why": ""
  },
  "ANNOUNCEMENT_PICTURE": {
-  "text": "이미지",
-  "back": "Image",
-  "why": ""
+  "text": "그림",
+  "back": "Picture",
+  "why": "이미지 is 그림"
  },
  "BTN_REMOVE_PICTURE": {
-  "text": "이미지 빼기",
-  "back": "Remove image",
-  "why": "not 삭제"
+  "text": "그림 빼기",
+  "back": "Take the picture out",
+  "why": "이미지 is 그림"
  },
  "CMD_IMPORT_PPTX": {
   "text": "PowerPoint로 공지 만들기",
@@ -2388,9 +2388,9 @@
   "why": "short -기 endings throughout the key sheet"
  },
  "KEYS_SHOWING_ROWS[4].1": {
-  "text": "라이브에서 슬라이드를 고르고, 키를 떼면 띄우기",
-  "back": "Pick a slide in Live, put it up when the key is released",
-  "why": "short -기 endings throughout the key sheet"
+  "text": "프로젝터 칸에서 슬라이드 고르고, 떼면 띄우기",
+  "back": "Pick a slide in the projector pane, let go to show it",
+  "why": "No 라이브"
  },
  "KEYS_SHOWING_ROWS[5].1": {
   "text": "미리보기에서 슬라이드 고르기, Enter로 띄우기",
@@ -2433,9 +2433,9 @@
   "why": "short -기 endings throughout the key sheet"
  },
  "KEYS_SHOWING_ROWS[13].1": {
-  "text": "프로젝터를 블랙으로 만들기",
-  "back": "Turn the projector black",
-  "why": "short -기 endings throughout the key sheet"
+  "text": "프로젝터 화면을 까맣게 하기",
+  "back": "Make the projector's screen black",
+  "why": "No 블랙"
  },
  "KEYS_SHOWING_ROWS[14].1": {
   "text": "프로젝터에 로고 띄우기",
@@ -2453,9 +2453,9 @@
   "why": "short -기 endings throughout the key sheet"
  },
  "KEYS_SHOWING_ROWS[17].1": {
-  "text": "라이브 버튼으로 프로젝터 켜고 끄기",
-  "back": "Switch the projector on and off with the Live button",
-  "why": "short -기 endings throughout the key sheet"
+  "text": "프로젝터 켜고 끄기",
+  "back": "Switch the projector on and off",
+  "why": "No 라이브"
  },
  "KEYS_FINDING_ROWS[0].1": {
   "text": "곡, 성경 구절, 명령 검색",
@@ -2478,9 +2478,9 @@
   "why": "short -기 endings throughout the key sheet"
  },
  "KEYS_FINDING_ROWS[4].1": {
-  "text": "고른 결과를 라이브 항목 뒤에 추가하기",
-  "back": "Add the picked result after the live item",
-  "why": "short -기 endings throughout the key sheet"
+  "text": "고른 결과를 지금 띄운 항목 바로 뒤에 추가하기",
+  "back": "Add the picked result right after the item showing now",
+  "why": "No 라이브"
  },
  "KEYS_FINDING_ROWS[5].1": {
   "text": "고른 곡 안에서 부분 찾기",
@@ -2488,9 +2488,9 @@
   "why": "short -기 endings throughout the key sheet"
  },
  "KEYS_FINDING_ROWS[6].1": {
-  "text": "검색을 닫고 메인 창으로 돌아가기",
-  "back": "Close search and return to the main window",
-  "why": "short -기 endings throughout the key sheet"
+  "text": "검색을 닫고 원래 창으로 돌아가기",
+  "back": "Close the search and go back to the window you were in",
+  "why": "메인 is 원래"
  },
  "KEYS_PLAN_ROWS[0].1": {
   "text": "다음 항목을 미리보기로 열기",
@@ -2543,9 +2543,9 @@
   "why": "short -기 endings throughout the key sheet"
  },
  "KEYS_EDITING_ROWS[3].1": {
-  "text": "벌스, 후렴, 프리코러스, 브리지, 마무리 표시 넣기",
-  "back": "Insert a marker for verse, chorus, pre-chorus, bridge or ending",
-  "why": ""
+  "text": "절, 후렴, 후렴 앞, 브리지, 마무리 표시 넣기",
+  "back": "Insert the marker for verse, chorus, before-chorus, bridge or ending",
+  "why": "Same names as the chips"
  },
  "KEYS_EDITING_ROWS[4].1": {
   "text": "제목 아래 제안에서 곡을 골라 모두 채우기",
@@ -2573,9 +2573,9 @@
   "why": "same as the countdown elsewhere"
  },
  "STAGE_BLACK": {
-  "text": "프로젝터가 블랙이에요",
-  "back": "The projector is black",
-  "why": "프로젝터 is the congregation's screen"
+  "text": "프로젝터 화면이 까매요",
+  "back": "The projector's screen is black",
+  "why": "No 블랙"
  },
  "STAGE_NOTHING": {
   "text": "화면에 아무것도 없어요",
@@ -2718,9 +2718,9 @@
   "why": ""
  },
  "BIBLES_PRACTICE": {
-  "text": "연습 모드에서는 성경을 저장하지 않아요",
-  "back": "Practice mode does not keep Bibles",
-  "why": ""
+  "text": "연습 중에는 성경을 저장하지 않아요",
+  "back": "While practising Bibles are not saved",
+  "why": "No 모드"
  },
  "BIBLES_FILE_UNSUPPORTED": {
   "text": "성경으로 읽을 수 없는 파일이에요",
@@ -2884,10 +2884,10 @@
  },
  "noun.pictures": {
   "text": {
-   "other": "이미지 {count}개"
+   "other": "그림 {count}개"
   },
-  "back": "{count} images",
-  "why": ""
+  "back": "{count} pictures",
+  "why": "이미지 is 그림"
  },
  "noun.rows": {
   "text": {
@@ -2924,24 +2924,24 @@
   "why": "musicians' word for the opening"
  },
  "section.other": {
-  "text": "파트",
+  "text": "부분",
   "back": "Part",
-  "why": ""
+  "why": "파트 is 부분"
  },
  "section.pre_chorus": {
-  "text": "프리코러스",
-  "back": "Pre-chorus",
-  "why": ""
+  "text": "후렴 앞",
+  "back": "Before the chorus",
+  "why": "프리코러스 is 후렴 앞"
  },
  "section.verse": {
-  "text": "벌스",
-  "back": "Verse",
-  "why": "Hangul name that takes a number after it, so 벌스 1 and 후렴 2 read alike"
+  "text": "절",
+  "back": "Verse (of a song)",
+  "why": "벌스 is 절"
  },
  "section_numbered": {
-  "text": "{name} {number}",
-  "back": "{name} {number}",
-  "why": "name then number reads right for a verse, a chorus and a bridge"
+  "text": "{number}{name}",
+  "back": "{number}{name}, as in 1절",
+  "why": "Koreans say 1절, never 절 1"
  },
  "DESIGN_BACKGROUND": {
   "text": "배경",
@@ -2979,9 +2979,9 @@
   "why": ""
  },
  "LISTEN_INPUT_STOPPED": {
-  "text": "마이크 소리가 끊겼어요. 케이블을 확인하세요.",
-  "back": "The microphone sound stopped. Check the cable.",
-  "why": ""
+  "text": "마이크 소리가 끊겼어요. 마이크 선을 확인하세요.",
+  "back": "The microphone sound stopped. Check the microphone's cord.",
+  "why": "케이블 is 선"
  },
  "LISTEN_BEAT_ONLY": {
   "text": "이 버전은 박자만 따라가고 말은 알아듣지 못해요.",
@@ -2989,9 +2989,9 @@
   "why": ""
  },
  "LISTEN_TOO_SLOW": {
-  "text": "PC가 느려 말을 제때 알아듣지 못해요. 크기와 템포는 작동해요.",
-  "back": "The PC is slow and cannot recognise speech in time. Level and tempo still work.",
-  "why": ""
+  "text": "컴퓨터가 느려 말을 못 따라가요. 소리 크기와 빠르기는 나와요.",
+  "back": "The computer is slow and cannot keep up with the words. Loudness and speed still show.",
+  "why": "PC, 템포 replaced"
  },
  "MEDIA_CAMERA_NONE": {
   "text": "카메라가 없어요. 연결 전까지 배경은 검은색이에요.",
@@ -3014,9 +3014,9 @@
   "why": ""
  },
  "MEDIA_CAMERA_FAR": {
-  "text": "네트워크 카메라가 응답하지 않아요. 다시 시도하고 있어요.",
-  "back": "The network camera does not answer. Trying again.",
-  "why": "same name as the Design row"
+  "text": "인터넷 카메라가 응답하지 않아요. 다시 시도하고 있어요.",
+  "back": "The internet camera does not answer. Trying again.",
+  "why": "Same name as in Design"
  },
  "media_video_missing": {
   "text": "영상 파일이 없어요: {file}",
@@ -3029,9 +3029,9 @@
   "why": ""
  },
  "MEDIA_VIDEO_SOFTWARE": {
-  "text": "그래픽 카드 대신 프로세서가 재생해요. 오래된 PC는 끊길 수 있어요.",
-  "back": "The processor plays it instead of the graphics card. An old PC may stutter.",
-  "why": ""
+  "text": "영상을 컴퓨터가 힘겹게 재생해요. 오래된 컴퓨터면 끊길 수 있어요.",
+  "back": "The computer is playing the video with effort. If it is an old computer it may stutter.",
+  "why": "그래픽 카드, 프로세서, PC dropped"
  },
  "MEDIA_VIDEO_NONE": {
   "text": "이 Artosia는 움직이는 배경을 쓸 수 없는 버전이에요.",
@@ -3094,9 +3094,9 @@
   "why": ""
  },
  "MARKS_WHY_ORDER": {
-  "text": "앞 벌스에 이어지는 다음 벌스예요",
-  "back": "The next verse following the earlier ones",
-  "why": ""
+  "text": "앞 절에 이어지는 다음 절이에요",
+  "back": "The next verse following the one before",
+  "why": "벌스 is 절"
  },
  "BACKDROPS_TITLE": {
   "text": "배경 모음",
@@ -3184,9 +3184,9 @@
   "why": ""
  },
  "BACKDROPS_LICENCE": {
-  "text": "라이선스",
-  "back": "Licence",
-  "why": ""
+  "text": "사용 조건",
+  "back": "Terms of use",
+  "why": "라이선스 is 사용 조건"
  },
  "BACKDROPS_PAGE": {
   "text": "주소",
@@ -3204,9 +3204,9 @@
   "why": ""
  },
  "BACKDROPS_DIM": {
-  "text": "밝은 이미지: 디자인에서 배경을 어둡게 하세요",
-  "back": "Bright image: make the background darker in Design",
-  "why": ""
+  "text": "밝은 사진: 디자인에서 배경을 어둡게 하세요",
+  "back": "Bright photo: make the background darker in Design",
+  "why": "이미지 is 사진"
  },
  "BACKDROPS_HERE": {
   "text": "저장됨, 인터넷 필요 없음",
@@ -3306,9 +3306,9 @@
   "why": ""
  },
  "LOOK_CLASSIC_BLUE": {
-  "text": "클래식 블루",
-  "back": "Classic blue",
-  "why": ""
+  "text": "진한 파랑",
+  "back": "Deep blue",
+  "why": "클래식 블루 is 진한 파랑"
  },
  "LOOK_BLACK": {
   "text": "검정",
@@ -3496,14 +3496,14 @@
   "why": ""
  },
  "ONBOARD_SONGS_FOLDER_HINT": {
-  "text": "EasiSlides 데이터나 OpenLyrics 곡 파일",
-  "back": "EasiSlides data or OpenLyrics song files",
-  "why": ""
+  "text": "EasiSlides 자료나 OpenLyrics 곡 파일",
+  "back": "EasiSlides materials or OpenLyrics song files",
+  "why": "데이터 is 자료"
  },
  "ONBOARD_SONGS_ZIP": {
-  "text": "zip 파일에서 가져오기",
-  "back": "Import from a zip file",
-  "why": "Parallels the folder row"
+  "text": "ZIP 파일에서 가져오기",
+  "back": "Bring in from a ZIP file",
+  "why": "ZIP spelling"
  },
  "ONBOARD_SONGS_ZIP_HINT": {
   "text": "풀지 않고 받은 그대로 골라요",
@@ -3813,9 +3813,9 @@
   "why": "plain everyday word"
  },
  "COLOUR_CODE": {
-  "text": "색상 코드",
-  "back": "Colour code",
-  "why": "plain everyday word"
+  "text": "색 번호",
+  "back": "Colour number",
+  "why": "색상 코드 is 색 번호"
  },
  "COLOUR_SHADE": {
   "text": "색의 밝기와 선명도",
@@ -3828,14 +3828,14 @@
   "why": "plain everyday word"
  },
  "COLOUR_DROPPER": {
-  "text": "스포이트",
-  "back": "Eyedropper",
-  "why": "plain everyday word"
+  "text": "화면에서 색 고르기",
+  "back": "Pick a colour from the screen",
+  "why": "스포이트 replaced by what it does"
  },
  "COLOUR_DROPPER_ON": {
-  "text": "슬라이드를 클릭하면 그 색을 골라요",
-  "back": "Click the slide and it picks that colour",
-  "why": "plain everyday word"
+  "text": "슬라이드에서 원하는 색을 누르세요",
+  "back": "Press the colour you want on the slide",
+  "why": "No 클릭"
  },
  "COLOUR_DROPPER_NONE": {
   "text": "배경이 사진이나 단색일 때만 쓸 수 있어요",
@@ -3878,9 +3878,9 @@
   "why": "one word for an event"
  },
  "CAL_CALENDARS": {
-  "text": "캘린더",
-  "back": "All calendars / Calendars",
-  "why": "calendar = the group; 所有 as in 所有流程"
+  "text": "달력",
+  "back": "Calendars",
+  "why": "캘린더 is 달력"
  },
  "CAL_MANAGE": {
   "text": "관리",
@@ -3888,14 +3888,14 @@
   "why": "plain"
  },
  "CAL_READ_BY": {
-  "text": "공지가 이 캘린더를 읽어요",
-  "back": "The announcements read the calendar",
-  "why": "announcement word from the table"
+  "text": "이 달력이 공지에 나와요",
+  "back": "This calendar appears in the announcements",
+  "why": "Read as translated"
  },
  "CAL_READ_BY_HINT": {
-  "text": "공지의 일정 카드는 이 캘린더에서 줄을 가져와요. 여기서 고치면 거기도 바로 바뀌어요.",
-  "back": "The schedule card in the announcements takes its lines straight from this calendar. Change it here and it follows there, no typing twice.",
-  "why": "second sentence is the promise"
+  "text": "공지의 일정 카드는 이 달력을 보고 만들어져요. 여기서 고치면 공지도 바로 바뀌어요.",
+  "back": "The schedule card is made from this calendar. Edit here and the announcement changes at once.",
+  "why": "Read as translated"
  },
  "CAL_EVENT_NAME": {
   "text": "일정 이름",
@@ -3903,9 +3903,9 @@
   "why": "plain label"
  },
  "CAL_CALENDAR": {
-  "text": "캘린더",
+  "text": "달력",
   "back": "Calendar",
-  "why": "singular group"
+  "why": "캘린더 is 달력"
  },
  "CAL_REPEAT": {
   "text": "반복",
@@ -4008,14 +4008,14 @@
   "why": "statement"
  },
  "CAL_ADD_CALENDAR": {
-  "text": "캘린더 추가",
+  "text": "달력 추가",
   "back": "Add calendar",
-  "why": "verb as the table uses"
+  "why": "캘린더 is 달력"
  },
  "CAL_CALENDAR_NAME": {
-  "text": "캘린더 이름",
+  "text": "달력 이름",
   "back": "Calendar name",
-  "why": "plain label"
+  "why": "캘린더 is 달력"
  },
  "CAL_COLOUR": {
   "text": "색",
@@ -4023,14 +4023,14 @@
   "why": "plain"
  },
  "CAL_DELETE_CALENDAR": {
-  "text": "이 캘린더 삭제",
+  "text": "이 달력 삭제",
   "back": "Delete this calendar",
-  "why": "names the object"
+  "why": "캘린더 is 달력"
  },
  "CAL_NEW_CALENDAR": {
-  "text": "새 캘린더",
+  "text": "새 달력",
   "back": "New calendar",
-  "why": "a name, not an order"
+  "why": "캘린더 is 달력"
  },
  "CAL_SERVICES": {
   "text": "예배",
@@ -4087,9 +4087,9 @@
   "why": "past tense"
  },
  "calendar_deleted": {
-  "text": "‘{name}’ 캘린더를 일정과 함께 삭제했어요",
-  "back": "Deleted the calendar \"{name}\" and all its events",
-  "why": "says the events went too"
+  "text": "‘{name}’ 달력을 일정과 함께 삭제했어요",
+  "back": "Deleted the '{name}' calendar together with its events",
+  "why": "캘린더 is 달력"
  },
  "CAL_DATE": {
   "text": "날짜",
@@ -4110,9 +4110,9 @@
   "why": "fragment"
  },
  "CMD_NEW_EVENT_DETAIL": {
-  "text": "예배, 모임, 연습을 교회 캘린더에 넣어요",
-  "back": "A service, meeting or rehearsal can go on the church calendar",
-  "why": "fragment"
+  "text": "예배, 모임, 연습을 교회 달력에 넣어요",
+  "back": "Puts services, meetings and rehearsals on the church calendar",
+  "why": "캘린더 is 달력"
  },
  "PEOPLE_SEARCH": {
   "text": "이름 검색",
@@ -4600,9 +4600,9 @@
   "why": "table word reused; composed in the language"
  },
  "TPL_READS_CALENDAR": {
-  "text": "캘린더의 일정을 가져와요",
+  "text": "달력의 일정을 가져와요",
   "back": "Takes the events of the calendar",
-  "why": "table word reused; composed in the language"
+  "why": "캘린더 is 달력"
  },
  "TPL_READS_MEMBERS": {
   "text": "교인 목록의 생일을 가져와요",
@@ -4625,9 +4625,9 @@
   "why": "table word reused; composed in the language"
  },
  "TPL_STYLE": {
-  "text": "레이아웃",
-  "back": "Layout",
-  "why": "table word reused; composed in the language"
+  "text": "모양",
+  "back": "Look",
+  "why": "레이아웃 is 모양"
  },
  "STYLE_HAIRLINE": {
   "text": "가는 선",
@@ -4645,9 +4645,9 @@
   "why": "table word reused; composed in the language"
  },
  "NOTICE_CALENDARS": {
-  "text": "보여 줄 캘린더",
+  "text": "보여 줄 달력",
   "back": "Calendars to show",
-  "why": "table word reused; composed in the language"
+  "why": "캘린더 is 달력"
  },
  "NOTICE_WINDOW": {
   "text": "기간",
@@ -4680,9 +4680,9 @@
   "why": "table word reused; composed in the language"
  },
  "NOTICE_EMPTY_CALENDAR": {
-  "text": "이 기간에는 일정이 없어요. 캘린더에서 추가해 주세요.",
-  "back": "No events in this period. Please add them in the calendar.",
-  "why": "table word reused; composed in the language"
+  "text": "이 기간에는 일정이 없어요. 달력에서 추가해 주세요.",
+  "back": "There are no events in this period. Please add them in the calendar.",
+  "why": "캘린더 is 달력"
  },
  "NOTICE_EMPTY_MEMBERS": {
   "text": "이 기간에 생일인 분이 없어요",
@@ -4711,11 +4711,11 @@
  },
  "read_calendar": {
   "text": {
-   "zero": "캘린더에 이 기간 일정이 없어요",
-   "other": "캘린더에서 일정 {count}개"
+   "zero": "달력에 이 기간 일정이 없어요",
+   "other": "달력에서 일정 {count}개"
   },
-  "back": "zero: In the calendar there are no events in this period; other: From the calendar, {count} events",
-  "why": "table word reused; composed in the language"
+  "back": "zero: no events in the calendar for this period. other: {count} events from the calendar",
+  "why": "캘린더 is 달력"
  },
  "read_members": {
   "text": {
@@ -4742,14 +4742,14 @@
   "why": "table word reused; composed in the language"
  },
  "GUIDE_SCREENS_OPEN": {
-  "text": "표시된 버튼을 눌러 프로젝터를 설정해요",
-  "back": "Press the marked button and set up the projector",
-  "why": "해요 style as the table"
+  "text": "창 아래쪽의 ‘모니터’를 누르세요",
+  "back": "Press 'Monitor' at the bottom of the window",
+  "why": "Place and name"
  },
  "GUIDE_SCREENS_OPEN_MORE": {
-  "text": "예배당에 띄울 모니터와 무대용 모니터를 골라요",
-  "back": "Choose the monitor for the sanctuary and the monitor for the stage",
-  "why": "Table verb 띄우다"
+  "text": "지금 컴퓨터에 연결된 모니터가 모두 나와요",
+  "back": "All monitors connected to the computer now appear",
+  "why": "What opens"
  },
  "GUIDE_OPEN_SEARCH": {
   "text": "검색으로 열기",
@@ -4948,24 +4948,24 @@
   "why": "곡 is the table's song word; noun phrase"
  },
  "CMD_WEB_SONGS_DETAIL": {
-  "text": "제목, 찬송가 번호, 웹 페이지 주소로 찾아요",
-  "back": "Look by title, hymn number or web page address",
-  "why": "찬송가 for the hymn book; 해요 ending as the table"
+  "text": "제목, 찬송가 번호, 인터넷 페이지 주소로 찾아요",
+  "back": "Finds by title, hymn number or internet page address",
+  "why": "웹 is 인터넷"
  },
  "START_WEB_DETAIL": {
-  "text": "제목이나 웹 페이지로 찾기",
-  "back": "Look by title or web page",
-  "why": "short tile line"
+  "text": "제목이나 인터넷 주소로 찾기",
+  "back": "Find by title or internet address",
+  "why": "웹 is 인터넷"
  },
  "WEB_FIELD": {
-  "text": "제목, 번호(예: KJ 4), 웹 주소 입력",
-  "back": "Title, number (e.g. KJ 4), web address to type",
-  "why": "KJ 4 kept"
+  "text": "제목, 번호(예: KJ 4), 인터넷 주소 입력",
+  "back": "Type a title, number (e.g. KJ 4) or internet address",
+  "why": "웹 is 인터넷"
  },
  "WEB_TYPE_HINT": {
-  "text": "제목이나 번호를 입력하거나, 가사가 있는 웹 주소를 붙여넣어도 돼요",
-  "back": "Type a title or number, or paste the address of a web page that has the words",
-  "why": "붙여넣기 as the table's paste word"
+  "text": "제목이나 번호를 입력하세요. 가사가 있는 인터넷 주소를 붙여넣어도 돼요.",
+  "back": "Type a title or number. You can also paste an internet address that has the lyrics.",
+  "why": "웹 is 인터넷"
  },
  "WEB_SEARCHING": {
   "text": "찾는 중",
@@ -4973,9 +4973,9 @@
   "why": "short status"
  },
  "WEB_NOTHING": {
-  "text": "찾지 못했어요. 다른 말로 찾거나, 브라우저에서 직접 찾아 페이지 주소를 붙여넣어 보세요",
-  "back": "Not found. Search other words, or look yourself in the browser and paste the page address",
-  "why": "해요 register"
+  "text": "찾지 못했어요. 다른 말로 찾거나, 인터넷 창에서 직접 찾아 페이지 주소를 붙여넣어 보세요",
+  "back": "Not found. Try other words, or look yourself in an internet window and paste the page address",
+  "why": "브라우저 is 인터넷 창"
  },
  "WEB_PICK_HINT": {
   "text": "하나를 고르면 띄워질 모습 그대로 가사가 여기에 보여요",
@@ -4993,9 +4993,9 @@
   "why": "fact then consequence"
  },
  "WEB_BROWSER": {
-  "text": "브라우저에서 찾기",
-  "back": "Look in the browser",
-  "why": "the person's own browser"
+  "text": "인터넷 창에서 찾기",
+  "back": "Look in an internet window",
+  "why": "브라우저 is 인터넷 창"
  },
  "WEB_BROWSER_HELP": {
   "text": "입력한 말에 lirik(인도네시아어로 가사)을 붙여 Google에서 검색해요. 고른 페이지 주소는 입력란에 붙여넣으세요",
@@ -5003,9 +5003,9 @@
   "why": "lirik and Google stay"
  },
  "WEB_LICENCE": {
-  "text": "인터넷에 있는 가사도 지은 사람의 것이에요. 띄우려면 허락이 필요하고, 보통 교회가 가진 CCLI 라이선스예요",
-  "back": "Words on the internet also belong to the person who wrote them. Putting them up needs permission, usually the CCLI licence the church holds",
-  "why": "라이선스 as the table's licence note"
+  "text": "인터넷에 있는 가사도 지은 사람의 것이에요. 띄우려면 허락이 필요하고, 보통 교회가 받은 CCLI 사용 허가면 돼요",
+  "back": "Lyrics on the internet also belong to whoever wrote them. Showing them needs permission, and usually the church's CCLI permission is enough",
+  "why": "라이선스 is 사용 허가"
  },
  "WEB_PASTED": {
   "text": "붙여넣은 페이지",
@@ -5023,64 +5023,64 @@
   "why": "Friendly guided walk-through"
  },
  "HELP_CALENDAR": {
-  "text": "정기 예배와 행사를 한 번만 적어 두세요. 공지의 일정 카드가 여기서 저절로 채워져요.",
-  "back": "Write down the regular services and events just once. The announcement's schedule card fills itself from here.",
-  "why": "Polite -요 register"
+  "text": "예배와 모임을 여기에 한 번만 적어 두세요. 이번 주 일정 공지는 이 달력을 보고 저절로 만들어져요.",
+  "back": "Write services and meetings here just once. This week's schedule announcement is made from this calendar by itself.",
+  "why": "Once only"
  },
  "HELP_PEOPLE": {
-  "text": "교인 이름과 생일을 모아 둔 곳이에요. 생일 공지가 이 목록을 읽어요.",
-  "back": "This is where the members' names and birthdays are gathered. The birthday announcement reads this list.",
-  "why": "교인 matches the tab name"
+  "text": "교인들의 이름과 생일을 적어 두는 곳이에요. 생일 공지는 이번 주 생일인 분들을 여기서 찾아 보여 줘요.",
+  "back": "This is where members' names and birthdays are kept. The birthday announcement finds this week's birthdays here and shows them.",
+  "why": "Purpose"
  },
  "HELP_GIVING": {
-  "text": "헌금 내역과 금액을 적어 두는 곳이에요. 공지에 들어갈 합계는 저절로 더해져요.",
-  "back": "This is where offering records and amounts are written. The total that goes in the announcement adds itself.",
-  "why": "헌금 matches the tab name"
+  "text": "들어온 헌금을 한 건씩 적는 곳이에요. 합계는 헌금 공지가 알아서 계산해요.",
+  "back": "This is where offerings received are written one by one. The offering announcement works out the total on its own.",
+  "why": "Purpose"
  },
  "GUIDE_CAL_NEW": {
-  "text": "표시된 버튼을 눌러 일정을 추가해요",
-  "back": "Press the marked button to add an event",
-  "why": "Same pattern as GUIDE_SCREENS_OPEN"
+  "text": "‘새 일정’을 눌러 예배나 모임을 적으세요",
+  "back": "Press 'New event' and write in a service or meeting",
+  "why": "Names the ringed button"
  },
  "GUIDE_CAL_NEW_MORE": {
-  "text": "요일과 시간을 고르세요. 매주 예배는 한 번만 넣으면 돼요.",
-  "back": "Pick the days and time. A weekly service only needs to be put in once.",
-  "why": "Two facts, polite"
+  "text": "매주 있는 예배도 한 번만 적으면 돼요",
+  "back": "Even a service held every week needs writing only once",
+  "why": "One entry"
  },
  "GUIDE_PEOPLE_ADD": {
-  "text": "표시된 버튼을 눌러 교인을 추가해요",
-  "back": "Press the marked button to add a member",
-  "why": "Same pattern"
+  "text": "‘교인 추가’를 누르세요",
+  "back": "Press 'Add member'",
+  "why": "Names the ringed button"
  },
  "GUIDE_PEOPLE_ADD_MORE": {
-  "text": "이름을 적고 생일을 고르세요",
-  "back": "Write the name and pick the birthday",
-  "why": "Two actions"
+  "text": "이름과 생일, 두 가지만 있으면 돼요",
+  "back": "Name and birthday, just two things are needed",
+  "why": "Only two"
  },
  "GUIDE_GIVING_ADD": {
-  "text": "표시된 버튼을 눌러 헌금을 추가해요",
-  "back": "Press the marked button to add an offering",
-  "why": "Same pattern"
+  "text": "‘헌금 추가’를 누르세요",
+  "back": "Press 'Add offering'",
+  "why": "Names the ringed button"
  },
  "GUIDE_GIVING_ADD_MORE": {
-  "text": "금액을 적으면 합계는 저절로 나와요",
-  "back": "Write the amount and the total comes out by itself",
-  "why": "Action then result"
+  "text": "금액만 꼭 적으면 돼요. 헌금하신 분의 이름은 안 적어도 괜찮아요.",
+  "back": "Only the amount must be written. It is fine not to write the giver's name.",
+  "why": "Required and optional"
  },
  "GUIDE_TPL_USE": {
-  "text": "필요한 종류를 눌러요",
-  "back": "Press the kind you need",
-  "why": "The picture is pressed, so no button is named"
+  "text": "맨 앞의 ‘일정 안내’를 누르세요",
+  "back": "Press 'Schedule' at the very front",
+  "why": "Names the first kind"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "교회 자료로 내용이 저절로 채워져요",
-  "back": "The content fills itself from the church's data",
-  "why": "One sentence"
+  "text": "내용은 교회 달력에서 가져와서 따로 입력할 것이 없어요. 생일과 헌금 공지도 똑같아요.",
+  "back": "The content comes from the church calendar, so there is nothing to type. Birthday and offering announcements are the same.",
+  "why": "No typing"
  },
  "guide_open_tab": {
-  "text": "{tab} 탭을 열어요",
-  "back": "Open the {tab} tab",
-  "why": "Short polite command"
+  "text": "위에서 ‘{tab}’ 창을 여세요",
+  "back": "Open the '{tab}' window at the top",
+  "why": "탭 is 창, polite like the other steps"
  },
  "WHATSNEW_TRY": {
   "text": "해 보기",
@@ -5093,9 +5093,9 @@
   "why": "Usual Korean software phrase."
  },
  "CMD_WHATSNEW_DETAIL": {
-  "text": "이 버전의 새 기능을 짧은 영상과 함께 보여줍니다",
-  "back": "Shows this version's new features together with short videos",
-  "why": "Polite ending, no full stop."
+  "text": "이 버전의 새 기능을 짧은 영상과 함께 보여 줘요",
+  "back": "Shows this version's new features with short videos",
+  "why": "Tone matches the rest"
  },
  "whats_new_title": {
   "text": "Artosia {version}의 새 기능",
@@ -5103,124 +5103,124 @@
   "why": "Matches the command name."
  },
  "HELP_NOTICES": {
-  "text": "예배 전과 순서 사이에 보여 주는 공지 슬라이드예요. 환영, 일정, 생일, 헌금 같은 것이 들어가요.",
-  "back": "Announcement slides shown before the service and between its parts. Welcome, schedule, birthdays and offerings go in.",
-  "why": "해요 style"
+  "text": "교인들이 들어올 때 띄우는 안내예요. 일정, 생일, 헌금 공지는 교회 달력, 교인, 헌금 기록을 보고 저절로 채워져요.",
+  "back": "These are notices shown while the members come in. Schedule, birthday and offering announcements fill themselves from the church calendar, members and offering records.",
+  "why": "When, and the self-filling kinds"
  },
  "HELP_LOOK": {
-  "text": "디자인에서 프로젝터에 나올 배경 사진이나 영상, 글자 서체와 색, 로고를 정해요.",
-  "back": "In Design you set the background photo or video, the font and colour of the text, and the logo.",
-  "why": "디자인 is the table's word"
+  "text": "프로젝터에 보이는 모습을 정하는 곳이에요. 배경, 글자, 교회 로고를 여기서 바꿔요.",
+  "back": "This is where you decide how the projector looks. Change the background, the words and the church logo here.",
+  "why": "Purpose"
  },
  "HELP_PLAN": {
-  "text": "예배 순서예요. 노래, 성경 봉독, 공지, 영상, 장면이 차례로 나와요.",
-  "back": "It is the order of the service. Songs, Bible readings, announcements, videos and scenes come out in turn.",
-  "why": "Tab word"
+  "text": "프로젝터에 띄울 것을 예배 차례대로 모아 둔 곳이에요. 위에서부터 하나씩 띄우면 돼요.",
+  "back": "This is where everything to show on the projector is gathered in the order of worship. Just show them one by one from the top.",
+  "why": "Purpose and way of working"
  },
  "GUIDE_NOTICE_NEW": {
-  "text": "표시된 버튼을 눌러 공지를 추가해요",
-  "back": "Press the marked button to add an announcement",
-  "why": "Same pattern"
+  "text": "표시된 버튼을 눌러 새 공지를 만드세요",
+  "back": "Press the marked button to make a new announcement",
+  "why": "One action"
  },
  "GUIDE_NOTICE_NEW_MORE": {
-  "text": "템플릿으로 시작하거나 간단히 직접 써요",
-  "back": "Start from a template or simply write it yourself",
-  "why": "템플릿 from the table"
+  "text": "여섯 가지 공지가 완성된 모습으로 나와요. 보고 마음에 드는 것을 고르세요.",
+  "back": "Six kinds of announcement appear in their finished look. Look and choose the one you like.",
+  "why": "What opens"
  },
  "GUIDE_LOOK_FOR": {
-  "text": "디자인은 모든 예배에, 또는 이 예배에만 둘 수 있어요",
-  "back": "The design can be set for all services, or only for this service",
-  "why": "Short"
+  "text": "어디까지 바꿀지 두 버튼 중에서 고르세요",
+  "back": "Choose from the two buttons how far to change",
+  "why": "Reach of the change"
  },
  "GUIDE_LOOK_FOR_MORE": {
-  "text": "자기 디자인이 있는 예배는 예배를 바꿔도 그대로예요",
-  "back": "A service with its own design stays the same even when you change services",
-  "why": "One sentence"
+  "text": "‘기본 디자인’은 늘 쓰는 모습이에요. 옆 버튼은 지금 연 예배 순서만 바꿔서 성탄절이나 부활절에 좋아요.",
+  "back": "'Usual design' is the look you always use. The button beside it changes only the service order open now, good for Christmas or Easter.",
+  "why": "Two occasions as examples"
  },
  "GUIDE_PLAN_EXPLAIN": {
-  "text": "예배에 쓸 것은 모두 이 목록에 넣어요",
-  "back": "Everything to use in the service goes in this list",
+  "text": "아무 항목이나 누르면 열려요",
+  "back": "Press any item and it opens",
   "why": "Short"
  },
  "GUIDE_PLAN_EXPLAIN_MORE": {
-  "text": "노래, 성경 봉독, 공지, 영상, 장면을 순서대로",
-  "back": "Songs, Bible readings, announcements, videos, scenes, in order",
-  "why": "List"
+  "text": "곡, 성경 구절, 공지를 미리 담아 두는 곳이에요. 예배 때까지 그대로 준비돼 있어요.",
+  "back": "This is where songs, Bible passages and announcements are put in ahead. They stay ready until the service.",
+  "why": "Kinds and readiness"
  },
  "GUIDE_PLAN_ADD": {
-  "text": "표시된 버튼을 눌러 예배에 추가해요",
-  "back": "Press the marked button to add to the service",
-  "why": "Same pattern"
+  "text": "‘항목 추가’를 누르세요",
+  "back": "Press 'Add item'",
+  "why": "Names the ringed button"
  },
  "GUIDE_PLAN_ADD_MORE": {
-  "text": "열리는 목록에서 추가할 것을 골라요",
-  "back": "Pick what to add from the list that opens",
-  "why": "해요 style"
+  "text": "곡, 성경, 영상, 구분선 중에서 고르세요. 고른 것이 예배 순서에 들어가요.",
+  "back": "Choose from song, Bible, video or divider. What you choose goes into the service order.",
+  "why": "Four kinds"
  },
  "HELP_SCREENS": {
-  "text": "모인 사람들이 보는 모니터와 찬양팀이 보는 모니터를 정해요",
-  "back": "Choose the monitor the gathered people see and the monitor the worship team sees",
-  "why": "table terms reused, plain register"
+  "text": "Artosia가 모니터마다 무엇을 보여 줄지 정하는 곳이에요. 하나는 교인들이 보는 프로젝터용, 하나는 찬양팀용이에요.",
+  "back": "This is where you decide what Artosia shows on each monitor. One is for the projector the members see, one is for the praise team.",
+  "why": "Purpose"
  },
  "HELP_PHONE": {
-  "text": "교회 와이파이에 연결한 휴대폰으로 예배당 어디서나 슬라이드를 넘겨요",
-  "back": "With a phone connected to the church wifi, flip slides from anywhere in the sanctuary",
-  "why": "table terms reused, plain register"
+  "text": "휴대폰을 들고 예배당 어디서나 슬라이드를 넘길 수 있어요. 따로 설치할 것 없이 인터넷 창만 열면 돼요.",
+  "back": "You can turn slides from anywhere in the sanctuary with a phone in hand. Nothing to install, just open an internet window.",
+  "why": "Freedom, no install"
  },
  "HELP_LISTEN": {
-  "text": "마이크로 예배당 소리를 듣고 곡이나 구절을 제안해요. 혼자서 화면에 띄우진 않아요",
-  "back": "Listens to the sanctuary sound with the mic and suggests songs or verses. Doesn't put anything on screen alone",
-  "why": "table terms reused, plain register"
+  "text": "Artosia가 예배 소리를 듣고 지금 부르는 곡이나 읽는 구절을 알려 줘요. 프로젝터에 띄울지는 늘 직접 정해요.",
+  "back": "Artosia hears the service and tells you the song being sung or passage being read. Whether to show it on the projector is always your decision.",
+  "why": "Person decides"
  },
  "GUIDE_SCREENS_SWITCH": {
   "text": "이 스위치로 프로젝터를 켜고 꺼요",
   "back": "With this switch you turn the projector on and off",
-  "why": "table terms reused, plain register"
+  "why": "What it controls"
  },
  "GUIDE_SCREENS_SWITCH_MORE": {
-  "text": "꺼져 있으면 예배당 화면에 아무것도 안 나가요",
-  "back": "If it is off, nothing goes to the sanctuary screen",
-  "why": "plain volunteer register, table words reused"
+  "text": "꺼 두면 교인들에게 아무것도 보이지 않아요. 예배 전에 혼자 연습할 때 좋아요.",
+  "back": "Keep it off and the members see nothing. Good for practising alone before the service.",
+  "why": "Meaning and use"
  },
  "GUIDE_PHONE_OPEN": {
-  "text": "표시된 버튼을 눌러 휴대폰 리모컨을 열어요",
-  "back": "Press the marked button to open the phone remote",
-  "why": "table terms reused, plain register"
+  "text": "창 아래쪽의 ‘휴대폰’을 누르세요",
+  "back": "Press 'Phone' at the bottom of the window",
+  "why": "Place and name"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "같은 와이파이의 휴대폰은 슬라이드 리모컨이 돼요",
-  "back": "A phone on the same wifi becomes a slide remote",
-  "why": "table terms reused, plain register"
+  "text": "휴대폰과 컴퓨터가 같은 Wi-Fi에 연결돼 있어야 해요. 그러면 휴대폰으로 슬라이드를 넘기고 곡도 찾을 수 있어요.",
+  "back": "The phone and the computer must be on the same Wi-Fi. Then you can turn slides and also find songs with the phone.",
+  "why": "Condition, then use"
  },
  "GUIDE_PHONE_SWITCH": {
-  "text": "켠 다음 휴대폰 카메라로 코드를 스캔해요",
-  "back": "After turning on, scan the code with the phone camera",
-  "why": "table terms reused, plain register"
+  "text": "스위치를 켜고 휴대폰 카메라로 QR 코드를 찍으세요",
+  "back": "Turn on the switch and take the QR code with the phone camera",
+  "why": "Two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "휴대폰이 여기 보이는 PIN 번호를 물으면, 넣고 슬라이드를 넘겨요",
-  "back": "When the phone asks for the PIN number shown here, enter it and flip slides",
-  "why": "table terms reused, plain register"
+  "text": "휴대폰에 페이지가 열리면 이 화면에 보이는 네 자리 번호를 입력하세요. 그러면 바로 슬라이드를 넘길 수 있어요.",
+  "back": "When a page opens on the phone, type the four-digit number seen on this screen. Then you can turn slides right away.",
+  "why": "Steps in order"
  },
  "GUIDE_LISTEN_OPEN": {
-  "text": "표시된 버튼을 눌러 마이크를 열어요",
-  "back": "Press the marked button to open the mic",
-  "why": "table terms reused, plain register"
+  "text": "창 아래쪽의 ‘마이크’를 누르세요",
+  "back": "Press 'Microphone' at the bottom of the window",
+  "why": "Place and name"
  },
  "GUIDE_LISTEN_OPEN_MORE": {
-  "text": "프로그램이 마이크로 예배당 소리를 들어요",
-  "back": "The program hears the sanctuary sound with the mic",
-  "why": "table terms reused, plain register"
+  "text": "마이크가 있으면 Artosia가 찬양과 성경 읽는 소리를 듣고, 어떤 곡과 구절인지 찾아 줘요",
+  "back": "With a microphone Artosia hears the singing and Bible reading, and finds which song and passage it is",
+  "why": "What it makes possible"
  },
  "GUIDE_LISTEN_MICS": {
-  "text": "예배당 소리를 듣는 마이크를 골라요",
-  "back": "Pick the mic that hears the sanctuary sound",
-  "why": "table terms reused, plain register"
+  "text": "목록에서 쓸 마이크를 고르세요",
+  "back": "Choose the microphone to use from the list",
+  "why": "One action"
  },
  "GUIDE_LISTEN_MICS_MORE": {
-  "text": "들은 결과는 미리보기 위에 제안으로 나오고, 저절로 화면에 뜨진 않아요",
-  "back": "The heard result comes out as a suggestion above Preview and doesn't pop onto the screen by itself",
-  "why": "table terms reused, plain register"
+  "text": "소리가 날 때 막대가 움직이면 잘 고른 거예요. 제안은 미리보기 위쪽에 나오고, 안 쓰고 그냥 둬도 돼요.",
+  "back": "If the bar moves when there is sound, you chose well. Suggestions appear at the top of the preview, and you may just leave them unused.",
+  "why": "Check, then proposals"
  },
  "CAL_EVERY_2_WEEKS": {
   "text": "2주마다",
@@ -5346,129 +5346,129 @@
   "why": "not a deletion word"
  },
  "GUIDE_SCREENS_JOBS": {
-  "text": "모니터마다 역할을 정해요",
-  "back": "Set a role for each monitor",
-  "why": "plain volunteer register, table words reused"
+  "text": "모니터마다 쓸 곳을 하나씩 고르세요",
+  "back": "For each monitor choose one use",
+  "why": "One per monitor"
  },
  "GUIDE_SCREENS_JOBS_MORE": {
-  "text": "프로젝터용은 회중에게, 찬양팀용은 연주자에게, 아니면 사용 안 함",
-  "back": "Projector use is for the congregation, worship-team use for the players, or not used",
-  "why": "plain volunteer register, table words reused"
+  "text": "‘프로젝터용’에는 교인들이 볼 가사가 나와요. ‘찬양팀용’에는 지금 가사와 다음 가사, 시계가 함께 나와요.",
+  "back": "'For the projector' shows the lyrics the members read. 'For the praise team' shows the current lyrics, the next lyrics and a clock together.",
+  "why": "By what is seen"
  },
  "HELP_STREAM": {
-  "text": "프로젝터 화면과 예배당 소리를 동영상 사이트에 생방송해요",
-  "back": "Broadcasts the projector screen and the sanctuary sound live to a video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "예배에 못 온 교인도 집에서 YouTube로 바로 볼 수 있어요. 프로젝터 화면과 예배 소리가 함께 나가요.",
+  "back": "Members who could not come can watch from home on YouTube right as it happens. The projector's picture and the service's sound go out together.",
+  "why": "Who and what"
  },
  "HELP_WEB": {
-  "text": "인터넷에서 곡의 가사를 찾아 확인한 뒤 곡으로 가져와요",
-  "back": "Finds a song's lyrics on the internet, and after checking brings them in as a song",
-  "why": "table words reused; plain volunteer register"
+  "text": "곡의 가사를 인터넷에서 찾아 교회 보관함에 담아요. 가사는 절과 후렴으로 나뉘어 들어와요.",
+  "back": "Finds a song's lyrics on the internet and puts them in the church library. The lyrics come in divided into verses and chorus.",
+  "why": "What it does"
  },
  "HELP_PPTX": {
-  "text": "PowerPoint를 원본 모습 그대로 가져오거나 글자를 프로그램 디자인으로 다시 만들어요",
-  "back": "Brings in a PowerPoint in its original look, or remakes the text in the program's design",
-  "why": "table words reused; plain volunteer register"
+  "text": "PowerPoint 파일의 슬라이드를 공지로 가져와요. 원본 모습 그대로 쓰거나 Artosia 모양으로 새로 꾸밀 수 있어요.",
+  "back": "Brings the slides of a PowerPoint file in as announcements. You can use them in their original look or dress them anew in an Artosia look.",
+  "why": "Two ways"
  },
  "GUIDE_STREAM_OPEN": {
-  "text": "표시된 버튼을 눌러 방송을 열어요",
-  "back": "Press the marked button to open the broadcast",
-  "why": "table words reused; plain volunteer register"
+  "text": "창 아래쪽의 ‘방송’을 누르세요",
+  "back": "Press 'Broadcast' at the bottom of the window",
+  "why": "Place and name"
  },
  "GUIDE_STREAM_OPEN_MORE": {
-  "text": "프로젝터 화면이 예배당 소리와 함께 생방송돼요",
-  "back": "The projector screen is broadcast live with the sanctuary sound",
-  "why": "table words reused; plain volunteer register"
+  "text": "집에 있는 교인들도 프로젝터에 띄운 화면을 그대로 보고, 예배 소리를 함께 들어요",
+  "back": "Members at home also see just what is up on the projector and hear the service's sound along with it",
+  "why": "Seen and heard"
  },
  "GUIDE_STREAM_FIELDS": {
-  "text": "동영상 사이트의 주소와 키를 붙여 넣어요",
-  "back": "Paste the video site's address and key",
-  "why": "table words reused; plain volunteer register"
+  "text": "‘방송 주소’와 ‘방송 키’를 붙여넣으세요",
+  "back": "Paste the 'Broadcast address' and the 'Broadcast key'",
+  "why": "Names both fields"
  },
  "GUIDE_STREAM_FIELDS_MORE": {
-  "text": "둘 다 동영상 사이트의 라이브 시작 페이지에 있어요",
-  "back": "Both are on the video site's page for starting live",
-  "why": "table words reused; plain volunteer register"
+  "text": "둘 다 YouTube 같은 영상 사이트의 방송 설정에 있어요. 한 번만 넣으면 Artosia가 기억해요.",
+  "back": "Both are in the broadcast settings of a video site such as YouTube. Put them in once and Artosia remembers.",
+  "why": "Where, once"
  },
  "GUIDE_STREAM_START": {
-  "text": "예배가 시작되면 방송 시작을 눌러요",
-  "back": "When the service starts, press Start broadcast",
-  "why": "table words reused; plain volunteer register"
+  "text": "예배가 시작될 때 ‘방송 시작’을 누르세요",
+  "back": "When the service begins press 'Start broadcast'",
+  "why": "Right moment"
  },
  "GUIDE_STREAM_START_MORE": {
-  "text": "녹화를 켜면 이 컴퓨터에 동영상 파일도 남아요",
-  "back": "Turn on recording and a video file also stays on this computer",
-  "why": "table words reused; plain volunteer register"
+  "text": "예배가 끝나면 ‘방송 종료’를 누르세요. ‘방송하며 녹화하기’를 켜 두면 영상이 이 컴퓨터에도 저장돼요.",
+  "back": "When the service ends press 'End broadcast'. Keep 'Record while broadcasting' on and the video is also saved on this computer.",
+  "why": "End, then keeping"
  },
  "GUIDE_WEB_OPEN": {
-  "text": "표시된 버튼을 눌러 인터넷 곡을 찾아요",
-  "back": "Press the marked button to find songs on the internet",
-  "why": "table words reused; plain volunteer register"
+  "text": "표시된 ‘인터넷 곡 찾기’를 누르세요",
+  "back": "Press the marked 'Find songs on the internet'",
+  "why": "Names the row"
  },
  "GUIDE_WEB_OPEN_MORE": {
-  "text": "곡 사이트를 살펴보고 찾은 가사를 보여 줘요",
-  "back": "Looks through song sites and shows the lyrics found",
-  "why": "table words reused; plain volunteer register"
+  "text": "곡 제목을 입력하면 Artosia가 여러 가사 사이트에서 찾아 줘요",
+  "back": "Type the song title and Artosia looks for it on several lyrics sites",
+  "why": "Person, then program"
  },
  "GUIDE_WEB_FIND": {
-  "text": "곡 제목, 찬송가 번호, 웹 페이지 주소를 입력해요",
-  "back": "Enter a song title, hymn number or web page address",
-  "why": "table words reused; plain volunteer register"
+  "text": "제목, 찬송가 번호, 인터넷 주소 중 하나를 입력하세요",
+  "back": "Type one of title, hymn number or internet address",
+  "why": "Three things"
  },
  "GUIDE_WEB_FIND_MORE": {
-  "text": "결과를 고르면 오른쪽에 가사가 나와요",
-  "back": "Pick a result and the lyrics appear on the right",
-  "why": "table words reused; plain volunteer register"
+  "text": "찾은 곡을 누르면 옆에 가사가 모두 나와요. 맞는 곡인지 먼저 확인하세요.",
+  "back": "Press a song that was found and all its lyrics appear beside it. First check that it is the right song.",
+  "why": "Check first"
  },
  "GUIDE_WEB_BROWSER": {
-  "text": "못 찾았다면 브라우저에서 찾아요",
-  "back": "If you can't find it, search in the browser",
-  "why": "table words reused; plain volunteer register"
+  "text": "맞는 곡이 없으면 ‘인터넷 창에서 찾기’를 누르세요",
+  "back": "If the right song is not there press 'Look in an internet window'",
+  "why": "Way out"
  },
  "GUIDE_WEB_BROWSER_MORE": {
-  "text": "거기서 고른 페이지 주소를 복사해 이 검색창에 붙여 넣어요",
-  "back": "Copy the address of the page picked there and paste it in this search box",
-  "why": "table words reused; plain volunteer register"
+  "text": "가사가 있는 페이지의 주소를 복사해 이 칸에 붙여넣으세요. 그러면 Artosia가 가사만 골라내요.",
+  "back": "Copy the address of the page that has the lyrics and paste it into this box. Then Artosia picks out only the lyrics.",
+  "why": "Steps in order"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "가져오기를 누르면 곡이 교회 곡에 들어가요",
-  "back": "Press Import and the song goes into the church's songs",
-  "why": "table words reused; plain volunteer register"
+  "text": "표시된 버튼을 눌러 곡을 저장하세요",
+  "back": "Press the marked button to save the song",
+  "why": "One action"
  },
  "GUIDE_WEB_IMPORT_MORE": {
-  "text": "가사를 먼저 확인해요. 누르기 전에는 저장되지 않아요",
-  "back": "Check the lyrics first. Nothing is saved before pressing",
-  "why": "table words reused; plain volunteer register"
+  "text": "곡이 교회 보관함에 들어가요. 다음부터는 인터넷이 없어도 검색에서 바로 찾을 수 있어요.",
+  "back": "The song goes into the church library. From then on you can find it in the search even with no internet.",
+  "why": "Where, and offline"
  },
  "GUIDE_PPTX_OPEN": {
-  "text": "표시된 버튼을 눌러 PowerPoint 파일을 골라요",
-  "back": "Press the marked button and pick a PowerPoint file",
-  "why": "table words reused; plain volunteer register"
+  "text": "표시된 버튼을 누르고 PowerPoint 파일을 고르세요",
+  "back": "Press the marked button and choose a PowerPoint file",
+  "why": "Two actions"
  },
  "GUIDE_PPTX_OPEN_MORE": {
-  "text": "무언가 더하기 전에 슬라이드를 먼저 보여 줘요",
-  "back": "Before adding anything, it shows the slides first",
-  "why": "table words reused; plain volunteer register"
+  "text": "저장하기 전에 슬라이드를 먼저 보여 줘요. 직접 추가하기 전에는 공지에 들어가지 않아요.",
+  "back": "It shows you the slides before saving. They do not go into the announcements until you add them yourself.",
+  "why": "Reassurance"
  },
  "GUIDE_PPTX_WAY": {
-  "text": "슬라이드를 원본 그대로 두거나 다시 만들어요",
-  "back": "Leave slides as the original or remake them",
-  "why": "table words reused; plain volunteer register"
+  "text": "원본 모습 그대로 쓸지, 새 모양으로 할지 고르세요",
+  "back": "Choose whether to use the original look or a new look",
+  "why": "The choice"
  },
  "GUIDE_PPTX_WAY_MORE": {
-  "text": "다시 만들면 프로그램 디자인이 입혀지고, 표 속 사람과 헌금은 교인과 헌금 창에 제안해요",
-  "back": "Remaking applies the program's design, and people and offerings in the tables are offered to the members and offerings windows",
-  "why": "table words reused; plain volunteer register"
+  "text": "모양을 고르면 글이 그 모양에 맞춰 새로 놓여요. 파일에 있는 이름과 헌금 금액은 교인과 헌금 목록에 넣을 수 있어요.",
+  "back": "Choose a look and the text is laid out anew to fit it. Names and offering amounts in the file can be put into the member and offering lists.",
+  "why": "Text, then lists"
  },
  "GUIDE_PPTX_IMPORT": {
-  "text": "가져오기를 누르면 슬라이드가 공지에 들어가요",
-  "back": "Press Import and the slides go into the announcements",
-  "why": "table words reused; plain volunteer register"
+  "text": "표시된 버튼을 눌러 마치세요",
+  "back": "Press the marked button to finish",
+  "why": "One action"
  },
  "GUIDE_PPTX_IMPORT_MORE": {
-  "text": "누르기 전에는 아무것도 더해지지 않아요",
-  "back": "Nothing is added before pressing",
-  "why": "table words reused; plain volunteer register"
+  "text": "가져온 슬라이드는 공지 목록에 들어가요. 다른 공지와 똑같이 고칠 수 있어요.",
+  "back": "The slides you brought in go into the announcement list. You can edit them just like other announcements.",
+  "why": "Where they are"
  },
  "NOTICE_NEXT_WEEK": {
   "text": "다음 주",
@@ -5536,9 +5536,9 @@
   "why": "one word"
  },
  "NOTICE_CUT": {
-  "text": "강조할 날은 카드가 읽는 기간 안으로 줄였고, 직접 정한 기간은 최대 1년이에요",
-  "back": "Days to highlight were cut to fit the period the card reads, and a self-set period is one year at most",
-  "why": "reports the trim, 요 register matching the table"
+  "text": "강조할 날은 카드에 나오는 기간 안으로 줄였어요. 직접 정하는 기간은 1년까지예요.",
+  "back": "Highlighted days were trimmed to the period on the card. A period you set yourself can be up to one year.",
+  "why": "Read as translated"
  },
  "SETTINGS_WEEK_START": {
   "text": "한 주의 시작",
@@ -5553,94 +5553,94 @@
   "why": "extends the table's 교인 목록 wording"
  },
  "guide_find": {
-  "text": "검색에서 \"{name}\" 찾기",
-  "back": "Find \"{name}\" in the search",
-  "why": "table word 검색, no particle after the name"
+  "text": "검색에서 ‘{name}’ 항목을 찾으세요",
+  "back": "Find the '{name}' entry in the search",
+  "why": "Korean quotation marks, polite like the other steps"
  },
  "HELP_SONGS": {
-  "text": "곡은 한 번 쓰면 가사와 파트가 저장돼, 언제든 띄울 수 있어요",
-  "back": "Write a song once and its words and parts are kept, so it can be shown any time",
-  "why": "표시된 버튼을 눌러"
+  "text": "곡은 한 번만 입력해 두면 돼요. 그다음부터는 어느 예배에서나 다시 쓸 수 있어요.",
+  "back": "A song needs typing only once. After that you can use it again at any service.",
+  "why": "Once, then reuse"
  },
  "HELP_BIBLE": {
-  "text": "성경 구절은 책, 장, 절이나 구절 속 말로 찾아요",
-  "back": "Find a Bible passage by book, chapter, verse, or words in it",
-  "why": "표시된 버튼을 눌러"
+  "text": "성경 구절은 두 가지로 찾을 수 있어요. 요 3:16처럼 장과 절을 쓰거나, 기억나는 말을 입력하세요.",
+  "back": "You can find a Bible passage in two ways. Write chapter and verse as in John 3:16, or type words you remember.",
+  "why": "Two ways"
  },
  "GUIDE_SONG_NEW": {
-  "text": "표시된 버튼을 눌러 새 곡을 써요",
-  "back": "Press the marked button to write a new song",
-  "why": "표시된 버튼을 눌러"
+  "text": "‘새 곡 만들기’를 누르세요",
+  "back": "Press 'Make a new song'",
+  "why": "Names the row"
  },
  "GUIDE_SONG_NEW_MORE": {
-  "text": "가사는 어디서든 붙여 넣을 수 있어요",
-  "back": "The words can be pasted in from anywhere",
-  "why": "표시된 버튼을 눌러"
+  "text": "가사를 직접 입력하거나, 다른 데서 복사해 붙여넣으면 돼요",
+  "back": "Type the lyrics yourself, or copy them from elsewhere and paste",
+  "why": "Two ways"
  },
  "GUIDE_SONG_WORDS": {
-  "text": "여기에 가사를 입력하거나 붙여 넣어요",
-  "back": "Type or paste the words here",
-  "why": "표시된 버튼을 눌러"
+  "text": "이 큰 칸에 가사를 넣으세요",
+  "back": "Put the lyrics in this big box",
+  "why": "One action"
  },
  "GUIDE_SONG_WORDS_MORE": {
-  "text": "빈 줄을 넣으면 다음 슬라이드가 시작돼요",
-  "back": "An empty line starts the next slide",
-  "why": "표시된 버튼을 눌러"
+  "text": "한 줄을 비우면 그다음 가사부터 새 슬라이드가 돼요",
+  "back": "Leave one line empty and the lyrics after it become a new slide",
+  "why": "The one rule"
  },
  "GUIDE_SONG_PARTS": {
-  "text": "파트마다 이름을 붙여요: 벌스, 후렴, 브리지",
-  "back": "Name each part: verse, chorus, bridge",
-  "why": "표시된 버튼을 눌러"
+  "text": "절인지 후렴인지, 맞는 이름을 누르세요",
+  "back": "Verse or chorus, press the right name",
+  "why": "Points at the names"
  },
  "GUIDE_SONG_PARTS_MORE": {
-  "text": "파트 안에 커서를 놓고 그 이름의 버튼을 눌러요",
-  "back": "Put the cursor in a part and press the button of its name",
-  "why": "표시된 버튼을 눌러"
+  "text": "이렇게 나눠 두면 Artosia가 후렴을 제자리에 다시 넣어 줘요. 부분마다 색이 달라 알아보기도 쉬워요.",
+  "back": "Divided like this, Artosia puts the chorus back in its places again. Each part has its own colour, so it is easy to tell them apart.",
+  "why": "Reason"
  },
  "GUIDE_SONG_SAVE": {
-  "text": "저장하면 교회 곡 목록에 들어가요",
-  "back": "Saving puts it in the church's song list",
-  "why": "표시된 버튼을 눌러"
+  "text": "‘저장’을 누르세요",
+  "back": "Press 'Save'",
+  "why": "One action"
  },
  "GUIDE_SONG_SAVE_MORE": {
-  "text": "그 뒤로는 검색에서 제목이나 가사로 찾아요",
-  "back": "After that, find it in search by title or words",
-  "why": "표시된 버튼을 눌러"
+  "text": "이제 제목으로도, 가사 한 줄로도 찾을 수 있어요",
+  "back": "Now you can find it by title or by one line of the lyrics",
+  "why": "Two ways"
  },
  "GUIDE_BIBLE_OPEN": {
-  "text": "표시된 버튼을 눌러 성경 구절을 찾아요",
-  "back": "Press the marked button to find a Bible passage",
-  "why": "표시된 버튼을 눌러"
+  "text": "표시된 줄을 누르세요",
+  "back": "Press the marked line",
+  "why": "One action"
  },
  "GUIDE_BIBLE_OPEN_MORE": {
-  "text": "교회가 고른 성경 번역으로 보여요",
-  "back": "It shows in the Bible translation the church chose",
-  "why": "표시된 버튼을 눌러"
+  "text": "우리 교회가 고른 성경 번역본으로 열려요",
+  "back": "It opens in the Bible translation our church chose",
+  "why": "Which version"
  },
  "GUIDE_BIBLE_BOOKS": {
-  "text": "책을 고른 다음 장과 절을 골라요",
-  "back": "Pick a book, then pick chapter and verses",
-  "why": "표시된 버튼을 눌러"
+  "text": "책, 장, 절을 차례로 누르세요",
+  "back": "Press book, chapter and verse in turn",
+  "why": "Three presses"
  },
  "GUIDE_BIBLE_BOOKS_MORE": {
-  "text": "구절이 미리보기로 와서 바로 띄울 수 있어요",
-  "back": "The passage comes to Preview and can be shown right away",
-  "why": "표시된 버튼을 눌러"
+  "text": "구절이 미리보기에 들어가요. 길면 프로젝터에 맞게 알아서 여러 슬라이드로 나뉘어요.",
+  "back": "The passage goes into the preview. If long, it is divided on its own into several slides to fit the projector.",
+  "why": "Where, then the cutting"
  },
  "GUIDE_BIBLE_TYPE": {
-  "text": "참조나 구절 속 말을 입력해도 돼요",
-  "back": "You can also type a reference or words in the verse",
-  "why": "표시된 버튼을 눌러"
+  "text": "더 빨리 찾으려면 여기에 바로 입력하세요",
+  "back": "To find it faster type right here",
+  "why": "Quicker way"
  },
  "GUIDE_BIBLE_TYPE_MORE": {
-  "text": "예를 들어 요한복음 3:16, 또는 기억나는 말",
-  "back": "For example John 3:16, or words you remember",
-  "why": "표시된 버튼을 눌러"
+  "text": "요 3:16처럼 쓰거나, 구절에서 기억나는 말을 적으세요. 그다음 Enter를 누르면 열려요.",
+  "back": "Write it like John 3:16, or write words you remember from the passage. Then press Enter and it opens.",
+  "why": "Two ways and the key"
  },
  "PART_NEW": {
-  "text": "새 파트",
+  "text": "새 부분",
   "back": "New part",
-  "why": "table's word for a song part, short"
+  "why": "파트 is 부분"
  },
  "EDITOR_DETAILS": {
   "text": "상세 정보",
@@ -5648,9 +5648,9 @@
   "why": "table's word for a song part, short"
  },
  "PART_REMOVED": {
-  "text": "파트를 삭제했어요",
-  "back": "Deleted the part",
-  "why": "table's word for a song part, short"
+  "text": "곡에서 이 부분을 삭제했어요",
+  "back": "Deleted this part from the song",
+  "why": "파트 is 부분"
  },
  "PHONE_PAIRED": {
   "text": "연결된 휴대폰",
@@ -5711,9 +5711,9 @@
   "why": "rounded shapes with a sticker"
  },
  "STYLE_NEON": {
-  "text": "네온",
-  "back": "Neon",
-  "why": "the usual loanword for night lights"
+  "text": "네온사인",
+  "back": "Neon sign",
+  "why": "The everyday word"
  },
  "STYLE_SPLIT": {
   "text": "2분할",
@@ -5721,9 +5721,9 @@
   "why": "cut into two"
  },
  "ANNOUNCEMENT_QRIS": {
-  "text": "QRIS 이미지",
-  "back": "QRIS image",
-  "why": "QRIS stays; 이미지 as in the picture row"
+  "text": "QRIS 그림",
+  "back": "QRIS picture",
+  "why": "이미지 is 그림"
  },
  "SETTINGS_CHURCH": {
   "text": "교회 이름",
@@ -5736,9 +5736,9 @@
   "why": "tells where the name appears"
  },
  "ANNOUNCEMENT_PICTURE2": {
-  "text": "두 번째 이미지",
-  "back": "Second image",
-  "why": "parallel to 이미지"
+  "text": "두 번째 그림",
+  "back": "Second picture",
+  "why": "이미지 is 그림"
  },
  "TOUR_END": {
   "text": "끝내기",
@@ -5791,9 +5791,9 @@
   "why": "Fragment; 부분 for part of the slide"
  },
  "KEYS_EDITING_ROWS[7].1": {
-  "text": "고른 글자에 커서를 넣어 슬라이드에서 바로 고치기",
-  "back": "Put the cursor in the picked words and change them right on the slide",
-  "why": "Table style 하기 ending; 글자 for slide words"
+  "text": "고른 글자를 슬라이드에서 바로 고치기",
+  "back": "Edit the picked words right on the slide",
+  "why": "No 커서"
  },
  "KEYS_EDITING_ROWS[8].1": {
   "text": "한 번에 한 단계씩 뒤로: 입력, 고른 부분, 공지",
@@ -5986,9 +5986,9 @@
   "why": "the bank's own word"
  },
  "SLIDE_SCAN": {
-  "text": "휴대폰으로 스캔해 헌금",
-  "back": "Scan with your phone and give",
-  "why": "plain invitation under the code"
+  "text": "휴대폰으로 찍어 헌금",
+  "back": "Take it with your phone to give",
+  "why": "스캔 is 찍다"
  },
  "SLIDE_STICKER": {
   "text": "공지",
@@ -5996,14 +5996,14 @@
   "why": "same word as the announcements"
  },
  "STYLE_SIMPLE": {
-  "text": "심플",
-  "back": "simple",
-  "why": "심플 is the common loanword; 다크 for dark"
+  "text": "단순한 흰색",
+  "back": "Plain white",
+  "why": "심플 is 단순한"
  },
  "STYLE_SIMPLE_DARK": {
-  "text": "심플 다크",
-  "back": "simple dark",
-  "why": "심플 is the common loanword; 다크 for dark"
+  "text": "단순한 검정",
+  "back": "Plain black",
+  "why": "심플 다크 is 단순한 검정"
  },
  "tpl_colourway": {
   "text": {
@@ -6013,9 +6013,9 @@
   "why": "색 조합 is a bundle of colours, told apart by number"
  },
  "STYLE_SERIF_ITALIC": {
-  "text": "세리프 기울임",
-  "back": "Serif slanting",
-  "why": "names the letter or layout look, apart from the other style names in this table"
+  "text": "기울인 명조",
+  "back": "Slanted serif letter",
+  "why": "세리프 is 명조"
  },
  "STYLE_SWISS_NUMERALS": {
   "text": "큰 숫자",
@@ -6048,9 +6048,9 @@
   "why": "plain everyday word, distinct from the other STYLE_ names"
  },
  "STYLE_BLOCK": {
-  "text": "블록",
-  "back": "blocks",
-  "why": "plain everyday word, distinct from the other STYLE_ names"
+  "text": "색 상자",
+  "back": "Colour box",
+  "why": "블록 is 색 상자"
  },
  "STYLE_GLASS": {
   "text": "반투명 유리",
@@ -6063,9 +6063,9 @@
   "why": "plain everyday word, distinct from the other STYLE_ names"
  },
  "STYLE_DIAGONAL": {
-  "text": "사선 컷",
-  "back": "slanted cut",
-  "why": "plain everyday word, distinct from the other STYLE_ names"
+  "text": "비스듬한 제목",
+  "back": "Slanted title",
+  "why": "사선 컷 is 비스듬한 제목"
  },
  "STYLE_GLOW": {
   "text": "은은한 빛",
@@ -6108,9 +6108,9 @@
   "why": "Protestant names (대림절, 성령강림절); table's 공지, polite 요 style"
  },
  "season_hint": {
-  "text": "오늘 절기는 {season}. 스타일에 그 절기 색이 있으면 카드에 입혀요.",
-  "back": "Today is {season}. A card whose style has that season's colours uses them.",
-  "why": "Protestant names (대림절, 성령강림절); table's 공지, polite 요 style"
+  "text": "오늘 절기는 {season}. 그 절기 색이 있는 모양이면 공지도 그 색이 돼요.",
+  "back": "Today's season is {season}. If the look has that season's colours, the announcement takes them too.",
+  "why": "스타일 is 모양"
  },
  "SEASON_ADVENT": {
   "text": "대림절",
@@ -6203,9 +6203,9 @@
   "why": "The everyday name for the northern lights"
  },
  "LIVE_INK": {
-  "text": "잉크",
-  "back": "Ink",
-  "why": "The everyday word for ink"
+  "text": "물감",
+  "back": "Paint in water",
+  "why": "잉크 is 물감"
  },
  "LIVE_SEA": {
   "text": "파도",
@@ -6293,14 +6293,14 @@
   "why": "Soft 요 register as in the table"
  },
  "DOUBLE_CLICK_SHOWS": {
-  "text": "더블클릭으로 항목 띄우기",
-  "back": "Show item with double-click",
-  "why": "띄우기 is the table's verb"
+  "text": "두 번 눌러 항목 띄우기",
+  "back": "Show an item by pressing twice",
+  "why": "더블클릭 is 두 번 누르기"
  },
  "DOUBLE_CLICK_SHOWS_HINT": {
-  "text": "켜면 더블클릭으로 항목을 바로 띄우고, 끄면 미리보기에서 열어요",
-  "back": "If on, double-click shows the item at once; if off it opens in the preview",
-  "why": "켜면 and 끄면 as plain switch words"
+  "text": "켜면 항목을 빠르게 두 번 눌러 바로 띄우고, 끄면 미리보기에서 열어요",
+  "back": "On: press an item twice quickly to show it at once. Off: it opens in the preview",
+  "why": "더블클릭 is 두 번 누르기"
  },
  "DROP_TO_PREVIEW": {
   "text": "놓으면 미리보기에서 열어요",
@@ -6308,9 +6308,9 @@
   "why": "Pane name as in the table"
  },
  "DROP_TO_LIVE": {
-  "text": "놓으면 라이브로 띄워요",
-  "back": "If you drop, it is shown on live",
-  "why": "띄우다 as the table's verb"
+  "text": "놓으면 프로젝터에 띄워요",
+  "back": "Let go to show it on the projector",
+  "why": "No 라이브"
  },
  "SPLIT_PLAN": {
   "text": "예배 순서 너비",
@@ -6318,9 +6318,9 @@
   "why": "예배 순서 is the table's plan word"
  },
  "SPLIT_PANES": {
-  "text": "미리보기와 라이브 너비",
-  "back": "Width of the preview and the live",
-  "why": "Pane names as in the table"
+  "text": "미리보기와 프로젝터 칸 너비",
+  "back": "Width of the preview and projector panes",
+  "why": "No 라이브"
  },
  "drop_unknown": {
   "text": {
@@ -6332,5 +6332,198 @@
    "more": "Cannot open {name} and {more} other files"
   },
   "why": "외 for others, soft 요 form"
+ },
+ "GUIDE_SERVICE": {
+  "text": "예배 때 찬양 띄우기",
+  "back": "Putting up praise songs during worship",
+  "why": "Lesson name"
+ },
+ "HELP_SERVICE": {
+  "text": "프로젝터에 가사를 띄우고, 찬양에 맞춰 넘기고, 기도나 말씀 때 화면을 가리는 법을 배워요",
+  "back": "Learn to put lyrics on the projector, turn them along with the singing, and cover the screen during prayer or the sermon",
+  "why": "Three skills in service order"
+ },
+ "CMD_LESSONS": {
+  "text": "사용법 배우기",
+  "back": "Learn how to use it",
+  "why": "Apart from the tour (둘러보기)"
+ },
+ "CMD_LESSONS_DETAIL": {
+  "text": "기능마다 영상을 보고 직접 따라 해 볼 수 있어요",
+  "back": "For each feature you can watch a video and try it yourself",
+  "why": "Watch, then do"
+ },
+ "GUIDE_ALL": {
+  "text": "사용법 모두 보기",
+  "back": "See all the how-tos",
+  "why": "Goes with 사용법 배우기"
+ },
+ "GUIDE_SERVICE_PICK": {
+  "text": "예배 순서에서 표시된 곡을 누르세요",
+  "back": "Press the marked song in the service order",
+  "why": "One action"
+ },
+ "GUIDE_SERVICE_PICK_MORE": {
+  "text": "곡의 절과 후렴이 미리보기에 나와요. 아직은 나만 볼 수 있어요.",
+  "back": "The song's verses and chorus appear in the preview. For now only I can see them.",
+  "why": "Result and reassurance"
+ },
+ "GUIDE_SERVICE_PREVIEW": {
+  "text": "가운데 목록은 이 곡의 슬라이드예요",
+  "back": "The list in the middle is this song's slides",
+  "why": "Names what the lines are"
+ },
+ "GUIDE_SERVICE_PREVIEW_MORE": {
+  "text": "지금 골라져 있는 슬라이드가 프로젝터에 먼저 떠요. 다른 데서 시작하려면 그 슬라이드를 누르세요.",
+  "back": "The slide that is picked now goes up on the projector first. To start somewhere else, press that slide.",
+  "why": "Ring named by its meaning"
+ },
+ "GUIDE_SERVICE_SHOW": {
+  "text": "큰 ‘띄우기’ 버튼을 누르세요",
+  "back": "Press the big 'Show' button",
+  "why": "One action"
+ },
+ "GUIDE_SERVICE_SHOW_MORE": {
+  "text": "프로젝터에 가사가 떴고, 미리보기는 벌써 다음 항목으로 넘어갔어요. Enter 키를 눌러도 똑같아요.",
+  "back": "The lyrics are up on the projector, and the preview has already moved to the next item. Pressing the Enter key does the same.",
+  "why": "Result and shortcut"
+ },
+ "GUIDE_SERVICE_NEXT": {
+  "text": "보이는 가사를 다 불러 갈 때 ‘다음’을 누르세요",
+  "back": "When they are nearly done singing the lyrics shown, press 'Next'",
+  "why": "Gives the timing"
+ },
+ "GUIDE_SERVICE_NEXT_MORE": {
+  "text": "프로젝터가 바로 다음 슬라이드로 넘어가요. Space 키를 눌러도 되고, 되돌아가려면 ‘이전’을 누르세요.",
+  "back": "The projector turns to the next slide at once. The Space key works too, and to go back press 'Previous'.",
+  "why": "Result, key, way back"
+ },
+ "GUIDE_SERVICE_BLACK": {
+  "text": "‘검정’을 누르세요",
+  "back": "Press 'Black'",
+  "why": "One action"
+ },
+ "GUIDE_SERVICE_BLACK_MORE": {
+  "text": "화면이 까매져서 기도나 말씀 시간에 좋아요. 띄웠던 슬라이드는 없어지지 않고 그대로 있어요.",
+  "back": "The screen turns black, which is good for prayer or sermon time. The slide you had up is not lost, it is still there.",
+  "why": "Use and reassurance"
+ },
+ "GUIDE_SERVICE_BACK": {
+  "text": "‘검정’을 한 번 더 누르세요",
+  "back": "Press 'Black' once more",
+  "why": "One action"
+ },
+ "GUIDE_SERVICE_BACK_MORE": {
+  "text": "가려졌던 슬라이드가 그 자리 그대로 돌아와요. 다시 찾을 필요가 없어요.",
+  "back": "The covered slide comes back exactly where it was. No need to look for it again.",
+  "why": "Saves searching"
+ },
+ "GUIDE_SERVICE_COLOURS": {
+  "text": "빨간색이면 모두에게 보이고, 노란색이면 가려진 거예요",
+  "back": "If red everyone sees it, if yellow it is covered",
+  "why": "Two colours"
+ },
+ "GUIDE_SERVICE_COLOURS_MORE": {
+  "text": "슬라이드를 띄우면 오른쪽 제목이 빨간색이 돼요. ‘검정’이나 ‘글자 숨김’을 누르면 노란색으로 바뀌어요.",
+  "back": "When you show a slide the title on the right turns red. Press 'Black' or 'Words hidden' and it turns yellow.",
+  "why": "Cause and effect"
+ },
+ "GUIDE_SERVICE_AFTER": {
+  "text": "다음 항목은 미리보기에 벌써 준비돼 있어요",
+  "back": "The next item is already prepared in the preview",
+  "why": "No work needed"
+ },
+ "GUIDE_SERVICE_AFTER_MORE": {
+  "text": "곡이 끝나면 ‘띄우기’로 다음 항목을 띄우세요. 예배 내내 ‘띄우기’와 ‘다음’, 두 버튼이면 돼요.",
+  "back": "When the song ends, put up the next item with 'Show'. All through the service, two buttons are enough: 'Show' and 'Next'.",
+  "why": "The whole job in two buttons"
+ },
+ "GUIDE_PLAN_ORDER": {
+  "text": "항목을 누른 채 끌어서 순서를 바꾸세요",
+  "back": "Hold an item down and drag it to change the order",
+  "why": "Says how to drag"
+ },
+ "GUIDE_PLAN_ORDER_MORE": {
+  "text": "항목이 마우스를 따라 움직이다가 놓은 자리에 들어가요. 빼려면 점 세 개 버튼을 누르세요.",
+  "back": "The item moves along with the mouse and goes in where you let go. To take it out, press the button with three dots.",
+  "why": "What is seen, then removal"
+ },
+ "GUIDE_PLAN_OTHERS": {
+  "text": "예배마다 순서가 따로 있고, 아래 목록에 모여 있어요",
+  "back": "Each service has its own order, gathered in the list below",
+  "why": "One per service"
+ },
+ "GUIDE_PLAN_OTHERS_MORE": {
+  "text": "+ 버튼을 누르면 다른 요일과 시간의 예배 순서가 새로 생겨요. 목록에서 이름을 누르면 그 예배 순서가 열려요.",
+  "back": "Press the + button and a new service order for another day and time is made. Press a name in the list and that service order opens.",
+  "why": "New, then switch"
+ },
+ "GUIDE_LOOK_PICK": {
+  "text": "작은 배경 가운데 하나를 누르세요",
+  "back": "Press one of the small backgrounds",
+  "why": "One action"
+ },
+ "GUIDE_LOOK_PICK_MORE": {
+  "text": "큰 예시 슬라이드에 바로 나타나요. 글자와 로고는 ‘글자’와 ‘로고’를 눌러 바꿔요.",
+  "back": "It appears on the big example slide at once. Change the words and the logo by pressing 'Words' and 'Logo'.",
+  "why": "Result, then the other tabs"
+ },
+ "GUIDE_NOTICE_STYLE": {
+  "text": "오른쪽에서 마음에 드는 모양을 누르세요",
+  "back": "Press a look you like on the right",
+  "why": "One action"
+ },
+ "GUIDE_NOTICE_STYLE_MORE": {
+  "text": "공지가 바로 그 모양으로 바뀌어요. 위의 두 버튼을 쓰면 모든 공지나 지금 연 예배 순서의 공지에 한 번에 적용돼요.",
+  "back": "The announcement changes to that look at once. With the two buttons above it is applied in one go to all announcements or to those of the open service order.",
+  "why": "Effect, then reach"
+ },
+ "GUIDE_NOTICE_SHOW": {
+  "text": "‘바로 띄우기’나 ‘자동 넘기기 시작’을 누르세요",
+  "back": "Press 'Show now' or 'Start auto advance'",
+  "why": "Names both ways"
+ },
+ "GUIDE_NOTICE_SHOW_MORE": {
+  "text": "‘자동 넘기기 시작’은 교인들이 들어오는 동안 모든 공지를 차례로 띄워요. ‘바로 띄우기’는 지금 연 공지 하나만 띄워요.",
+  "back": "'Start auto advance' shows all announcements in turn while the members come in. 'Show now' shows only the one announcement open now.",
+  "why": "The difference"
+ },
+ "GUIDE_CAL_SAVE": {
+  "text": "이름을 쓰고, 시간을 정하고, 표시된 버튼을 누르세요",
+  "back": "Write the name, set the time, press the marked button",
+  "why": "Three actions"
+ },
+ "GUIDE_CAL_SAVE_MORE": {
+  "text": "이 창에 바로 나타나요. 프로젝터에 띄우는 이번 주 일정 공지에도 저절로 들어가요.",
+  "back": "It appears in this window at once. It also goes by itself into the schedule announcement shown on the projector.",
+  "why": "Two places"
+ },
+ "GUIDE_PEOPLE_SAVE": {
+  "text": "이름을 쓰고, 생일을 고르고, 표시된 버튼을 누르세요",
+  "back": "Write the name, choose the birthday, press the marked button",
+  "why": "Three actions"
+ },
+ "GUIDE_PEOPLE_SAVE_MORE": {
+  "text": "생일이 든 주가 되면 생일 공지에 이 이름이 저절로 나와요",
+  "back": "When the week with the birthday comes, this name appears in the birthday announcement by itself",
+  "why": "Unasked"
+ },
+ "GUIDE_GIVING_SAVE": {
+  "text": "금액을 적고 표시된 버튼을 누르세요",
+  "back": "Write the amount and press the marked button",
+  "why": "Two actions"
+ },
+ "GUIDE_GIVING_SAVE_MORE": {
+  "text": "이 창의 합계와 헌금 공지 슬라이드의 합계가 바로 바뀌어요",
+  "back": "The total in this window and the total on the offering slide change at once",
+  "why": "Both places"
+ },
+ "lessons_title": {
+  "text": {
+   "none": "배울 것이 모두 {total}가지예요",
+   "some": "{total}가지 중 {done}가지를 배웠어요"
+  },
+  "back": "none: There are {total} things to learn in all. some: You have learned {done} of {total}",
+  "why": "Counts lessons"
  }
 }
