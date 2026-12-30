@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,14 +58,14 @@ ACTIONS = [
 ROOM = [("words to words", 0, 380), ("words to Black", 1, 380), ("Black to words", 2, 480), ("words to a sheet", 3, 480), ("a sheet to a sheet", 4, 480), ("a sheet to a message", 5, 480)]
 
 
-def moving(scene, before, action):
+def moving(name, scene, before, action):
     """Milliseconds from the action to the last frame that still changed."""
     at, events = 0.8, []
     for event in before:
         events.append({"t": at, **event})
         at += 1.2
     events += [{"t": at, **action}, {"t": at + 1.6, "type": "mark", "name": "end"}]
-    script, trace = WORK / "script.json", WORK / "trace.jsonl"
+    script, trace = WORK / f"{name}.json", WORK / f"{name}.jsonl"
     script.write_text(json.dumps({"events": events}), encoding="utf-8")
     program = [str(OUTPUT), "--window", "audience"] if scene == "steps" else [str(EXE)]
     subprocess.run([*program, "--scene", scene, "--script", str(script), "--trace", str(trace), "--size", "1366x768", "--scale", "1"], check=True, capture_output=True, timeout=120)
@@ -86,10 +87,12 @@ def main():
     unknown = wanted - {name for name, *_ in ACTIONS} - {name for name, *_ in ROOM}
     if unknown:
         sys.exit(f"no such action: {', '.join(sorted(unknown))}")
-    for name, scene, before, action, limit in ACTIONS + [(name, "steps", [key(" ")] * steps, key(" "), limit) for name, steps, limit in ROOM]:
-        if wanted and name not in wanted:
-            continue
-        frames, at = moving(scene, before, action)
+    every = ACTIONS + [(name, "steps", [key(" ")] * steps, key(" "), limit) for name, steps, limit in ROOM]
+    asked = [one for one in every if not wanted or one[0] in wanted]
+    # A headless run keeps its own clock, so a busy machine changes no time and several run at once.
+    with ThreadPoolExecutor(4) as pool:
+        runs = list(pool.map(lambda one: moving(*one[:4]), asked))
+    for (name, _, _, action, limit), (frames, at) in zip(asked, runs):
         # A tap is let go 83 ms after it is pressed, and what it does begins then. A picture drawn
         # small is redrawn sharp a moment later (`scale-settle`), which is not a movement.
         begins = at * 1000 + (84 if action["type"] == "tap" else 0)

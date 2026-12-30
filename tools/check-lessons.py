@@ -13,6 +13,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -86,10 +87,11 @@ def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     wanted = sys.argv[1:] or LESSONS
     failed = 0
-    for lesson in wanted:
-        passed, steps = walk_lesson(lesson)
-        failed += not passed
-        print(("pass " if passed else "FAIL ") + lesson + ": " + " > ".join(steps))
+    # Each lesson has files of its own, so several are walked at once.
+    with ThreadPoolExecutor(4) as pool:
+        for lesson, (passed, steps) in zip(wanted, pool.map(walk_lesson, wanted)):
+            failed += not passed
+            print(("pass " if passed else "FAIL ") + lesson + ": " + " > ".join(steps), flush=True)
     sys.exit(1 if failed else 0)
 
 

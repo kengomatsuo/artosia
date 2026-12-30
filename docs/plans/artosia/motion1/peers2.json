@@ -200,35 +200,35 @@
    {
     "peer": "crate:rune-kit",
     "at": "crates/rune-kit/src/radio.rs:111",
-    "ours": ".focusable(true)",
+    "ours": ".focus_selected(on)",
     "theirs": "self.acts.apply(root.focusable(!disabled).focus_selected(self.checked).disabled(disabled), !disabled)",
     "differs": "The kit's radio tells Rune which one is chosen; ours says checked and leaves focus_selected out, though the styles' tiles in the same file have it"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "macros/src/main/kotlin/org/churchpresenter/macros/MacroColorChooser.kt:114",
-    "ours": ".role(\"radio\")",
+    "ours": ".focus_selected(on)",
     "theirs": ".clickable(role = Role.RadioButton, onClick = onClick)",
     "differs": "Each swatch is a stop of its own and an arrow changes nothing"
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "src/frontend/components/inputs/MaterialColorInput.svelte:263",
-    "ours": ".role(\"radio\")",
+    "ours": ".focus_selected(on)",
     "theirs": "<div data-value={color.value} class=\"pickColor\" class:active={!editMode && hexValue.toLowerCase() === color.value?.toLowerCase()}",
     "differs": "Every colour is a Tab stop, one colour at a time; ours offers whole sets the designer paired"
    },
    {
     "peer": "repo:openlp/openlp",
     "at": "openlp/core/widgets/buttons.py:78",
-    "ours": ".role(\"radio\")",
+    "ours": ".focus_selected(on)",
     "theirs": "new_color = QtWidgets.QColorDialog.getColor(QtGui.QColor(self._color), self.parent)",
     "differs": "One button that opens the system's colour dialog"
    }
   ],
   "affects": "The volunteer who works by keyboard: Tab lands on the first colour instead of the one in use, and an arrow then gives the card the second colour",
-  "verdict": "REPLACE",
-  "input": "",
+  "verdict": "KEEP",
+  "input": "Tab into the colours with the third one in use: it lands on the third, and an arrow gives the card the fourth",
   "issues": [
    "https://github.com/ChurchApps/FreeShow/issues/179",
    "https://github.com/radix-ui/primitives/issues/4371"
@@ -277,28 +277,28 @@
    {
     "peer": "crate:rune-kit",
     "at": "crates/rune-kit/src/feedback.rs:118",
-    "ours": "let mut bars = row().w_full().gap(3.0).a11y_hidden();",
+    "ours": ".range_value(page.number() as f64, 1.0, Page::ALL.len() as f64)",
     "theirs": "e.range_value((f64::from(v) * 1e4).round() / 1e4, 0.0, 1.0).a11y_value(format!(\"{}%\", (v * 100.0).round()))",
     "differs": "The kit's bar has a role and a value; ours is hidden from a screen reader, and so is the page's number over it"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "app-settings/src/main/kotlin/org/churchpresenter/appsettings/SetupWizardShell.kt:104",
-    "ours": "let mut bars = row().w_full().gap(3.0).a11y_hidden();",
+    "ours": ".range_value(page.number() as f64, 1.0, Page::ALL.len() as f64)",
     "theirs": "text = stringResource(Res.string.setup_wizard_step, currentStep + 1, ",
     "differs": "The step and the count as words over the bar"
    },
    {
     "peer": "repo:openlp/openlp",
     "at": "openlp/core/ui/firsttimeform.py:453",
-    "ours": "let mut bars = row().w_full().gap(3.0).a11y_hidden();",
+    "ours": ".range_value(page.number() as f64, 1.0, Page::ALL.len() as f64)",
     "theirs": "self.progress_page.setTitle(translate('OpenLP.FirstTimeWizard', 'Setting Up And Downloading'))",
     "differs": "Titles alone: it never says how many pages there are"
    }
   ],
   "affects": "A volunteer who sets the program up with a screen reader hears neither the page's number nor how many there are; everyone else sees both",
-  "verdict": "REPLACE",
-  "input": "",
+  "verdict": "KEEP",
+  "input": "the first run's third page with a screen reader on: it hears a progress bar, the page's number and how many there are",
   "issues": [
    "https://github.com/ChurchPresenter/ChurchPresenter/issues/55"
   ]
@@ -308,28 +308,28 @@
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "src/frontend/components/main/popups/Initialize.svelte:36",
-    "ours": "self.sheet_behind = if self.settings_page() { self.sheet } else { Sheet::None };",
+    "ours": "let page = if is_page(self.sheet) { self.sheet } else { self.page_behind() };",
     "theirs": "popupData.set({ back: \"initialize\" })",
     "differs": "The page to go back to is named by the one that opens; ours keeps the dialog on top, so Bibles opened by Ctrl K over Languages over Settings keeps Languages and forgets Settings"
    },
    {
     "peer": "repo:quelea-projection/Quelea",
     "at": "Quelea/src/main/java/org/quelea/windows/options/PreferencesDialog.java:88",
-    "ours": "self.sheet_behind = if self.settings_page() { self.sheet } else { Sheet::None };",
+    "ours": "let page = if is_page(self.sheet) { self.sheet } else { self.page_behind() };",
     "theirs": "initOwner(QueleaApp.get().getMainWindow());",
     "differs": "Each dialog is a window with an owner, so the system keeps the order however deep"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/MainWindowDialogs.kt:58",
-    "ours": "self.sheet_behind = if self.settings_page() { self.sheet } else { Sheet::None };",
+    "ours": "let page = if is_page(self.sheet) { self.sheet } else { self.page_behind() };",
     "theirs": "isVisible = showOptionsDialog,",
     "differs": "A flag for each dialog, so one opened over another forgets nothing"
    }
   ],
   "affects": "The volunteer who closes a dialog and lands in Settings, or loses Settings, in the middle of a service",
-  "verdict": "REPLACE",
-  "input": "",
+  "verdict": "KEEP",
+  "input": "Settings, then Languages, then Bibles by Ctrl K: Settings is still the page that comes back",
   "issues": [
    "https://github.com/radix-ui/primitives/issues/1836",
    "https://github.com/radix-ui/primitives/issues/2122"
@@ -340,28 +340,28 @@
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/MainWindowDialogs.kt:117",
-    "ours": "self.sheet = std::mem::replace(&mut self.sheet_behind, Sheet::None);",
+    "ours": "self.sheet = self.page_behind();",
     "theirs": "showKeyboardShortcutsDialog = false",
     "differs": "Closing one clears its own flag and touches no other; ours goes to whatever sheet_behind still holds, which Ctrl / and Ctrl comma leave set"
    },
    {
     "peer": "repo:quelea-projection/Quelea",
     "at": "Quelea/src/main/java/org/quelea/windows/options/PreferencesDialog.java:153",
-    "ours": "self.sheet = std::mem::replace(&mut self.sheet_behind, Sheet::None);",
+    "ours": "self.sheet = self.page_behind();",
     "theirs": "hide();",
     "differs": "The window hides and the one that owns it is there"
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "src/frontend/components/main/popups/Restore.svelte:82",
-    "ours": "self.sheet = std::mem::replace(&mut self.sheet_behind, Sheet::None);",
+    "ours": "self.sheet = self.page_behind();",
     "theirs": "on:click={() => activePopup.set($popupData.back)}",
     "differs": "Goes back only from a button the page itself shows; closing goes to the program"
    }
   ],
   "affects": "The volunteer who closes a dialog and lands in Settings, or loses Settings, in the middle of a service",
-  "verdict": "REPLACE",
-  "input": "",
+  "verdict": "KEEP",
+  "input": "a dialog opened over Settings, then the key sheet by Ctrl /: closing it goes to the program, since what was kept belongs to the other dialog",
   "issues": [
    "https://github.com/radix-ui/primitives/issues/1836",
    "https://github.com/radix-ui/primitives/issues/2122"
@@ -403,28 +403,28 @@
    {
     "peer": "crate:rune-kit",
     "at": "crates/rune-kit/src/list.rs:201",
-    "ours": ".focusable(true)",
+    "ours": ".focus_selected(on)",
     "theirs": "r = r.focusable(true).focus_selected(item.selected);",
     "differs": "The kit's list tells Rune which row is chosen; ours leaves it out, so Rune takes the first row"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "updater/src/main/kotlin/org/churchpresenter/updater/ReleaseNotesView.kt:83",
-    "ours": ".focusable(true)",
+    "ours": ".focus_selected(on)",
     "theirs": "group.lines.forEach { line -> NotesLineRow(line, accent, onOpenUrl) }",
     "differs": "What is new as lines of text with links to GitHub; ours plays each one and starts its lesson"
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "src/frontend/components/main/popups/NewUpdate.svelte:38",
-    "ours": ".focusable(true)",
+    "ours": ".focus_selected(on)",
     "theirs": "{@html changelog}",
     "differs": "The changelog as text, before the update; ours is after it, with a clip"
    }
   ],
   "affects": "The volunteer who opens the lessons by keyboard: the list stands on the first lesson not done, Tab lands on the first of all, and Down then picks the second",
-  "verdict": "REPLACE",
-  "input": "",
+  "verdict": "KEEP",
+  "input": "the lessons with the first two done: Tab lands on the third, where the list stands, and Down picks the fourth",
   "issues": [
    "https://github.com/radix-ui/primitives/issues/4371"
   ]
@@ -465,28 +465,28 @@
    {
     "peer": "crate:rune",
     "at": "crates/rune/src/tooling/script.rs:151",
-    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
+    "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
     "theirs": "let f = f * f * (3.0 - 2.0 * f);",
     "differs": "One curve moves the pointer and what it carries; ours sends the moves evenly in Player.do and draws the pointer on pointer_at's curve, up to 0.38 of the way ahead"
    },
    {
     "peer": "repo:microsoft/playwright-python",
     "at": "playwright/_impl/locator.py:305",
-    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
+    "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
     "theirs": "steps=steps,",
     "differs": "Even steps from one place to the other, with no pointer drawn"
    },
    {
     "peer": "npm:ghost-cursor",
     "at": "lib/mouse-helper.js:78",
-    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
+    "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
     "theirs": "box.style.left = \"\".concat(event.pageX, \"px\");",
     "differs": "The drawn pointer stands where the event was, so it cannot part from what it carries"
    }
   ],
   "affects": "Whoever watches how the plan is put in order: the drawn pointer runs ahead of the row it carries",
-  "verdict": "REPLACE",
-  "input": "",
+  "verdict": "KEEP",
+  "input": "plan-order: the row is under the drawn pointer in every picture of the drag, both on pointer_at's curve",
   "issues": [
    "https://github.com/microsoft/playwright-python/issues/2041",
    "https://github.com/microsoft/playwright-python/issues/647"
@@ -621,35 +621,35 @@
    {
     "peer": "platform:argparse",
     "at": "argparse.py:1928",
-    "ours": "if \"--jobs\" in args:",
+    "ours": "asked.add_argument(\"--steps\", nargs=\"+\", choices=list(CLIPS), default=list(CLIPS))",
     "theirs": "msg = _('unrecognized arguments: %s') % ' '.join(argv)",
     "differs": "Names the option that is not known, prints how to call it, and refuses a step that is not among the choices"
    },
    {
     "peer": "platform:concurrent.futures",
     "at": "concurrent/futures/_base.py:630",
-    "ours": "for done in [pool.submit(record, *one) for one in work]:",
+    "ours": "asked.add_argument(\"--steps\", nargs=\"+\", choices=list(CLIPS), default=list(CLIPS))",
     "theirs": "future.cancel()",
     "differs": "pool.map cancels what has not started once one fails; ours submits all, so leaving the pool waits for some 600 clips"
    },
    {
     "peer": "repo:asciinema/agg",
     "at": "src/main.rs:275",
-    "ours": "if \"--jobs\" in args:",
+    "ours": "asked.add_argument(\"--steps\", nargs=\"+\", choices=list(CLIPS), default=list(CLIPS))",
     "theirs": "let cli = Cli::parse();",
     "differs": "Options declared once, checked and explained by clap"
    },
    {
     "peer": "repo:charmbracelet/vhs",
     "at": "main.go:45",
-    "ours": "if \"--jobs\" in args:",
+    "ours": "asked.add_argument(\"--steps\", nargs=\"+\", choices=list(CLIPS), default=list(CLIPS))",
     "theirs": "Args:          cobra.MaximumNArgs(1),",
     "differs": "Checked by cobra before anything is recorded"
    }
   ],
   "affects": "Whoever records: a mistyped option is taken for a step and ends in a KeyError, and after one clip fails every other is still recorded before it says so",
-  "verdict": "REPLACE",
-  "input": "",
+  "verdict": "KEEP",
+  "input": "--stesp tour-show: argparse names the option it does not know; a clip that fails stops the ones not yet begun",
   "issues": [
    "https://github.com/pytest-dev/pytest/issues/812"
   ]
@@ -822,28 +822,28 @@
    {
     "peer": "repo:pytest-dev/pytest",
     "at": "src/_pytest/main.py:391",
-    "ours": "if wanted and name not in wanted:",
+    "ours": "sys.exit(f\"no such action: {', '.join(sorted(unknown))}\")",
     "theirs": "elif session.testscollected == 0:",
     "differs": "Nothing collected is an exit code of its own, and a name that is not there is an error"
    },
    {
     "peer": "crate:rune",
     "at": "scripts/real-frames.py:98",
-    "ours": "frames, at = moving(scene, before, action)",
+    "ours": "sys.exit(f\"no such action: {', '.join(sorted(unknown))}\")",
     "theirs": "p = subprocess.run(cmd, env=env, cwd=cwd, capture_output=True, text=True, timeout=args.timeout)",
     "differs": "Each run has a time limit and a run that fails is named while the others go on; ours waits for ever and stops at the first that fails"
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "config/testing/outputs/outputs.test.ts:319",
-    "ours": "late = took > limit + 17 or not happened",
+    "ours": "sys.exit(f\"no such action: {', '.join(sorted(unknown))}\")",
     "theirs": "expect(ra.unique).toBeGreaterThan(0)",
     "differs": "Asks that something moved and sets no limit; ours asks both"
    }
   ],
   "affects": "Whoever checks one motion after a change: a mistyped name measures nothing and the check passes",
-  "verdict": "REPLACE",
-  "input": "",
+  "verdict": "KEEP",
+  "input": "check-motion.py \"next slyde\": it names the action it does not know and exits 1",
   "issues": [
    "https://github.com/pytest-dev/pytest/issues/812"
   ]
