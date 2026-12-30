@@ -691,6 +691,17 @@ Plan and research: `docs/plans/artosia/guide.md`, `~/Shared/research/artosia-gui
 
 How others teach, looked at on 2026-12-30: [Gamma](https://mobbin.com/screens/da9f6fb8-9285-4791-9519-1c55fd2d0ea5), [Trello](https://mobbin.com/screens/063fdefa-7195-4f0f-974d-c0dbea514c36), [Reddit](https://mobbin.com/screens/f6ae82df-30ec-4577-9659-487316082356) and [HoneyBook](https://mobbin.com/screens/1afc2e24-60be-4d9d-a318-9b89fafd2004) put a playing picture at the top of the card, then the action, then what it does. FreeShow's guide (`src/frontend/components/guide/guideSteps.ts`) rings sixteen parts with text alone and ends by sending the person to the web; Proclaim and ProPresenter teach by video outside the program; OpenLP has a first-time wizard and no tour. Apple's guidelines ask for the same two things Artosia does: "Teach through interactivity" and "preferring animation or graphics to educate instead of a lengthy description".
 
+ChurchPresenter rings controls in its running window too (`helper/ui/GuideSpotlightHost.kt`, `SpotlightCallout.kt` at f23f947), read line by line beside `ui/tour.rs`:
+
+| | ChurchPresenter | Artosia |
+|---|---|---|
+| The ring | Lands at 1.35 of its size over 550 ms, pings for 900 ms, then breathes and carries a spark round its edge for as long as it shows | Travels from one control to the next and rests, so an old PC draws nothing for it |
+| When the words are there | 800 ms after the ring starts, over 350 ms | With the ring |
+| What the card says | One hint, 250 points wide at most, with no picture and no input | A playing clip, what to do, what it does, and its buttons |
+| Where the card goes | Under the control, else over it, else inside the control's own corner, over it | Under, over, right or left of it (`side_for`); over it only when the control fills the window |
+| A press | Counts anywhere in the ring, seen before what lies over the control | The control's own press, read from the state it causes |
+
+
 Every text is written in ten languages from its brief (`docs/i18n/brief.json`), by a writer who sees no other language's words. A foreign word stays only where an ordinary church member would find the native one stranger.
 
 ### What a card's dates cover (SCHEDRANGE1, BDAYRANGE1, built 2026-11-14)
