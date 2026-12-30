@@ -520,7 +520,8 @@ mod tests {
     /// Waits for both answers of an opened dialog: the pictures and the families that hold the cards.
     fn wait_for(app: &mut App) {
         let (mut made, mut sorted) = (false, false);
-        for _ in 0..500 {
+        // A minute at most: it returns as soon as both are there, and a busy machine is not a failure.
+        for _ in 0..6000 {
             let arrived: Vec<Arrived> = app.inbox.lock().map(|mut inbox| std::mem::take(&mut *inbox)).unwrap_or_default();
             for item in arrived {
                 match item {

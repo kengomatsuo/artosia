@@ -7,6 +7,7 @@ use artosia_slides::stage::group_color;
 use rune::{Cursor, El, GrowthSpec, Key, KeyEvent, ScrollSpec, Tx, col, el, icon, row, spacer, text, text_input};
 use rune_kit::{Kit, ScrollBar, SegmentedControl};
 
+use crate::ui::motion::at_once;
 use crate::palette::{Command, Group, Hit, Pick, Reason, Scope};
 use crate::state::App;
 use crate::strings as t;
@@ -44,6 +45,7 @@ fn command_icon(command: Command) -> &'static rune::Icon {
         Command::Keys => &icons::KEYBOARD,
         Command::Tour => &icons::PLAY,
         Command::FirstRun | Command::Languages | Command::AllLanguages | Command::WebSongs => &icons::GLOBE,
+        Command::Lessons => &icons::PLAY,
         Command::WhatsNew => &icons::ARROW_RIGHT,
         Command::StartService => &icons::PLAY,
         Command::Next => &icons::ARROW_RIGHT,
@@ -240,7 +242,6 @@ fn grid_button(s: &App, k: &Kit, index: usize, label: String, width: f32, color:
         .fill(color)
         .border(2.0, if picked { theme::accent() } else { rune::Color::TRANSPARENT })
         .hover(k.c.hover)
-        .press(k.c.pressed)
         .cursor(Cursor::Pointer)
         .child(text(label).font(type_::SMALL_STRONG).color(theme::on(color)).truncate())
         .on_press(move |s: &mut App| {
@@ -604,6 +605,7 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         .child(crate::ui::widgets::divider(k))
         .child(footer(s, k))
         .modal(true, |s: &mut App| s.close_palette());
-    layer.push(el().key("palette-scrim").absolute(0.0, 0.0).w_full().h_full().fill(rune::Color::BLACK.alpha(0.55)).a11y_hidden());
-    layer.push(col().key("palette-layer").absolute(0.0, 0.0).w_full().h_full().px(space::S4).pt(64.0).items_center().child(panel));
+    // It opens where the search in the title bar is, so the eyes stay where the press was.
+    layer.push(at_once(el().key("palette-scrim").absolute(0.0, 0.0).w_full().h_full().fill(rune::Color::BLACK.alpha(0.4)).a11y_hidden()));
+    layer.push(at_once(col().key("palette-layer").absolute(0.0, 0.0).w_full().h_full().px(space::S4).pt(4.0).items_center().child(panel)));
 }

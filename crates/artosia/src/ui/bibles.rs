@@ -4,6 +4,7 @@ use artosia_core::ebible::{Source, Translation};
 use rune::{El, GrowthSpec, ScrollSpec, col, el, row, spacer, text};
 use rune_kit::{Dialog, Kit, ScrollBar, TextInput};
 
+use crate::ui::motion::OverWindow;
 use crate::bibles::{Catalogue, Notice, Row, installed_code};
 use crate::state::App;
 use crate::strings as t;
@@ -223,5 +224,5 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         .child(detail(s, k))
         .child(divider(k))
         .child(own_file(k));
-    Dialog::new("bibles", t::BIBLES_TITLE()).open(true).width(680.0).fit().on_close(App::close_sheet).child(body).build(k, layer);
+    Dialog::new("bibles", t::BIBLES_TITLE()).open(true).width(680.0).fit().on_close(App::close_sheet).child(body).show(k, layer);
 }

@@ -64,7 +64,7 @@ fn button(k: &Kit, key: &str, glyph: &'static Icon, tip: &str, first: bool, pres
     if first {
         body = body.child(keycap(k, "F4", false));
     }
-    body.hover(k.c.hover).press(k.c.pressed).cursor(Cursor::Pointer).on_press_tx(move |s: &mut crate::state::App, tx: &mut rune::Tx| press(s, tx))
+    body.hover(k.c.hover).cursor(Cursor::Pointer).on_press_tx(move |s: &mut crate::state::App, tx: &mut rune::Tx| press(s, tx))
 }
 
 fn line(k: &Kit, at: usize, offer: Suggestion) -> El {

@@ -39,7 +39,7 @@ pub(crate) fn transport(s: &App, k: &Kit, high: f32, can_step: bool) -> El {
             s.next();
             crate::follow(s, tx);
             tx.blur();
-        }))
+        }).key("next-key"))
         .child(state(t::BTN_NO_TEXT(), &icons::NO_TEXT, s.text_hidden, "F1").help(t::BTN_CLEAR_TEXT()).build(k, |s, tx| {
             s.toggle_text();
             tx.blur();
@@ -47,7 +47,7 @@ pub(crate) fn transport(s: &App, k: &Kit, high: f32, can_step: bool) -> El {
         .child(state(t::BTN_BLACK(), &icons::BLACK_SCREEN, s.black, "F2").help(t::STATE_BLACK()).build(k, |s, tx| {
             s.toggle_black();
             tx.blur();
-        }))
+        }).key("black-key"))
         .child(state(t::BTN_LOGO(), &icons::BADGE, s.logo_on, "F3").disabled(!has_logo).help(if has_logo { t::STATE_LOGO() } else { t::LOGO_MISSING() }).build(k, |s, tx| {
             s.toggle_logo();
             tx.blur();

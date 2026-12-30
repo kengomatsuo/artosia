@@ -555,7 +555,7 @@ pub(crate) fn row_heights(keys: impl Iterator<Item = String>, fallback: f32) -> 
 pub fn sortable(s: &App, body: El, list: Sorted, at: usize, heights: &Rc<[f32]>, gap: f32) -> El {
     let mut body = body;
     if let Some(held) = s.carried.filter(|held| held.list == list && held.from < heights.len() && at < heights.len()) {
-        body = body.offset(0.0, carried_shift(held.from, held.to, held.dy, at, heights, gap));
+        body = body.offset(0.0, carried_shift(held.from, held.to, held.dy, at, heights, gap)).offset_motion(crate::ui::motion::ASIDE);
         if held.from == at {
             body = body.raise().offset_motion(rune::Anim::INSTANT).fill(theme::surf().raised).border(1.0, theme::surf().edge);
         }

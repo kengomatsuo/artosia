@@ -95,9 +95,9 @@
   "why": "-"
  },
  "black": {
-  "text": "Blackout",
-  "back": "Blackout",
-  "why": "-"
+  "text": "Preto",
+  "back": "Black",
+  "why": "Same word as the computer's tile"
  },
  "logo": {
   "text": "Logo",
@@ -250,9 +250,9 @@
   "why": "-"
  },
  "keys_text": {
-  "text": "Espaço e seta para baixo avançam. Seta para cima volta. A tecla / abre a busca. C vai ao refrão, V à próxima estrofe, B à ponte. 1 a 9 vão à parte. F1 oculta o texto, F2 escurece, F3 exibe o logo, F6 liga ou desliga o projetor.",
-  "back": "Space and the down arrow go forward. The up arrow goes back. The / key opens the search. C goes to the chorus, V to the next verse, B to the bridge. From 1 to 9 goes to the part. F1 hides the text, F2 makes it black, F3 shows the logo, F6 switches on or off.",
-  "why": "whole short sentences naming exactly the brief's keys"
+  "text": "Espaço e seta para baixo avançam. Seta para cima volta. A tecla / abre a busca. C vai ao refrão, V à próxima estrofe, B à ponte. 1 a 9 vão à parte. F1 oculta o texto, F2 deixa preto, F3 exibe o logo, F6 liga ou desliga o projetor.",
+  "back": "Space and down arrow go forward. Up arrow goes back. The / key opens the search. C goes to the chorus, V to the next verse, B to the bridge. 1 to 9 go to the part. F1 hides the text, F2 makes it black, F3 shows the logo, F6 turns the projector on or off.",
+  "why": "Same word as the tile Preto"
  },
  "lost": {
   "text": "Conexão perdida",

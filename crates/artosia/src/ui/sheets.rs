@@ -6,6 +6,7 @@ use artosia_slides::look::{Background, Place, presets};
 use rune::{Cursor, El, FileDialogOptions, Tx, col, el, row, spacer, text};
 use rune_kit::{Dialog, Kit, ScrollBar, SegmentedControl, Select, Switch, TextInput};
 
+use crate::ui::motion::OverWindow;
 use crate::state::{App, Appearance, HeardHit, Sheet};
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
@@ -41,11 +42,20 @@ const PAGES: [(Sheet, Name, &rune::Icon); 6] = [
 const PARTS: [(Name, &rune::Icon); 4] = [(t::SETTINGS_GENERAL, &icons::SLIDERS), (t::KIND_BIBLE, &icons::BOOK), (t::SETTINGS_SONGS, &icons::SONG), (t::LEARN_SECTION, &rune_kit::glyphs::SEARCH)];
 const ABOUT: usize = PARTS.len();
 
+fn is_page(sheet: Sheet) -> bool {
+    PAGES.iter().any(|(own, ..)| *own == sheet)
+}
+
 impl App {
     /// Whether Settings fills the page, also behind a dialog it opened.
     pub fn settings_page(&self) -> bool {
-        let page = |sheet: Sheet| PAGES.iter().any(|(own, ..)| *own == sheet);
-        page(self.sheet) || (self.sheet != Sheet::None && page(self.sheet_behind))
+        is_page(self.sheet) || self.page_behind() != Sheet::None
+    }
+
+    /// The settings page the dialog on top was opened from, and None for a dialog opened from anywhere
+    /// else: what an earlier dialog covered says nothing about this one.
+    fn page_behind(&self) -> Sheet {
+        self.sheet_behind.filter(|(dialog, _)| *dialog == self.sheet).map_or(Sheet::None, |(_, page)| page)
     }
 
     pub fn open_settings(&mut self, tx: &mut Tx) {
@@ -56,7 +66,9 @@ impl App {
 
     /// Opens a dialog that goes back to the settings it was opened from.
     pub fn open_sheet_over(&mut self, sheet: Sheet) {
-        self.sheet_behind = if self.settings_page() { self.sheet } else { Sheet::None };
+        // Over a second dialog it is still the page that comes back in the end.
+        let page = if is_page(self.sheet) { self.sheet } else { self.page_behind() };
+        self.sheet_behind = (page != Sheet::None).then_some((sheet, page));
         self.sheet = sheet;
     }
 
@@ -67,7 +79,8 @@ impl App {
             self.link.send(ToOutput::Identify(false));
         }
         self.backdrops.returned = false;
-        self.sheet = std::mem::replace(&mut self.sheet_behind, Sheet::None);
+        self.sheet = self.page_behind();
+        self.sheet_behind = None;
     }
 }
 
@@ -395,6 +408,7 @@ fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
                     s.sheet = Sheet::None;
                     s.start_tour();
                 }))
+                .child(btn(t::CMD_LESSONS()).icon(&icons::PLAY).focusable().build(k, |s, _| s.open_lessons()))
                 .child(btn(t::CMD_FIRST_RUN()).icon(&icons::GLOBE).focusable().build(k, |s, _| {
                     s.sheet = Sheet::None;
                     s.start_onboarding();
@@ -484,7 +498,7 @@ fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
 /// Settings as a page: its parts down the side, the one picked beside them. Linear, Slite and Quo lay
 /// theirs out so; OpenLP and FreeShow keep the screens and the remote in the same place as the rest.
 pub(super) fn settings_page(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
-    let shown = if PAGES.iter().any(|(own, ..)| *own == s.sheet) { s.sheet } else { s.sheet_behind };
+    let shown = if is_page(s.sheet) { s.sheet } else { s.page_behind() };
     let line = |key: String, name: &'static str, glyph: &'static rune::Icon, on: bool, press: Press| {
         let ink = if on { theme::on_accent() } else { k.c.text_base };
         let line = row().key(key).role("tab").label(name).checked(on).w_full().h(38.0).px(space::S3).gap(space::S3).center_y().radius(k.radius.md).cursor(Cursor::Pointer).focusable(true).focus_selected(on).on_key(super::widgets::enter_key).on_press_tx(press);
@@ -921,7 +935,7 @@ fn import(s: &App, k: &Kit, layer: &mut Vec<El>) {
         }
         None => body = body.child(crate::ui::widgets::wrapped(t::IMPORT_NOT_FOUND()).font(type_::BODY).color(k.c.text_muted).wrap()),
     }
-    Dialog::new("import", t::CMD_IMPORT()).open(true).width(480.0).fit().on_close(App::close_sheet).child(body).build(k, layer);
+    Dialog::new("import", t::CMD_IMPORT()).open(true).width(480.0).fit().on_close(App::close_sheet).child(body).show(k, layer);
 }
 
 /// One group of the key sheet: a heading and its rows.
@@ -965,6 +979,7 @@ fn keys(k: &Kit) -> El {
         .gap(space::S3)
         .center_y()
         .child(btn(t::CMD_TOUR()).icon(&icons::PLAY).focusable().build(k, |s, _| s.start_tour()))
+        .child(btn(t::CMD_LESSONS()).icon(&icons::CHECK).focusable().build(k, |s, _| s.open_lessons()))
         .child(row().grow(1.0).min_w(0.0).gap(space::S2).center_y().child(keycap(k, "Ctrl K", false)).child(text(t::KEYS_MORE()).font(type_::BODY).color(k.c.text_muted).truncate().grow(1.0)));
     col().w_full().gap(space::S4).child(more).child(rows)
 }
@@ -1303,5 +1318,30 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         Sheet::Backdrops => crate::ui::backdrops::view(s, k, layer),
         Sheet::Languages => crate::ui::languages::dialog(s, k, layer, tall),
         Sheet::None | Sheet::Settings | Sheet::Screens | Sheet::Remote | Sheet::Keys | Sheet::Listen | Sheet::Stream => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dialog_goes_back_to_the_settings_it_covers_and_to_no_others() {
+        let mut app = App::practice();
+        app.sheet = Sheet::Settings;
+        app.open_sheet_over(Sheet::Languages);
+        app.open_sheet_over(Sheet::Bibles);
+        assert!(app.settings_page(), "Settings stays under both");
+        app.close_sheet();
+        assert_eq!(app.sheet, Sheet::Settings, "a second dialog does not lose the page");
+        app.close_sheet();
+        assert_eq!(app.sheet, Sheet::None);
+        // A dialog left by another way, then one opened from the service's page.
+        app.sheet = Sheet::Settings;
+        app.open_sheet_over(Sheet::Languages);
+        app.sheet = Sheet::None;
+        app.sheet = Sheet::Import;
+        app.close_sheet();
+        assert_eq!(app.sheet, Sheet::None, "it was not opened from Settings");
     }
 }

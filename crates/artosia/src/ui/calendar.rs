@@ -13,6 +13,7 @@ use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, SegmentedControl, Select,
 
 use super::colour::ColourFor;
 use super::widgets::{btn, divider, enter_key, section_label};
+use crate::ui::motion::OverWindow;
 use crate::calendar::{CalDrag, ChipMenu, EventForm, Kind, MOST_EVERY, Part, SLOP, STEP, Scope, cells_from, date_words, position_name, rule_words, snapped_start, time_words, weekday_name};
 use crate::state::App;
 use crate::strings as t;
@@ -443,7 +444,7 @@ fn chip_menu(s: &App, k: &Kit, layer: &mut Vec<El>) {
             s.restore_date(id, original);
         }));
     }
-    menu.build(k, layer);
+    menu.show(k, layer);
 }
 
 /// The chip being carried, shown where it will land: the day, and the time it will start at.
@@ -806,7 +807,7 @@ fn event_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(btn(t::BTN_SAVE()).primary().disabled(!ready).focusable().build(k, |s, _| s.save_event()).key("event-save"));
     let all = col().w_full().child(scrolling).child(divider(k)).child(foot);
     let title = if id == 0 { t::CAL_NEW_EVENT() } else { t::CAL_EVENT() };
-    Dialog::new("calendar-event", title).open(true).width(DIALOG).fit().on_close(|s: &mut App| s.close_event()).child(all).build(k, layer);
+    Dialog::new("calendar-event", title).open(true).width(DIALOG).fit().on_close(|s: &mut App| s.close_event()).child(all).show(k, layer);
     layer.extend(popups);
     if form.asking {
         scope_dialog(s, k, layer);
@@ -829,7 +830,7 @@ fn scope_dialog(s: &App, k: &Kit, layer: &mut Vec<El>) {
     body = body.child(btn(t::CAL_ALL_EVENTS()).icon(&icons::LAYERS).focusable().build(k, |s, _| s.save_scope(Scope::All)).key("scope-all").w_full());
     body = body.children(drops(Scope::All, t::CAL_ALL_EVENTS()));
     let foot = row().w_full().px(space::S4).py(space::S3).gap(space::S2).center_y().child(spacer()).child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.save_back()).key("scope-back"));
-    Dialog::new("calendar-scope", t::CAL_ASK_TITLE()).open(true).width(420.0).fit().on_close(|s: &mut App| s.save_back()).child(col().w_full().child(body).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("calendar-scope", t::CAL_ASK_TITLE()).open(true).width(420.0).fit().on_close(|s: &mut App| s.save_back()).child(col().w_full().child(body).child(divider(k)).child(foot)).show(k, layer);
 }
 
 // ---------------------------------------------------------------- the calendars dialog
@@ -883,5 +884,5 @@ fn manage_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(btn(t::CAL_DELETE_CALENDAR()).icon(&icons::TRASH).ghost().disabled(s.calendar_of(picked).is_none()).focusable().build(k, |s, _| s.delete_calendar()).key("manage-delete"))
         .child(spacer())
         .child(btn(t::BTN_CLOSE()).primary().focusable().build(k, |s, _| s.close_manage()));
-    Dialog::new("calendar-manage", t::CAL_CALENDARS()).open(true).width(660.0).fit().on_close(|s: &mut App| s.escape_manage()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).build(k, layer);
+    Dialog::new("calendar-manage", t::CAL_CALENDARS()).open(true).width(660.0).fit().on_close(|s: &mut App| s.escape_manage()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).show(k, layer);
 }

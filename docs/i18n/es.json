@@ -165,9 +165,9 @@
   "why": "Plain."
  },
  "CMD_PASTE_SONG": {
-  "text": "Canción desde el portapapeles",
-  "back": "Song from the clipboard",
-  "why": "Canción."
+  "text": "Canción con el texto copiado",
+  "back": "Song with the copied text",
+  "why": "portapapeles is computer jargon, the toast already says texto copiado"
  },
  "CMD_PASTE_SONG_DETAIL": {
   "text": "Copia la letra antes y elige esta opción",
@@ -245,9 +245,9 @@
   "why": "Proper name."
  },
  "CMD_IMPORT_ZIP": {
-  "text": "Importar canciones de un zip",
-  "back": "Import songs from a zip",
-  "why": "Reuses the existing verbs and nouns"
+  "text": "Importar canciones de un ZIP",
+  "back": "Import songs from a ZIP",
+  "why": "ZIP in capitals everywhere"
  },
  "CMD_IMPORT_ZIP_DETAIL": {
   "text": "Se usa tal como llegó, sin descomprimir",
@@ -260,9 +260,9 @@
   "why": "Canción."
  },
  "IMPORT_ZIP_EMPTY": {
-  "text": "No hay canciones legibles en ese zip",
-  "back": "There are no readable songs in that zip",
-  "why": "Follows the folder toast"
+  "text": "No hay canciones legibles en ese ZIP",
+  "back": "There are no readable songs in that ZIP",
+  "why": "ZIP in capitals everywhere"
  },
  "CMD_IMPORT": {
   "text": "Importar de EasiSlides",
@@ -275,9 +275,9 @@
   "why": "Canción."
  },
  "CMD_STREAM": {
-  "text": "Streaming y grabación",
-  "back": "Streaming and recording",
-  "why": "Streaming fits 10 where transmisión (11) does not."
+  "text": "Transmisión y grabación",
+  "back": "Broadcast and recording",
+  "why": "streaming replaced"
  },
  "CMD_STREAM_DETAIL": {
   "text": "La imagen del proyector, en vivo o en archivo",
@@ -285,9 +285,9 @@
   "why": "Projector, not monitor."
  },
  "BTN_STREAM": {
-  "text": "Streaming",
-  "back": "Streaming",
-  "why": "One name everywhere."
+  "text": "Transmitir",
+  "back": "Broadcast",
+  "why": "streaming replaced, transmisión is one character over the budget"
  },
  "BTN_LISTEN": {
   "text": "Micrófono",
@@ -300,14 +300,14 @@
   "why": "Audio, not sonido."
  },
  "STREAM_ADDRESS": {
-  "text": "Dirección del streaming",
-  "back": "Streaming address",
-  "why": "Same name."
+  "text": "Dirección de transmisión",
+  "back": "Broadcast address",
+  "why": "streaming replaced"
  },
  "STREAM_KEY": {
-  "text": "Clave del streaming",
-  "back": "Streaming key",
-  "why": "Clave is a code."
+  "text": "Clave de transmisión",
+  "back": "Broadcast key",
+  "why": "streaming replaced, the name video sites use"
  },
  "STREAM_RECORD": {
   "text": "Guardar una grabación",
@@ -320,9 +320,9 @@
   "why": "Computadora."
  },
  "BTN_STREAM_START": {
-  "text": "Transmitir",
-  "back": "Stream",
-  "why": "Verb that names the streaming."
+  "text": "Transmitir ya",
+  "back": "Broadcast now",
+  "why": "Kept apart from the button in the bar, now Transmitir"
  },
  "BTN_STREAM_STOP": {
   "text": "Detener",
@@ -330,9 +330,9 @@
   "why": "Opposite of Iniciar."
  },
  "STREAM_STARTING": {
-  "text": "Iniciando el streaming",
-  "back": "Starting the streaming",
-  "why": "State."
+  "text": "Iniciando la transmisión",
+  "back": "Starting the broadcast",
+  "why": "streaming replaced"
  },
  "STREAM_RECONNECTING": {
   "text": "Conexión perdida. Reconectando automáticamente",
@@ -340,14 +340,14 @@
   "why": "Nothing to do for the person."
  },
  "STREAM_STOPPING": {
-  "text": "Cerrando el streaming",
-  "back": "Closing the streaming",
-  "why": "State."
+  "text": "Cerrando la transmisión",
+  "back": "Closing the broadcast",
+  "why": "streaming replaced"
  },
  "STREAM_MISSING": {
-  "text": "El streaming no funciona: esta instalación no incluye esa parte",
-  "back": "Streaming does not work: this installation lacks that part",
-  "why": "No bug word."
+  "text": "No se puede transmitir: esta instalación no incluye esa parte",
+  "back": "It cannot broadcast: this installation does not include that part",
+  "why": "streaming replaced"
  },
  "STREAM_NOTHING": {
   "text": "Escribe una dirección o activa guardar grabación",
@@ -355,20 +355,20 @@
   "why": "Says what to do."
  },
  "stream_failed": {
-  "text": "No se pudo iniciar el streaming: {problem}",
-  "back": "The streaming could not start: {problem}",
-  "why": "Reason after a colon."
+  "text": "No se pudo iniciar la transmisión: {problem}",
+  "back": "The broadcast could not be started: {problem}",
+  "why": "streaming replaced"
  },
  "stream_live": {
   "text": {
-   "none_lost": "En streaming: {time}",
+   "none_lost": "Transmitiendo: {time}",
    "some_lost": {
-    "one": "En streaming: {time}, se perdió {dropped} imagen",
-    "other": "En streaming: {time}, se perdieron {dropped} imágenes"
+    "one": "Transmitiendo: {time}, se perdió {dropped} imagen",
+    "other": "Transmitiendo: {time}, se perdieron {dropped} imágenes"
    }
   },
-  "back": "Streaming: {time} / {dropped} picture(s) lost",
-  "why": "Avoids the Live pane name."
+  "back": "Broadcasting: {time}, {dropped} picture(s) lost",
+  "why": "streaming replaced"
  },
  "CMD_LISTEN": {
   "text": "Micrófono",
@@ -446,9 +446,9 @@
   "why": "Same noun as the tab."
  },
  "REC_HINT": {
-  "text": "Clips de audio y lo que creyó oír. Quedan en esta computadora.",
-  "back": "Audio clips and what it thought it heard. They stay on this computer.",
-  "why": "Exact about what and where."
+  "text": "Audios cortos y lo que creyó oír. Quedan en esta computadora.",
+  "back": "Short audios and what it thought it heard. They stay on this computer.",
+  "why": "clips replaced"
  },
  "REC_NONE": {
   "text": "Nada guardado",
@@ -951,54 +951,54 @@
   "why": "One word."
  },
  "TOUR_PLAN": {
-  "text": "Aquí está el culto: lo que se muestra, en orden",
-  "back": "Here is the plan: what is shown, in order",
-  "why": "Culto."
+  "text": "Aquí está todo el culto, de arriba abajo",
+  "back": "The whole service is here, top to bottom",
+  "why": "Names the column and how to read it"
  },
  "TOUR_PLAN_MORE": {
-  "text": "Arrastra una fila para moverla",
-  "back": "Drag a row to move it",
-  "why": "One short sentence."
+  "text": "Haz clic en un elemento y se abre en Vista previa. El proyector sigue igual.",
+  "back": "Click an item and it opens in Preview. The projector stays the same.",
+  "why": "Cause first, then the reassurance"
  },
  "TOUR_PREVIEW": {
-  "text": "Vista previa: aquí está la diapositiva que sigue",
-  "back": "Preview: here is the slide that comes next",
-  "why": "Pane's own name."
+  "text": "En Vista previa ves antes que nadie lo que sigue",
+  "back": "In Preview you see what comes next before anyone else",
+  "why": "The volunteer's own look ahead"
  },
  "TOUR_PREVIEW_MORE": {
-  "text": "La congregación nunca ve esto",
-  "back": "The congregation never sees this",
-  "why": "Congregación, not sala."
+  "text": "Haz clic en la diapositiva por la que quieras empezar. El proyector no cambia.",
+  "back": "Click the slide you want to start with. The projector does not change.",
+  "why": "Choice, then the room is safe"
  },
  "TOUR_SHOW": {
-  "text": "Mostrar pasa lo de Vista previa a En vivo",
-  "back": "Show moves what is in Preview to Live",
-  "why": "Same names as pane titles."
+  "text": "Mostrar lleva la diapositiva al proyector",
+  "back": "Show takes the slide to the projector",
+  "why": "Button name does the talking"
  },
  "TOUR_SHOW_MORE": {
-  "text": "La congregación lo ve si el proyector está encendido",
-  "back": "The congregation sees it if the projector is on",
-  "why": "Congregación."
+  "text": "Todos ven la diapositiva seleccionada. Vista previa pasa sola a la siguiente.",
+  "back": "Everyone sees the selected slide. Preview moves to the next by itself.",
+  "why": "Both results in order"
  },
  "TOUR_LIVE": {
-  "text": "El panel En vivo es lo que ve la congregación ahora",
-  "back": "The Live panel is what the congregation sees now",
-  "why": "Congregación."
+  "text": "Con estos botones manejas el proyector",
+  "back": "With these buttons you run the projector",
+  "why": "Everyday verb for handling a machine"
  },
  "TOUR_LIVE_MORE": {
-  "text": "El botón rojo (F6) apaga y enciende el proyector",
-  "back": "The red button (F6) turns the projector off and on",
-  "why": "Makes plain it is the red button."
+  "text": "Adelante y Atrás pasan las diapositivas. Negro tapa la diapositiva un momento y En vivo enciende o apaga el proyector.",
+  "back": "Forward and Back change slides. Black covers the slide for a moment and Live switches the projector on or off.",
+  "why": "All four by name"
  },
  "TOUR_SEARCH": {
-  "text": "Aquí buscas cualquier canción o pasaje",
-  "back": "Here you search any song or passage",
-  "why": "A box does not find."
+  "text": "¿Piden una canción que no estaba? Búscala aquí",
+  "back": "Are they asking for a song that was not there? Look for it here",
+  "why": "The real moment of need"
  },
  "TOUR_SEARCH_MORE": {
-  "text": "Ábrelo y luego usa Agregar al culto",
-  "back": "Open it and then use Add to the plan",
-  "why": "Same label as the button."
+  "text": "Escribe el título, unas palabras de la letra o una cita como Juan 3:16. Con Enter se abre en Vista previa.",
+  "back": "Type the title, some words of the lyrics or a reference such as John 3:16. With Enter it opens in Preview.",
+  "why": "What to type, then the key"
  },
  "START_SONGS": {
   "text": "Canciones",
@@ -1341,9 +1341,9 @@
   "why": "Songbook term, not a single note."
  },
  "FIELD_COPYRIGHT": {
-  "text": "Copyright",
-  "back": "Copyright",
-  "why": "Unambiguous and fits 16; Derechos alone was not."
+  "text": "Derechos",
+  "back": "Rights",
+  "why": "copyright replaced, derechos de autor does not fit"
  },
  "FIELD_CCLI": {
   "text": "Número CCLI",
@@ -1789,9 +1789,9 @@
   "why": "One verb."
  },
  "LOOK_CAMERA_FAR_NOTE": {
-  "text": "También sirve un teléfono con una app que envíe RTSP o SRT.",
-  "back": "A phone also works, with an app that sends RTSP or SRT.",
-  "why": "RTSP and SRT stay."
+  "text": "Sirve un teléfono con una aplicación que envíe RTSP o SRT.",
+  "back": "A phone with an application that sends RTSP or SRT works.",
+  "why": "app replaced"
  },
  "SCREENS_HERE": {
   "text": "Ver el proyector en una ventana",
@@ -1980,9 +1980,9 @@
   "why": "Names neither a button nor a password."
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "El firewall bloquea los teléfonos. Apaga y enciende el control remoto: pedirá permiso",
-  "back": "The firewall blocks the phones. Switch the remote off and on so it asks permission",
-  "why": "Gives the permission an asker."
+  "text": "La computadora bloquea los teléfonos. Apaga y enciende el control remoto: pedirá permiso.",
+  "back": "The computer blocks the phones. Switch the remote control off and on: it will ask permission",
+  "why": "firewall replaced by what happens"
  },
  "phones": {
   "text": {
@@ -2052,9 +2052,9 @@
   "why": "Wide button."
  },
  "BTN_ADD": {
-  "text": "Añadir",
+  "text": "Agregar",
   "back": "Add",
-  "why": "One plain verb, the word this table uses for adding elsewhere"
+  "why": "Añadir was a second word for agregar"
  },
  "NOTICE_NOT_SAVED": {
   "text": "El anuncio no se pudo guardar en esta computadora",
@@ -2864,14 +2864,14 @@
   "why": "State."
  },
  "BIBLES_COPYRIGHT": {
-  "text": "Copyright",
-  "back": "Copyright",
-  "why": "Same word as the song field."
+  "text": "Derechos",
+  "back": "Rights",
+  "why": "copyright replaced, derechos de autor does not fit"
  },
  "BIBLES_PICK_HINT": {
-  "text": "Elige una versión para ver su copyright",
-  "back": "Pick a version to see its copyright",
-  "why": "Copyright."
+  "text": "Elige una versión para ver sus derechos de autor",
+  "back": "Choose a version to see its author's rights",
+  "why": "copyright replaced"
  },
  "BIBLES_SCOPE_WHOLE": {
   "text": "Biblia completa",
@@ -2884,19 +2884,19 @@
   "why": "Short phrase."
  },
  "BIBLES_NO_COPYRIGHT": {
-  "text": "El archivo no indica su copyright",
-  "back": "The file does not state its copyright",
-  "why": "Copyright."
+  "text": "El archivo no indica los derechos de autor",
+  "back": "The file does not state the author's rights",
+  "why": "copyright replaced"
  },
  "BIBLES_NOTICE_LOADING": {
-  "text": "Cargando la información de copyright",
-  "back": "Loading the copyright information",
-  "why": "Not a reading-aloud verb."
+  "text": "Cargando los derechos de autor",
+  "back": "Loading the author's rights",
+  "why": "copyright replaced"
  },
  "BIBLES_NOTICE_FAILED": {
-  "text": "No se pudo leer el copyright del archivo",
-  "back": "The copyright of the file could not be read",
-  "why": "Copyright."
+  "text": "No se pudieron leer los derechos de autor",
+  "back": "The author's rights could not be read",
+  "why": "copyright replaced"
  },
  "bibles_download_failed": {
   "text": "No se pudo descargar la versión: {why}",
@@ -3573,9 +3573,9 @@
   "why": "Names stay."
  },
  "ONBOARD_SONGS_ZIP": {
-  "text": "Canciones de un zip",
-  "back": "Songs from a zip",
-  "why": "Fits the one-line row"
+  "text": "Canciones de un ZIP",
+  "back": "Songs from a ZIP",
+  "why": "ZIP in capitals everywhere"
  },
  "ONBOARD_SONGS_ZIP_HINT": {
   "text": "Tal como se descargó, sin descomprimir",
@@ -4744,14 +4744,14 @@
   "why": "Color as in Más colores."
  },
  "NOTICE_READ_ACCOUNT": {
-  "text": "Toma el banco guardado en Ofrendas",
-  "back": "Takes the bank kept in Offerings",
-  "why": "Same start as the other pills."
+  "text": "Viene de la cuenta guardada en Ofrendas",
+  "back": "Comes from the account saved in Offerings",
+  "why": "Toma de read as a translation, viene de is already used"
  },
  "NOTICE_READ_BIBLE": {
-  "text": "Toma la Biblia instalada",
-  "back": "Takes the installed Bible",
-  "why": "Same start as the other pills."
+  "text": "Viene de la Biblia instalada",
+  "back": "Comes from the installed Bible",
+  "why": "Same opening as its siblings"
  },
  "NOTICE_EMPTY_CALENDAR": {
   "text": "No hay eventos en esos días. Agrégalos en Calendario",
@@ -4785,30 +4785,30 @@
  },
  "read_calendar": {
   "text": {
-   "zero": "Toma de Calendario: no hay eventos",
-   "one": "Toma de Calendario: {count} evento",
-   "other": "Toma de Calendario: {count} eventos"
+   "zero": "Viene del Calendario: no hay eventos",
+   "one": "Viene del Calendario: {count} evento",
+   "other": "Viene del Calendario: {count} eventos"
   },
-  "back": "Takes from Calendar: no events / {count} event(s)",
-  "why": "Same start as the other pills; zero is a full statement."
+  "back": "Comes from the Calendar: no events / {count} event(s)",
+  "why": "Toma de read as a translation, viene de is already used for the same idea"
  },
  "read_members": {
   "text": {
-   "zero": "Toma de Miembros: ningún nombre",
-   "one": "Toma de Miembros: {count} nombre",
-   "other": "Toma de Miembros: {count} nombres"
+   "zero": "Viene de Miembros: ningún nombre",
+   "one": "Viene de Miembros: {count} nombre",
+   "other": "Viene de Miembros: {count} nombres"
   },
-  "back": "Takes from Members: no name / {count} name(s)",
-  "why": "Same start."
+  "back": "Comes from Members: no name / {count} name(s)",
+  "why": "Toma de read as a translation, viene de is already used for the same idea"
  },
  "read_gifts": {
   "text": {
-   "zero": "Toma de Ofrendas: ninguna ofrenda",
-   "one": "Toma de Ofrendas: {count} ofrenda",
-   "other": "Toma de Ofrendas: {count} ofrendas"
+   "zero": "Viene de Ofrendas: ninguna ofrenda",
+   "one": "Viene de Ofrendas: {count} ofrenda",
+   "other": "Viene de Ofrendas: {count} ofrendas"
   },
-  "back": "Takes from Offerings: no gift / {count} gift(s)",
-  "why": "Same start."
+  "back": "Comes from Offerings: no offering / {count} offering(s)",
+  "why": "Toma de read as a translation, viene de is already used for the same idea"
  },
  "style_applied": {
   "text": {
@@ -4820,14 +4820,14 @@
   "why": "Past tense; zero says nothing changed."
  },
  "GUIDE_SCREENS_OPEN": {
-  "text": "Pulsa el botón marcado para elegir el proyector",
-  "back": "Press the marked button to choose the projector",
-  "why": "Familiar tú imperative"
+  "text": "Presiona Pantallas, abajo en la ventana",
+  "back": "Press Screens, at the bottom of the window",
+  "why": "Name and place"
  },
  "GUIDE_SCREENS_OPEN_MORE": {
-  "text": "Elige la pantalla de la gente y la de la banda",
-  "back": "Pick the screen for the people and the one for the band",
-  "why": "The table's own phrase"
+  "text": "Se abre la lista de las pantallas conectadas en este momento",
+  "back": "The list of screens connected at this moment opens",
+  "why": "What opens"
  },
  "GUIDE_OPEN_SEARCH": {
   "text": "Abrir la búsqueda",
@@ -5095,59 +5095,59 @@
   "why": "Tú register"
  },
  "HELP_CALENDAR": {
-  "text": "Aquí van los cultos y eventos de la iglesia, una sola vez. El anuncio del horario se llena solo.",
-  "back": "Here go the church's services and events, one single time. The schedule announcement fills itself.",
-  "why": "Table word anuncio"
+  "text": "Anota aquí los servicios y reuniones una sola vez. El anuncio de horarios toma de aquí lo de la semana.",
+  "back": "Note the services and meetings here just once. The schedule announcement takes the week's items from here.",
+  "why": "Once here, used there"
  },
  "HELP_PEOPLE": {
-  "text": "Guarda los nombres y cumpleaños de la iglesia. El anuncio de cumpleaños lee esta lista.",
-  "back": "Keeps the church's names and birthdays. The birthday announcement reads this list.",
-  "why": "Plain verb"
+  "text": "Aquí están los miembros y su fecha de nacimiento. El anuncio de cumpleaños toma de aquí los nombres de la semana.",
+  "back": "Here are the members and their date of birth. The birthday announcement takes the week's names from here.",
+  "why": "What it holds and who reads it"
  },
  "HELP_GIVING": {
-  "text": "Guarda las ofrendas con su monto. El total se suma solo para el anuncio.",
-  "back": "Keeps the offerings with their amount. The total adds itself for the announcement.",
-  "why": "Ofrendas as in the table"
+  "text": "Anota aquí las ofrendas, una por una. El anuncio de ofrendas hace la suma por ti.",
+  "back": "Note the offerings here, one by one. The offerings announcement does the sum for you.",
+  "why": "Record, then the sum"
  },
  "GUIDE_CAL_NEW": {
-  "text": "Pulsa el botón marcado para agregar un evento",
-  "back": "Press the marked button to add an event",
-  "why": "Same wording as GUIDE_SCREENS_OPEN"
+  "text": "Presiona Nuevo evento",
+  "back": "Press New event",
+  "why": "Quotes the button"
  },
  "GUIDE_CAL_NEW_MORE": {
-  "text": "Elegirás los días y la hora. Un culto semanal se anota una sola vez.",
-  "back": "You will choose the days and the time. A weekly service is noted just once.",
-  "why": "Plain"
+  "text": "Si algo se repite cada semana, anótalo una sola vez",
+  "back": "If something repeats every week, note it just once",
+  "why": "One entry is enough"
  },
  "GUIDE_PEOPLE_ADD": {
-  "text": "Pulsa el botón marcado para agregar una persona",
-  "back": "Press the marked button to add a person",
-  "why": "Matches PEOPLE_ADD"
+  "text": "Presiona Agregar persona",
+  "back": "Press Add person",
+  "why": "Quotes the button"
  },
  "GUIDE_PEOPLE_ADD_MORE": {
-  "text": "Escribirás el nombre y elegirás el cumpleaños.",
-  "back": "You will write the name and choose the birthday.",
-  "why": "Plain"
+  "text": "Solo hacen falta el nombre y la fecha de nacimiento",
+  "back": "Only the name and date of birth are needed",
+  "why": "The two things"
  },
  "GUIDE_GIVING_ADD": {
-  "text": "Pulsa el botón marcado para agregar una ofrenda",
-  "back": "Press the marked button to add an offering",
-  "why": "Matches GIVING_ADD"
+  "text": "Presiona Agregar ofrenda",
+  "back": "Press Add offering",
+  "why": "Quotes the button"
  },
  "GUIDE_GIVING_ADD_MORE": {
-  "text": "Escribirás el monto. El total se suma solo.",
-  "back": "You will write the amount. The total adds itself.",
-  "why": "Short"
+  "text": "Solo hace falta el monto. El nombre de quien la dio es opcional.",
+  "back": "Only the amount is needed. The name of who gave it is optional.",
+  "why": "Required, then optional"
  },
  "GUIDE_TPL_USE": {
-  "text": "Pulsa el tipo que necesites",
-  "back": "Press the kind you need",
-  "why": "The picture is pressed, so no button is named"
+  "text": "Elige Horarios, el primero",
+  "back": "Choose Schedule, the first one",
+  "why": "Quotes the template"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "Se llena solo con los datos de tu iglesia.",
-  "back": "It fills itself with your church's data.",
-  "why": "One sentence"
+  "text": "Se llena solo con el calendario de la iglesia, sin escribir nada. Cumpleaños y Ofrendas también se llenan solos.",
+  "back": "It fills itself from the church calendar, with nothing to type. Birthdays and Offerings also fill themselves.",
+  "why": "Source, then its two siblings"
  },
  "guide_open_tab": {
   "text": "Abre la pestaña {tab}",
@@ -5165,9 +5165,9 @@
   "why": "The usual word in Spanish programs."
  },
  "CMD_WHATSNEW_DETAIL": {
-  "text": "Lo nuevo de esta versión, cada cosa con un clip corto",
-  "back": "What is new in this version, each thing with a short clip",
-  "why": "Fragment, no full stop."
+  "text": "Lo nuevo de esta versión, cada cosa con un video corto",
+  "back": "What is new in this version, each thing with a short video",
+  "why": "clip replaced"
  },
  "whats_new_title": {
   "text": "Novedades de Artosia {version}",
@@ -5175,124 +5175,124 @@
   "why": "Matches the command name."
  },
  "HELP_NOTICES": {
-  "text": "Anuncios que se ven antes del culto y entre sus partes: bienvenida, horarios, cumpleaños y ofrendas.",
-  "back": "Announcements seen before the service and between its parts: welcome, schedules, birthdays and offerings.",
-  "why": "Words from the table"
+  "text": "Se muestran mientras llega la gente. Tres se llenan solos con el calendario, los miembros y las ofrendas.",
+  "back": "They are shown while people arrive. Three fill themselves with the calendar, the members and the offerings.",
+  "why": "When, and which need no typing"
  },
  "HELP_LOOK": {
-  "text": "El diseño decide qué muestra el proyector: fondo de imagen o video, letra y color del texto, y el logo.",
-  "back": "The design decides what the projector shows: image or video background, font and colour of the text, and the logo.",
-  "why": "Diseño is the table's word"
+  "text": "Aquí decides cómo se ve todo en el proyector: el fondo, el texto y el logo de la iglesia",
+  "back": "Here you decide how everything looks on the projector: the background, the text and the church logo",
+  "why": "Names as on the tabs"
  },
  "HELP_PLAN": {
-  "text": "El orden del culto: canciones, lecturas bíblicas, anuncios, videos y escenas, una tras otra.",
-  "back": "The order of the service: songs, Bible readings, announcements, videos and scenes, one after another.",
-  "why": "Culto is the plan word"
+  "text": "Aquí está todo lo que irá al proyector, en el orden del servicio. Empieza arriba y ve bajando.",
+  "back": "Here is everything that will go on the projector, in the order of the service. Start at the top and work down.",
+  "why": "Purpose and use"
  },
  "GUIDE_NOTICE_NEW": {
-  "text": "Pulsa el botón marcado para agregar un anuncio",
-  "back": "Press the marked button to add an announcement",
-  "why": "Same wording as GUIDE_CAL_NEW"
+  "text": "Presiona el botón señalado y crea un anuncio",
+  "back": "Press the button pointed out and make an announcement",
+  "why": "One action and its aim"
  },
  "GUIDE_NOTICE_NEW_MORE": {
-  "text": "Puedes partir de una plantilla o escribir uno sencillo",
-  "back": "You can start from a template or write a simple one",
-  "why": "Plantilla from the table"
+  "text": "Se abren seis tipos de anuncio, y cada uno se ve ya terminado",
+  "back": "Six kinds of announcement open, and each looks already finished",
+  "why": "What opens"
  },
  "GUIDE_LOOK_FOR": {
-  "text": "Un diseño para todos los cultos o solo para este",
-  "back": "One design for all services or only for this one",
-  "why": "Short"
+  "text": "Elige si el cambio es para todos o para un culto",
+  "back": "Choose whether the change is for all or for one service",
+  "why": "How far a change reaches"
  },
  "GUIDE_LOOK_FOR_MORE": {
-  "text": "Un culto con diseño propio lo conserva al cambiar de culto",
-  "back": "A service with its own design keeps it when switching services",
-  "why": "Same nouns throughout"
+  "text": "Diseño general es el de siempre. El botón con el nombre del culto cambia solo ese, por ejemplo en Navidad o en una boda.",
+  "back": "General design is the usual one. The button with the service's name changes only that one, for example at Christmas or a wedding.",
+  "why": "Explains each button with occasions"
  },
  "GUIDE_PLAN_EXPLAIN": {
-  "text": "Todo lo del culto va en esta lista",
-  "back": "Everything of the service goes in this list",
-  "why": "Short"
+  "text": "Haz clic en cualquier elemento para abrirlo",
+  "back": "Click any item to open it",
+  "why": "One action"
  },
  "GUIDE_PLAN_EXPLAIN_MORE": {
-  "text": "Canciones, lecturas bíblicas, anuncios, videos y escenas, en orden",
-  "back": "Songs, Bible readings, announcements, videos and scenes, in order",
-  "why": "List"
+  "text": "Aquí van canciones, pasajes de la Biblia, anuncios y videos. Quedan listos hasta que les toque.",
+  "back": "Songs, Bible passages, announcements and videos go here. They stay ready until their turn.",
+  "why": "Kinds, then that they wait"
  },
  "GUIDE_PLAN_ADD": {
-  "text": "Pulsa el botón marcado para agregar al culto",
-  "back": "Press the marked button to add to the service",
-  "why": "Same pattern"
+  "text": "Presiona Agregar al culto",
+  "back": "Press Add to the service",
+  "why": "Quotes the button"
  },
  "GUIDE_PLAN_ADD_MORE": {
-  "text": "Elige qué agregar en la lista que se abre",
-  "back": "Choose what to add in the list that opens",
-  "why": "Plain tú"
+  "text": "Elige una canción, un pasaje, un video o un encabezado. Lo que elijas queda en la lista del culto.",
+  "back": "Choose a song, a passage, a video or a heading. What you choose stays in the service list.",
+  "why": "Four kinds, then the result"
  },
  "HELP_SCREENS": {
-  "text": "Elige qué pantalla ve la congregación y cuál ve la banda en el escenario.",
-  "back": "Choose which screen the congregation sees and which the band sees on the stage.",
-  "why": "table terms reused, plain register"
+  "text": "Aquí le dices a Artosia para qué es cada pantalla: una para la gente y otra para la banda",
+  "back": "Here you tell Artosia what each screen is for: one for the people and one for the band",
+  "why": "Purpose of the page"
  },
  "HELP_PHONE": {
-  "text": "Un teléfono en la wifi de la iglesia mueve las diapositivas desde cualquier lugar",
-  "back": "A phone on the church wifi moves the slides from anywhere",
-  "why": "table terms reused, plain register"
+  "text": "Pasa las diapositivas con un teléfono, desde cualquier lugar. No se instala nada, basta con abrir una página.",
+  "back": "Change slides with a phone, from anywhere. Nothing is installed, opening a page is enough.",
+  "why": "Avoids browser jargon"
  },
  "HELP_LISTEN": {
-  "text": "Escucha la sala con un micrófono y sugiere la canción o el versículo. No muestra nada solo.",
-  "back": "Listens to the room with a microphone and suggests the song or verse. Shows nothing on its own.",
-  "why": "table terms reused, plain register"
+  "text": "Artosia escucha la sala y te propone lo que se canta o se lee. Tú siempre decides si se muestra.",
+  "back": "Artosia listens to the room and suggests what is being sung or read. You always decide whether it is shown.",
+  "why": "The person is in charge"
  },
  "GUIDE_SCREENS_SWITCH": {
-  "text": "Este interruptor enciende y apaga el proyector",
-  "back": "This switch turns the projector on and off",
-  "why": "table terms reused, plain register"
+  "text": "Este interruptor enciende o apaga el proyector",
+  "back": "This switch turns the projector on or off",
+  "why": "Same pair as everywhere"
  },
  "GUIDE_SCREENS_SWITCH_MORE": {
-  "text": "Apagado, nada llega a la pantalla de la congregación",
-  "back": "Off, nothing reaches the congregation's screen",
-  "why": "plain volunteer register, table words reused"
+  "text": "Con el proyector apagado, la gente no ve nada. Así puedes ensayar con calma.",
+  "back": "With the projector off, the people see nothing. So you can rehearse calmly.",
+  "why": "Meaning, then use"
  },
  "GUIDE_PHONE_OPEN": {
-  "text": "Pulsa el botón marcado para abrir el remoto",
-  "back": "Press the marked button to open the remote",
-  "why": "table terms reused, plain register"
+  "text": "Presiona Remoto, abajo en la ventana",
+  "back": "Press Remote, at the bottom of the window",
+  "why": "Name and place"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "Cualquier teléfono en la misma wifi sirve de control remoto",
-  "back": "Any phone on the same wifi serves as a remote control",
-  "why": "table terms reused, plain register"
+  "text": "El teléfono debe estar en el mismo Wi-Fi que la computadora. Podrá pasar diapositivas, buscar canciones y enviar mensajes.",
+  "back": "The phone must be on the same Wi-Fi as the computer. It will be able to change slides, search songs and send messages.",
+  "why": "Condition, then what it can do"
  },
  "GUIDE_PHONE_SWITCH": {
-  "text": "Actívalo y escanea el código con la cámara del teléfono",
-  "back": "Turn it on and scan the code with the phone's camera",
-  "why": "table terms reused, plain register"
+  "text": "Enciéndelo y apunta la cámara del teléfono al código",
+  "back": "Switch it on and point the phone's camera at the code",
+  "why": "Two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Luego el teléfono pide el PIN que aparece aquí y ya puede mover las diapositivas",
-  "back": "Then the phone asks for the PIN shown here and can already move the slides",
-  "why": "table terms reused, plain register"
+  "text": "En el teléfono se abre una página. Escribe el PIN de cuatro números que ves aquí y ya puedes usarlo.",
+  "back": "A page opens on the phone. Type the four-number PIN you see here and you can use it.",
+  "why": "In order"
  },
  "GUIDE_LISTEN_OPEN": {
-  "text": "Pulsa el botón marcado para abrir el micrófono",
-  "back": "Press the marked button to open the microphone",
-  "why": "table terms reused, plain register"
+  "text": "Presiona Micrófono, abajo en la ventana",
+  "back": "Press Microphone, at the bottom of the window",
+  "why": "Name and place"
  },
  "GUIDE_LISTEN_OPEN_MORE": {
-  "text": "El programa oye la sala con un micrófono",
-  "back": "The program hears the room with a microphone",
-  "why": "table terms reused, plain register"
+  "text": "Con un micrófono, Artosia reconoce lo que se canta y encuentra la canción por ti",
+  "back": "With a microphone, Artosia recognises what is sung and finds the song for you",
+  "why": "What it makes possible"
  },
  "GUIDE_LISTEN_MICS": {
-  "text": "Elige el micrófono que oye la sala",
-  "back": "Choose the microphone that hears the room",
-  "why": "table terms reused, plain register"
+  "text": "Elige tu micrófono en la lista",
+  "back": "Choose your microphone in the list",
+  "why": "One action"
  },
  "GUIDE_LISTEN_MICS_MORE": {
-  "text": "Lo que oye sale como sugerencia sobre Vista previa; nada llega al proyector solo",
-  "back": "What it hears comes out as a suggestion over Preview; nothing reaches the projector alone",
-  "why": "table terms reused, plain register"
+  "text": "Si la barra se mueve con el sonido, es el correcto. Las sugerencias salen en Vista previa y tú decides si las usas.",
+  "back": "If the bar moves with the sound, it is the right one. Suggestions appear in Preview and you decide whether to use them.",
+  "why": "Check, then where suggestions go"
  },
  "CAL_EVERY_2_WEEKS": {
   "text": "Cada 2 semanas",
@@ -5419,129 +5419,129 @@
   "why": "Past tense; not deleted."
  },
  "GUIDE_SCREENS_JOBS": {
-  "text": "Dale su trabajo a cada pantalla",
-  "back": "Give each screen its job",
-  "why": "plain volunteer register, table words reused"
+  "text": "Elige para quién es cada pantalla",
+  "back": "Choose who each screen is for",
+  "why": "One purpose each"
  },
  "GUIDE_SCREENS_JOBS_MORE": {
-  "text": "Proyector es para la congregación, Banda para los músicos, o Sin uso",
-  "back": "Projector is for the congregation, Band for the musicians, or Unused",
-  "why": "plain volunteer register, table words reused"
+  "text": "En Proyector, la gente ve la letra con su fondo. En Banda, los músicos ven también lo que sigue y la hora.",
+  "back": "On Projector, the people see the lyrics with their background. On Band, the musicians also see what comes next and the time.",
+  "why": "By what is seen"
  },
  "HELP_STREAM": {
-  "text": "Envía la imagen del proyector y el sonido de la sala en directo a un sitio de video.",
-  "back": "Sends the projector's image and the room's sound live to a video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "Quien esté en casa puede ver el servicio en vivo, por ejemplo en YouTube, con la imagen del proyector y el sonido",
+  "back": "Whoever is at home can watch the service live, for example on YouTube, with the projector picture and the sound",
+  "why": "Who it is for"
  },
  "HELP_WEB": {
-  "text": "Busca la letra de una canción en internet, la revisas y la importas a tus canciones.",
-  "back": "Looks for a song's words on the internet, you check them and import them into your songs",
-  "why": "table words reused; plain volunteer register"
+  "text": "Busca en internet la letra de una canción. Queda en la biblioteca de tu iglesia, ya dividida en estrofas y coro.",
+  "back": "Look on the internet for a song's lyrics. It stays in your church's library, already divided into verses and chorus.",
+  "why": "Search, then where it lands"
  },
  "HELP_PPTX": {
-  "text": "Importa un PowerPoint tal cual, o con el texto redibujado en el diseño del programa.",
-  "back": "Imports a PowerPoint as is, or with the text redrawn in the program's design",
-  "why": "table words reused; plain volunteer register"
+  "text": "Convierte un archivo de PowerPoint en anuncios. Las diapositivas quedan iguales o toman un estilo de Artosia.",
+  "back": "Turns a PowerPoint file into announcements. The slides stay the same or take one of Artosia's styles.",
+  "why": "What it does and the two ways"
  },
  "GUIDE_STREAM_OPEN": {
-  "text": "Pulsa el botón marcado para abrir el streaming",
-  "back": "Press the marked button to open the streaming",
-  "why": "table words reused; plain volunteer register"
+  "text": "Presiona Transmitir, abajo en la ventana",
+  "back": "Press Broadcast, at the bottom of the window",
+  "why": "Name and place, new button text"
  },
  "GUIDE_STREAM_OPEN_MORE": {
-  "text": "La imagen del proyector sale en directo con el sonido",
-  "back": "The projector's image goes out live with the room's sound",
-  "why": "table words reused; plain volunteer register"
+  "text": "En casa ven lo mismo que muestra el proyector y oyen el sonido de la sala",
+  "back": "At home they see the same as the projector shows and hear the sound of the room",
+  "why": "See and hear"
  },
  "GUIDE_STREAM_FIELDS": {
-  "text": "Pega la dirección y la clave de tu sitio de video",
-  "back": "Paste the address and key from your video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "Pega aquí la dirección y la clave de transmisión",
+  "back": "Paste here the address and the broadcast key",
+  "why": "Same names as the fields"
  },
  "GUIDE_STREAM_FIELDS_MORE": {
-  "text": "Ambas están en la página del sitio para salir en directo.",
-  "back": "Both are on the site's page for going live.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Las dos están en tu cuenta de YouTube o del sitio que uses. Pégalas una sola vez, Artosia las guarda.",
+  "back": "Both are in your account on YouTube or the site you use. Paste them just once, Artosia keeps them.",
+  "why": "Where, once, kept"
  },
  "GUIDE_STREAM_START": {
-  "text": "Pulsa Transmitir cuando empiece el culto",
-  "back": "Press Stream when the service starts",
-  "why": "table words reused; plain volunteer register"
+  "text": "Al empezar el servicio, presiona Transmitir ya",
+  "back": "When the service starts, press Broadcast now",
+  "why": "Moment and new button text"
  },
  "GUIDE_STREAM_START_MORE": {
-  "text": "Con la grabación activada, queda un video en este equipo.",
-  "back": "With recording on, a video also stays on this computer.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Para terminar, presiona Detener. Si también quieres el video en esta computadora, enciende Guardar una grabación.",
+  "back": "To end, press Stop. If you also want the video on this computer, switch on Save a recording.",
+  "why": "End, then the other switch"
  },
  "GUIDE_WEB_OPEN": {
-  "text": "Pulsa el botón marcado: canciones de internet",
-  "back": "Press the marked button: songs from the internet",
-  "why": "table words reused; plain volunteer register"
+  "text": "Haz clic en Canciones de internet",
+  "back": "Click Songs from the internet",
+  "why": "Quotes the line"
  },
  "GUIDE_WEB_OPEN_MORE": {
-  "text": "Busca en sitios de canciones y muestra las letras que halla.",
-  "back": "Searches song sites and shows the words it finds.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Escribe el nombre de la canción y Artosia busca la letra en varios sitios de internet",
+  "back": "Type the song's name and Artosia looks for the lyrics on several websites",
+  "why": "You give a name, it searches"
  },
  "GUIDE_WEB_FIND": {
-  "text": "Escribe un título, un número de himno o una web",
-  "back": "Type a title, a hymn number or a website",
-  "why": "table words reused; plain volunteer register"
+  "text": "Escribe el nombre, el número o una dirección web",
+  "back": "Type the name, the number or a web address",
+  "why": "Three things"
  },
  "GUIDE_WEB_FIND_MORE": {
-  "text": "Al elegir un resultado, su letra aparece a la derecha",
-  "back": "On choosing a result, its words appear on the right",
-  "why": "table words reused; plain volunteer register"
+  "text": "Haz clic en un resultado y al lado ves la letra completa. Así la revisas antes de guardarla.",
+  "back": "Click a result and beside it you see the full lyrics. So you check it before saving.",
+  "why": "Look before keeping"
  },
  "GUIDE_WEB_BROWSER": {
-  "text": "¿No la encuentras? Busca en el navegador",
-  "back": "Can't find it? Search in the browser",
-  "why": "table words reused; plain volunteer register"
+  "text": "¿No está? Presiona Buscar en el navegador",
+  "back": "Not there? Press Search in the browser",
+  "why": "Quotes the button"
  },
  "GUIDE_WEB_BROWSER_MORE": {
-  "text": "Copia la dirección de la página que elijas y pégala en este campo",
-  "back": "Copy the address of the page you choose and paste it in this field",
-  "why": "table words reused; plain volunteer register"
+  "text": "Copia la dirección de la página que tiene la letra y pégala aquí. Artosia saca la letra de esa página.",
+  "back": "Copy the address of the page that has the lyrics and paste it here. Artosia takes the lyrics from that page.",
+  "why": "The way round, in order"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "Importar añade la canción a tus canciones",
-  "back": "Import adds the song to your songs",
-  "why": "table words reused; plain volunteer register"
+  "text": "Presiona Importar para guardar la canción",
+  "back": "Press Import to save the song",
+  "why": "Button and aim"
  },
  "GUIDE_WEB_IMPORT_MORE": {
-  "text": "Revisa antes la letra: nada se guarda hasta pulsarlo",
-  "back": "Check the words first: nothing is saved until you press it",
-  "why": "table words reused; plain volunteer register"
+  "text": "La canción queda en tu biblioteca. La encuentras en la búsqueda aunque no haya internet.",
+  "back": "The song stays in your library. You find it in the search even without internet.",
+  "why": "Where, and offline"
  },
  "GUIDE_PPTX_OPEN": {
-  "text": "Pulsa el botón marcado y elige un archivo PowerPoint",
-  "back": "Press the marked button and choose a PowerPoint file",
-  "why": "table words reused; plain volunteer register"
+  "text": "Presiona Importar PowerPoint y elige el archivo",
+  "back": "Press Import PowerPoint and choose the file",
+  "why": "Two actions"
  },
  "GUIDE_PPTX_OPEN_MORE": {
-  "text": "Sus diapositivas se ven primero, antes de añadir nada",
-  "back": "Its slides are seen first, before adding anything",
-  "why": "table words reused; plain volunteer register"
+  "text": "Primero ves cómo quedan las diapositivas. No se agrega nada hasta que tú lo decidas.",
+  "back": "First you see how the slides come out. Nothing is added until you decide.",
+  "why": "Reassurance"
  },
  "GUIDE_PPTX_WAY": {
-  "text": "Diapositivas como imágenes o redibujadas",
-  "back": "Slides as images or redrawn",
-  "why": "table words reused; plain volunteer register"
+  "text": "Elige: como imágenes o con uno de los estilos",
+  "back": "Choose: as pictures or with one of the styles",
+  "why": "The two choices"
  },
  "GUIDE_PPTX_WAY_MORE": {
-  "text": "Redibujado usa el diseño del programa y ofrece personas y ofrendas a Miembros y Ofrendas",
-  "back": "Redrawn uses the program's design and offers people and gifts to Members and Offerings",
-  "why": "table words reused; plain volunteer register"
+  "text": "Con un estilo, tu texto se acomoda en ese diseño. Los nombres y montos del archivo pueden ir a Miembros y Ofrendas.",
+  "back": "With a style, your text is arranged in that design. Names and amounts in the file can go to Members and Offerings.",
+  "why": "Effect, then the lists"
  },
  "GUIDE_PPTX_IMPORT": {
-  "text": "Importar pasa las diapositivas a los anuncios",
-  "back": "Import moves the slides to the announcements",
-  "why": "table words reused; plain volunteer register"
+  "text": "Presiona el botón señalado para terminar",
+  "back": "Press the button pointed out to finish",
+  "why": "Brief does not name the button"
  },
  "GUIDE_PPTX_IMPORT_MORE": {
-  "text": "No se añade nada hasta pulsarlo",
-  "back": "Nothing is added until you press it",
-  "why": "table words reused; plain volunteer register"
+  "text": "Las diapositivas quedan en Anuncios. Las cambias igual que cualquier otro anuncio.",
+  "back": "The slides stay in Announcements. You change them like any other announcement.",
+  "why": "Where, and how to edit"
  },
  "NOTICE_NEXT_WEEK": {
   "text": "Próxima semana",
@@ -5620,11 +5620,11 @@
  },
  "read_members_marked": {
   "text": {
-   "one": "Toma de Miembros: {count} nombre (destacados: {marked})",
-   "other": "Toma de Miembros: {count} nombres (destacados: {marked})"
+   "one": "Viene de Miembros: {count} nombre (destacados: {marked})",
+   "other": "Viene de Miembros: {count} nombres (destacados: {marked})"
   },
-  "back": "Takes from Members: {count} name(s) (highlighted: {marked})",
-  "why": "Same start as read_members; marked as a plain number."
+  "back": "Comes from Members: {count} name(s) (highlighted: {marked})",
+  "why": "Toma de read as a translation, viene de is already used for the same idea"
  },
  "guide_find": {
   "text": "Busca «{name}» en la búsqueda",
@@ -5632,84 +5632,84 @@
   "why": "tú form like the table, Spanish quotes"
  },
  "HELP_SONGS": {
-  "text": "Escribe una canción una vez, con su letra y sus partes, y muéstrala cuando quieras.",
-  "back": "Write a song once, with its words and parts, and show it whenever you want.",
-  "why": "Tuteo"
+  "text": "Escribes cada canción una sola vez. Queda guardada para cualquier servicio.",
+  "back": "You type each song just once. It stays saved for any service.",
+  "why": "Once, then reused"
  },
  "HELP_BIBLE": {
-  "text": "Encuentra un pasaje por libro, capítulo y versículo, o por palabras suyas.",
-  "back": "Find a passage by book, chapter and verse, or by words of it.",
-  "why": "Tuteo"
+  "text": "Busca un pasaje por su cita, como Juan 3:16, o por unas palabras que recuerdes",
+  "back": "Look for a passage by its reference, such as John 3:16, or by some words you remember",
+  "why": "Two ways"
  },
  "GUIDE_SONG_NEW": {
-  "text": "Pulsa el botón marcado para crear una canción",
-  "back": "Press the marked button to create a song",
-  "why": "Tuteo"
+  "text": "Haz clic en Nueva canción",
+  "back": "Click New song",
+  "why": "Quotes the line"
  },
  "GUIDE_SONG_NEW_MORE": {
-  "text": "También puedes pegar la letra desde cualquier lugar.",
-  "back": "You can also paste the words from any place.",
-  "why": "Tuteo"
+  "text": "Escribe la letra, o pégala si ya la tienes en otro lugar",
+  "back": "Type the lyrics, or paste them if you already have them elsewhere",
+  "why": "Two ways"
  },
  "GUIDE_SONG_WORDS": {
-  "text": "Escribe o pega la letra aquí",
-  "back": "Type or paste the words here",
-  "why": "Tuteo"
+  "text": "Aquí va la letra de la canción",
+  "back": "The song's lyrics go here",
+  "why": "Points at the field"
  },
  "GUIDE_SONG_WORDS_MORE": {
-  "text": "Una línea vacía empieza la diapositiva siguiente.",
-  "back": "An empty line starts the next slide.",
-  "why": "Tuteo"
+  "text": "Deja una línea en blanco y ahí empieza otra diapositiva",
+  "back": "Leave a blank line and another slide starts there",
+  "why": "The one rule"
  },
  "GUIDE_SONG_PARTS": {
-  "text": "Nombra cada parte: estrofa, coro, puente",
-  "back": "Name each part: verse, chorus, bridge",
-  "why": "Tuteo"
+  "text": "Marca cada parte: estrofa, coro o puente",
+  "back": "Mark each part: verse, chorus or bridge",
+  "why": "Musicians' words from the table"
  },
  "GUIDE_SONG_PARTS_MORE": {
-  "text": "Pon el cursor en una parte y pulsa el botón con su nombre.",
-  "back": "Put the cursor in a part and press the button with its name.",
-  "why": "Tuteo"
+  "text": "Así Artosia sabe cuál es el coro y puede repetirlo. Cada parte tiene su color para que las distingas.",
+  "back": "So Artosia knows which is the chorus and can repeat it. Each part has its colour so you can tell them apart.",
+  "why": "The reason"
  },
  "GUIDE_SONG_SAVE": {
-  "text": "Guardar suma la canción a las de tu iglesia",
-  "back": "Save adds the song to those of your church",
-  "why": "Tuteo"
+  "text": "Presiona Guardar para terminar",
+  "back": "Press Save to finish",
+  "why": "One action"
  },
  "GUIDE_SONG_SAVE_MORE": {
-  "text": "Luego la búsqueda la halla por título o por letra.",
-  "back": "Then the search finds it by title or by words.",
-  "why": "Tuteo"
+  "text": "Después la encuentras por el título o por cualquier línea de la letra",
+  "back": "Afterwards you find it by the title or by any line of the lyrics",
+  "why": "Two ways to find"
  },
  "GUIDE_BIBLE_OPEN": {
-  "text": "Pulsa el botón marcado para buscar un pasaje",
-  "back": "Press the marked button to search for a passage",
-  "why": "Tuteo"
+  "text": "Haz clic en la Biblia señalada",
+  "back": "Click the Bible pointed out",
+  "why": "One action"
  },
  "GUIDE_BIBLE_OPEN_MORE": {
-  "text": "Sale en la versión bíblica que eligió tu iglesia.",
-  "back": "It comes out in the Bible version your church chose.",
-  "why": "Tuteo"
+  "text": "Se abre en la versión que eligió tu iglesia",
+  "back": "It opens in the version your church chose",
+  "why": "Which version"
  },
  "GUIDE_BIBLE_BOOKS": {
-  "text": "Elige libro, capítulo y versículos",
-  "back": "Choose book, chapter and verses",
-  "why": "Tuteo"
+  "text": "Elige el libro, después el capítulo y el versículo",
+  "back": "Choose the book, then the chapter and the verse",
+  "why": "Three presses"
  },
  "GUIDE_BIBLE_BOOKS_MORE": {
-  "text": "El pasaje pasa a Vista previa, listo para mostrar.",
-  "back": "The passage moves to Preview, ready to show.",
-  "why": "Tuteo"
+  "text": "El pasaje se abre en Vista previa. Ya viene dividido en diapositivas que caben en el proyector.",
+  "back": "The passage opens in Preview. It already comes divided into slides that fit the projector.",
+  "why": "Where, and no work"
  },
  "GUIDE_BIBLE_TYPE": {
-  "text": "O escribe una cita, o palabras del versículo",
-  "back": "Or type a citation, or words of the verse",
-  "why": "Tuteo"
+  "text": "Más rápido: escribe aquí lo que buscas",
+  "back": "Quicker: type here what you are looking for",
+  "why": "The keyboard way"
  },
  "GUIDE_BIBLE_TYPE_MORE": {
-  "text": "Por ejemplo Juan 3:16, o las palabras que recuerdes.",
-  "back": "For example John 3:16, or the words you remember.",
-  "why": "Tuteo"
+  "text": "Escribe una cita como Juan 3:16 o una frase que recuerdes. Presiona Enter y se abre.",
+  "back": "Type a reference such as John 3:16 or a phrase you remember. Press Enter and it opens.",
+  "why": "What, then the key"
  },
  "PART_NEW": {
   "text": "Nueva parte",
@@ -5868,9 +5868,9 @@
   "why": "Slide is clear from the open card; 51 of 56."
  },
  "KEYS_EDITING_ROWS[7].1": {
-  "text": "Pone el cursor en el texto elegido de la diapo",
-  "back": "Puts the cursor in the picked text of the slide",
-  "why": "Texto is the slide words; diapo as in the slides count; 46 of 48."
+  "text": "Permite escribir en el texto elegido",
+  "back": "Lets you type in the chosen text",
+  "why": "diapo and cursor removed, says what it does"
  },
  "KEYS_EDITING_ROWS[8].1": {
   "text": "Retrocede un nivel: cursor, parte elegida y anuncio",
@@ -5953,9 +5953,9 @@
   "why": "Plain words, no jargon; 26 of 40."
  },
  "EDIT_NEXT_STARTS": {
-  "text": "Aquí empieza la siguiente diapo",
-  "back": "Here the next slide starts",
-  "why": "Diapo because diapositiva does not fit 34; 31 of 34."
+  "text": "Aquí empieza otra diapositiva",
+  "back": "Another slide starts here",
+  "why": "diapo spelled out"
  },
  "EDIT_ADDS_SLIDE": {
   "text": "Crea una diapositiva justo después",
@@ -6090,9 +6090,9 @@
   "why": "Plural because it is a set of colours"
  },
  "STYLE_SERIF_ITALIC": {
-  "text": "Serif cursiva",
-  "back": "Italic serif",
-  "why": "names the letter or layout look, apart from the other style names in this table"
+  "text": "Letra cursiva",
+  "back": "Slanted letter",
+  "why": "serif replaced"
  },
  "STYLE_SWISS_NUMERALS": {
   "text": "Cifras grandes",
@@ -6170,9 +6170,9 @@
   "why": "Fondo means background elsewhere"
  },
  "SLIDE_COL_SHARE": {
-  "text": "Porción",
+  "text": "Parte",
   "back": "Share",
-  "why": "Part is used for song parts"
+  "why": "Porción reads as a serving of food"
  },
  "SLIDE_COL_SUM": {
   "text": "Monto",
@@ -6409,5 +6409,201 @@
    "more": "Could not open {name} and {more} more"
   },
   "why": "Impersonal, plain"
+ },
+ "GUIDE_SERVICE": {
+  "text": "Mostrar las canciones",
+  "back": "Showing the songs",
+  "why": "Same verb as the Show button"
+ },
+ "HELP_SERVICE": {
+  "text": "Aprende a mostrar la letra, a seguir a la gente mientras canta y a tapar la pantalla en la oración o la predicación",
+  "back": "Learn to show the lyrics, follow the people as they sing and cover the screen in prayer or preaching",
+  "why": "Three skills in service order"
+ },
+ "CMD_LESSONS": {
+  "text": "Lecciones",
+  "back": "Lessons",
+  "why": "Plain noun, works as button and list name"
+ },
+ "CMD_LESSONS_DETAIL": {
+  "text": "Un video corto de cada parte, y después lo haces tú",
+  "back": "A short video of each part, and then you do it",
+  "why": "Watch, then do"
+ },
+ "GUIDE_ALL": {
+  "text": "Todas las lecciones",
+  "back": "All the lessons",
+  "why": "Uses the list's name"
+ },
+ "GUIDE_SERVICE_PICK": {
+  "text": "Haz clic en la canción señalada",
+  "back": "Click the song pointed out",
+  "why": "One action"
+ },
+ "GUIDE_SERVICE_PICK_MORE": {
+  "text": "Sus diapositivas se abren en Vista previa. Por ahora solo las ves tú.",
+  "back": "Its slides open in Preview. For now only you see them.",
+  "why": "Result and reassurance"
+ },
+ "GUIDE_SERVICE_PREVIEW": {
+  "text": "Estas son las diapositivas de la canción",
+  "back": "These are the slides of the song",
+  "why": "Says what the list is"
+ },
+ "GUIDE_SERVICE_PREVIEW_MORE": {
+  "text": "Primero se muestra la que está seleccionada. Para empezar por otra, haz clic en ella.",
+  "back": "The one that is selected is shown first. To start with another, click it.",
+  "why": "First slide and how to change it"
+ },
+ "GUIDE_SERVICE_SHOW": {
+  "text": "Presiona Mostrar",
+  "back": "Press Show",
+  "why": "One action"
+ },
+ "GUIDE_SERVICE_SHOW_MORE": {
+  "text": "La letra ya está en el proyector y Vista previa pasó sola a lo siguiente. También puedes usar la tecla Enter.",
+  "back": "The lyrics are now on the projector and Preview moved on by itself. You can also use the Enter key.",
+  "why": "What happened, then the shortcut"
+ },
+ "GUIDE_SERVICE_NEXT": {
+  "text": "Presiona Adelante al llegar a la última línea",
+  "back": "Press Forward on reaching the last line",
+  "why": "Gives the exact moment"
+ },
+ "GUIDE_SERVICE_NEXT_MORE": {
+  "text": "La diapositiva cambia al instante. También sirve la tecla Espacio, y con Atrás vuelves a la anterior.",
+  "back": "The slide changes at once. The Space key works too, and with Back you return to the previous one.",
+  "why": "Effect, key, way back"
+ },
+ "GUIDE_SERVICE_BLACK": {
+  "text": "Presiona Negro",
+  "back": "Press Black",
+  "why": "One action"
+ },
+ "GUIDE_SERVICE_BLACK_MORE": {
+  "text": "El proyector queda en negro y nada distrae en la oración o la predicación. La diapositiva no se pierde.",
+  "back": "The projector goes black and nothing distracts in prayer or preaching. The slide is not lost.",
+  "why": "What, what for, and it is kept"
+ },
+ "GUIDE_SERVICE_BACK": {
+  "text": "Presiona Negro otra vez",
+  "back": "Press Black again",
+  "why": "One action"
+ },
+ "GUIDE_SERVICE_BACK_MORE": {
+  "text": "Vuelve la misma diapositiva, justo donde estaba. No tienes que buscar nada.",
+  "back": "The same slide returns, right where it was. You do not have to look for anything.",
+  "why": "Relief said plainly"
+ },
+ "GUIDE_SERVICE_COLOURS": {
+  "text": "Rojo si la gente lo ve, amarillo si está oculto",
+  "back": "Red if the people see it, yellow if it is hidden",
+  "why": "Colour code to remember"
+ },
+ "GUIDE_SERVICE_COLOURS_MORE": {
+  "text": "Con Negro o Sin texto, el título se pone amarillo. Cuando la gente vuelve a ver la letra, se pone rojo.",
+  "back": "With Black or No text, the title turns yellow. When the people see the lyrics again, it turns red.",
+  "why": "Cause and effect with both buttons"
+ },
+ "GUIDE_SERVICE_AFTER": {
+  "text": "Vista previa ya tiene listo lo que sigue",
+  "back": "Preview already has what comes next ready",
+  "why": "No work needed"
+ },
+ "GUIDE_SERVICE_AFTER_MORE": {
+  "text": "Al terminar la canción, presiona Mostrar para pasar a lo que sigue. Todo el servicio es así: Mostrar, Adelante, Adelante.",
+  "back": "When the song ends, press Show to go on to what follows. The whole service is like this: Show, Forward, Forward.",
+  "why": "The rhythm of two buttons"
+ },
+ "GUIDE_PLAN_ORDER": {
+  "text": "Arrastra un elemento para cambiar el orden",
+  "back": "Drag an item to change the order",
+  "why": "Same verb as the drag tooltip"
+ },
+ "GUIDE_PLAN_ORDER_MORE": {
+  "text": "El elemento se mueve con el puntero y queda donde lo sueltes. Para quitarlo, usa el botón de tres puntos.",
+  "back": "The item moves with the pointer and stays where you drop it. To remove it, use the three-dot button.",
+  "why": "What is seen, then removal"
+ },
+ "GUIDE_PLAN_OTHERS": {
+  "text": "Abajo, en Cultos, cada servicio tiene su lista",
+  "back": "Below, under Services, each service has its own list",
+  "why": "Uses the heading seen there"
+ },
+ "GUIDE_PLAN_OTHERS_MORE": {
+  "text": "El botón + crea otro culto con su día y su hora. Haz clic en un nombre para abrir ese culto.",
+  "back": "The + button makes another service with its day and time. Click a name to open that service.",
+  "why": "Create, then switch"
+ },
+ "GUIDE_LOOK_PICK": {
+  "text": "Haz clic en uno de los fondos",
+  "back": "Click one of the backgrounds",
+  "why": "One action"
+ },
+ "GUIDE_LOOK_PICK_MORE": {
+  "text": "El ejemplo grande cambia al instante. El texto y el logo se cambian en las pestañas Texto y Logo.",
+  "back": "The big example changes at once. The text and logo are changed in the Text and Logo tabs.",
+  "why": "Effect, then where the rest is"
+ },
+ "GUIDE_NOTICE_STYLE": {
+  "text": "Haz clic en uno de los estilos de al lado",
+  "back": "Click one of the styles at the side",
+  "why": "One action"
+ },
+ "GUIDE_NOTICE_STYLE_MORE": {
+  "text": "El anuncio cambia al instante. Los botones de arriba dan ese estilo a todos los anuncios o solo a los del culto abierto.",
+  "back": "The announcement changes at once. The buttons above give that style to all announcements or only those of the open service.",
+  "why": "Effect, then its reach"
+ },
+ "GUIDE_NOTICE_SHOW": {
+  "text": "Usa Pasar anuncios o Mostrar ahora",
+  "back": "Use Run announcements or Show now",
+  "why": "Both buttons by name"
+ },
+ "GUIDE_NOTICE_SHOW_MORE": {
+  "text": "Pasar anuncios los muestra uno tras otro, sin tu ayuda, mientras llega la gente. Mostrar ahora muestra solo el que está abierto.",
+  "back": "Run announcements shows them one after another, without your help, while people arrive. Show now shows only the open one.",
+  "why": "The difference"
+ },
+ "GUIDE_CAL_SAVE": {
+  "text": "Pon el nombre, elige día y hora, y presiona Guardar",
+  "back": "Put the name, choose day and time, and press Save",
+  "why": "Three actions"
+ },
+ "GUIDE_CAL_SAVE_MORE": {
+  "text": "El evento aparece enseguida en el calendario. También se ve en el proyector, en el anuncio de horarios.",
+  "back": "The event appears at once in the calendar. It is also seen on the projector, in the schedule announcement.",
+  "why": "Both places"
+ },
+ "GUIDE_PEOPLE_SAVE": {
+  "text": "Pon el nombre y la fecha, y presiona Guardar",
+  "back": "Put the name and the date, and press Save",
+  "why": "Three actions"
+ },
+ "GUIDE_PEOPLE_SAVE_MORE": {
+  "text": "En la semana de su cumpleaños, el nombre sale solo en el anuncio",
+  "back": "In the week of their birthday, the name appears by itself in the announcement",
+  "why": "Works unasked"
+ },
+ "GUIDE_GIVING_SAVE": {
+  "text": "Escribe el monto y presiona Guardar",
+  "back": "Type the amount and press Save",
+  "why": "Two actions"
+ },
+ "GUIDE_GIVING_SAVE_MORE": {
+  "text": "Los totales cambian enseguida, aquí y en el anuncio que ve la gente",
+  "back": "The totals change at once, here and in the announcement the people see",
+  "why": "Both places"
+ },
+ "lessons_title": {
+  "text": {
+   "none": "{total} lecciones cortas",
+   "some": "{done} de {total} lecciones terminadas"
+  },
+  "back": {
+   "none": "{total} short lessons",
+   "some": "{done} of {total} lessons finished"
+  },
+  "why": "Count first, then progress"
  }
 }

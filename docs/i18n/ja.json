@@ -40,9 +40,9 @@
   "why": "Same as the Open button"
  },
  "HINT_SECTIONS": {
-  "text": "パートを探す",
-  "back": "Find a part",
-  "why": "パート is the section word"
+  "text": "曲の部分を探す",
+  "back": "Look for a part of the song",
+  "why": "パート means a choir voice"
  },
  "SEARCH_SECTIONS": {
   "text": "サビ、2番、歌詞の一部",
@@ -165,9 +165,9 @@
   "why": "Round 23, rewritten from the reader marks"
  },
  "CMD_PASTE_SONG_DETAIL": {
-  "text": "先にウェブや文書の歌詞をコピーしてください",
-  "back": "Copy the words from the web or a document first",
-  "why": "Polite"
+  "text": "先にネットや文書の歌詞をコピーしてください",
+  "back": "First copy lyrics from the internet or a document",
+  "why": "No ウェブ"
  },
  "CMD_ANNOUNCEMENTS": {
   "text": "お知らせ",
@@ -205,9 +205,9 @@
   "why": "Standard"
  },
  "CMD_SETTINGS_DETAIL": {
-  "text": "表示言語・聖書の訳・キー一覧・ガイド",
-  "back": "Display language, Bible translations, key list, guide",
-  "why": "表示言語 for window language"
+  "text": "表示言語、聖書の訳、キー一覧、ガイド",
+  "back": "Display language, Bible translation, key list, guide",
+  "why": "No middle dot"
  },
  "CMD_SCREENS": {
   "text": "モニター",
@@ -230,9 +230,9 @@
   "why": "Full sentence"
  },
  "CMD_IMPORT_FOLDER": {
-  "text": "フォルダから曲を取り込む",
-  "back": "Import songs from a folder",
-  "why": "取り込む is the import verb"
+  "text": "フォルダーから曲を取り込む",
+  "back": "Bring in songs from a folder",
+  "why": "One spelling of folder"
  },
  "CMD_IMPORT_FOLDER_DETAIL": {
   "text": "OpenLyrics形式のファイル",
@@ -250,9 +250,9 @@
   "why": "One short line"
  },
  "IMPORT_FOLDER_EMPTY": {
-  "text": "このフォルダに読み込める曲がありません",
-  "back": "This folder holds no songs that can be read",
-  "why": "Toast, no full stop"
+  "text": "このフォルダーに読み込める曲がありません",
+  "back": "No readable songs in this folder",
+  "why": "One spelling of folder"
  },
  "IMPORT_ZIP_EMPTY": {
   "text": "このZIPに読み込める曲がありません",
@@ -270,9 +270,9 @@
   "why": "パソコン for the computer"
  },
  "CMD_STREAM": {
-  "text": "配信・録画",
+  "text": "配信と録画",
   "back": "Broadcast and recording",
-  "why": "One name"
+  "why": "No middle dot"
  },
  "CMD_STREAM_DETAIL": {
   "text": "プロジェクターの映像を配信か保存します",
@@ -280,9 +280,9 @@
   "why": "映像 for picture"
  },
  "BTN_STREAM": {
-  "text": "配信・録画",
+  "text": "配信と録画",
   "back": "Broadcast and recording",
-  "why": "One name"
+  "why": "Same name as the dialog"
  },
  "BTN_LISTEN": {
   "text": "曲の認識",
@@ -455,9 +455,9 @@
   "why": "Not a command"
  },
  "REC_OPEN": {
-  "text": "フォルダを開く",
-  "back": "Open folder",
-  "why": "Verb and object"
+  "text": "フォルダーを開く",
+  "back": "Open the folder",
+  "why": "One spelling of folder"
  },
  "REC_MOVE": {
   "text": "保存先を変更",
@@ -505,9 +505,9 @@
   "why": "Musician's word"
  },
  "LISTEN_BPM": {
-  "text": "BPM",
-  "back": "BPM",
-  "why": "International abbreviation"
+  "text": "拍/分",
+  "back": "beats/minute",
+  "why": "Not an English abbreviation"
  },
  "LISTEN_TEMPO_HALF": {
   "text": "半分",
@@ -710,9 +710,9 @@
   "why": "Progress"
  },
  "OUTPUT_MISSING": {
-  "text": "プロジェクター用のプログラムが同じフォルダにありません",
-  "back": "The projector program is not in the same folder",
-  "why": "Names the folder"
+  "text": "映写用のファイルが同じフォルダーにありません",
+  "back": "The file for projecting is not in the same folder",
+  "why": "In church プログラム is the order of service"
  },
  "OUTPUT_KEEPS_CLOSING": {
   "text": "プロジェクターが起動してもすぐに終了してしまいます",
@@ -830,9 +830,9 @@
   "why": "Everyday word コピー"
  },
  "PLAN_RENAME": {
-  "text": "曜日・時刻・名前を変更",
+  "text": "曜日、時刻、名前を変更",
   "back": "Change day, time, name",
-  "why": "Round 23, rewritten from the reader marks"
+  "why": "No middle dot"
  },
  "PLAN_DELETE": {
   "text": "式次第を削除",
@@ -945,54 +945,54 @@
   "why": "One word"
  },
  "TOUR_PLAN": {
-  "text": "左の列は式次第、礼拝で映すものの一覧です",
-  "back": "The left column is the plan, the list of what is shown at the service",
-  "why": "Shorter"
+  "text": "礼拝の流れを上から順に並べた列です",
+  "back": "This column lines up the flow of the service from the top",
+  "why": "Says what the column is and its direction"
  },
  "TOUR_PLAN_MORE": {
-  "text": "行をドラッグで並べ替えられます",
-  "back": "Drag a row to change its place",
-  "why": "Short"
+  "text": "項目を押すと、中身が隣の「手元」に開きます。会場に映っているものは変わりません。",
+  "back": "Press an item and its contents open next door in At hand. What the room sees does not change.",
+  "why": "Cause, then the reassurance"
  },
  "TOUR_PREVIEW": {
-  "text": "プレビューには、次に映すスライドが表示されます",
-  "back": "Preview shows the slide that comes next",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "「手元」は、自分だけが見る下見の画面です",
+  "back": "At hand is the look-ahead view only you see",
+  "why": "Names the pane by who sees it"
  },
  "TOUR_PREVIEW_MORE": {
-  "text": "ここは会場の人には見えません",
-  "back": "People in the room cannot see this",
-  "why": "Reassurance"
+  "text": "どのスライドからでも始められます。始めたいものを押しても、会場に映っているものはまだ変わりません。",
+  "back": "You can start from any slide. Pressing the one you want does not yet change what the room sees.",
+  "why": "Freedom first, then safety"
  },
  "TOUR_SHOW": {
-  "text": "「映す」でプレビューの内容がライブへ送られます",
-  "back": "Show sends the Preview contents to Live",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "「映す」を押すと、選んだスライドが会場に映ります",
+  "back": "Press Show and the chosen slide appears to the room",
+  "why": "The one verb for the projector"
  },
  "TOUR_SHOW_MORE": {
-  "text": "プロジェクターがオンのときだけ、会場に映ります",
-  "back": "The room sees it only while the projector is on",
-  "why": "オン/オフ pair"
+  "text": "選んだスライドが皆さんに見えます。手元には、次に映すものが自動で出てきます。",
+  "back": "Everyone sees the chosen slide. What to show next comes up at hand by itself.",
+  "why": "Both results in order"
  },
  "TOUR_LIVE": {
-  "text": "ライブには、いま会場に映っているものが表示されます",
-  "back": "Live shows what the room sees now",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "会場に映すものは、この並びのボタンで動かします",
+  "back": "What the room is shown is run with this row of buttons",
+  "why": "Points at the row"
  },
  "TOUR_LIVE_MORE": {
-  "text": "赤い「ライブ」がプロジェクターのオン・オフです（F6）",
-  "back": "The red Live is the projector on/off (F6)",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "「次へ」「前へ」でスライドを送り、戻します。「黒画面」でしばらく隠し、「会場」でプロジェクターをオン、オフします。",
+  "back": "Next and Back move the slides on and back. Black screen hides for a while, Room turns the projector on and off.",
+  "why": "Four buttons by name"
  },
  "TOUR_SEARCH": {
-  "text": "この検索欄で、曲も聖書箇所もすべて探せます",
-  "back": "This search box finds every song and Bible passage",
-  "why": "Plain"
+  "text": "急に頼まれた曲も、ここですぐ探せます",
+  "back": "Even a song asked for suddenly can be found here at once",
+  "why": "The real moment"
  },
  "TOUR_SEARCH_MORE": {
-  "text": "見つけたら開き、「式次第に追加」を押します",
-  "back": "Open what you find, then press Add to plan",
-  "why": "Polite"
+  "text": "曲名、歌詞の一部、「ヨハネ3:16」のような聖書箇所を入力します。Enterを押すと手元に開きます。",
+  "back": "Type a song name, part of the lyrics, or a passage like John 3:16. Press Enter and it opens at hand.",
+  "why": "Usual Japanese reference form"
  },
  "START_SONGS": {
   "text": "曲",
@@ -1065,14 +1065,14 @@
   "why": "Opposite"
  },
  "PANE_PREVIEW": {
-  "text": "プレビュー",
-  "back": "Preview",
-  "why": "Loan word everyone knows"
+  "text": "手元",
+  "back": "At hand",
+  "why": "Native word for what only the volunteer sees"
  },
  "LIVE": {
-  "text": "ライブ",
-  "back": "Live",
-  "why": "Loan word"
+  "text": "会場",
+  "back": "Room",
+  "why": "ライブ means a concert to most people"
  },
  "BTN_NEXT": {
   "text": "次へ",
@@ -1185,9 +1185,9 @@
   "why": "State"
  },
  "TIP_SHOW": {
-  "text": "プレビューをライブへ映す",
-  "back": "Show Preview in Live",
-  "why": "Tooltip"
+  "text": "手元のスライドを会場に映す",
+  "back": "Show the slide at hand to the room",
+  "why": "New pane names"
  },
  "TIP_PREV": {
   "text": "1つ前のスライドへ",
@@ -1200,9 +1200,9 @@
   "why": "Tooltip"
  },
  "TIP_LIVE": {
-  "text": "プロジェクターのオン・オフ",
+  "text": "プロジェクターのオンとオフ",
   "back": "Projector on and off",
-  "why": "Round 23, rewritten from the reader marks"
+  "why": "No middle dot"
  },
  "BTN_PREVIOUS_ITEM": {
   "text": "前の項目",
@@ -1225,14 +1225,14 @@
   "why": "Key name as printed"
  },
  "HINT_RING": {
-  "text": "選択位置を動かす",
-  "back": "Move the pick position",
-  "why": "選択位置"
+  "text": "選ぶスライドを変える",
+  "back": "Change the chosen slide",
+  "why": "選択位置 sounds like a manual"
  },
  "HINT_PICK": {
-  "text": "ライブのスライドを選ぶ",
-  "back": "Pick a slide in Live",
-  "why": "Short"
+  "text": "会場のスライドを選ぶ",
+  "back": "Choose a slide of the room's list",
+  "why": "New pane name"
  },
  "HINT_LET_GO": {
   "text": "離すと映します",
@@ -1260,9 +1260,9 @@
   "why": "Round 23, rewritten from the reader marks"
  },
  "PLAN_DRAG": {
-  "text": "ドラッグで並べ替え",
-  "back": "Drag to reorder",
-  "why": "Tooltip"
+  "text": "押したまま動かして並べ替え",
+  "back": "Hold and move to rearrange",
+  "why": "No ドラッグ"
  },
  "ADDING_TO_PLAN": {
   "text": "式次第に追加",
@@ -1280,9 +1280,9 @@
   "why": "Complete as it stands"
  },
  "EARLIER_HINT": {
-  "text": "映したもの。選ぶとプレビューに出るだけ",
-  "back": "Already shown. Picking only puts it in Preview",
-  "why": "Two short statements"
+  "text": "すでに映したもの。選ぶと手元に出るだけ",
+  "back": "Already shown. Choosing only brings it to hand",
+  "why": "New pane name"
  },
  "LETTER_KEYS": {
   "text": "英字キーで曲の途中へ移動",
@@ -1360,9 +1360,9 @@
   "why": "Clearer"
  },
  "ORDER_EMPTY": {
-  "text": "歌詞をパートに分けると順番が出ます",
-  "back": "Divide the words into parts and the order appears",
-  "why": "No full stop"
+  "text": "歌詞を部分に分けると順番が出ます",
+  "back": "Split the lyrics into parts and the order appears",
+  "why": "No パート"
  },
  "ORDER_CHORUS_EACH": {
   "text": "各番のあとにサビを入れる",
@@ -1375,9 +1375,9 @@
   "why": "Names its object"
  },
  "TIDY_HELP": {
-  "text": "パート名の行を区切りに変え、コードだけの行を消します",
-  "back": "Part-name lines become dividers; chord-only lines are removed",
-  "why": "区切り"
+  "text": "部分名だけの行を区切りに変え、和音だけの行を消します",
+  "back": "Turns lines with only a part name into dividers and removes chord-only lines",
+  "why": "No パート, no コード"
  },
  "SUGGEST_LABEL": {
   "text": "同じタイトルの曲",
@@ -1385,9 +1385,9 @@
   "why": "Screen reader only"
  },
  "SUGGEST_LIBRARY": {
-  "text": "ライブラリにあります",
-  "back": "Already in the library",
-  "why": "No full stop"
+  "text": "教会の曲集にあります",
+  "back": "It is in the church's song collection",
+  "why": "No ライブラリ"
  },
  "SUGGEST_FETCHING": {
   "text": "インターネットから歌詞を検索中",
@@ -1395,9 +1395,9 @@
   "why": "Round 23, rewritten from the reader marks"
  },
  "LICENCE_NOTE": {
-  "text": "教会で歌詞を映すにはライセンスが必要です（多くはCCLI）",
-  "back": "Showing song words in church needs a licence (usually CCLI)",
-  "why": "ライセンス for licence"
+  "text": "教会で歌詞を映すには許諾が必要です（多くはCCLI）",
+  "back": "Permission is needed to show lyrics in church (mostly CCLI)",
+  "why": "No ライセンス"
  },
  "suggest_web": {
   "text": {
@@ -1408,9 +1408,9 @@
   "why": "Source name stays"
  },
  "words_from": {
-  "text": "{source}から取得した歌詞です。教会の手元の版と必ず見比べてください",
-  "back": "Words fetched from {source}. Always compare with the church's own copy",
-  "why": "Checking advice kept"
+  "text": "{source}から取った歌詞です。教会で使っている版と必ず見比べてください",
+  "back": "Lyrics from {source}. Be sure to compare with the version used at church",
+  "why": "手元 is now a pane name"
  },
  "MARK_VERSE": {
   "text": "1番",
@@ -1428,14 +1428,14 @@
   "why": "Musicians' word"
  },
  "MARK_PRECHORUS": {
-  "text": "プレサビ",
-  "back": "Pre-chorus",
-  "why": "Short form"
+  "text": "サビ前",
+  "back": "Before the chorus",
+  "why": "プレサビ is not a word people know"
  },
  "MARK_ENDING": {
-  "text": "アウトロ",
-  "back": "Outro",
-  "why": "Pairs with イントロ"
+  "text": "結び",
+  "back": "Closing",
+  "why": "No アウトロ"
  },
  "BTN_SAVE": {
   "text": "保存",
@@ -1518,9 +1518,9 @@
   "why": "Two lines, made up"
  },
  "LOOK_CUSTOM": {
-  "text": "オリジナル",
-  "back": "Original",
-  "why": "Own mix, not a ready sample"
+  "text": "自作",
+  "back": "Made yourself",
+  "why": "No オリジナル"
  },
  "LOOK_BACKGROUND": {
   "text": "写真や動画",
@@ -1653,9 +1653,9 @@
   "why": "Also used for card pictures"
  },
  "LOOK_LICENCE": {
-  "text": "CCLIライセンス番号",
-  "back": "CCLI licence number",
-  "why": "CCLI stays"
+  "text": "CCLI許諾番号",
+  "back": "CCLI permission number",
+  "why": "No ライセンス"
  },
  "LOOK_LICENCE_HINT": {
   "text": "番号",
@@ -1698,9 +1698,9 @@
   "why": "Round 23, rewritten from the reader marks"
  },
  "WALL_RESET": {
-  "text": "リセット",
-  "back": "Reset",
-  "why": "Everyday word"
+  "text": "最初の状態に",
+  "back": "To the first state",
+  "why": "No リセット, distinct from undo"
  },
  "WALL_BRIGHTNESS": {
   "text": "明るさ",
@@ -1708,9 +1708,9 @@
   "why": "One word"
  },
  "WALL_CONTRAST": {
-  "text": "コントラスト",
-  "back": "Contrast",
-  "why": "Usual loan word"
+  "text": "明暗の差",
+  "back": "Difference of light and dark",
+  "why": "No コントラスト"
  },
  "WALL_COLOUR": {
   "text": "鮮やかさ",
@@ -1773,9 +1773,9 @@
   "why": "One word"
  },
  "LOOK_CAMERA_FAR": {
-  "text": "ネットワークカメラ",
-  "back": "Network camera",
-  "why": "No colon"
+  "text": "Wi-Fiカメラ",
+  "back": "Wi-Fi camera",
+  "why": "No ネットワーク"
  },
  "LOOK_CAMERA_FAR_USE": {
   "text": "使う",
@@ -1783,9 +1783,9 @@
   "why": "One verb"
  },
  "LOOK_CAMERA_FAR_NOTE": {
-  "text": "スマホも使えます。RTSPかSRTで映像を送るカメラアプリが必要です。",
-  "back": "A phone works too. It needs a camera app that sends video by RTSP or SRT.",
-  "why": "RTSP and SRT kept"
+  "text": "スマホも使えます。RTSPかSRTで映像を送るアプリが必要です。",
+  "back": "A phone works too. It needs an app that sends pictures by RTSP or SRT.",
+  "why": "Plainer sentence"
  },
  "SCREENS_HERE": {
   "text": "このモニターのウィンドウに映す",
@@ -1808,14 +1808,14 @@
   "why": "Round 23, rewritten from the reader marks"
  },
  "LOOK_WINDOW_LIGHT": {
-  "text": "ライト",
-  "back": "Light",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "明るい",
+  "back": "Bright",
+  "why": "No ライト"
  },
  "LOOK_WINDOW_DARK": {
-  "text": "ダーク",
+  "text": "暗い",
   "back": "Dark",
-  "why": "Round 23, rewritten from the reader marks"
+  "why": "No ダーク"
  },
  "LOOK_TEXT_COLOUR": {
   "text": "文字の色",
@@ -1828,9 +1828,9 @@
   "why": "Colour name"
  },
  "LOOK_COLOUR_WARM": {
-  "text": "オフホワイト",
-  "back": "Off-white",
-  "why": "Slightly cream"
+  "text": "クリーム色",
+  "back": "Cream colour",
+  "why": "Everyday colour word, no オフホワイト"
  },
  "LOOK_COLOUR_YELLOW": {
   "text": "黄色",
@@ -1843,9 +1843,9 @@
   "why": "Colour name"
  },
  "LOOK_COLOUR_HEX": {
-  "text": "色コード",
-  "back": "Colour code",
-  "why": "reuses the table word"
+  "text": "色の番号",
+  "back": "Colour number",
+  "why": "No コード"
  },
  "LOOK_COLOUR_HEX_HINT": {
   "text": "例えば #FFD400",
@@ -1853,24 +1853,24 @@
   "why": "plain everyday word"
  },
  "LOOK_FONT": {
-  "text": "フォント",
-  "back": "Font",
-  "why": "Usual word"
+  "text": "書体",
+  "back": "Typeface",
+  "why": "No フォント"
  },
  "LOOK_FONT_DEFAULT": {
-  "text": "標準のフォント",
-  "back": "Standard font",
-  "why": "Phrase"
+  "text": "標準の書体",
+  "back": "Standard typeface",
+  "why": "No フォント"
  },
  "LOOK_FONT_SEARCH": {
-  "text": "フォント名を入力",
-  "back": "Type a font name",
-  "why": "Invitation"
+  "text": "書体名を入力",
+  "back": "Enter typeface name",
+  "why": "No フォント"
  },
  "LOOK_FONT_NONE": {
-  "text": "該当するフォントなし",
-  "back": "No matching font",
-  "why": "No full stop"
+  "text": "合う書体がありません",
+  "back": "No matching typeface",
+  "why": "No フォント"
  },
  "LOOK_OUTLINE": {
   "text": "縁取り",
@@ -1959,9 +1959,9 @@
   "why": "Full sentence"
  },
  "REMOTE_SCAN": {
-  "text": "スマホでコードを読むかアドレスを入力",
-  "back": "Read the code with the phone or type the address",
-  "why": "Instruction"
+  "text": "スマホでQRコードを読むかアドレスを入力",
+  "back": "Read the QR code with the phone or type the address",
+  "why": "QR code is what people say"
  },
  "REMOTE_PIN": {
   "text": "PIN",
@@ -1974,9 +1974,9 @@
   "why": "Round 23, rewritten from the reader marks"
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "ファイアウォールが接続を止めています。オフにしてオンにすると、許可の確認が表示されます。",
-  "back": "The firewall blocks the connection. Switch off and on and the permission box appears.",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "パソコンの安全機能が接続を止めています。オフにしてオンにすると、許可の確認が表示されます。",
+  "back": "The computer's safety function is stopping the connection. Turn off and on and the permission request appears.",
+  "why": "No ファイアウォール"
  },
  "phones": {
   "text": {
@@ -1992,9 +1992,9 @@
   "why": "Reason after a colon"
  },
  "IMPORT_FOUND": {
-  "text": "EasiSlidesの曲と聖書をすべてコピーします。元のプログラムはそのままです。",
-  "back": "All songs and Bibles of EasiSlides are copied. The old program stays as it is.",
-  "why": "Two short sentences"
+  "text": "EasiSlidesの曲と聖書をすべてコピーします。EasiSlides側はそのままです。",
+  "back": "Copies all songs and Bibles of EasiSlides. EasiSlides itself stays as it is.",
+  "why": "In church プログラム is the order of service"
  },
  "IMPORT_NOT_FOUND": {
   "text": "このパソコンにEasiSlidesがありません",
@@ -2011,15 +2011,15 @@
  },
  "import_summary": {
   "text": {
-   "nothing_changed": "フォルダの曲はすべて取り込み済みです",
+   "nothing_changed": "フォルダーの曲はすべて取り込み済みです",
    "only_kept": "{kept}は編集済みのため、そのままにしました",
    "changed_added": "{added}を追加しました",
    "changed_updated": "{updated}を更新しました",
    "changed_both": "{added}を追加し、{updated}を更新しました",
    "changed_and_kept": "{changed}。{kept}は編集済みのため、そのままにしました"
   },
-  "back": "cases of an import summary",
-  "why": "Each case a whole sentence"
+  "back": "All songs in the folder are already in; the other cases unchanged",
+  "why": "One spelling of folder"
  },
  "files_unreadable": {
   "text": {
@@ -2240,9 +2240,9 @@
   "why": "Counted phrases"
  },
  "ANNOUNCEMENT_PREVIEW": {
-  "text": "表示イメージ",
-  "back": "Display image",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "映したときの見え方",
+  "back": "How it looks when shown",
+  "why": "No イメージ"
  },
  "ANNOUNCEMENT_PASSAGE": {
   "text": "聖書箇所",
@@ -2338,9 +2338,9 @@
   "why": "Short"
  },
  "ANNOUNCEMENT_TEMPLATES[1].1": {
-  "text": "日曜 10:00 ・ 水曜 19:00",
+  "text": "日曜 10:00、水曜 19:00",
   "back": "Sunday 10:00, Wednesday 19:00",
-  "why": "Made-up example"
+  "why": "No middle dot"
  },
  "ANNOUNCEMENT_TEMPLATES[2].0": {
   "text": "今後の予定",
@@ -2428,24 +2428,24 @@
   "why": "Fragment"
  },
  "KEYS_SHOWING_ROWS[4].1": {
-  "text": "ライブの曲で選び、離すと映す",
-  "back": "Pick in the live song, show it on release",
-  "why": "映す"
+  "text": "映している曲の中で選び、離すと映す",
+  "back": "Choose within the song being shown, let go to show",
+  "why": "No ライブ"
  },
  "KEYS_SHOWING_ROWS[5].1": {
-  "text": "プレビューの選択位置を動かし、Enterで映す",
-  "back": "Move the pick position in Preview, Enter shows it",
-  "why": "Ring named by meaning"
+  "text": "手元で選ぶスライドを変え、Enterで映す",
+  "back": "Change the chosen slide at hand, show with Enter",
+  "why": "New pane name"
  },
  "KEYS_SHOWING_ROWS[6].1": {
-  "text": "選択位置のスライドを映す",
-  "back": "Show the slide with the pick position",
-  "why": "映す"
+  "text": "手元で選んだスライドを映す",
+  "back": "Show the slide chosen at hand",
+  "why": "New pane name"
  },
  "KEYS_SHOWING_ROWS[7].1": {
-  "text": "その番号のパートへ移動",
-  "back": "Jump to the part with that number",
-  "why": "Fragment"
+  "text": "その番号の部分へ移動",
+  "back": "Move to the part with that number",
+  "why": "No パート"
  },
  "KEYS_SHOWING_ROWS[8].1": {
   "text": "C：次のサビ、B：次のブリッジ",
@@ -2453,19 +2453,19 @@
   "why": "Chorus key C and bridge key B are fixed by the program"
  },
  "KEYS_SHOWING_ROWS[9].1": {
-  "text": "プレビューで、その番号のパートに選択位置を置く",
-  "back": "In Preview, put the frame on that numbered part",
-  "why": "Fragment"
+  "text": "手元で、その番号の部分を選ぶ",
+  "back": "At hand, choose the part with that number",
+  "why": "New names"
  },
  "KEYS_SHOWING_ROWS[10].1": {
-  "text": "映している曲をプレビューに出す",
-  "back": "Bring the song being shown into Preview",
-  "why": "Fragment"
+  "text": "映している曲を手元に出す",
+  "back": "Bring the song being shown to hand",
+  "why": "New pane name"
  },
  "KEYS_SHOWING_ROWS[11].1": {
-  "text": "前に映したものをプレビューへ、押すたびにさらに前",
-  "back": "Bring the earlier shown item into Preview, further back on each press",
-  "why": "Fragment"
+  "text": "前に映したものを手元へ、押すたびにさらに前",
+  "back": "What was shown before to hand, further back each press",
+  "why": "New pane name"
  },
  "KEYS_SHOWING_ROWS[12].1": {
   "text": "文字を消す（背景は残る）",
@@ -2483,14 +2483,14 @@
   "why": "映す"
  },
  "KEYS_SHOWING_ROWS[15].1": {
-  "text": "認識した曲をプレビューに出す",
-  "back": "Bring what was picked up into Preview",
-  "why": "Round 23: one name 認識 for the listener"
+  "text": "認識した曲を手元に出す",
+  "back": "Bring the recognised song to hand",
+  "why": "New pane name"
  },
  "KEYS_SHOWING_ROWS[16].1": {
-  "text": "お知らせをプレビューに出す",
-  "back": "Bring the announcements into Preview",
-  "why": "Fragment"
+  "text": "お知らせを手元に出す",
+  "back": "Bring the announcements to hand",
+  "why": "New pane name"
  },
  "KEYS_SHOWING_ROWS[17].1": {
   "text": "プロジェクターのオンとオフを切り替え",
@@ -2498,9 +2498,9 @@
   "why": "Fragment"
  },
  "KEYS_FINDING_ROWS[0].1": {
-  "text": "曲・聖書箇所・操作の検索を始める",
-  "back": "Start a search for songs, Bible passages and actions",
-  "why": "Fragment"
+  "text": "曲、聖書箇所、操作の検索を始める",
+  "back": "Start searching songs, passages, actions",
+  "why": "No middle dot"
  },
  "KEYS_FINDING_ROWS[1].1": {
   "text": "検索を開く（未入力なら全曲を一覧）",
@@ -2513,54 +2513,54 @@
   "why": "Fragment"
  },
  "KEYS_FINDING_ROWS[3].1": {
-  "text": "選んだ結果をプレビューを飛ばしてすぐ映す",
-  "back": "Show the picked result at once, skipping Preview",
-  "why": "映す"
+  "text": "選んだ結果を、手元に出さずすぐ映す",
+  "back": "Show the chosen result at once without bringing it to hand",
+  "why": "New pane name"
  },
  "KEYS_FINDING_ROWS[4].1": {
-  "text": "選んだ結果を、ライブの次に式次第へ追加",
-  "back": "Add the picked result to the plan after the live item",
-  "why": "Fragment"
+  "text": "選んだ結果を式次第の、映している項目の次に追加",
+  "back": "Add the chosen result to the plan after the item being shown",
+  "why": "No ライブ"
  },
  "KEYS_FINDING_ROWS[5].1": {
-  "text": "選んだ曲の中でパートを探す",
-  "back": "Find a part inside the chosen song",
-  "why": "Fragment"
+  "text": "選んだ曲の中の部分を探す",
+  "back": "Look for a part within the chosen song",
+  "why": "No パート"
  },
  "KEYS_FINDING_ROWS[6].1": {
-  "text": "検索を閉じて、1回でメイン画面へ戻る",
-  "back": "Close search and go back to the main window in one press",
-  "why": "Fragment"
+  "text": "1回押すと検索を閉じて元の画面に戻る",
+  "back": "One press closes the search and returns to the screen before",
+  "why": "No メイン画面"
  },
  "KEYS_PLAN_ROWS[0].1": {
-  "text": "次の項目をプレビューに出す",
-  "back": "Bring the next item into Preview",
-  "why": "Fragment"
+  "text": "次の項目を手元に出す",
+  "back": "Bring the next item to hand",
+  "why": "New pane name"
  },
  "KEYS_PLAN_ROWS[1].1": {
-  "text": "前の項目をプレビューに出す",
-  "back": "Bring the previous item into Preview",
-  "why": "Fragment"
+  "text": "前の項目を手元に出す",
+  "back": "Bring the previous item to hand",
+  "why": "New pane name"
  },
  "KEYS_PLAN_ROWS[2].1": {
-  "text": "プレビューの項目を式次第で前後に動かす",
-  "back": "Move the Preview item earlier or later in the plan",
-  "why": "Fragment"
+  "text": "手元の項目を式次第で前後に動かす",
+  "back": "Move the item at hand up or down in the plan",
+  "why": "New pane name"
  },
  "KEYS_PLAN_ROWS[3].1": {
-  "text": "選択位置のスライドを歌い始めの位置にする",
-  "back": "Make the picked slide where singing starts",
-  "why": "Matches the button"
+  "text": "手元で選んだスライドを歌い始めの位置にする",
+  "back": "Make the slide chosen at hand the starting point",
+  "why": "選択位置 sounds like a manual"
  },
  "KEYS_PLAN_ROWS[4].1": {
-  "text": "プレビューの項目を式次第から外す",
-  "back": "Take the Preview item out of the plan",
-  "why": "外す"
+  "text": "手元の項目を式次第から外す",
+  "back": "Take the item at hand out of the plan",
+  "why": "New pane name"
  },
  "KEYS_PLAN_ROWS[5].1": {
-  "text": "プレビューの項目を式次第に追加（検索でも同じ）",
-  "back": "Add the Preview item to the plan (same in search)",
-  "why": "Fragment"
+  "text": "手元の項目を式次第に追加（検索でも同じ）",
+  "back": "Add the item at hand to the plan (same in search)",
+  "why": "New pane name"
  },
  "KEYS_PLAN_ROWS[6].1": {
   "text": "次の式次第を開く（Shiftで前の式次第）",
@@ -2578,9 +2578,9 @@
   "why": "Fragment"
  },
  "KEYS_EDITING_ROWS[1].1": {
-  "text": "プレビューの曲を編集する",
-  "back": "Edit the song in Preview",
-  "why": "Fragment"
+  "text": "手元の曲を編集する",
+  "back": "Edit the song at hand",
+  "why": "New pane name"
  },
  "KEYS_EDITING_ROWS[2].1": {
   "text": "書いた内容を保存する",
@@ -2588,14 +2588,14 @@
   "why": "Fragment"
  },
  "KEYS_EDITING_ROWS[3].1": {
-  "text": "パートの区切りを入れる",
-  "back": "Insert a part divider",
-  "why": "区切り is the marker line"
+  "text": "曲の部分の区切りを入れる",
+  "back": "Put in a divider for a part of the song",
+  "why": "No パート"
  },
  "KEYS_EDITING_ROWS[4].1": {
-  "text": "題名の下の候補を選び、全体を入力する",
-  "back": "Pick a suggestion under the title and fill in the whole song",
-  "why": "Fragment"
+  "text": "タイトルの下の候補を選び、曲全体を入れる",
+  "back": "Choose an offer under the title and put in the whole song",
+  "why": "Same word as the title field"
  },
  "KEYS_EDITING_ROWS[5].1": {
   "text": "最後に削除したものを元に戻す",
@@ -2793,14 +2793,14 @@
   "why": "One name"
  },
  "CMD_BIBLES_FIND_DETAIL": {
-  "text": "多くの言語の聖書をダウンロードできます",
-  "back": "Bibles in many languages can be downloaded",
-  "why": "ダウンロード for the internet"
+  "text": "多くの言語の聖書を入手できます",
+  "back": "Bibles in many languages can be obtained",
+  "why": "No ダウンロード"
  },
  "BIBLES_LIST": {
-  "text": "ダウンロードできる訳",
-  "back": "Translations to download",
-  "why": "Phrase"
+  "text": "入手できる訳",
+  "back": "Translations you can obtain",
+  "why": "No ダウンロード"
  },
  "BIBLES_SEARCH": {
   "text": "言語か訳の名前を入力",
@@ -2828,14 +2828,14 @@
   "why": "State"
  },
  "BIBLES_DOWNLOAD": {
-  "text": "ダウンロード",
-  "back": "Download",
-  "why": "Usual loan word"
+  "text": "入手する",
+  "back": "Obtain",
+  "why": "No ダウンロード, pairs with 入手済み"
  },
  "BIBLES_DOWNLOADING": {
-  "text": "ダウンロード中",
-  "back": "Downloading",
-  "why": "Progress"
+  "text": "入手中",
+  "back": "Being obtained",
+  "why": "No ダウンロード"
  },
  "BIBLES_USE": {
   "text": "この訳を使う",
@@ -2883,9 +2883,9 @@
   "why": "One word 著作権表示"
  },
  "bibles_download_failed": {
-  "text": "ダウンロードできませんでした：{why}",
-  "back": "Could not download: {why}",
-  "why": "Reason after a colon"
+  "text": "入手できませんでした：{why}",
+  "back": "Could not be obtained: {why}",
+  "why": "No ダウンロード"
  },
  "bible_added": {
   "text": {
@@ -2959,24 +2959,24 @@
   "why": "Everyday word"
  },
  "section.ending": {
-  "text": "アウトロ",
-  "back": "Outro",
-  "why": "Pairs with intro"
+  "text": "結び",
+  "back": "Closing",
+  "why": "No アウトロ"
  },
  "section.intro": {
-  "text": "イントロ",
-  "back": "Intro",
-  "why": "Musicians' word"
+  "text": "前奏",
+  "back": "Opening music",
+  "why": "No イントロ"
  },
  "section.other": {
-  "text": "パート",
+  "text": "部分",
   "back": "Part",
-  "why": "Reads right after a number"
+  "why": "パート means a choir voice"
  },
  "section.pre_chorus": {
-  "text": "プレサビ",
-  "back": "Pre-chorus",
-  "why": "Short form"
+  "text": "サビ前",
+  "back": "Before the chorus",
+  "why": "プレサビ is not a word people know"
  },
  "section.verse": {
   "text": "番",
@@ -2994,9 +2994,9 @@
   "why": "One noun"
  },
  "TIP_START_HERE": {
-  "text": "順番が来たら選択位置から歌い始めます",
-  "back": "When its turn comes it starts singing from the picked position",
-  "why": "One sentence"
+  "text": "順番が来たら、選んだスライドから始めます",
+  "back": "When its turn comes, starts from the chosen slide",
+  "why": "選択位置 sounds like a manual"
  },
  "PLAN_STARTS_AT": {
   "text": "歌い始める位置",
@@ -3054,9 +3054,9 @@
   "why": "Two statements"
  },
  "MEDIA_CAMERA_FAR": {
-  "text": "ネットワークカメラが応答しません。再接続を試しています。",
-  "back": "The network camera does not answer. Trying to reconnect.",
-  "why": "Same name as the Design row"
+  "text": "Wi-Fiカメラが応答しません。再接続を試しています。",
+  "back": "The Wi-Fi camera does not answer. Trying to reconnect.",
+  "why": "Same name as in Design"
  },
  "media_video_missing": {
   "text": "動画が見つかりません：{file}",
@@ -3069,19 +3069,19 @@
   "why": "News then name"
  },
  "MEDIA_VIDEO_SOFTWARE": {
-  "text": "グラフィックで再生できず、CPUで再生中です。古いPCでは重くなります。",
-  "back": "Graphics could not play it, so the CPU does. An old PC gets slow.",
-  "why": "Calm"
+  "text": "映像用の部品を使わずに再生中です。古いパソコンでは動きが鈍ります。",
+  "back": "Playing without the picture hardware. Motion is sluggish on an old computer.",
+  "why": "No グラフィック, CPU, PC"
  },
  "MEDIA_VIDEO_NONE": {
-  "text": "このArtosiaは動く背景（動画・カメラ）に対応していません。",
-  "back": "This Artosia does not support a moving background (video or camera).",
-  "why": "About the program"
+  "text": "このArtosiaは動く背景（動画やカメラ）に対応していません。",
+  "back": "This Artosia does not support moving backgrounds (video or camera).",
+  "why": "No middle dot"
  },
  "LISTEN_MODEL_DAMAGED": {
-  "text": "認識ファイルが壊れています。上で再取得を。",
-  "back": "The listening file is broken. Fetch it again with the button above.",
-  "why": "Round 23: one name 認識 for the listener"
+  "text": "認識ファイルが壊れました。上で入手し直してください。",
+  "back": "The recognition file is broken. Please obtain it again above.",
+  "why": "Whole sentence, new verb"
  },
  "LISTEN_MODEL_MISSING": {
   "text": "認識ファイル（57 MB）が追加で必要です",
@@ -3094,9 +3094,9 @@
   "why": "Round 23: one name 認識 for the listener"
  },
  "listen_model_failed": {
-  "text": "認識ファイルをダウンロードできませんでした：{why}",
-  "back": "Could not download the recognition file: {why}",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "認識ファイルを入手できませんでした：{why}",
+  "back": "The recognition file could not be obtained: {why}",
+  "why": "No ダウンロード"
  },
  "MARKS_APPLY": {
   "text": "この区切りを使う",
@@ -3114,14 +3114,14 @@
   "why": "Screen reader too"
  },
  "MARKS_THIS": {
-  "text": "カーソルの位置",
-  "back": "Where the cursor is",
-  "why": "Says which part"
+  "text": "今の入力位置",
+  "back": "Present typing place",
+  "why": "No カーソル"
  },
  "MARKS_WHY_NAMED": {
-  "text": "歌詞に書かれたパート名から判断",
-  "back": "Judged from a part name written in the lyrics",
-  "why": "No full stop"
+  "text": "歌詞にある「サビ」などの名前から判断",
+  "back": "Judged from names such as Chorus in the lyrics",
+  "why": "No パート"
  },
  "MARKS_WHY_REPEAT": {
   "text": "同じ歌詞が繰り返されるため",
@@ -3139,9 +3139,9 @@
   "why": "番"
  },
  "BACKDROPS_TITLE": {
-  "text": "背景ギャラリー",
-  "back": "Background gallery",
-  "why": "One name for the collection"
+  "text": "背景集",
+  "back": "Background collection",
+  "why": "No ギャラリー, matches 曲集"
  },
  "BACKDROPS_SEARCH": {
   "text": "例：海、ろうそく",
@@ -3154,9 +3154,9 @@
   "why": "One word"
  },
  "BACKDROPS_SKY": {
-  "text": "空・雲",
-  "back": "Sky, clouds",
-  "why": "Plain noun"
+  "text": "空と雲",
+  "back": "Sky and clouds",
+  "why": "No middle dot"
  },
  "BACKDROPS_MOUNTAINS": {
   "text": "山",
@@ -3209,9 +3209,9 @@
   "why": "One verb"
  },
  "BACKDROPS_DOWNLOADING": {
-  "text": "ダウンロード中",
-  "back": "Downloading",
-  "why": "No dots"
+  "text": "入手中",
+  "back": "Being obtained",
+  "why": "No ダウンロード"
  },
  "BACKDROPS_OFFLINE": {
   "text": "インターネットに未接続です",
@@ -3259,9 +3259,9 @@
   "why": "Not 'stored'"
  },
  "backdrop_failed": {
-  "text": "背景をダウンロードできませんでした：{why}",
-  "back": "Could not download the background: {why}",
-  "why": "Round 23, rewritten from the reader marks"
+  "text": "背景を入手できませんでした：{why}",
+  "back": "The background could not be obtained: {why}",
+  "why": "No ダウンロード"
  },
  "WHY_OFFLINE": {
   "text": "インターネットに未接続です",
@@ -3284,9 +3284,9 @@
   "why": "Clause after a colon"
  },
  "WHY_UNREADABLE": {
-  "text": "内容を理解できませんでした",
-  "back": "the content could not be understood",
-  "why": "Clause after a colon"
+  "text": "内容を読み取れませんでした",
+  "back": "The contents could not be read",
+  "why": "理解 read as translated"
  },
  "WHY_NOT_BIBLE": {
   "text": "聖書のファイルではありません",
@@ -3304,9 +3304,9 @@
   "why": "Clause after a colon"
  },
  "why_status": {
-  "text": "サイトがエラー{code}を返しました",
-  "back": "the site returned error {code}",
-  "why": "Clause after a colon"
+  "text": "サイト側の不具合（番号{code}）",
+  "back": "Trouble on the site's side (number {code})",
+  "why": "No エラー"
  },
  "LYRICS_OFFLINE": {
   "text": "歌詞サイトに接続できません。ネット接続を確認してください",
@@ -3324,9 +3324,9 @@
   "why": "No final full stop"
  },
  "LYRICS_UNREADABLE": {
-  "text": "歌詞サイトの返答をArtosiaが理解できませんでした",
-  "back": "Artosia could not understand the lyrics site's reply",
-  "why": "Name stays"
+  "text": "歌詞サイトから届いた内容をArtosiaが読み取れませんでした",
+  "back": "Artosia could not read what came from the lyrics site",
+  "why": "理解 read as translated"
  },
  "lyrics_busy_for": {
   "text": {
@@ -3426,19 +3426,19 @@
   "why": "Not the one-slide-back command"
  },
  "CMD_EARLIER_DETAIL": {
-  "text": "プレビューに出て、選択位置は中断した所に付く",
-  "back": "Appears in Preview, with the pick position where it stopped",
-  "why": "Fragment"
+  "text": "手元に出て、前に止めた所のスライドが選ばれます",
+  "back": "Comes to hand with the slide where it stopped chosen",
+  "why": "New pane name, plainer"
  },
  "START_HERE_HOW": {
-  "text": "曲をプレビューに出し、始めたいスライドに選択位置を動かして、もう一度この操作を選んでください",
-  "back": "Bring the song into Preview, move the pick position to the slide to begin at, then choose this again",
-  "why": "No full stop"
+  "text": "曲を手元に出し、始めたいスライドを選んでから、もう一度この操作を選んでください",
+  "back": "Bring the song to hand, choose the slide to start from, then choose this action again",
+  "why": "New pane name, plainer"
  },
  "CMD_START_HERE_DETAIL": {
-  "text": "選択位置のスライドから曲が始まる（メドレー用）",
-  "back": "The song begins at the picked slide (for medleys)",
-  "why": "メドレー known to musicians"
+  "text": "手元で選んだスライドから曲が始まる（メドレー用）",
+  "back": "The song begins from the slide chosen at hand (for medleys)",
+  "why": "New pane name"
  },
  "CMD_NEW_ANNOUNCEMENT_DETAIL": {
   "text": "お知らせ、今週の聖句、誕生日の一覧のカード",
@@ -3546,9 +3546,9 @@
   "why": "Parallels the folder row"
  },
  "ONBOARD_SONGS_ZIP_HINT": {
-  "text": "ダウンロードしたまま選べます",
-  "back": "Pick it just as you downloaded it",
-  "why": "Plain and short"
+  "text": "届いたまま選べます",
+  "back": "Can be chosen just as it arrived",
+  "why": "No ダウンロード"
  },
  "ONBOARD_SONGS_NONE": {
   "text": "今は曲なし",
@@ -3641,9 +3641,9 @@
   "why": "One word"
  },
  "ONBOARD_BIBLE_FAILED": {
-  "text": "何も失われません。聖書なしで続け、設定の「ほかの訳を探す」から追加できます。",
-  "back": "Nothing is lost. It goes on without the Bible; add one from Find other translations in Settings.",
-  "why": "Uses the button's own name"
+  "text": "ここまでの内容は残ります。聖書はあとで、設定の「ほかの訳を探す」から追加できます。",
+  "back": "What you did so far stays. You can add a Bible later from Look for other translations in Settings.",
+  "why": "The old opening read as translated"
  },
  "ONBOARD_DONE_TITLE": {
   "text": "準備ができました",
@@ -3853,9 +3853,9 @@
   "why": "plain everyday word"
  },
  "COLOUR_CODE": {
-  "text": "色コード",
-  "back": "Colour code",
-  "why": "plain everyday word"
+  "text": "色の番号",
+  "back": "Colour number",
+  "why": "No コード"
  },
  "COLOUR_SHADE": {
   "text": "色の明るさと鮮やかさ",
@@ -3873,9 +3873,9 @@
   "why": "plain everyday word"
  },
  "COLOUR_DROPPER_ON": {
-  "text": "取りたい色の場所でスライドをクリック",
-  "back": "Click the slide at the place of the colour you want",
-  "why": "plain everyday word"
+  "text": "スライドの、取りたい色の所を押す",
+  "back": "Press the spot on the slide with the colour you want",
+  "why": "No クリック"
  },
  "COLOUR_DROPPER_NONE": {
   "text": "背景が写真か単色のときだけ使えます",
@@ -3928,14 +3928,14 @@
   "why": "plain"
  },
  "CAL_READ_BY": {
-  "text": "お知らせがここを読みます",
-  "back": "The announcements read the calendar",
-  "why": "announcement word from the table"
+  "text": "お知らせに使われます",
+  "back": "Used in the announcements",
+  "why": "読みます read as translated"
  },
  "CAL_READ_BY_HINT": {
-  "text": "お知らせの予定カードは、このカレンダーから行を作ります。ここで直せば、そのまま反映されます。",
-  "back": "The schedule card in the announcements takes its lines straight from this calendar. Change it here and it follows there, no typing twice.",
-  "why": "second sentence is the promise"
+  "text": "お知らせの予定カードは、このカレンダーの予定から作られます。ここを直せば、カードも直ります。",
+  "back": "The events card is made from this calendar's events. Fix it here and the card is fixed too.",
+  "why": "Read as translated"
  },
  "CAL_EVENT_NAME": {
   "text": "予定の名前",
@@ -4108,18 +4108,18 @@
  "rule_week": {
   "text": {
    "until": "毎週{days}、{start}から{end}まで。{from}から{until}まで続きます。",
-   "open": "毎週{days}、{start}から{end}まで。{from}から、終わりはありません。"
+   "open": "毎週{days}、{start}から{end}まで。{from}から、終了日なしで続きます。"
   },
-  "back": "every {days}, {start} to {end}, from {from} until {until} / with no end",
-  "why": "two cases"
+  "back": "Every {days}, {start} to {end}. From {from} to {until} / from {from} with no end date.",
+  "why": "終わりはありません read as translated"
  },
  "rule_month": {
   "text": {
    "until": "毎月{position}{weekday}、{start}から{end}まで。{from}から{until}まで続きます。",
-   "open": "毎月{position}{weekday}、{start}から{end}まで。{from}から、終わりはありません。"
+   "open": "毎月{position}{weekday}、{start}から{end}まで。{from}から、終了日なしで続きます。"
   },
-  "back": "every month the {position} {weekday}, {start} to {end}, from {from} until {until} / with no end",
-  "why": "two cases; position as the drop-down word"
+  "back": "Every month on the {position} {weekday}, {start} to {end}. With or without an end date.",
+  "why": "終わりはありません read as translated"
  },
  "event_deleted": {
   "text": "「{name}」を削除しました",
@@ -4468,9 +4468,9 @@
   "why": "says the filters leave nothing"
  },
  "GIVING_NONE_HINT": {
-  "text": "期間・用途・方法を広げると出ます",
-  "back": "Widening the period, use and method will show them",
-  "why": "names what to loosen"
+  "text": "期間、用途、方法を広げると出ます",
+  "back": "Widen period, purpose, method and they appear",
+  "why": "No middle dot"
  },
  "GIVING_SUMS_HINT": {
   "text": "合計は自動で計算されます。金額を直すには、その金額を押します。",
@@ -4578,9 +4578,9 @@
   "why": "says what it opens"
  },
  "CMD_ADD_GIFT_DETAIL": {
-  "text": "献金1件の日付・用途・金額を記録",
-  "back": "Record the date, use and amount of one offering",
-  "why": "says what the new row records"
+  "text": "献金1件の日付、用途、金額を記録",
+  "back": "Record date, purpose, amount of one offering",
+  "why": "No middle dot"
  },
  "giving_count": {
   "text": {
@@ -4655,24 +4655,24 @@
   "why": "table word reused; composed in the language"
  },
  "TPL_READS_BIBLE": {
-  "text": "登録済みの聖書から読みます",
-  "back": "Reads from the installed Bible",
-  "why": "table word reused; composed in the language"
+  "text": "登録済みの聖書の言葉を載せます",
+  "back": "Puts in words from a registered Bible",
+  "why": "読みます read as translated"
  },
  "TPL_READS_NOTHING": {
-  "text": "何も読まず、入力した文字だけ表示",
-  "back": "Reads nothing, shows only the typed text",
-  "why": "table word reused; composed in the language"
+  "text": "入力した文字だけを表示します",
+  "back": "Shows only the words you enter",
+  "why": "何も読まず read as translated"
  },
  "TPL_STYLE": {
-  "text": "レイアウト",
-  "back": "Layout",
-  "why": "table word reused; composed in the language"
+  "text": "見た目",
+  "back": "Look",
+  "why": "No レイアウト"
  },
  "STYLE_HAIRLINE": {
-  "text": "ヘアライン",
-  "back": "Hairline",
-  "why": "table word reused; composed in the language"
+  "text": "細い線",
+  "back": "Thin line",
+  "why": "No ヘアライン"
  },
  "STYLE_LEDGER": {
   "text": "帳簿",
@@ -4782,14 +4782,14 @@
   "why": "table word reused; composed in the language"
  },
  "GUIDE_SCREENS_OPEN": {
-  "text": "枠のボタンを押して、プロジェクターを設定",
-  "back": "Press the framed button and set up the projector",
-  "why": "プロジェクター from the table"
+  "text": "画面の下にある「モニター」を押しましょう",
+  "back": "Press Monitors at the bottom of the screen",
+  "why": "Button by name"
  },
  "GUIDE_SCREENS_OPEN_MORE": {
-  "text": "会場に映すモニターと、ステージ用のモニターを選びます",
-  "back": "Choose the monitor shown in the hall and the monitor for the stage",
-  "why": "Polite ます form"
+  "text": "今つながっているモニターが、すべて並びます",
+  "back": "All the monitors connected now are listed",
+  "why": "What opens"
  },
  "GUIDE_OPEN_SEARCH": {
   "text": "検索を開く",
@@ -4807,9 +4807,9 @@
   "why": "音声 for a sound file"
  },
  "PLAN_ADD_SCENE": {
-  "text": "シーン",
+  "text": "場面",
   "back": "Scene",
-  "why": "common loanword for a scene"
+  "why": "No シーン"
  },
  "RUN_PICK_VIDEO": {
   "text": "動画ファイルを選ぶ",
@@ -4877,9 +4877,9 @@
   "why": "two kana"
  },
  "RUN_SCENE_NEW": {
-  "text": "新しいシーン",
+  "text": "新しい場面",
   "back": "New scene",
-  "why": "plain title"
+  "why": "No シーン"
  },
  "RUN_SCENE_NAME": {
   "text": "名前",
@@ -4907,9 +4907,9 @@
   "why": "mirrors the existing video line"
  },
  "PPTX_AS_MADE": {
-  "text": "見た目のまま画像に",
-  "back": "As a picture, looking the same",
-  "why": "見た目のまま says it looks like the original"
+  "text": "元のまま画像に",
+  "back": "To pictures as they were",
+  "why": "見た目 now names the ready styles"
  },
  "PPTX_REDRAW": {
   "text": "カードに組み直す",
@@ -5013,9 +5013,9 @@
   "why": "short status"
  },
  "WEB_NOTHING": {
-  "text": "見つかりません。別の言葉で試すか、ブラウザで探してページのアドレスを貼り付けてください",
-  "back": "Not found. Try other words, or look in the browser and paste the page address",
-  "why": "ください as the table's polite ending"
+  "text": "見つかりません。別の言葉で試すか、自分でネット検索して、ページのアドレスを貼り付けてください",
+  "back": "Not found. Try other words, or search the net yourself and paste the page address",
+  "why": "No ブラウザ"
  },
  "WEB_PICK_HINT": {
   "text": "一つ選ぶと、映る形で歌詞がここに表示されます",
@@ -5033,9 +5033,9 @@
   "why": "fact then consequence"
  },
  "WEB_BROWSER": {
-  "text": "ブラウザで探す",
-  "back": "Look in the browser",
-  "why": "the person's own browser"
+  "text": "自分でネット検索する",
+  "back": "Search the net yourself",
+  "why": "No ブラウザ"
  },
  "WEB_BROWSER_HELP": {
   "text": "入力した言葉にlirik（インドネシア語で歌詞）を足してGoogleで検索します。選んだページのアドレスは入力欄へ",
@@ -5043,9 +5043,9 @@
   "why": "lirik and Google stay"
  },
  "WEB_LICENCE": {
-  "text": "ネットの歌詞も作者のものです。映すには許可が必要で、多くは教会が持つCCLIのライセンスです",
-  "back": "Words on the net also belong to their author. Showing them needs permission, mostly the CCLI licence the church holds",
-  "why": "ライセンス as the table's licence note"
+  "text": "ネットの歌詞にも作者の権利があります。映すには許可が必要で、多くの教会はCCLIの許諾を受けています",
+  "back": "Lyrics on the net also belong to their author. Showing needs permission, many churches have CCLI's",
+  "why": "No ライセンス"
  },
  "WEB_PASTED": {
   "text": "貼り付けたページ",
@@ -5053,9 +5053,9 @@
   "why": "names the row"
  },
  "GUIDE_HELP": {
-  "text": "ヘルプ",
-  "back": "Help",
-  "why": "Standard katakana word"
+  "text": "説明",
+  "back": "Explanation",
+  "why": "No ヘルプ"
  },
  "GUIDE_SHOW_ME": {
   "text": "やり方を見る",
@@ -5063,64 +5063,64 @@
   "why": "Offers a demonstration"
  },
  "HELP_CALENDAR": {
-  "text": "毎週の礼拝や行事を一度だけ入力します。お知らせのスケジュールは、ここから自動で作られます。",
-  "back": "Enter the weekly services and events just once. The schedule announcement is made automatically from here.",
-  "why": "です/ます register"
+  "text": "礼拝や集まりの予定は、ここに一度入れるだけです。今週の予定のお知らせは、ここから自動で作られます。",
+  "back": "Enter services and meetings here just once. The announcement of this week's events is made from here by itself.",
+  "why": "Once, then reuse"
  },
  "HELP_PEOPLE": {
-  "text": "教会員の名前と誕生日を入れておきます。誕生日のお知らせは、この一覧から作られます。",
-  "back": "Put in the members' names and birthdays. The birthday announcement is made from this list.",
-  "why": "教会員 matches the tab name"
+  "text": "教会員の名前と生年月日をまとめておく所です。誕生日のお知らせには、その週の方の名前がここから入ります。",
+  "back": "The place to keep members' names and birth dates. The birthday announcement takes that week's names from here.",
+  "why": "Purpose, then reuse"
  },
  "HELP_GIVING": {
-  "text": "献金の項目と金額を入れておきます。お知らせの合計は自動で計算されます。",
-  "back": "Put in the offering items and amounts. The total for the announcement is calculated automatically.",
-  "why": "献金 matches the tab name"
+  "text": "献金を1件ずつ記録する所です。献金のお知らせに出す合計は、自動で計算されます。",
+  "back": "The place to record offerings one by one. The total for the announcement is worked out by itself.",
+  "why": "Purpose, then sum"
  },
  "GUIDE_CAL_NEW": {
-  "text": "枠のボタンを押して、予定を追加",
-  "back": "Press the framed button and add an event",
-  "why": "Same pattern as GUIDE_SCREENS_OPEN"
+  "text": "枠で囲まれたボタンで、礼拝や集まりを足しましょう",
+  "back": "Add a service or meeting with the framed button",
+  "why": "Friendly request"
  },
  "GUIDE_CAL_NEW_MORE": {
-  "text": "日にちと時間を選びます。毎週の礼拝は一度の入力で済みます。",
-  "back": "Choose the days and time. A weekly service needs only one entry.",
-  "why": "One flow, two facts"
+  "text": "毎週あるものでも、入れるのは一度だけです",
+  "back": "Even for something held every week, you enter it only once",
+  "why": "Single sentence"
  },
  "GUIDE_PEOPLE_ADD": {
-  "text": "枠のボタンを押して、教会員を追加",
-  "back": "Press the framed button and add a member",
-  "why": "Same pattern"
+  "text": "枠で囲まれたボタンで、教会員を追加しましょう",
+  "back": "Add a member with the framed button",
+  "why": "Friendly request"
  },
  "GUIDE_PEOPLE_ADD_MORE": {
-  "text": "名前を入れて、誕生日を選びます",
-  "back": "Enter the name and choose the birthday",
-  "why": "Two actions"
+  "text": "必要なのは、名前と生年月日の2つだけです",
+  "back": "Only two things are needed: name and date of birth",
+  "why": "Short"
  },
  "GUIDE_GIVING_ADD": {
-  "text": "枠のボタンを押して、献金を追加",
-  "back": "Press the framed button and add an offering",
-  "why": "Same pattern"
+  "text": "枠で囲まれたボタンで、献金を記録しましょう",
+  "back": "Record an offering with the framed button",
+  "why": "Friendly request"
  },
  "GUIDE_GIVING_ADD_MORE": {
-  "text": "金額を入れると、合計は自動で出ます",
-  "back": "Enter the amount and the total comes out automatically",
-  "why": "Action then result"
+  "text": "必ず入れるのは金額だけです。献金した方の名前は、入れなくてもかまいません。",
+  "back": "Only the amount must be entered. The giver's name may be left out.",
+  "why": "Required and optional"
  },
  "GUIDE_TPL_USE": {
-  "text": "必要な種類を押す",
-  "back": "Press the kind you need",
-  "why": "The picture is pressed, so no button is named"
+  "text": "最初にある「今後の予定」を押しましょう",
+  "back": "Press Coming events, the first one",
+  "why": "Template's own name"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "教会のデータから内容が自動で入ります",
-  "back": "The content fills in from the church's data",
-  "why": "One sentence"
+  "text": "教会のカレンダーから予定が入るので、打ち込む必要はありません。誕生日と献金のお知らせも同じです。",
+  "back": "Events come in from the church calendar, so no typing. Birthday and offering announcements are the same.",
+  "why": "Saves work, then the other two"
  },
  "guide_open_tab": {
-  "text": "「{tab}」タブを開く",
-  "back": "Open the '{tab}' tab",
-  "why": "Brackets keep the tab name clear"
+  "text": "「{tab}」を開く",
+  "back": "Open {tab}",
+  "why": "No タブ"
  },
  "WHATSNEW_TRY": {
   "text": "試してみる",
@@ -5133,9 +5133,9 @@
   "why": "Usual Japanese software term."
  },
  "CMD_WHATSNEW_DETAIL": {
-  "text": "このバージョンの新機能を、短い動画つきで見られます",
-  "back": "You can see this version's new features with short videos",
-  "why": "Polite plain form."
+  "text": "この版の新機能を、短い動画つきで見られます",
+  "back": "See what is new in this version, with short videos",
+  "why": "No バージョン"
  },
  "whats_new_title": {
   "text": "Artosia {version} の新機能",
@@ -5143,124 +5143,124 @@
   "why": "Matches the command name."
  },
  "HELP_NOTICES": {
-  "text": "お知らせは、礼拝の前や合間に映すスライドです。あいさつ、予定、誕生日、献金など。",
-  "back": "Announcements are slides shown before and between parts of the service. Greeting, events, birthdays, offerings and so on.",
-  "why": "です/ます"
+  "text": "礼拝前、皆さんが集まる間に映します。3種類は、カレンダー、教会員、献金の記録から自動で文字が入ります。",
+  "back": "Shown before worship while people gather. Three kinds get their words by themselves from calendar, members, offering records.",
+  "why": "When, then what fills itself"
  },
  "HELP_LOOK": {
-  "text": "デザインで、プロジェクターに映る背景の画像や動画、文字の書体と色、ロゴを決めます。",
-  "back": "With Design you decide the background picture or video, the font and colour of the text, and the logo.",
-  "why": "デザイン is the table's word"
+  "text": "会場に映るものの見た目を、まとめて決める所です。背景、文字、教会のロゴを選びます。",
+  "back": "The place to decide the look of all the room sees. Choose background, lettering, church logo.",
+  "why": "The three tabs"
  },
  "HELP_PLAN": {
-  "text": "式次第は礼拝の順番です。歌、聖書朗読、お知らせ、動画、シーンを順に映します。",
-  "back": "The order of service. Songs, Bible readings, announcements, videos and scenes are shown in turn.",
-  "why": "式次第 is the tab word"
+  "text": "礼拝で映すものを、進行の順に並べておく所です。当日は上から順に進めます。",
+  "back": "The place to line up what you will show, in order of the service. On the day you go down from the top.",
+  "why": "Purpose and direction"
  },
  "GUIDE_NOTICE_NEW": {
-  "text": "枠のボタンを押して、お知らせを追加",
-  "back": "Press the framed button and add an announcement",
-  "why": "Same pattern as GUIDE_CAL_NEW"
+  "text": "枠で囲まれたボタンで、お知らせを作りましょう",
+  "back": "Make an announcement with the framed button",
+  "why": "Friendly request"
  },
  "GUIDE_NOTICE_NEW_MORE": {
-  "text": "ひな形から始めるか、自分で簡単に書けます",
-  "back": "You can start from a template or write one simply yourself",
-  "why": "ひな形 from the table"
+  "text": "6種類のお知らせが、できあがりの見本で並びます。合うものを選んでください。",
+  "back": "Six kinds of announcement line up as finished samples. Please choose the one that fits.",
+  "why": "What opens"
  },
  "GUIDE_LOOK_FOR": {
-  "text": "デザインは全礼拝共通か、この礼拝だけにできます",
-  "back": "The design can be common to all services or only this service",
-  "why": "Short"
+  "text": "変更をどこまで使うか、2つのボタンで選びます",
+  "back": "Choose with the two buttons how far the change is used",
+  "why": "Scope in plain words"
  },
  "GUIDE_LOOK_FOR_MORE": {
-  "text": "専用のデザインにした礼拝は、礼拝を切り替えてもそのままです",
-  "back": "A service given its own design stays that way even when you switch services",
-  "why": "One sentence"
+  "text": "「標準のデザイン」は、ふだんの礼拝すべてに使います。隣のボタンなら、クリスマスや結婚式など、今の式次第だけに使います。",
+  "back": "Standard design is used for all usual services. The button beside it is for the present plan only, such as Christmas or a wedding.",
+  "why": "Each button, two occasions"
  },
  "GUIDE_PLAN_EXPLAIN": {
-  "text": "礼拝に使うものは、すべてこの一覧に入れます",
-  "back": "Everything used in the service goes into this list",
-  "why": "Short"
+  "text": "どの項目も、押すと開きます",
+  "back": "Any item opens when pressed",
+  "why": "Short fact"
  },
  "GUIDE_PLAN_EXPLAIN_MORE": {
-  "text": "歌、聖書朗読、お知らせ、動画、シーンを順番に",
-  "back": "Songs, Bible readings, announcements, videos, scenes, in order",
-  "why": "List"
+  "text": "曲、聖書箇所、お知らせ、動画などを入れておけます。準備したものは、出番までここに並んでいます。",
+  "back": "You can put in songs, passages, announcements, videos. What you prepared waits here until its turn.",
+  "why": "Kinds, then readiness"
  },
  "GUIDE_PLAN_ADD": {
-  "text": "枠のボタンを押して、礼拝に追加",
-  "back": "Press the framed button and add to the service",
-  "why": "Same pattern"
+  "text": "枠で囲まれたボタンを押して、項目を足しましょう",
+  "back": "Press the framed button and add an item",
+  "why": "Friendly request"
  },
  "GUIDE_PLAN_ADD_MORE": {
-  "text": "開いた一覧から、追加するものを選びます",
-  "back": "From the list that opened, choose what to add",
-  "why": "Plain polite"
+  "text": "曲、聖書箇所、動画、見出しなどから選べます。選んだものが式次第に加わります。",
+  "back": "Choose from song, passage, video, heading and so on. What you choose joins the plan.",
+  "why": "Four kinds as the menu names them"
  },
  "HELP_SCREENS": {
-  "text": "会場に映すモニターと、ステージの演奏者に見せるモニターを決めます",
-  "back": "Decide the monitor shown to the venue and the monitor shown to the performers on stage",
-  "why": "table terms reused, plain register"
+  "text": "つないだモニターの役目を決める所です。会場の皆さん用と、演奏者用をArtosiaに教えます。",
+  "back": "The place to decide each connected monitor's job. You tell Artosia which is for the people and which for the musicians.",
+  "why": "Job as people say it"
  },
  "HELP_PHONE": {
-  "text": "教会のWi-Fiにつないだスマホで、部屋のどこからでもスライドを送れます",
-  "back": "With a phone on the church Wi-Fi, you can send slides from anywhere in the room",
-  "why": "table terms reused, plain register"
+  "text": "会場のどこからでも、スマホでスライドを送れます。何も入れなくても、いつものインターネットの画面で使えます。",
+  "back": "Move slides by phone from anywhere in the room. Nothing to install, it works in the usual internet screen.",
+  "why": "No word for browser"
  },
  "HELP_LISTEN": {
-  "text": "マイクで会場の音を聞き、歌や聖句を候補に出します。自分では何も映しません",
-  "back": "Hears the room's sound with the mic and puts songs or verses up as candidates. Shows nothing by itself",
-  "why": "table terms reused, plain register"
+  "text": "会場の音を聞き取り、歌っている曲や読んでいる聖書箇所を候補に出します。映すかどうかは、いつも自分で決めます。",
+  "back": "It hears the room and offers the song being sung or passage being read. Whether to show it is always your decision.",
+  "why": "Proposes only"
  },
  "GUIDE_SCREENS_SWITCH": {
-  "text": "このスイッチでプロジェクターを入り切りします",
-  "back": "With this switch the projector goes on and off",
-  "why": "table terms reused, plain register"
+  "text": "プロジェクターのオンとオフは、ここで切り替えます",
+  "back": "Switch the projector on and off here",
+  "why": "Points at the switch"
  },
  "GUIDE_SCREENS_SWITCH_MORE": {
-  "text": "オフの間は、会場の画面に何も出ません",
-  "back": "While off, nothing appears on the venue's screen",
-  "why": "plain volunteer register, table words reused"
+  "text": "オフの間は、何をしても会場には映りません。見られずに練習したいときに便利です。",
+  "back": "While off, nothing you do shows in the room. Handy when you want to practise unseen.",
+  "why": "Meaning, then use"
  },
  "GUIDE_PHONE_OPEN": {
-  "text": "枠のボタンを押して、スマホリモコンを開く",
-  "back": "Press the framed button to open the phone remote",
-  "why": "table terms reused, plain register"
+  "text": "画面の下にある「スマホ」を押しましょう",
+  "back": "Press Phone at the bottom of the screen",
+  "why": "Button by name"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "同じWi-Fiのスマホなら、スライドのリモコンになります",
-  "back": "A phone on the same Wi-Fi becomes the slide remote",
-  "why": "table terms reused, plain register"
+  "text": "スマホを、このパソコンと同じWi-Fiにつないでください。スライドを進めたり、曲を探したりできます。",
+  "back": "Please connect the phone to the same Wi-Fi as this computer. You can move slides and look for songs.",
+  "why": "Condition, then gain"
  },
  "GUIDE_PHONE_SWITCH": {
-  "text": "オンにして、スマホのカメラでコードを読み取ります",
-  "back": "Turn it on and read the code with the phone's camera",
-  "why": "table terms reused, plain register"
+  "text": "オンにして、スマホのカメラをQRコードに向けましょう",
+  "back": "Turn it on and point the phone's camera at the QR code",
+  "why": "QR code is everyday Japanese"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "次にスマホがここに出るPINを聞くので、入れるとスライドを送れます",
-  "back": "Next the phone asks for the PIN shown here, and once entered it can send slides",
-  "why": "table terms reused, plain register"
+  "text": "スマホにページが開いたら、この画面に出ている4けたの数字を入れます。すぐにスライドを動かせます。",
+  "back": "When the page opens on the phone, enter the four-digit number shown here. You can move slides at once.",
+  "why": "Steps in order"
  },
  "GUIDE_LISTEN_OPEN": {
-  "text": "枠のボタンを押して、曲の認識を開く",
-  "back": "Press the framed button to open song recognition",
-  "why": "table terms reused, plain register"
+  "text": "画面の下にある「曲の認識」を押しましょう",
+  "back": "Press Song recognition at the bottom of the screen",
+  "why": "Button by name"
  },
  "GUIDE_LISTEN_OPEN_MORE": {
-  "text": "マイクで会場の音を聞きます",
-  "back": "Hears the room's sound with the mic",
-  "why": "table terms reused, plain register"
+  "text": "マイクがあると、会場で歌われている曲や読まれている聖書箇所を、Artosiaが聞き分けます",
+  "back": "With a microphone, Artosia can tell by ear which song is sung or passage read in the room",
+  "why": "What a microphone gives"
  },
  "GUIDE_LISTEN_MICS": {
-  "text": "会場の音を拾うマイクを選びます",
-  "back": "Choose the mic that picks up the room's sound",
-  "why": "table terms reused, plain register"
+  "text": "一覧から、使うマイクを選びましょう",
+  "back": "Choose the microphone to use from the list",
+  "why": "Simple request"
  },
  "GUIDE_LISTEN_MICS_MORE": {
-  "text": "聞き取った結果はプレビューの上に候補で出て、自動では映りません",
-  "back": "The heard result appears as a candidate above the preview and is not shown automatically",
-  "why": "table terms reused, plain register"
+  "text": "音に合わせて棒が動けば、そのマイクで大丈夫です。候補は手元の上のほうに出て、使わなくてもかまいません。",
+  "back": "If the bar moves with the sound, that microphone is fine. Offers appear at the top of At hand, and you need not use them.",
+  "why": "Test, then where"
  },
  "CAL_EVERY_2_WEEKS": {
   "text": "2週間ごと",
@@ -5273,9 +5273,9 @@
   "why": "か月 is the usual count of months"
  },
  "CAL_CUSTOM": {
-  "text": "カスタム",
-  "back": "Custom",
-  "why": "the menu word for an own setting"
+  "text": "間隔を決める",
+  "back": "Decide the interval",
+  "why": "No カスタム"
  },
  "CAL_EVERY": {
   "text": "間隔",
@@ -5335,18 +5335,18 @@
  "rule_weeks": {
   "text": {
    "until": "{every}週間ごとの{days}、{start}から{end}まで。{from}から{until}まで続きます。",
-   "open": "{every}週間ごとの{days}、{start}から{end}まで。{from}から、終わりはありません。"
+   "open": "{every}週間ごとの{days}、{start}から{end}まで。{from}から、終了日なしで続きます。"
   },
-  "back": "every {every} weeks on {days}, {start} to {end}. Runs from {from} until {until} / from {from}, with no end",
-  "why": "the table wording with 週間ごと"
+  "back": "Every {every} weeks on {days}. With or without an end date.",
+  "why": "終わりはありません read as translated"
  },
  "rule_months": {
   "text": {
    "until": "{every}か月ごとの{position}{weekday}、{start}から{end}まで。{from}から{until}まで続きます。",
-   "open": "{every}か月ごとの{position}{weekday}、{start}から{end}まで。{from}から、終わりはありません。"
+   "open": "{every}か月ごとの{position}{weekday}、{start}から{end}まで。{from}から、終了日なしで続きます。"
   },
-  "back": "every {every} months on the {position} {weekday}, {start} to {end}. Runs from {from} until {until} / from {from}, with no end",
-  "why": "the table wording with か月ごと"
+  "back": "Every {every} months on the {position} {weekday}. With or without an end date.",
+  "why": "終わりはありません read as translated"
  },
  "date_cancelled": {
   "text": "{date}の{name}を中止にしました",
@@ -5386,129 +5386,129 @@
   "why": "not a deletion word"
  },
  "GUIDE_SCREENS_JOBS": {
-  "text": "モニターごとに役割を決めます",
-  "back": "Decide a role for each monitor",
-  "why": "plain volunteer register, table words reused"
+  "text": "モニターごとに、役目を1つずつ選びましょう",
+  "back": "Choose one job for each monitor",
+  "why": "One each"
  },
  "GUIDE_SCREENS_JOBS_MORE": {
-  "text": "会場用は会衆向け、ステージ用は演奏者向け、または使用しない",
-  "back": "Venue use is for the congregation, stage use for the players, or not used",
-  "why": "plain volunteer register, table words reused"
+  "text": "「会場用」には、皆さんが読む歌詞が映ります。「ステージ用」には、歌詞のほかに次のスライドと時計も出ます。",
+  "back": "For the room shows the lyrics people read. For the stage also shows the next slide and a clock.",
+  "why": "By what is seen"
  },
  "HELP_STREAM": {
-  "text": "プロジェクターの映像と会場の音を、そのまま動画サイトに配信します。",
-  "back": "Streams the projector's picture and the venue's sound as they are to a video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "家にいる方も、礼拝を同じ時間にYouTubeで見られます。プロジェクターの映像と会場の音が一緒に届きます。",
+  "back": "People at home can watch the service on YouTube at the same time. The projector's picture and the room's sound arrive together.",
+  "why": "No word for live"
  },
  "HELP_WEB": {
-  "text": "曲の歌詞をインターネットで探し、確かめてから曲として取り込みます。",
-  "back": "Looks for a song's lyrics on the internet and, after checking, imports them as a song",
-  "why": "table words reused; plain volunteer register"
+  "text": "曲の歌詞をインターネットで探し、教会の曲集に入れます。歌詞は、1番やサビなどに分かれて入ります。",
+  "back": "Looks for a song's lyrics on the internet and puts them in the church's song collection, split into verse 1, chorus and so on.",
+  "why": "Library is the song collection"
  },
  "HELP_PPTX": {
-  "text": "PowerPointを見た目のまま取り込むか、文字をこのプログラムのデザインで組み直します。",
-  "back": "Imports a PowerPoint as it looks, or rearranges its text in this program's design",
-  "why": "table words reused; plain volunteer register"
+  "text": "PowerPointのスライドをお知らせにします。元のまま画像にするか、Artosiaの見た目に作り直すかを選べます。",
+  "back": "Turns PowerPoint slides into announcements. Choose pictures as they are, or remade in Artosia's look.",
+  "why": "Two ways"
  },
  "GUIDE_STREAM_OPEN": {
-  "text": "枠のボタンを押して、配信を開く",
-  "back": "Press the framed button to open the stream",
-  "why": "table words reused; plain volunteer register"
+  "text": "画面の下にある「配信と録画」を押しましょう",
+  "back": "Press Broadcast and recording at the bottom of the screen",
+  "why": "Button by its new name"
  },
  "GUIDE_STREAM_OPEN_MORE": {
-  "text": "プロジェクターの映像を会場の音と一緒に配信します",
-  "back": "Streams the projector's picture together with the venue's sound",
-  "why": "table words reused; plain volunteer register"
+  "text": "家にいる方にも、会場と同じ歌詞や聖書の言葉が見え、会場の音が聞こえます",
+  "back": "People at home see the same lyrics and Bible words as the room and hear its sound",
+  "why": "See and hear"
  },
  "GUIDE_STREAM_FIELDS": {
-  "text": "動画サイトでもらうアドレスとキーを貼り付け",
-  "back": "Paste the address and key given by the video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "配信先のアドレスと配信キーを貼り付けましょう",
+  "back": "Paste the broadcast address and the broadcast key",
+  "why": "Field labels as they read"
  },
  "GUIDE_STREAM_FIELDS_MORE": {
-  "text": "どちらも動画サイトの配信開始のページにあります",
-  "back": "Both are on the video site's page for starting a stream",
-  "why": "table words reused; plain volunteer register"
+  "text": "どちらも動画サイトの配信の設定にあります。Artosiaが覚えるので、入れるのは最初の一度だけです。",
+  "back": "Both are in the video site's broadcast settings. Artosia remembers, so you enter them only the first time.",
+  "why": "Where, then once"
  },
  "GUIDE_STREAM_START": {
-  "text": "礼拝の開始時に「配信を開始」を押す",
-  "back": "Press Start streaming when the service starts",
-  "why": "table words reused; plain volunteer register"
+  "text": "礼拝が始まるときに「配信を開始」を押しましょう",
+  "back": "Press Start broadcast when the service begins",
+  "why": "Right moment"
  },
  "GUIDE_STREAM_START_MORE": {
-  "text": "録画をオンにすると、動画ファイルがこのパソコンにも残ります",
-  "back": "With recording on, a video file is also kept on this computer",
-  "why": "table words reused; plain volunteer register"
+  "text": "終わったら「配信を終了」を押します。「配信を録画して保存」をオンにすると、動画がこのパソコンにも残ります。",
+  "back": "When done, press End broadcast. Turn on Record and save the broadcast and the video also stays on this computer.",
+  "why": "Ending, then keeping"
  },
  "GUIDE_WEB_OPEN": {
-  "text": "枠のボタンを押して、インターネットの曲を探す",
-  "back": "Press the framed button to look for songs on the internet",
-  "why": "table words reused; plain volunteer register"
+  "text": "枠で囲まれた行を押しましょう",
+  "back": "Press the framed line",
+  "why": "Simple request"
  },
  "GUIDE_WEB_OPEN_MORE": {
-  "text": "曲のサイトを調べて、見つかった歌詞を表示します",
-  "back": "Checks song sites and shows the lyrics it finds",
-  "why": "table words reused; plain volunteer register"
+  "text": "曲名を入れると、Artosiaがいくつものサイトから歌詞を探します",
+  "back": "Enter the song name and Artosia looks for the lyrics on several sites",
+  "why": "Who does what"
  },
  "GUIDE_WEB_FIND": {
-  "text": "曲名、賛美歌の番号、またはページのアドレスを入力",
-  "back": "Enter a song title, a hymn number or a page address",
-  "why": "table words reused; plain volunteer register"
+  "text": "曲名、賛美歌の番号、ページのアドレスで探せます",
+  "back": "Search by song name, hymn number or page address",
+  "why": "Three things"
  },
  "GUIDE_WEB_FIND_MORE": {
-  "text": "結果を選ぶと、右側に歌詞が出ます",
-  "back": "Choose a result and the lyrics appear on the right",
-  "why": "table words reused; plain volunteer register"
+  "text": "見つかった曲を押すと、隣に歌詞が全部出ます。合っているか、先に確かめられます。",
+  "back": "Press a song that was found and all its lyrics appear beside it. You can check first that they are right.",
+  "why": "Check first"
  },
  "GUIDE_WEB_BROWSER": {
-  "text": "見つからなければブラウザで探す",
-  "back": "If not found, search in the browser",
-  "why": "table words reused; plain volunteer register"
+  "text": "見つからなければ「自分でネット検索する」を押します",
+  "back": "If not found, press Search the net yourself",
+  "why": "Button by its new name"
  },
  "GUIDE_WEB_BROWSER_MORE": {
-  "text": "選んだページのアドレスをコピーし、この検索欄に貼り付けます",
-  "back": "Copy the chosen page's address and paste it in this search box",
-  "why": "table words reused; plain volunteer register"
+  "text": "歌詞のあるページのアドレスをコピーし、この欄に貼り付けます。Artosiaがそこから歌詞を取り出します。",
+  "back": "Copy the address of the page with the lyrics and paste it in this field. Artosia takes the lyrics out of it.",
+  "why": "Way round in order"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "取り込むと、曲が教会の曲に加わる",
-  "back": "Importing adds the song to the church's songs",
-  "why": "table words reused; plain volunteer register"
+  "text": "最後に「取り込む」を押しましょう",
+  "back": "Finally, press Bring in",
+  "why": "Finishing button"
  },
  "GUIDE_WEB_IMPORT_MORE": {
-  "text": "先に歌詞を確かめて。押すまで何も保存されません",
-  "back": "Check the lyrics first. Nothing is saved until you press",
-  "why": "table words reused; plain volunteer register"
+  "text": "曲は教会の曲集に入ります。次からは、インターネットにつながっていなくても検索で見つかります。",
+  "back": "The song goes into the church's song collection. From then on search finds it even with no internet.",
+  "why": "Where, then later"
  },
  "GUIDE_PPTX_OPEN": {
-  "text": "枠のボタンを押して、PowerPointのファイルを選ぶ",
+  "text": "枠のボタンを押し、PowerPointのファイルを選びましょう",
   "back": "Press the framed button and choose a PowerPoint file",
-  "why": "table words reused; plain volunteer register"
+  "why": "Two actions"
  },
  "GUIDE_PPTX_OPEN_MORE": {
-  "text": "何かを加える前に、まずスライドを表示します",
-  "back": "Before adding anything, the slides are shown first",
-  "why": "table words reused; plain volunteer register"
+  "text": "まず中身のスライドが並びます。自分で取り込むと決めるまで、何も追加されません。",
+  "back": "First the slides inside are laid out. Nothing is added until you decide to bring it in.",
+  "why": "Reassurance"
  },
  "GUIDE_PPTX_WAY": {
-  "text": "スライドは見た目のまま、または組み直し",
-  "back": "Slides as they look, or rearranged",
-  "why": "table words reused; plain volunteer register"
+  "text": "枠の中から、元のままか、新しい見た目かを選びましょう",
+  "back": "Choose inside the frame: as it was, or a new look",
+  "why": "The choice"
  },
  "GUIDE_PPTX_WAY_MORE": {
-  "text": "組み直すとデザインが付き、表にある人と献金を教会員と献金の画面に提案します",
-  "back": "Rearranging applies the design and offers the people and offerings in the tables to the members and offerings windows",
-  "why": "table words reused; plain volunteer register"
+  "text": "見た目を選ぶと、文字がその形に組み直されます。見つかった名前や金額は、教会員や献金の一覧にも入れられます。",
+  "back": "Choose a look and the words are set again in that form. Names and amounts found can also go into the members and offering lists.",
+  "why": "Effect, then the bonus"
  },
  "GUIDE_PPTX_IMPORT": {
-  "text": "取り込むと、スライドがお知らせに加わる",
-  "back": "Importing adds the slides to the announcements",
-  "why": "table words reused; plain volunteer register"
+  "text": "最後に「取り込む」を押しましょう",
+  "back": "Finally, press Bring in",
+  "why": "Finishing button"
  },
  "GUIDE_PPTX_IMPORT_MORE": {
-  "text": "押すまで何も加わりません",
-  "back": "Nothing is added until you press",
-  "why": "table words reused; plain volunteer register"
+  "text": "スライドはお知らせの一覧に入ります。ほかのお知らせと同じように直せます。",
+  "back": "The slides go into the announcement list. You can fix them like any other.",
+  "why": "Where, then how"
  },
  "NOTICE_NEXT_WEEK": {
   "text": "来週",
@@ -5598,89 +5598,89 @@
   "why": "table word 検索, soft polite"
  },
  "HELP_SONGS": {
-  "text": "曲は一度書けば、歌詞も各部分もそのまま、いつでも映せます",
-  "back": "Once a song is written, its words and parts stay as they are, and can be shown any time",
-  "why": "枠のボタンを押して"
+  "text": "曲は一度入力すれば、次からはどの礼拝でも使えます",
+  "back": "Once a song is typed, it can be used at any service after",
+  "why": "Once is enough"
  },
  "HELP_BIBLE": {
-  "text": "聖書の箇所は、書名、章、節か、本文の言葉で探せます",
-  "back": "A Bible passage can be found by book name, chapter, verse, or words of the text",
-  "why": "枠のボタンを押して"
+  "text": "聖書の言葉は、書名と章と節で探せます。覚えている言葉を入れても見つかります。",
+  "back": "Find Bible words by book, chapter and verse. Entering words you remember also finds them.",
+  "why": "Two ways"
  },
  "GUIDE_SONG_NEW": {
-  "text": "枠のボタンを押して、新しい曲を書く",
-  "back": "Press the ringed button, write a new song",
-  "why": "枠のボタンを押して"
+  "text": "枠で囲まれた行を押して、新しい曲を始めましょう",
+  "back": "Press the framed line and start a new song",
+  "why": "Friendly request"
  },
  "GUIDE_SONG_NEW_MORE": {
-  "text": "歌詞はどこからでも貼り付けられます",
-  "back": "The words can be pasted from anywhere",
-  "why": "枠のボタンを押して"
+  "text": "歌詞は、自分で入力しても、ほかからコピーして貼り付けてもかまいません",
+  "back": "You may type the lyrics yourself or copy them from elsewhere and paste",
+  "why": "Two ways"
  },
  "GUIDE_SONG_WORDS": {
-  "text": "ここに歌詞を入力か貼り付け",
-  "back": "Type or paste the words here",
-  "why": "枠のボタンを押して"
+  "text": "この大きな欄に、歌詞を入れましょう",
+  "back": "Put the lyrics in this large field",
+  "why": "Points at the field"
  },
  "GUIDE_SONG_WORDS_MORE": {
-  "text": "空の行で次のスライドになります",
-  "back": "An empty line makes the next slide",
-  "why": "枠のボタンを押して"
+  "text": "空の行を1行はさむと、そこから次のスライドになります",
+  "back": "Put in one empty line and the next slide begins there",
+  "why": "The one rule"
  },
  "GUIDE_SONG_PARTS": {
-  "text": "各部分に名前を付ける（1番、サビ、ブリッジ）",
-  "back": "Name each part (verse 1, chorus, bridge)",
-  "why": "枠のボタンを押して"
+  "text": "1番、サビなど、合う名前を選びましょう",
+  "back": "Choose the fitting name, such as verse 1 or chorus",
+  "why": "Concrete names"
  },
  "GUIDE_SONG_PARTS_MORE": {
-  "text": "部分にカーソルを置き、その名前のボタンを押します",
-  "back": "Put the cursor in a part and press the button of its name",
-  "why": "枠のボタンを押して"
+  "text": "名前を付けておくと、Artosiaがサビを繰り返す所でまた出してくれます。色が違うので、見分けも簡単です。",
+  "back": "With names on, Artosia brings the chorus back where it repeats. Colours differ, so they are easy to tell apart.",
+  "why": "Reason in plain words"
  },
  "GUIDE_SONG_SAVE": {
-  "text": "保存で、教会の曲に加わります",
-  "back": "With save, it joins the church's songs",
-  "why": "枠のボタンを押して"
+  "text": "書けたら「保存」を押しましょう",
+  "back": "When it is written, press Save",
+  "why": "Finishing button"
  },
  "GUIDE_SONG_SAVE_MORE": {
-  "text": "あとは検索で、題名でも歌詞でも見つかります",
-  "back": "After that, search finds it by title or by words",
-  "why": "枠のボタンを押して"
+  "text": "あとから、曲名でも歌詞の一部でも探せます",
+  "back": "Later you can find it by song name or by part of the lyrics",
+  "why": "Two ways"
  },
  "GUIDE_BIBLE_OPEN": {
-  "text": "枠のボタンを押して、聖書の箇所を探す",
-  "back": "Press the ringed button, find a Bible passage",
-  "why": "枠のボタンを押して"
+  "text": "枠で囲まれた行を押しましょう",
+  "back": "Press the framed line",
+  "why": "Simple request"
  },
  "GUIDE_BIBLE_OPEN_MORE": {
-  "text": "教会が選んだ聖書の訳で表示されます",
-  "back": "It is shown in the Bible translation the church chose",
-  "why": "枠のボタンを押して"
+  "text": "教会で選んである訳の聖書が開きます",
+  "back": "The Bible opens in the translation chosen at church",
+  "why": "Which version"
  },
  "GUIDE_BIBLE_BOOKS": {
-  "text": "書名を選び、続けて章と節を選びます",
-  "back": "Choose the book name, then the chapter and verses",
-  "why": "枠のボタンを押して"
+  "text": "書名、章、節の順に押しましょう",
+  "back": "Press book, chapter, verse in that order",
+  "why": "Three presses"
  },
  "GUIDE_BIBLE_BOOKS_MORE": {
-  "text": "箇所はプレビューに入り、すぐ映せます",
-  "back": "The passage goes into Preview and can be shown at once",
-  "why": "枠のボタンを押して"
+  "text": "選んだ箇所が手元に出ます。長い箇所も、プロジェクターに収まるように自動で分かれます。",
+  "back": "The chosen passage appears at hand. Long ones are split by themselves to fit the projector.",
+  "why": "Where, then the cut"
  },
  "GUIDE_BIBLE_TYPE": {
-  "text": "参照や本文の言葉を入力しても探せます",
-  "back": "You can also search by typing a reference or words of the text",
-  "why": "枠のボタンを押して"
+  "text": "ここに入力すると、もっと早く開けます",
+  "back": "Type here and you can open it faster",
+  "why": "Quicker way"
  },
  "GUIDE_BIBLE_TYPE_MORE": {
-  "text": "例えばヨハネ3:16、または覚えている言葉",
-  "back": "For example John 3:16, or words you remember",
-  "why": "枠のボタンを押して"
+  "text": "「ヨハネ3:16」のように書くか、覚えている言葉を入力します。最後にEnterを押します。",
+  "back": "Write it like John 3:16 or enter words you remember. Press Enter at the end.",
+  "why": "Two forms, then the key"
  },
  "PART_NEW": {
-  "text": "パートを追加",
-  "back": "Add part",
-  "why": "table's word for a song part, short"
+  "text": "部分を追加",
+  "back": "Add a part",
+  "why": "No パート"
  },
  "EDITOR_DETAILS": {
   "text": "詳細",
@@ -5688,9 +5688,9 @@
   "why": "table's word for a song part, short"
  },
  "PART_REMOVED": {
-  "text": "パートを削除しました",
-  "back": "Deleted the part",
-  "why": "table's word for a song part, short"
+  "text": "曲の部分を削除しました",
+  "back": "The part of the song was deleted",
+  "why": "No パート"
  },
  "PHONE_PAIRED": {
   "text": "接続中のスマホ",
@@ -5741,14 +5741,14 @@
   "why": "phone word, number, kind after a comma"
  },
  "STYLE_GREIGE": {
-  "text": "プリント",
-  "back": "Printout",
-  "why": "a printed order of service on paper"
+  "text": "印刷物風",
+  "back": "Like printed matter",
+  "why": "No プリント"
  },
  "STYLE_PILL": {
-  "text": "ポップ",
-  "back": "Pop",
-  "why": "loud friendly poster look"
+  "text": "ポスター風",
+  "back": "Like a poster",
+  "why": "No ポップ"
  },
  "STYLE_NEON": {
   "text": "ネオン",
@@ -5786,9 +5786,9 @@
   "why": "names the whole guide, unlike 飛ばす"
  },
  "course_part": {
-  "text": "パート{at}/{total}: {name}",
-  "back": "Part {at}/{total}: {name}",
-  "why": "part place then feature name"
+  "text": "全{total}項目の{at}番目：{name}",
+  "back": "Number {at} of {total}: {name}",
+  "why": "No パート"
  },
  "PART_TOO_LONG": {
   "text": "映すには長すぎます",
@@ -5831,9 +5831,9 @@
   "why": "Fragment with へ"
  },
  "KEYS_EDITING_ROWS[7].1": {
-  "text": "選んだ文字にカーソルを入れて、その場で直す",
-  "back": "Put the cursor into the chosen text and fix it on the spot",
-  "why": "文字 for slide text; その場で says right on the slide"
+  "text": "選んだ文字を、その場で直せるようにする",
+  "back": "Make the chosen words editable where they are",
+  "why": "No カーソル"
  },
  "KEYS_EDITING_ROWS[8].1": {
   "text": "入力、選んだ部分、お知らせの順に一段ずつ戻る",
@@ -5856,9 +5856,9 @@
   "why": "Usual word"
  },
  "EDIT_FIT": {
-  "text": "最適サイズ",
-  "back": "Best size",
-  "why": "One word for the job"
+  "text": "枠いっぱい",
+  "back": "Fill the frame",
+  "why": "Says what it does, 最適 did not"
  },
  "EDIT_SIZE": {
   "text": "文字サイズ",
@@ -6053,9 +6053,9 @@
   "why": "配色 is a combination of colours, told apart by place"
  },
  "STYLE_SERIF_ITALIC": {
-  "text": "セリフ斜体",
-  "back": "Serif slanted",
-  "why": "names the letter or layout look, apart from the other style names in this table"
+  "text": "斜めの本文字",
+  "back": "Slanted book letters",
+  "why": "No セリフ"
  },
  "STYLE_SWISS_NUMERALS": {
   "text": "大きな数字",
@@ -6088,9 +6088,9 @@
   "why": "plain everyday word, distinct from the other STYLE_ names"
  },
  "STYLE_BLOCK": {
-  "text": "ブロック",
-  "back": "blocks",
-  "why": "plain everyday word, distinct from the other STYLE_ names"
+  "text": "色の面",
+  "back": "Planes of colour",
+  "why": "No ブロック"
  },
  "STYLE_GLASS": {
   "text": "すりガラス",
@@ -6108,9 +6108,9 @@
   "why": "plain everyday word, distinct from the other STYLE_ names"
  },
  "STYLE_GLOW": {
-  "text": "グロー",
-  "back": "glow",
-  "why": "plain everyday word, distinct from the other STYLE_ names"
+  "text": "やわらかな光",
+  "back": "Soft light",
+  "why": "No グロー"
  },
  "SLIDE_COL_DATE": {
   "text": "日付",
@@ -6148,9 +6148,9 @@
   "why": "Protestant names (受難節 for Lent, 降誕節); table's お知らせ"
  },
  "season_hint": {
-  "text": "今日は{season}です。スタイルにその色があれば、カードに使います。",
-  "back": "Today is {season}. A card whose style has that season's colours uses them.",
-  "why": "Protestant names (受難節 for Lent, 降誕節); table's お知らせ"
+  "text": "今日は{season}です。その色を持つ見た目のカードは、その色になります。",
+  "back": "Today is {season}. Cards whose look has that colour take it on.",
+  "why": "No スタイル"
  },
  "SEASON_ADVENT": {
   "text": "待降節",
@@ -6213,9 +6213,9 @@
   "why": "デザイン and スライド as in table; tile label copied"
  },
  "PPTX_NO_FAMILY": {
-  "text": "どのデザインでもスライドが切れるので、「見た目のまま画像に」だけです",
-  "back": "In every design the slides get cut off, so only As it looks, to images is left",
-  "why": "デザイン and スライド as in table; tile label copied"
+  "text": "どの見た目でもスライドが切れるので、選べるのは「元のまま画像に」だけです",
+  "back": "Slides would be cut off in every look, so only To pictures as they were can be chosen",
+  "why": "デザイン means the projector's design"
  },
  "LOOK_MOVING": {
   "text": "動く背景",
@@ -6308,9 +6308,9 @@
   "why": "Glowing coals of a dying fire"
  },
  "COLOURS_ROYAL": {
-  "text": "ロイヤル",
-  "back": "Royal",
-  "why": "The common word for royal colours"
+  "text": "紫と金",
+  "back": "Purple and gold",
+  "why": "No ロイヤル"
  },
  "COLOURS_NIGHT": {
   "text": "夜",
@@ -6333,24 +6333,24 @@
   "why": "Plain verb 追加, no 映す"
  },
  "DOUBLE_CLICK_SHOWS": {
-  "text": "ダブルクリックで項目を映す",
-  "back": "Show the item with double-click",
-  "why": "映す is the table's verb"
+  "text": "項目を2回続けて押すと映す",
+  "back": "Pressing an item twice in a row shows it",
+  "why": "No ダブルクリック"
  },
  "DOUBLE_CLICK_SHOWS_HINT": {
-  "text": "オンなら項目をダブルクリックですぐ映し、オフならプレビューで開くだけ",
-  "back": "If on, double-click shows the item at once; if off it only opens in the preview",
-  "why": "項目 and プレビュー as in the table"
+  "text": "オンなら、項目を2回続けて押すとすぐ映ります。オフなら手元に開くだけです。",
+  "back": "On: pressing an item twice shows it at once. Off: it only opens at hand.",
+  "why": "No ダブルクリック"
  },
  "DROP_TO_PREVIEW": {
-  "text": "ここで離すとプレビューで開く",
-  "back": "Release here to open in the preview",
-  "why": "Pane name as in the table"
+  "text": "ここで離すと手元に開く",
+  "back": "Let go here to open it at hand",
+  "why": "New pane name"
  },
  "DROP_TO_LIVE": {
-  "text": "ここで離すとライブへ映す",
-  "back": "Release here to show on live",
-  "why": "映す as the table's verb"
+  "text": "ここで離すと会場に映す",
+  "back": "Let go here to show it to the room",
+  "why": "New pane name"
  },
  "SPLIT_PLAN": {
   "text": "式次第の幅",
@@ -6358,9 +6358,9 @@
   "why": "式次第 is the table's plan word"
  },
  "SPLIT_PANES": {
-  "text": "プレビューとライブの幅",
-  "back": "Width of the preview and the live",
-  "why": "Pane names as in the table"
+  "text": "手元と会場の幅",
+  "back": "Width of At hand and Room",
+  "why": "Both panes as named"
  },
  "drop_unknown": {
   "text": {
@@ -6372,5 +6372,198 @@
    "more": "{name} and {more} others could not be opened"
   },
   "why": "件 as the plain counter"
+ },
+ "GUIDE_SERVICE": {
+  "text": "礼拝で曲を映す",
+  "back": "Show songs in worship",
+  "why": "Plain lesson name"
+ },
+ "HELP_SERVICE": {
+  "text": "歌詞を会場に映し、皆さんの歌に合わせて進める方法です。祈りや説教の間に画面を隠す方法も分かります。",
+  "back": "How to show lyrics to the room and keep up with the singing. Also how to hide the screen during prayer or sermon.",
+  "why": "Three skills"
+ },
+ "CMD_LESSONS": {
+  "text": "使い方一覧",
+  "back": "List of how-tos",
+  "why": "Noun, distinct from the tour's name"
+ },
+ "CMD_LESSONS_DETAIL": {
+  "text": "機能ごとに動画で見て、自分でも試せます",
+  "back": "See each function in a video and try it yourself",
+  "why": "Watch, then do"
+ },
+ "GUIDE_ALL": {
+  "text": "使い方をすべて見る",
+  "back": "See all the how-tos",
+  "why": "Quiet invitation using the list's word"
+ },
+ "GUIDE_SERVICE_PICK": {
+  "text": "枠で囲まれた曲を押しましょう",
+  "back": "Let's press the song inside the frame",
+  "why": "Friendly request"
+ },
+ "GUIDE_SERVICE_PICK_MORE": {
+  "text": "1番やサビなど、曲の各部分が手元に並びます。まだ自分にしか見えません。",
+  "back": "Verse 1, chorus and the other parts line up at hand. Only you can see them yet.",
+  "why": "Concrete part names"
+ },
+ "GUIDE_SERVICE_PREVIEW": {
+  "text": "並んでいる一つ一つが、映すスライドです",
+  "back": "Each one in the list is a slide to show",
+  "why": "Says what the lines are"
+ },
+ "GUIDE_SERVICE_PREVIEW_MORE": {
+  "text": "最初に映るのは、いま選ばれているスライドです。別の所から始めるなら、そのスライドを押します。",
+  "back": "The first shown is the slide now chosen. To start elsewhere, press that slide.",
+  "why": "Default, then the choice"
+ },
+ "GUIDE_SERVICE_SHOW": {
+  "text": "「映す」を押しましょう",
+  "back": "Let's press Show",
+  "why": "Button by name"
+ },
+ "GUIDE_SERVICE_SHOW_MORE": {
+  "text": "会場に歌詞が映り、手元にはもう次に映すものが出ています。Enterキーを押しても同じです。",
+  "back": "The lyrics are on in the room and the next thing is already at hand. Pressing Enter does the same.",
+  "why": "Result, then shortcut"
+ },
+ "GUIDE_SERVICE_NEXT": {
+  "text": "映っている歌詞が終わるころ「次へ」を押しましょう",
+  "back": "Press Next about when the shown words end",
+  "why": "Gives the timing"
+ },
+ "GUIDE_SERVICE_NEXT_MORE": {
+  "text": "会場のスライドがすぐに変わります。Spaceキーでも進み、「前へ」で1つ前に戻ります。",
+  "back": "The room's slide changes at once. Space also moves on, and Back returns to the one before.",
+  "why": "Key as printed"
+ },
+ "GUIDE_SERVICE_BLACK": {
+  "text": "「黒画面」を押しましょう",
+  "back": "Let's press Black screen",
+  "why": "Button by name"
+ },
+ "GUIDE_SERVICE_BLACK_MORE": {
+  "text": "会場の画面が真っ黒になり、祈りや説教のときに便利です。映していたスライドは消えずに残っています。",
+  "back": "The room's screen goes black, handy for prayer or sermon. The slide you were showing is kept, not lost.",
+  "why": "Effect, use, reassurance"
+ },
+ "GUIDE_SERVICE_BACK": {
+  "text": "もう一度「黒画面」を押しましょう",
+  "back": "Press Black screen once more",
+  "why": "Second press"
+ },
+ "GUIDE_SERVICE_BACK_MORE": {
+  "text": "隠す前のスライドが、同じ所からそのまま映ります。探し直さなくて済みます。",
+  "back": "The slide from before is shown again right where it was. No need to look for it again.",
+  "why": "Benefit said plainly"
+ },
+ "GUIDE_SERVICE_COLOURS": {
+  "text": "赤は会場に映っている印、黄色は隠れている印です",
+  "back": "Red means it is showing in the room, yellow means it is hidden",
+  "why": "Two colours, two meanings"
+ },
+ "GUIDE_SERVICE_COLOURS_MORE": {
+  "text": "会場に映っている間、「会場」の文字は赤です。「黒画面」か「文字なし」で隠すと、黄色に変わります。",
+  "back": "While it shows, the word Room is red. Hide it with Black screen or No words and it turns yellow.",
+  "why": "Cause and effect"
+ },
+ "GUIDE_SERVICE_AFTER": {
+  "text": "次に映すものは、もう手元に出ています",
+  "back": "What to show next is already at hand",
+  "why": "No work needed"
+ },
+ "GUIDE_SERVICE_AFTER_MORE": {
+  "text": "曲が終わったら「映す」で次の項目へ進みます。あとは「映す」と「次へ」の繰り返しです。",
+  "back": "When the song ends, go on to the next item with Show. After that it is just Show and Next, over and over.",
+  "why": "The rhythm of the job"
+ },
+ "GUIDE_PLAN_ORDER": {
+  "text": "項目は、押したまま動かして並べ替えます",
+  "back": "Rearrange items by holding and moving them",
+  "why": "No computer word for dragging"
+ },
+ "GUIDE_PLAN_ORDER_MORE": {
+  "text": "項目が一緒に動き、離した所に入ります。式次第から外すときは、点が3つ並んだボタンを押します。",
+  "back": "The item moves with you and goes in where you let go. To take one out, press the button with three dots.",
+  "why": "What is seen, then removal"
+ },
+ "GUIDE_PLAN_OTHERS": {
+  "text": "下の一覧に、礼拝ごとの式次第があります",
+  "back": "The list below holds a plan for each service",
+  "why": "Points to the foot"
+ },
+ "GUIDE_PLAN_OTHERS_MORE": {
+  "text": "「＋」のボタンで、別の曜日や時刻の式次第を作れます。一覧の名前を押すと、その式次第に変わります。",
+  "back": "With the + button you make a plan for another day or time. Press a name in the list and it changes to that plan.",
+  "why": "Make, then switch"
+ },
+ "GUIDE_LOOK_PICK": {
+  "text": "好きな背景を1つ押しましょう",
+  "back": "Press one background you like",
+  "why": "Light request"
+ },
+ "GUIDE_LOOK_PICK_MORE": {
+  "text": "大きな見本がすぐに変わります。文字とロゴは、「文字」と「ロゴ」を押すと決められます。",
+  "back": "The large sample changes at once. Lettering and logo are set by pressing Words and Logo.",
+  "why": "Uses the tab names"
+ },
+ "GUIDE_NOTICE_STYLE": {
+  "text": "横に並ぶ見た目から、好きなものを押しましょう",
+  "back": "Press the one you like from the looks at the side",
+  "why": "Style is called look"
+ },
+ "GUIDE_NOTICE_STYLE_MORE": {
+  "text": "スライドがすぐに変わります。上の2つのボタンで、すべてのお知らせに使うか、今の式次第だけに使うかを選べます。",
+  "back": "The slide changes at once. The two buttons above choose all announcements or only the present plan's.",
+  "why": "Effect, then scope"
+ },
+ "GUIDE_NOTICE_SHOW": {
+  "text": "「すぐ映す」か「順に自動で映す」で会場に映します",
+  "back": "Show it to the room with Show at once or Show in turn automatically",
+  "why": "Two buttons by name"
+ },
+ "GUIDE_NOTICE_SHOW_MORE": {
+  "text": "「順に自動で映す」は、皆さんが集まる間、全部を順番に映し続けます。「すぐ映す」は、開いている1枚だけです。",
+  "back": "Show in turn keeps showing all of them while people gather. Show at once is only the one open.",
+  "why": "The difference"
+ },
+ "GUIDE_CAL_SAVE": {
+  "text": "名前を入れ、日時を選び、「保存」を押しましょう",
+  "back": "Put in the name, choose day and time, press Save",
+  "why": "Three actions"
+ },
+ "GUIDE_CAL_SAVE_MORE": {
+  "text": "すぐにこのカレンダーに出ます。会場に映す今週の予定のお知らせにも載ります。",
+  "back": "It appears in this calendar at once. It is also in the week's events shown to the room.",
+  "why": "Two places"
+ },
+ "GUIDE_PEOPLE_SAVE": {
+  "text": "名前を入れ、誕生日を選び、「保存」を押しましょう",
+  "back": "Put in the name, choose the birthday, press Save",
+  "why": "Three actions"
+ },
+ "GUIDE_PEOPLE_SAVE_MORE": {
+  "text": "誕生日の週が来ると、お知らせにこの方の名前が自動で出ます",
+  "back": "When the birthday week comes, this person's name appears in the announcement by itself",
+  "why": "Respectful word for the person"
+ },
+ "GUIDE_GIVING_SAVE": {
+  "text": "金額を入れて、「保存」を押しましょう",
+  "back": "Put in the amount and press Save",
+  "why": "Two actions"
+ },
+ "GUIDE_GIVING_SAVE_MORE": {
+  "text": "この画面の合計も、会場に映すスライドの合計も、すぐに新しくなります",
+  "back": "The total here and the total on the slide for the room are both updated at once",
+  "why": "Both places"
+ },
+ "lessons_title": {
+  "text": {
+   "none": "使い方は全部で{total}個",
+   "some": "{total}個のうち{done}個を終えました"
+  },
+  "back": "none: {total} how-tos in all. some: you have finished {done} of {total}",
+  "why": "Uses the list's word"
  }
 }

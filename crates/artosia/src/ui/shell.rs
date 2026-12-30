@@ -15,6 +15,7 @@ use artosia_slides::audience::clock_text;
 use rune::{Color, Cursor, Cx, El, ScrollSpec, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Kit, Menu, MenuItem, ScrollBar};
 
+use crate::ui::motion::OverWindow;
 use crate::state::{App, section_starts};
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
@@ -347,7 +348,7 @@ fn preview_controls(s: &App, k: &Kit) -> El {
         s.enter();
         crate::follow(s, tx);
         tx.blur();
-    });
+    }).key("show-key");
     let walk = |forward: bool| {
         let (name, glyph, keys) = if forward { (t::BTN_NEXT_ITEM(), &icons::ITEM_AFTER, "Tab") } else { (t::BTN_PREVIOUS_ITEM(), &icons::ITEM_BEFORE, "Shift Tab") };
         let title = s.walk_title(forward);
@@ -462,7 +463,7 @@ fn earlier(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
         let place = shown.deck.slides.get(shown.index).map(|slide| slide.label.clone()).unwrap_or_default();
         menu = menu.item(MenuItem::new(shown.deck.title.clone()).badge(place).on_select(move |s: &mut App| s.open_shown(at)));
     }
-    menu.build(k, layer)
+    menu.show(k, layer)
 }
 
 fn live_pane(s: &App, k: &Kit, size: Foot, width: f32, layer: &mut Vec<El>) -> El {
@@ -496,6 +497,7 @@ fn live_pane(s: &App, k: &Kit, size: Foot, width: f32, layer: &mut Vec<El>) -> E
     // One chip for each language the live song shows; pressing one shows that language alone.
     trailing.extend(crate::ui::languages::live_chips(s, k));
     trailing.push(live_state(s, k));
+    trailing.push(crate::ui::tour::help_mark(s, k, crate::guide::lessons::Feature::Service));
     pane(
         k,
         Pane {

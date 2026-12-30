@@ -12,6 +12,7 @@ use super::colour::ColourFor;
 
 use super::sheets::field;
 use super::widgets::btn;
+use crate::ui::motion::OverWindow;
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
@@ -59,7 +60,7 @@ fn font_row(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
             look.font = name.to_string();
             s.set_look(look);
         })
-        .build(k, layer);
+        .show(k, layer);
     field(k, t::LOOK_FONT(), el().w_full().child(picker))
 }
 

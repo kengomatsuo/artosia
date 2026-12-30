@@ -50,14 +50,14 @@
   "why": "Examples use the church's own section names"
  },
  "IN_PLAN": {
-  "text": "Sudah ada di rundown",
-  "back": "Already in the rundown",
-  "why": "A state, no verb that invites a click"
+  "text": "Sudah ada di susunan",
+  "back": "Already in the order",
+  "why": "replaces rundown"
  },
  "PLAN_CHIP": {
-  "text": "Sudah di rundown",
-  "back": "Already in the rundown",
-  "why": "A statement about the song"
+  "text": "Sudah di susunan",
+  "back": "Already in the order",
+  "why": "replaces rundown"
  },
  "KIND_LOOK": {
   "text": "Tema",
@@ -220,9 +220,9 @@
   "why": "Full sentence; Wi-Fi spelled so"
  },
  "CMD_IMPORT_FOLDER": {
-  "text": "Impor folder lagu",
-  "back": "Import song folder",
-  "why": "'impor' as in Indonesian apps"
+  "text": "Ambil lagu dari folder",
+  "back": "Get songs from a folder",
+  "why": "replaces impor"
  },
  "CMD_IMPORT_FOLDER_DETAIL": {
   "text": "Berkas lagu berformat OpenLyrics",
@@ -230,9 +230,9 @@
   "why": "Proper name stays"
  },
  "CMD_IMPORT_ZIP": {
-  "text": "Impor lagu dari berkas zip",
-  "back": "Import songs from a zip file",
-  "why": "Follows 'Impor folder lagu'; 'berkas' is the screen's word for file"
+  "text": "Ambil lagu dari berkas ZIP",
+  "back": "Get songs from a ZIP file",
+  "why": "replaces impor, ZIP in capitals"
  },
  "CMD_IMPORT_ZIP_DETAIL": {
   "text": "Pilih apa adanya, tak perlu dibuka dulu",
@@ -245,14 +245,14 @@
   "why": "Toast without full stop"
  },
  "IMPORT_ZIP_EMPTY": {
-  "text": "Tidak ada lagu di berkas zip itu",
-  "back": "There are no songs in that zip file",
-  "why": "Echoes the folder toast"
+  "text": "Tidak ada lagu di berkas ZIP itu",
+  "back": "No songs in that ZIP file",
+  "why": "ZIP in capitals"
  },
  "CMD_IMPORT": {
-  "text": "Impor dari EasiSlides",
-  "back": "Import from EasiSlides",
-  "why": "Not 'pindah': the old program is untouched"
+  "text": "Ambil dari EasiSlides",
+  "back": "Get from EasiSlides",
+  "why": "replaces impor"
  },
  "CMD_IMPORT_DETAIL": {
   "text": "Lagu dan Alkitab EasiSlides di komputer ini",
@@ -260,19 +260,19 @@
   "why": "Says what will be copied"
  },
  "CMD_STREAM": {
-  "text": "Streaming dan rekaman",
-  "back": "Streaming and recording",
-  "why": "Both ideas in the title"
+  "text": "Siaran dan rekaman",
+  "back": "Broadcast and recording",
+  "why": "replaces streaming"
  },
  "CMD_STREAM_DETAIL": {
-  "text": "Streaming gambar proyektor atau simpan videonya",
-  "back": "Stream the projector picture or save its video",
-  "why": "Not the noun for a monitor"
+  "text": "Siarkan gambar proyektor atau simpan videonya",
+  "back": "Broadcast the projector's picture or keep its video",
+  "why": "replaces streaming"
  },
  "BTN_STREAM": {
-  "text": "Streaming",
-  "back": "Streaming",
-  "why": "Said as is at the desk"
+  "text": "Siaran",
+  "back": "Broadcast",
+  "why": "replaces streaming"
  },
  "BTN_LISTEN": {
   "text": "Mikrofon",
@@ -285,14 +285,14 @@
   "why": "A sentence, so a full stop"
  },
  "STREAM_ADDRESS": {
-  "text": "URL streaming",
-  "back": "Streaming URL",
-  "why": "YouTube Studio labels it so"
+  "text": "Alamat siaran",
+  "back": "Broadcast address",
+  "why": "replaces URL streaming"
  },
  "STREAM_KEY": {
-  "text": "Kunci streaming",
-  "back": "Streaming key",
-  "why": "YouTube's own label for the secret code"
+  "text": "Kunci siaran",
+  "back": "Broadcast key",
+  "why": "replaces streaming"
  },
  "STREAM_RECORD": {
   "text": "Simpan juga rekamannya",
@@ -305,9 +305,9 @@
   "why": "Says where the file goes"
  },
  "BTN_STREAM_START": {
-  "text": "Mulai streaming",
-  "back": "Start streaming",
-  "why": "Says what starts"
+  "text": "Mulai siaran",
+  "back": "Start broadcast",
+  "why": "replaces streaming"
  },
  "BTN_STREAM_STOP": {
   "text": "Hentikan",
@@ -315,9 +315,9 @@
   "why": "Opposite of Mulai"
  },
  "STREAM_STARTING": {
-  "text": "Streaming dimulai",
-  "back": "Streaming is starting",
-  "why": "State, not a request"
+  "text": "Siaran sedang dimulai",
+  "back": "The broadcast is being started",
+  "why": "replaces streaming, and not started yet"
  },
  "STREAM_RECONNECTING": {
   "text": "Koneksi putus, mencoba tersambung lagi sendiri",
@@ -325,24 +325,24 @@
   "why": "Two clauses, nothing to do"
  },
  "STREAM_STOPPING": {
-  "text": "Menghentikan streaming",
-  "back": "Stopping the streaming",
-  "why": "State"
+  "text": "Siaran sedang dihentikan",
+  "back": "The broadcast is being stopped",
+  "why": "replaces streaming"
  },
  "STREAM_MISSING": {
-  "text": "Streaming tidak bisa dipakai karena bagiannya tidak ikut terpasang",
-  "back": "Streaming cannot be used because its part was not installed along",
-  "why": "No 'bug' or 'error'"
+  "text": "Siaran tidak bisa dipakai karena programnya tidak ikut terpasang",
+  "back": "Broadcasting cannot be used because its program was not installed along",
+  "why": "replaces streaming"
  },
  "STREAM_NOTHING": {
-  "text": "Isi URL streaming, atau nyalakan rekaman",
-  "back": "Fill in the streaming URL, or turn on recording",
-  "why": "Says what to do"
+  "text": "Isi alamat siaran, atau nyalakan rekaman",
+  "back": "Fill in the broadcast address, or turn on recording",
+  "why": "replaces URL streaming"
  },
  "stream_failed": {
-  "text": "Streaming gagal dimulai: {problem}",
-  "back": "Streaming failed to start: {problem}",
-  "why": "Reason after a colon"
+  "text": "Siaran gagal dimulai: {problem}",
+  "back": "The broadcast failed to start: {problem}",
+  "why": "replaces streaming"
  },
  "stream_live": {
   "text": {
@@ -478,9 +478,9 @@
   "why": "What the person says"
  },
  "CMD_START_DETAIL": {
-  "text": "Item pertama rundown langsung tayang",
-  "back": "The first item of the rundown goes on the projector at once",
-  "why": "One verb for being on the projector: tayang"
+  "text": "Acara pertama di susunan langsung tayang",
+  "back": "The first item in the order shows at once",
+  "why": "replaces item, rundown"
  },
  "CMD_PREVIOUS": {
   "text": "Mundur satu slide",
@@ -693,9 +693,9 @@
   "why": "News first, then the file name"
  },
  "MEDIA_VIDEO_SOFTWARE": {
-  "text": "Video diputar prosesor karena kartu grafis tidak bisa. Bisa tersendat.",
-  "back": "The video is played by the processor because the graphics card cannot. It may stutter.",
-  "why": "Calm, two statements"
+  "text": "Video ini terlalu berat untuk komputer ini. Gambarnya bisa tersendat.",
+  "back": "This video is too heavy for this computer. Its picture may stutter.",
+  "why": "prosesor and kartu grafis mean nothing to a volunteer"
  },
  "MEDIA_VIDEO_NONE": {
   "text": "Versi ini tidak bisa memakai video atau kamera jadi latar.",
@@ -708,19 +708,19 @@
   "why": "Warning first, reason after the colon"
  },
  "PLAN_EMPTY": {
-  "text": "Rundown masih kosong",
-  "back": "The rundown is still empty",
-  "why": "State"
+  "text": "Susunan masih kosong",
+  "back": "The order is still empty",
+  "why": "replaces rundown"
  },
  "PLAN_ADD": {
-  "text": "Tambah ke rundown",
-  "back": "Add to rundown",
-  "why": "Verb plus object"
+  "text": "Tambah ke susunan",
+  "back": "Add to the order",
+  "why": "replaces rundown"
  },
  "PLAN_NEW": {
-  "text": "Rundown baru",
-  "back": "New rundown",
-  "why": "Menu item"
+  "text": "Susunan baru",
+  "back": "New order",
+  "why": "replaces rundown"
  },
  "PLAN_ITEM_MENU": {
   "text": "Lainnya",
@@ -738,9 +738,9 @@
   "why": "Pair with the previous"
  },
  "PLAN_REMOVE": {
-  "text": "Keluarkan dari rundown",
-  "back": "Take out of the rundown",
-  "why": "Not 'hapus', which is for the library"
+  "text": "Keluarkan dari susunan",
+  "back": "Take out of the order",
+  "why": "replaces rundown"
  },
  "PLAN_MISSING": {
   "text": "Hilang",
@@ -763,9 +763,9 @@
   "why": "Reading and preaching time"
  },
  "PLAN_DUPLICATE": {
-  "text": "Salin rundown",
-  "back": "Copy the rundown",
-  "why": "The everyday verb"
+  "text": "Salin susunan",
+  "back": "Copy the order",
+  "why": "replaces rundown"
  },
  "PLAN_RENAME": {
   "text": "Hari dan jam",
@@ -773,9 +773,9 @@
   "why": "Names what is changed, no verb"
  },
  "PLAN_DELETE": {
-  "text": "Hapus rundown",
-  "back": "Delete rundown",
-  "why": "Reads as a removal"
+  "text": "Hapus susunan",
+  "back": "Delete the order",
+  "why": "replaces rundown"
  },
  "PLAN_NEW_DETAIL": {
   "text": "Untuk ibadah lain dalam seminggu",
@@ -793,9 +793,9 @@
   "why": "Design is 'tema'"
  },
  "LOOK_FOR_PLAN": {
-  "text": "Khusus rundown ini",
-  "back": "Only for this rundown",
-  "why": "Says only for this plan"
+  "text": "Khusus susunan ini",
+  "back": "Only this order",
+  "why": "replaces rundown"
  },
  "PLAN_OWN_LOOK": {
   "text": "Punya tema sendiri",
@@ -803,9 +803,9 @@
   "why": "tema"
  },
  "KIND_PLAN": {
-  "text": "Rundown",
-  "back": "Rundown",
-  "why": "Same word as the plan"
+  "text": "Susunan",
+  "back": "Order",
+  "why": "replaces rundown"
  },
  "look_own_dropped": {
   "text": "{name} kembali memakai tema biasa",
@@ -813,19 +813,19 @@
   "why": "tema"
  },
  "plan_deleted": {
-  "text": "Rundown {name} dihapus",
-  "back": "Rundown {name} deleted",
-  "why": "Past tense"
+  "text": "Susunan {name} dihapus",
+  "back": "Order {name} deleted",
+  "why": "replaces rundown"
  },
  "added_to_plan": {
-  "text": "“{title}” ditambahkan ke rundown",
-  "back": "“{title}” added to the rundown",
-  "why": "Title in quotes"
+  "text": "“{title}” ditambahkan ke susunan",
+  "back": "“{title}” added to the order",
+  "why": "replaces rundown"
  },
  "removed_from_plan": {
-  "text": "“{title}” dikeluarkan dari rundown",
-  "back": "“{title}” taken out of the rundown",
-  "why": "Past tense"
+  "text": "“{title}” dikeluarkan dari susunan",
+  "back": "“{title}” taken out of the order",
+  "why": "replaces rundown"
  },
  "START_TITLE": {
   "text": "Mau menayangkan apa?",
@@ -858,54 +858,54 @@
   "why": "One word"
  },
  "TOUR_PLAN": {
-  "text": "Ini rundown: semua yang akan tayang, urut dari atas",
-  "back": "This is the rundown: everything that will be shown, in order from the top",
-  "why": "Names the thing first"
+  "text": "Kolom ini susunan ibadah, urut dari atas ke bawah",
+  "back": "This column is the service order, in order from top to bottom",
+  "why": "names the column and how to read it"
  },
  "TOUR_PLAN_MORE": {
-  "text": "Seret item untuk memindahkannya",
-  "back": "Drag an item to move it",
-  "why": "One noun: item"
+  "text": "Klik satu acara, isinya terbuka di Persiapan di sebelahnya. Yang tayang di proyektor tidak berubah.",
+  "back": "Click one item, its contents open in Preparation next to it. What is showing on the projector does not change.",
+  "why": "cause, then reassurance"
  },
  "TOUR_PREVIEW": {
-  "text": "Preview berisi slide yang akan tayang berikutnya",
-  "back": "Preview holds the slide that will be shown next",
-  "why": "Same name as the pane"
+  "text": "Di Persiapan, kamu melihat lebih dulu dari jemaat",
+  "back": "In Preparation you see it before the congregation does",
+  "why": "names the pane and who sees it"
  },
  "TOUR_PREVIEW_MORE": {
-  "text": "Jemaat tidak pernah melihat isi Preview",
-  "back": "The congregation never sees what is in Preview",
-  "why": "Reassurance"
+  "text": "Klik slide mana saja untuk memulai dari situ. Yang tayang di proyektor tetap seperti tadi.",
+  "back": "Click any slide to start from there. What is showing on the projector stays as before.",
+  "why": "choosing is safe"
  },
  "TOUR_SHOW": {
-  "text": "Tombol Tayangkan memindahkan isi Preview ke Live",
-  "back": "The Tayangkan button moves what is in Preview to Live",
-  "why": "Same names as tile and panes"
+  "text": "Klik Tayangkan supaya jemaat melihat slidenya",
+  "back": "Click Show so the congregation sees the slide",
+  "why": "button by name and its effect"
  },
  "TOUR_SHOW_MORE": {
-  "text": "Jemaat baru melihatnya kalau proyektor menyala",
-  "back": "The congregation only sees it when the projector is on",
-  "why": "Warning"
+  "text": "Slide yang disorot tayang untuk semua orang. Persiapan maju sendiri ke yang berikutnya.",
+  "back": "The highlighted slide shows for everyone. Preparation moves by itself to the next one.",
+  "why": "both results in order"
  },
  "TOUR_LIVE": {
-  "text": "Panel Live berisi apa yang dilihat jemaat sekarang",
-  "back": "The Live panel holds what the congregation sees now",
-  "why": "'panel' is the word for a part of a window"
+  "text": "Tombol di bawah Tayang mengatur isi proyektor",
+  "back": "The buttons under Showing control what is on the projector",
+  "why": "pane by its new name"
  },
  "TOUR_LIVE_MORE": {
-  "text": "Tombol merah Live (F6): proyektor nyala atau mati",
-  "back": "The red Live button (F6): projector on or off",
-  "why": "Says it is the red tile, not the list"
+  "text": "Maju dan Mundur mengganti slide. Hitam menutup slide untuk sementara, dan Tayang menyalakan atau mematikan proyektor.",
+  "back": "Forward and Back change the slide. Black covers the slide for a while, and Showing turns the projector on or off.",
+  "why": "each button by name"
  },
  "TOUR_SEARCH": {
-  "text": "Satu kotak untuk mencari semua lagu dan ayat",
-  "back": "One box to find every song and verse",
-  "why": "Plain"
+  "text": "Ada yang minta lagu mendadak? Cari di sini",
+  "back": "Someone asks for a song suddenly? Search here",
+  "why": "the moment it is for"
  },
  "TOUR_SEARCH_MORE": {
-  "text": "Buka dulu, lalu klik Tambah ke rundown",
-  "back": "Open it first, then click Add to rundown",
-  "why": "Matches the button label"
+  "text": "Ketik judul, sebaris lirik, atau ayat seperti Yohanes 3:16. Tekan Enter, hasilnya terbuka di Persiapan.",
+  "back": "Type a title, a line of lyrics, or a verse such as John 3:16. Press Enter, the result opens in Preparation.",
+  "why": "what to type, then the key"
  },
  "START_SONGS": {
   "text": "Lagu",
@@ -948,9 +948,9 @@
   "why": "Copy, not move"
  },
  "BTN_ADD_TO_PLAN": {
-  "text": "Tambah ke rundown",
-  "back": "Add to rundown",
-  "why": "Same as plan add"
+  "text": "Tambah ke susunan",
+  "back": "Add to the order",
+  "why": "replaces rundown"
  },
  "BTN_EDIT": {
   "text": "Ubah",
@@ -978,14 +978,14 @@
   "why": "Pair of Jalankan pengumuman"
  },
  "PANE_PREVIEW": {
-  "text": "Preview",
-  "back": "Preview",
-  "why": "Said all day at the desk"
+  "text": "Persiapan",
+  "back": "Preparation",
+  "why": "replaces Preview"
  },
  "LIVE": {
-  "text": "Live",
-  "back": "Live",
-  "why": "Said at the desk"
+  "text": "Tayang",
+  "back": "Showing",
+  "why": "replaces Live"
  },
  "BTN_NEXT": {
   "text": "Maju",
@@ -1098,9 +1098,9 @@
   "why": "Pair menyala / mati"
  },
  "TIP_SHOW": {
-  "text": "Tayangkan isi Preview ke Live",
-  "back": "Put what is in Preview on Live",
-  "why": "tayang"
+  "text": "Tayangkan yang ada di Persiapan",
+  "back": "Show what is in Preparation",
+  "why": "replaces Preview, Live"
  },
  "TIP_PREV": {
   "text": "Mundur satu slide",
@@ -1118,14 +1118,14 @@
   "why": "Pair nyala / mati"
  },
  "BTN_PREVIOUS_ITEM": {
-  "text": "Item sebelumnya",
+  "text": "Acara sebelumnya",
   "back": "Previous item",
-  "why": "Row label"
+  "why": "replaces item"
  },
  "BTN_NEXT_ITEM": {
-  "text": "Item berikutnya",
+  "text": "Acara berikutnya",
   "back": "Next item",
-  "why": "Pair"
+  "why": "replaces item"
  },
  "HELD_CTRL": {
   "text": "Tahan Ctrl",
@@ -1143,9 +1143,9 @@
   "why": "Ring named by what it means"
  },
  "HINT_PICK": {
-  "text": "pilih slide di Live",
-  "back": "choose a slide in Live",
-  "why": "Short phrase after key caps"
+  "text": "pilih slide di Tayang",
+  "back": "choose a slide in Showing",
+  "why": "replaces Live"
  },
  "HINT_LET_GO": {
   "text": "lepas untuk menayangkan",
@@ -1178,9 +1178,9 @@
   "why": "Tooltip"
  },
  "ADDING_TO_PLAN": {
-  "text": "Tambah ke rundown",
-  "back": "Add to the rundown",
-  "why": "Same words as the Add button"
+  "text": "Tambah ke susunan",
+  "back": "Add to the order",
+  "why": "replaces rundown"
  },
  "BTN_DONE": {
   "text": "Selesai",
@@ -1193,9 +1193,9 @@
   "why": "Complete as it stands"
  },
  "EARLIER_HINT": {
-  "text": "Sudah pernah tayang. Klik untuk ke Preview.",
-  "back": "Has been on screen. Click to go to Preview.",
-  "why": "Two short statements"
+  "text": "Sudah tayang. Klik untuk ke Persiapan.",
+  "back": "Already shown. Click to go to Preparation.",
+  "why": "replaces Preview"
  },
  "LETTER_KEYS": {
   "text": "Tombol huruf pindah bagian lagu",
@@ -1288,9 +1288,9 @@
   "why": "Names its object"
  },
  "TIDY_HELP": {
-  "text": "Baris nama bagian jadi penanda, baris chord saja dihapus",
-  "back": "Lines with a part name become markers, lines with only chords are deleted",
-  "why": "'chord' is said by bands"
+  "text": "Baris nama bagian jadi penanda, baris kunci gitar dihapus",
+  "back": "Lines with a part's name become markers, guitar chord lines are removed",
+  "why": "replaces chord"
  },
  "SUGGEST_LABEL": {
   "text": "Lagu dengan judul sama",
@@ -1401,9 +1401,9 @@
   "why": "No full stop"
  },
  "EDITOR_CLOSED": {
-  "text": "Editor ditutup, perubahan tidak disimpan",
-  "back": "Editor closed, changes not saved",
-  "why": "Undo is beside it"
+  "text": "Lagu ditutup, perubahan tidak disimpan",
+  "back": "Song closed, changes not saved",
+  "why": "replaces editor"
  },
  "SONG_UNTITLED": {
   "text": "Lagu tanpa judul",
@@ -1626,9 +1626,9 @@
   "why": "One word"
  },
  "WALL_COLOUR": {
-  "text": "Saturasi",
-  "back": "Saturation",
-  "why": "Photo-editor word, since 'warna' is taken"
+  "text": "Kepekatan warna",
+  "back": "Depth of colour",
+  "why": "replaces saturasi"
  },
  "CORNER_TOP_LEFT": {
   "text": "Sudut kiri atas",
@@ -1766,9 +1766,9 @@
   "why": "contoh written in full"
  },
  "LOOK_FONT": {
-  "text": "Font",
-  "back": "Font",
-  "why": "What volunteers say"
+  "text": "Jenis huruf",
+  "back": "Kind of letter",
+  "why": "replaces font"
  },
  "LOOK_FONT_DEFAULT": {
   "text": "Bawaan program",
@@ -1776,14 +1776,14 @@
   "why": "Phrase"
  },
  "LOOK_FONT_SEARCH": {
-  "text": "Cari font",
-  "back": "Look for a font",
-  "why": "font"
+  "text": "Cari jenis huruf",
+  "back": "Search kinds of letter",
+  "why": "replaces font"
  },
  "LOOK_FONT_NONE": {
-  "text": "Tidak ada font yang cocok",
-  "back": "No font matches",
-  "why": "font"
+  "text": "Jenis huruf tidak ditemukan",
+  "back": "Kind of letter not found",
+  "why": "replaces font"
  },
  "LOOK_OUTLINE": {
   "text": "Garis tepi huruf",
@@ -1856,10 +1856,10 @@
  "screen_detail": {
   "text": {
    "normal_zoom": "{width} x {height}",
-   "with_zoom": "{width} x {height}, zoom {scale}"
+   "with_zoom": "{width} x {height}, skala {scale}"
   },
-  "back": "{width} x {height} / {width} x {height}, zoom {scale}",
-  "why": "'zoom' is what people say"
+  "back": "{width} x {height}, scale {scale}",
+  "why": "replaces zoom"
  },
  "REMOTE_SWITCH": {
   "text": "Remote ponsel",
@@ -1877,14 +1877,14 @@
   "why": "Names no button, since an administrator gets a password box; says once"
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "Firewall komputer menahan ponsel. Matikan lalu nyalakan Remote ponsel, izin ditanya lagi.",
-  "back": "The computer's firewall holds phones back. Switch the phone remote off and on, permission is asked again.",
-  "why": "Problem then the way out through a switch the person knows; no blame"
+  "text": "Pengaman komputer menolak ponsel. Matikan lalu nyalakan lagi Remote ponsel dan beri izin.",
+  "back": "The computer's guard turns the phone away. Turn Phone remote off and on again and give permission.",
+  "why": "replaces firewall"
  },
  "REMOTE_SCAN": {
-  "text": "Scan kode ini dengan ponsel, atau ketik alamatnya",
-  "back": "Scan this code with the phone, or type its address",
-  "why": "'scan' is said everywhere"
+  "text": "Arahkan kamera ponsel ke sini atau ketik alamatnya",
+  "back": "Point the phone's camera here or type the address",
+  "why": "replaces scan"
  },
  "REMOTE_PIN": {
   "text": "PIN",
@@ -2000,24 +2000,24 @@
   "why": "Not 'keluarkan', which is for the plan"
  },
  "CMD_IMPORT_PPTX": {
-  "text": "Impor dari PowerPoint",
-  "back": "Import from PowerPoint",
-  "why": "Button and dialog title"
+  "text": "Ambil dari PowerPoint",
+  "back": "Get from PowerPoint",
+  "why": "replaces impor"
  },
  "CMD_IMPORT_PPTX_DETAIL": {
-  "text": "Gambar atau tata ulang; tabel isi Jemaat, Persembahan",
-  "back": "As pictures or arranged again; tables fill Jemaat, Persembahan",
-  "why": "Window names as the tabs are named"
+  "text": "Jadi gambar atau disusun ulang, tabelnya ikut terbaca",
+  "back": "Become pictures or rearranged, their tables are read too",
+  "why": "a semicolon and a cramped fragment"
  },
  "CMD_IMPORT_BIRTHDAYS": {
-  "text": "Impor daftar ulang tahun",
-  "back": "Import list of birthdays",
-  "why": "'daftar' so it is not one birthday"
+  "text": "Ambil daftar ulang tahun",
+  "back": "Get a birthday list",
+  "why": "replaces impor"
  },
  "CMD_IMPORT_BIRTHDAYS_DETAIL": {
-  "text": "Word, PowerPoint, Excel, atau csv; kolom dicocokkan",
-  "back": "Word, PowerPoint, Excel, or csv; columns are matched",
-  "why": "File kinds and the next step"
+  "text": "Dari Word, PowerPoint, Excel, atau csv",
+  "back": "From Word, PowerPoint, Excel or csv",
+  "why": "replaces a semicolon"
  },
  "BIRTHDAYS_NONE_FOUND": {
   "text": "Tidak ada nama dengan tanggal lahir di berkas ini",
@@ -2232,9 +2232,9 @@
   "why": "Group heading"
  },
  "KEYS_PLAN": {
-  "text": "Rundown",
-  "back": "Rundown",
-  "why": "Group heading"
+  "text": "Susunan ibadah",
+  "back": "Service order",
+  "why": "replaces rundown"
  },
  "KEYS_EDITING": {
   "text": "Ubah lagu",
@@ -2262,14 +2262,14 @@
   "why": "Fragment"
  },
  "KEYS_SHOWING_ROWS[4].1": {
-  "text": "Pilih slide di Live, tayang saat Shift dilepas",
-  "back": "Choose a slide in Live, shown when Shift is released",
-  "why": "Key name stays"
+  "text": "Pilih slide lain, tayang saat Shift dilepas",
+  "back": "Choose another slide, it shows when Shift is let go",
+  "why": "replaces Live"
  },
  "KEYS_SHOWING_ROWS[5].1": {
-  "text": "Ganti slide yang disorot di Preview, lalu Enter",
-  "back": "Change the highlighted slide in Preview, then Enter",
-  "why": "No coined phrase"
+  "text": "Pindahkan sorotan di Persiapan, lalu Enter",
+  "back": "Move the highlight in Preparation, then Enter",
+  "why": "replaces Preview"
  },
  "KEYS_SHOWING_ROWS[6].1": {
   "text": "Tayangkan slide yang disorot",
@@ -2287,14 +2287,14 @@
   "why": "The caps this language shows"
  },
  "KEYS_SHOWING_ROWS[9].1": {
-  "text": "Sorot bagian bernomor di Preview",
-  "back": "Highlight the numbered part in Preview",
-  "why": "No coined phrase"
+  "text": "Sorot bagian bernomor di Persiapan",
+  "back": "Highlight the numbered part in Preparation",
+  "why": "replaces Preview"
  },
  "KEYS_SHOWING_ROWS[10].1": {
-  "text": "Bawa lagu yang tayang ke Preview",
-  "back": "Bring the song on screen to Preview",
-  "why": "Fragment"
+  "text": "Bawa lagu yang tayang ke Persiapan",
+  "back": "Bring the showing song into Preparation",
+  "why": "replaces Preview"
  },
  "KEYS_SHOWING_ROWS[12].1": {
   "text": "Sembunyikan teks, latar tetap tayang",
@@ -2312,14 +2312,14 @@
   "why": "Fragment"
  },
  "KEYS_SHOWING_ROWS[15].1": {
-  "text": "Saran dari Mikrofon masuk ke Preview",
-  "back": "Suggestions from the Microphone go into Preview",
-  "why": "New listener name"
+  "text": "Saran dari Mikrofon masuk ke Persiapan",
+  "back": "Suggestion from Microphone goes into Preparation",
+  "why": "replaces Preview"
  },
  "KEYS_SHOWING_ROWS[16].1": {
-  "text": "Pengumuman masuk ke Preview",
-  "back": "Announcements go into Preview",
-  "why": "Fragment"
+  "text": "Pengumuman masuk ke Persiapan",
+  "back": "Announcements go into Preparation",
+  "why": "replaces Preview"
  },
  "KEYS_SHOWING_ROWS[17].1": {
   "text": "Nyalakan atau matikan proyektor",
@@ -2342,14 +2342,14 @@
   "why": "Fragment"
  },
  "KEYS_FINDING_ROWS[3].1": {
-  "text": "Tayangkan hasil pilihan langsung, tanpa Preview",
-  "back": "Put the chosen result on screen directly, without Preview",
-  "why": "Fragment"
+  "text": "Tayangkan hasil pilihan tanpa lewat Persiapan",
+  "back": "Show the chosen result without passing Preparation",
+  "why": "replaces Preview"
  },
  "KEYS_FINDING_ROWS[4].1": {
-  "text": "Tambahkan hasil ke rundown, setelah yang tayang",
-  "back": "Add the result to the rundown, after the one on screen",
-  "why": "Fragment"
+  "text": "Tambahkan hasil ke susunan, setelah yang tayang",
+  "back": "Add the result to the order, after what is showing",
+  "why": "replaces rundown"
  },
  "KEYS_FINDING_ROWS[5].1": {
   "text": "Cari bagian di dalam lagu yang dipilih",
@@ -2362,19 +2362,19 @@
   "why": "One press leaves the search"
  },
  "KEYS_PLAN_ROWS[0].1": {
-  "text": "Item berikutnya ke Preview",
-  "back": "Next item to Preview",
-  "why": "Fragment"
+  "text": "Acara berikutnya masuk ke Persiapan",
+  "back": "The next item goes into Preparation",
+  "why": "replaces item, Preview"
  },
  "KEYS_PLAN_ROWS[1].1": {
-  "text": "Item sebelumnya ke Preview",
-  "back": "Previous item to Preview",
-  "why": "Fragment"
+  "text": "Acara sebelumnya masuk ke Persiapan",
+  "back": "The previous item goes into Preparation",
+  "why": "replaces item, Preview"
  },
  "KEYS_PLAN_ROWS[2].1": {
-  "text": "Geser item di Preview ke atas atau bawah",
-  "back": "Move the item in Preview up or down",
-  "why": "Fragment"
+  "text": "Geser acara di Persiapan ke atas atau bawah",
+  "back": "Move the item in Preparation up or down",
+  "why": "replaces item, Preview"
  },
  "KEYS_PLAN_ROWS[3].1": {
   "text": "Jadikan slide yang disorot titik mulai",
@@ -2387,9 +2387,9 @@
   "why": "Fragment"
  },
  "KEYS_EDITING_ROWS[1].1": {
-  "text": "Ubah lagu di Preview",
-  "back": "Change the song in Preview",
-  "why": "Fragment"
+  "text": "Ubah lagu di Persiapan",
+  "back": "Change the song in Preparation",
+  "why": "replaces Preview"
  },
  "KEYS_EDITING_ROWS[2].1": {
   "text": "Simpan yang sudah ditulis",
@@ -2402,9 +2402,9 @@
   "why": "Penutup"
  },
  "KEYS_EDITING_ROWS[4].1": {
-  "text": "Pilih lagu dari saran di bawah judul, isi form",
-  "back": "Choose a song from the suggestions under the title, fill the form",
-  "why": "Down arrow and Enter pick from the list"
+  "text": "Pakai lagu dari saran di bawah judul",
+  "back": "Use a song from the suggestions under the title",
+  "why": "replaces form"
  },
  "KEYS_EDITING_ROWS[5].1": {
   "text": "Kembalikan yang terakhir dihapus",
@@ -2777,9 +2777,9 @@
   "why": "'latar' everywhere"
  },
  "KEYS_PLAN_ROWS[4].1": {
-  "text": "Keluarkan item di Preview dari rundown",
-  "back": "Take the item in Preview out of the rundown",
-  "why": "Index moved: this row is now the removal"
+  "text": "Keluarkan acara di Persiapan dari susunan",
+  "back": "Take the item in Preparation out of the order",
+  "why": "replaces item, Preview, rundown"
  },
  "TIP_START_HERE": {
   "text": "Lagu dibuka dari slide yang disorot",
@@ -3007,9 +3007,9 @@
   "why": "Lower-case clause"
  },
  "why_status": {
-  "text": "situs membalas dengan error {code}",
-  "back": "the website replied with error {code}",
-  "why": "'error' is how the number is said"
+  "text": "situs menolak dengan kode {code}",
+  "back": "the site refused with code {code}",
+  "why": "replaces error"
  },
  "LYRICS_OFFLINE": {
   "text": "Situs lirik tidak bisa dihubungi, cek koneksi internet",
@@ -3107,14 +3107,14 @@
   "why": "Fragment"
  },
  "CMD_PLAN_RENAME_DETAIL": {
-  "text": "Ganti hari, jam, atau nama rundown",
-  "back": "Change the day, hour, or name of the rundown",
-  "why": "Fragment"
+  "text": "Ganti hari, jam, atau nama susunan",
+  "back": "Change the day, hour or name of the order",
+  "why": "replaces rundown"
  },
  "CMD_PLAN_DELETE_DETAIL": {
-  "text": "Rundown dihapus, lagu aman, bisa dikembalikan",
-  "back": "The rundown is deleted, the songs are safe, it can be brought back",
-  "why": "Two short fragments"
+  "text": "Susunan dihapus, lagu aman, bisa dikembalikan",
+  "back": "Order deleted, songs safe, can be brought back",
+  "why": "replaces rundown"
  },
  "CMD_START_HERE": {
   "text": "Mulai dari slide ini",
@@ -3122,9 +3122,9 @@
   "why": "About where a song begins"
  },
  "CMD_START_HERE_DETAIL": {
-  "text": "Lagu mulai dari slide yang disorot, untuk medley",
-  "back": "The song starts from the highlighted slide, for a medley",
-  "why": "'medley' is known to musicians"
+  "text": "Lagu mulai dari slide yang disorot, untuk lagu sambungan",
+  "back": "The song starts from the highlighted slide, for joined songs",
+  "why": "replaces medley"
  },
  "CMD_NEW_ANNOUNCEMENT_DETAIL": {
   "text": "Pengumuman, ayat Alkitab, atau daftar ulang tahun",
@@ -3132,9 +3132,9 @@
   "why": "Fragment"
  },
  "KEYS_MORE": {
-  "text": "Yang tidak tercantum: ketik di pencarian, contoh salin rundown atau tema",
-  "back": "What is not listed: type it in the search, for example copy rundown or theme",
-  "why": "Uses the product's words rundown and tema"
+  "text": "Tidak ada di daftar ini? Ketik di pencarian, misalnya salin susunan atau tema",
+  "back": "Not in this list? Type it in the search, for example copy the order or theme",
+  "why": "rundown, read as translated"
  },
  "SETTINGS_GENERAL": {
   "text": "Umum",
@@ -3152,9 +3152,9 @@
   "why": "Lower-case clause after a colon, no full stop; 'ramai' is how a busy site is said"
  },
  "START_HERE_HOW": {
-  "text": "Buka lagu di Preview, sorot slide tempat lagu mulai, lalu pilih perintah ini lagi",
-  "back": "Open the song in Preview, highlight the slide where the song starts, then choose this command again",
-  "why": "One instruction sentence in order of doing; 'sorot' matches 'slide yang disorot'"
+  "text": "Buka lagunya di Persiapan, sorot slide tempat lagu mulai, lalu pilih perintah ini lagi",
+  "back": "Open the song in Preparation, highlight the slide where it starts, then choose this command again",
+  "why": "replaces Preview"
  },
  "BTN_START_HERE": {
   "text": "Mulai di sini",
@@ -3167,19 +3167,19 @@
   "why": "A verb phrase unlike 'Mundur satu slide'"
  },
  "CMD_EARLIER_DETAIL": {
-  "text": "Masuk ke Preview, slide yang disorot di tempat berhenti",
-  "back": "Goes into Preview, the highlighted slide where it stopped",
-  "why": "Says it is safe: only Preview is filled"
+  "text": "Masuk ke Persiapan, di slide tempat berhenti tadi",
+  "back": "Goes into Preparation, at the slide where it stopped",
+  "why": "replaces Preview"
  },
  "KEYS_SHOWING_ROWS[11].1": {
-  "text": "Yang tadi ke Preview, tekan lagi: sebelumnya",
-  "back": "What was on before to Preview, press again: the one before",
-  "why": "Fragment for Backspace"
+  "text": "Yang tadi ke Persiapan, tekan lagi: sebelumnya",
+  "back": "The earlier one to Preparation, press again: the one before",
+  "why": "replaces Preview"
  },
  "KEYS_PLAN_ROWS[5].1": {
-  "text": "Masukkan item di Preview ke rundown",
-  "back": "Put the item in Preview into the rundown",
-  "why": "Fragment; same item word"
+  "text": "Masukkan acara di Persiapan ke susunan",
+  "back": "Put the item in Preparation into the order",
+  "why": "replaces item, Preview, rundown"
  },
  "PRACTICE_NOTICES[0].0": {
   "text": "Selamat datang",
@@ -3227,9 +3227,9 @@
   "why": "About use, not about being stored"
  },
  "PLANS_TITLE": {
-  "text": "Rundown",
-  "back": "Rundown",
-  "why": "Indonesian has no plural, so the plan word alone heads the list"
+  "text": "Susunan ibadah",
+  "back": "Service orders",
+  "why": "replaces rundown"
  },
  "PLANS_TODAY": {
   "text": "Hari ini",
@@ -3302,9 +3302,9 @@
   "why": "Full day name, week counted from Monday"
  },
  "KEYS_PLAN_ROWS[6].1": {
-  "text": "Rundown berikutnya, dengan Shift yang sebelumnya",
-  "back": "The next rundown, with Shift the previous one",
-  "why": "Fragment; Shift stays as printed"
+  "text": "Susunan berikutnya, dengan Shift yang sebelumnya",
+  "back": "The next order, with Shift the previous",
+  "why": "replaces rundown"
  },
  "LISTEN_SYSTEM_AUDIO": {
   "text": "Suara dari komputer ini",
@@ -3327,14 +3327,14 @@
   "why": "Calm, names the cable as the thing to look at"
  },
  "LISTEN_BEAT_ONLY": {
-  "text": "Versi ini tidak memahami kata, hanya irama.",
-  "back": "This version does not understand words, only the rhythm.",
-  "why": "Recomposed with 'tidak' like the rest of the table; a fact about this copy, not a fault of the person"
+  "text": "Versi ini hanya mengenali irama, bukan kata.",
+  "back": "This version recognises only the beat, not words.",
+  "why": "read as translated"
  },
  "LISTEN_TOO_SLOW": {
-  "text": "Komputer ini terlalu lambat mengenali kata tepat waktu.",
-  "back": "This computer is too slow to recognise words on time.",
-  "why": "A statement about the computer, not the person"
+  "text": "Komputer ini terlalu lambat untuk mengenali kata.",
+  "back": "This computer is too slow to recognise words.",
+  "why": "read as translated"
  },
  "LISTEN_MODEL_DAMAGED": {
   "text": "Berkas suara rusak. Unduh lagi pakai tombol di atas.",
@@ -3347,14 +3347,14 @@
   "why": "Verbal noun that pairs with the second tab"
  },
  "LISTEN_PART_RECORDINGS": {
-  "text": "Sampel suara",
-  "back": "Sound samples",
-  "why": "The one noun for the concept; 'rekaman' belongs to the stream's video recording"
+  "text": "Potongan suara",
+  "back": "Pieces of sound",
+  "why": "replaces sampel"
  },
  "REC_SWITCH": {
-  "text": "Simpan sampel suara",
-  "back": "Keep sound samples",
-  "why": "Reads beside a switch; same noun as the tab"
+  "text": "Simpan potongan suara",
+  "back": "Keep pieces of sound",
+  "why": "replaces sampel"
  },
  "REC_HINT": {
   "text": "Potongan suara dan tebakan program disimpan di komputer ini.",
@@ -3362,9 +3362,9 @@
   "why": "Exact about what and where; promises nothing about others"
  },
  "REC_NONE": {
-  "text": "Belum ada sampel",
-  "back": "No samples yet",
-  "why": "Short statement"
+  "text": "Belum ada potongan",
+  "back": "No pieces yet",
+  "why": "replaces sampel"
  },
  "rec_kept": {
   "text": "{size} tersimpan",
@@ -3397,9 +3397,9 @@
   "why": "Same Hapus as every deletion; the word for everything"
  },
  "REC_DELETED": {
-  "text": "Semua sampel dihapus",
-  "back": "All samples deleted",
-  "why": "Past tense; Kembalikan sits beside it"
+  "text": "Semua potongan suara dihapus",
+  "back": "All pieces of sound deleted",
+  "why": "replaces sampel"
  },
  "rec_saved": {
   "text": "{name} sudah disimpan",
@@ -3407,9 +3407,9 @@
   "why": "Past tense with the file's name"
  },
  "REC_FAILED": {
-  "text": "Sampel tidak bisa disimpan di sini. Pakai Pindah folder.",
-  "back": "Samples cannot be saved here. Use Move folder.",
-  "why": "What is wrong, then what to do; same words as the second button"
+  "text": "Suara tidak bisa disimpan di sini. Pakai Pindah folder.",
+  "back": "Sound cannot be kept here. Use Move folder.",
+  "why": "replaces sampel"
  },
  "REC_ON": {
   "text": "Menyimpan suara",
@@ -3417,9 +3417,9 @@
   "why": "Ongoing form that names what is kept, sound, so it cannot be read as the plan being saved"
  },
  "KEYS_PLAN_ROWS[7].1": {
-  "text": "Rundown baru, pilih hari dan jamnya",
-  "back": "A new rundown, choose its day and hour",
-  "why": "Fragment; same words as the plan dialog"
+  "text": "Susunan baru, pilih hari dan jamnya",
+  "back": "New order, choose its day and hour",
+  "why": "replaces rundown"
  },
  "ONBOARD_SKIP": {
   "text": "Lewati semua",
@@ -3497,9 +3497,9 @@
   "why": "Names stay"
  },
  "ONBOARD_SONGS_ZIP": {
-  "text": "Dari sebuah berkas zip",
-  "back": "From a zip file",
-  "why": "Matches the sibling row 'Dari sebuah folder'"
+  "text": "Dari sebuah berkas ZIP",
+  "back": "From a ZIP file",
+  "why": "ZIP in capitals"
  },
  "ONBOARD_SONGS_ZIP_HINT": {
   "text": "Pilih berkas apa adanya, tanpa dibuka",
@@ -3617,14 +3617,14 @@
   "why": "'Panduan singkat' is the tour's name"
  },
  "ONBOARD_CARD_PLAN": {
-  "text": "Buka rundown untuk ibadah berikutnya",
-  "back": "Open the rundown for the next service",
-  "why": "Plan word"
+  "text": "Buka susunan untuk ibadah berikutnya",
+  "back": "Open the order for the next service",
+  "why": "replaces rundown"
  },
  "ONBOARD_OPEN_PLAN": {
-  "text": "Buka rundown",
-  "back": "Open the rundown",
-  "why": "Button"
+  "text": "Buka susunan",
+  "back": "Open the order",
+  "why": "replaces rundown"
  },
  "ONBOARD_CARD_SONG": {
   "text": "Ketik atau tempel lirik lagu baru",
@@ -3707,9 +3707,9 @@
   "why": "Pairs with the tile for this plan only"
  },
  "LANGUAGES_THIS_PLAN": {
-  "text": "Khusus rundown ini",
-  "back": "Only for this rundown",
-  "why": "Same words as the plan's own look tile"
+  "text": "Khusus susunan ini",
+  "back": "Only this order",
+  "why": "replaces rundown"
  },
  "LIVE_LANGUAGES": {
   "text": "Bahasa lirik yang tayang",
@@ -3752,9 +3752,9 @@
   "why": "Names the lyrics language with 'lirik', so a bare name is not read as the window's language or a country"
  },
  "TAB_PLAN": {
-  "text": "Rundown ibadah",
-  "back": "Service rundown",
-  "why": "Table's plan word plus ibadah to tell the window apart"
+  "text": "Susunan ibadah",
+  "back": "Service order",
+  "why": "replaces rundown"
  },
  "TAB_CALENDAR": {
   "text": "Kalender",
@@ -4121,9 +4121,9 @@
   "why": "Reads before a month name in the chip"
  },
  "PEOPLE_IMPORT": {
-  "text": "Impor",
-  "back": "Import",
-  "why": "Same verb as the other import rows"
+  "text": "Ambil",
+  "back": "Get",
+  "why": "replaces impor"
  },
  "PEOPLE_ADD": {
   "text": "Tambah jemaat",
@@ -4196,9 +4196,9 @@
   "why": "Buka as in the Open button"
  },
  "PEOPLE_IMPORT_LIST": {
-  "text": "Impor daftar jemaat",
-  "back": "Import member list",
-  "why": "Matches Impor daftar ulang tahun"
+  "text": "Ambil daftar jemaat",
+  "back": "Get a member list",
+  "why": "replaces impor"
  },
  "PEOPLE_IMPORT_HINT": {
   "text": "Word, PowerPoint, Excel, atau csv. Kolomnya dicocokkan di langkah berikutnya.",
@@ -4216,9 +4216,9 @@
   "why": "A state, like Rundown masih kosong"
  },
  "PEOPLE_EMPTY_HINT": {
-  "text": "Tambah satu per satu, atau impor dari berkas",
-  "back": "Add one by one, or import from a file",
-  "why": "Two ways, one sentence"
+  "text": "Tambah satu per satu, atau ambil dari berkas",
+  "back": "Add one by one, or get from a file",
+  "why": "replaces impor"
  },
  "PEOPLE_NONE": {
   "text": "Tidak ada yang cocok",
@@ -4694,14 +4694,14 @@
   "why": "Reads after the label"
  },
  "TPL_APPLY_PLAN": {
-  "text": "Seluruh rundown",
-  "back": "The whole rundown",
-  "why": "Table's word rundown"
+  "text": "Seluruh susunan",
+  "back": "The whole order",
+  "why": "replaces rundown"
  },
  "TPL_APPLIED_PLAN": {
-  "text": "Gaya diterapkan ke rundown",
-  "back": "Style applied to the rundown",
-  "why": "Past tense"
+  "text": "Gaya diterapkan ke susunan",
+  "back": "Style applied to the order",
+  "why": "replaces rundown"
  },
  "read_calendar": {
   "text": {
@@ -4736,14 +4736,14 @@
   "why": "Zero says nothing changed"
  },
  "GUIDE_SCREENS_OPEN": {
-  "text": "Tekan tombol berlingkar untuk atur proyektor",
-  "back": "Press the ringed button to set up the projector",
-  "why": "proyektor is the table's word; tekan is plain and short"
+  "text": "Klik tombol ini di bagian bawah jendela",
+  "back": "Click this button at the bottom of the window",
+  "why": "one press"
  },
  "GUIDE_SCREENS_OPEN_MORE": {
-  "text": "Pilih monitor untuk jemaat dan monitor untuk panggung",
-  "back": "Pick the monitor for the congregation and the monitor for the stage",
-  "why": "jemaat and panggung as in the table's Screens detail"
+  "text": "Semua monitor yang sedang tersambung ke komputer ini muncul",
+  "back": "All monitors now connected to this computer appear",
+  "why": "what opens"
  },
  "GUIDE_OPEN_SEARCH": {
   "text": "Buka pencarian",
@@ -4756,24 +4756,24 @@
   "why": "as the layer"
  },
  "PLAN_ADD_AUDIO": {
-  "text": "Audio",
-  "back": "Audio",
-  "why": "sound file, not microphone"
+  "text": "Suara",
+  "back": "Sound",
+  "why": "replaces audio"
  },
  "PLAN_ADD_SCENE": {
-  "text": "Adegan",
-  "back": "Scene",
-  "why": "adegan for a scene of layers"
+  "text": "Gabungan",
+  "back": "Combination",
+  "why": "replaces a film scene is not what it is"
  },
  "RUN_PICK_VIDEO": {
-  "text": "Pilih file video",
+  "text": "Pilih berkas video",
   "back": "Choose a video file",
-  "why": "file is what volunteers say"
+  "why": "replaces file"
  },
  "RUN_PICK_AUDIO": {
-  "text": "Pilih file audio",
-  "back": "Choose an audio file",
-  "why": "plain word"
+  "text": "Pilih musik atau suara",
+  "back": "Choose music or sound",
+  "why": "replaces file, audio"
  },
  "RUN_PICK_BACKGROUND": {
   "text": "Pilih foto atau video latar",
@@ -4831,9 +4831,9 @@
   "why": "plain word"
  },
  "RUN_SCENE_NEW": {
-  "text": "Adegan baru",
-  "back": "New scene",
-  "why": "plain word"
+  "text": "Gabungan baru",
+  "back": "New combination",
+  "why": "replaces adegan"
  },
  "RUN_SCENE_NAME": {
   "text": "Nama",
@@ -4841,9 +4841,9 @@
   "why": "plain word"
  },
  "RUN_MISSING": {
-  "text": "File hilang",
-  "back": "File gone",
-  "why": "short tag"
+  "text": "Hilang",
+  "back": "Missing",
+  "why": "replaces file"
  },
  "MEDIA_ITEM_NONE": {
   "text": "Video dan suara hanya jalan di edisi lengkap.",
@@ -4851,14 +4851,14 @@
   "why": "statement, news first"
  },
  "media_audio_missing": {
-  "text": "File suara tidak ditemukan: {file}",
-  "back": "The sound file was not found: {file}",
-  "why": "same shape as the video line"
+  "text": "Suara tidak ditemukan: {file}",
+  "back": "Sound not found: {file}",
+  "why": "replaces file"
  },
  "media_audio_failed": {
-  "text": "File suara tidak bisa diputar: {file}",
-  "back": "The sound file cannot be played: {file}",
-  "why": "plain word"
+  "text": "Suara tidak bisa diputar: {file}",
+  "back": "Sound cannot be played: {file}",
+  "why": "replaces file"
  },
  "PPTX_AS_MADE": {
   "text": "Sebagai gambar",
@@ -4952,9 +4952,9 @@
   "why": "Fits the narrow tile"
  },
  "WEB_FIELD": {
-  "text": "Judul lagu, nomor seperti KJ 4, atau alamat halaman web",
-  "back": "Song title, a number like KJ 4, or a web page address",
-  "why": "Hint as noun phrases"
+  "text": "Judul lagu, nomor seperti KJ 4, atau alamat halaman",
+  "back": "Song title, a number such as KJ 4, or a page address",
+  "why": "replaces web"
  },
  "WEB_TYPE_HINT": {
   "text": "Ketik judul atau nomor lagu, atau tempel alamat halaman berisi lirik",
@@ -4967,9 +4967,9 @@
   "why": "One word"
  },
  "WEB_NOTHING": {
-  "text": "Tidak ada yang cocok. Coba kata lain, atau cari di peramban lalu tempel alamat halamannya ke kolom",
-  "back": "Nothing matches. Try other words, or search in the browser then paste the page's address into the field",
-  "why": "peramban is the common word for browser"
+  "text": "Tidak ada yang cocok. Coba kata lain, atau cari di Google lalu tempel alamat halamannya di sini",
+  "back": "Nothing fits. Try other words, or search on Google and paste the page address here",
+  "why": "replaces peramban"
  },
  "WEB_PICK_HINT": {
   "text": "Pilih satu hasil untuk melihat lirik seperti yang akan tayang",
@@ -4987,14 +4987,14 @@
   "why": "States what happened"
  },
  "WEB_BROWSER": {
-  "text": "Cari di peramban",
-  "back": "Search in the browser",
-  "why": "Short action"
+  "text": "Cari di Google",
+  "back": "Search on Google",
+  "why": "replaces peramban"
  },
  "WEB_BROWSER_HELP": {
-  "text": "Membuka peramban untuk mencari kata yang diketik plus lirik di Google. Tempel alamat halaman pilihan ke kolom",
-  "back": "Opens the browser to search the typed words plus lirik on Google. Paste the address of the page you pick into the field",
-  "why": "lirik kept"
+  "text": "Google terbuka dan mencari kata tadi ditambah kata lirik. Salin alamat halaman yang cocok, lalu tempel di kolom",
+  "back": "Google opens and searches the words plus the word lirik. Copy the address of a fitting page, then paste it in the field",
+  "why": "replaces peramban"
  },
  "WEB_LICENCE": {
   "text": "Lirik di internet tetap milik penulisnya. Menayangkannya perlu izin, biasanya lisensi CCLI",
@@ -5017,64 +5017,64 @@
   "why": "Short offer to demonstrate"
  },
  "HELP_CALENDAR": {
-  "text": "Kalender berisi ibadah dan acara gereja, cukup diisi sekali. Slide pengumuman jadwal terisi sendiri.",
-  "back": "The calendar holds the church's services and events, only needs filling once. The schedule announcement slide fills itself.",
-  "why": "Table words Kalender, pengumuman"
+  "text": "Catat kegiatan gereja di sini, cukup sekali. Pengumuman jadwal ibadah mengambil isinya dari halaman ini.",
+  "back": "Record church events here, just once. The service schedule announcement takes its contents from this page.",
+  "why": "once, then reused"
  },
  "HELP_PEOPLE": {
-  "text": "Daftar nama dan tanggal lahir jemaat. Slide pengumuman ulang tahun membacanya dari sini.",
-  "back": "List of the congregation's names and birth dates. The birthday announcement slide reads it from here.",
-  "why": "Jemaat as the tab word"
+  "text": "Nama jemaat dan tanggal lahirnya disimpan di sini. Pengumuman ulang tahun mengambil nama untuk pekan ini dari sini.",
+  "back": "Members' names and birth dates are kept here. The birthday announcement takes this week's names from here.",
+  "why": "what it holds and feeds"
  },
  "HELP_GIVING": {
-  "text": "Catatan persembahan beserta jumlahnya. Totalnya dihitung sendiri untuk slide pengumuman.",
-  "back": "Record of offerings with their amounts. The total is worked out by itself for the announcement slide.",
-  "why": "Persembahan as the tab word"
+  "text": "Catat persembahan satu per satu di sini. Pengumuman persembahan menghitung totalnya sendiri.",
+  "back": "Record offerings one by one here. The offering announcement works out the total itself.",
+  "why": "record, then sum"
  },
  "GUIDE_CAL_NEW": {
-  "text": "Tekan tombol berlingkar untuk tambah acara",
-  "back": "Press the ringed button to add an event",
-  "why": "Same verb and phrase as GUIDE_SCREENS_OPEN"
+  "text": "Klik tombol ini untuk mencatat kegiatan",
+  "back": "Click this button to record an event",
+  "why": "one press"
  },
  "GUIDE_CAL_NEW_MORE": {
-  "text": "Kamu pilih hari dan jamnya. Ibadah mingguan cukup dicatat sekali.",
-  "back": "You pick the days and time. A weekly service only needs noting once.",
-  "why": "Kamu, familiar register"
+  "text": "Kegiatan yang berulang tiap pekan cukup dicatat sekali. Pekan-pekan berikutnya terisi sendiri.",
+  "back": "An event that repeats every week is recorded just once. The following weeks fill themselves.",
+  "why": "one entry"
  },
  "GUIDE_PEOPLE_ADD": {
-  "text": "Tekan tombol berlingkar untuk tambah jemaat",
-  "back": "Press the ringed button to add a congregation member",
-  "why": "Matches PEOPLE_ADD"
+  "text": "Klik tombol ini untuk menambah jemaat",
+  "back": "Click this button to add a member",
+  "why": "one press"
  },
  "GUIDE_PEOPLE_ADD_MORE": {
-  "text": "Ketik namanya, lalu pilih tanggal lahir.",
-  "back": "Type the name, then pick the birth date.",
-  "why": "Plain two steps"
+  "text": "Cukup isi nama dan tanggal lahir",
+  "back": "Just fill in name and date of birth",
+  "why": "only two things"
  },
  "GUIDE_GIVING_ADD": {
-  "text": "Tekan tombol berlingkar untuk catat persembahan",
-  "back": "Press the ringed button to note an offering",
-  "why": "Catat as in GIVING_ADD"
+  "text": "Klik tombol ini untuk mencatat persembahan",
+  "back": "Click this button to record an offering",
+  "why": "one press"
  },
  "GUIDE_GIVING_ADD_MORE": {
-  "text": "Ketik jumlahnya. Total dihitung sendiri.",
-  "back": "Type the amount. The total is counted by itself.",
-  "why": "Short"
+  "text": "Yang wajib diisi hanya jumlahnya. Nama pemberi boleh dikosongkan.",
+  "back": "Only the amount must be filled in. The giver's name may be left empty.",
+  "why": "one requirement"
  },
  "GUIDE_TPL_USE": {
-  "text": "Tekan jenis yang kamu perlukan",
-  "back": "Press the kind you need",
-  "why": "The picture is pressed, so no button is named"
+  "text": "Klik Jadwal ibadah, jenis yang pertama",
+  "back": "Click Service schedule, the first kind",
+  "why": "named as the tile reads"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "Isinya terisi sendiri dari data gerejamu.",
-  "back": "It fills itself from your church's data.",
-  "why": "One sentence"
+  "text": "Isinya diambil dari Kalender, jadi kamu tidak perlu mengetik. Ulang tahun dan Persembahan juga terisi sendiri.",
+  "back": "Its contents come from the Calendar, so you need not type. Birthdays and Offerings fill themselves too.",
+  "why": "source and the two others"
  },
  "guide_open_tab": {
-  "text": "Buka tab {tab}",
-  "back": "Open the {tab} tab",
-  "why": "Buka as in Buka pencarian"
+  "text": "Buka jendela {tab}",
+  "back": "Open the {tab} window",
+  "why": "replaces tab"
  },
  "WHATSNEW_TRY": {
   "text": "Coba sekarang",
@@ -5087,9 +5087,9 @@
   "why": "Plain Indonesian phrase for this."
  },
  "CMD_WHATSNEW_DETAIL": {
-  "text": "Fitur baru versi ini, masing-masing dengan klip singkat",
-  "back": "New features of this version, each with a short clip",
-  "why": "Fragment, no full stop."
+  "text": "Yang baru di versi ini, masing-masing dengan film pendek",
+  "back": "What is new in this version, each with a short film",
+  "why": "replaces fitur, klip"
  },
  "whats_new_title": {
   "text": "Baru di Artosia {version}",
@@ -5097,124 +5097,124 @@
   "why": "Natural headline with the token."
  },
  "HELP_NOTICES": {
-  "text": "Slide yang tayang sebelum ibadah dan di sela bagiannya: sambutan, jadwal, ulang tahun, persembahan.",
-  "back": "Slides that air before the service and between its parts: welcome, schedule, birthdays, offerings.",
-  "why": "Familiar register"
+  "text": "Pengumuman tayang saat jemaat berdatangan. Jadwal, ulang tahun, dan persembahan terisi sendiri dari catatan gereja.",
+  "back": "Announcements show while the congregation arrives. Schedule, birthdays and offerings fill themselves from the church's records.",
+  "why": "when, and which three"
  },
  "HELP_LOOK": {
-  "text": "Tema mengatur isi layar proyektor: gambar atau video latar, jenis huruf dan warna teks, serta logo.",
-  "back": "The theme sets what is on the projector screen: background picture or video, font and text colour, and the logo.",
-  "why": "Tema and latar as in the table"
+  "text": "Atur di sini semua yang dilihat jemaat: gambar latar, bentuk huruf, dan logo gereja",
+  "back": "Set here everything the congregation sees: background picture, letter shape and the church logo",
+  "why": "three things it decides"
  },
  "HELP_PLAN": {
-  "text": "Urutan ibadah: lagu, bacaan Alkitab, pengumuman, video, dan scene, tayang satu per satu.",
-  "back": "Order of the service: songs, Bible readings, announcements, videos, and scenes, shown one by one.",
-  "why": "Matches the rundown word"
+  "text": "Semua yang akan tayang disusun di sini sesuai jalannya ibadah. Kerjakan dari atas ke bawah.",
+  "back": "Everything that will be shown is arranged here as the service goes. Work from top to bottom.",
+  "why": "what the column is for"
  },
  "GUIDE_NOTICE_NEW": {
-  "text": "Tekan tombol berlingkar untuk tambah pengumuman",
-  "back": "Press the ringed button to add an announcement",
-  "why": "Same phrase as GUIDE_CAL_NEW"
+  "text": "Klik tombol ini untuk membuat pengumuman",
+  "back": "Click this button to make an announcement",
+  "why": "one press"
  },
  "GUIDE_NOTICE_NEW_MORE": {
-  "text": "Mulai dari templat atau tulis yang sederhana",
-  "back": "Start from a template or write a simple one",
-  "why": "Templat as in the tab name"
+  "text": "Muncul enam jenis pengumuman, masing-masing sudah berupa contoh jadi. Tinggal pilih yang cocok.",
+  "back": "Six kinds of announcement appear, each already a finished example. Just choose the one that fits.",
+  "why": "what opens"
  },
  "GUIDE_LOOK_FOR": {
-  "text": "Satu tema untuk semua ibadah, atau hanya ibadah ini",
-  "back": "One theme for all services, or only this service",
-  "why": "Tema is the table's design word"
+  "text": "Dua tombol ini menentukan tema dipakai di mana",
+  "back": "These two buttons decide where the theme is used",
+  "why": "reach of a change"
  },
  "GUIDE_LOOK_FOR_MORE": {
-  "text": "Ibadah dengan tema sendiri tetap memakainya saat kamu pindah ibadah",
-  "back": "A service with its own theme keeps using it when you move between services",
-  "why": "Kamu register"
+  "text": "Tema biasa dipakai di setiap ibadah. Tombol satunya hanya untuk susunan yang terbuka, misalnya Natal atau pernikahan.",
+  "back": "The usual theme is used in every service. The other button is only for the open order, for example Christmas or a wedding.",
+  "why": "the pair with two occasions"
  },
  "GUIDE_PLAN_EXPLAIN": {
-  "text": "Semua untuk ibadah ini masuk ke daftar ini",
-  "back": "Everything for this service goes into this list",
-  "why": "Short"
+  "text": "Klik acara mana saja untuk membukanya",
+  "back": "Click any item to open it",
+  "why": "one press"
  },
  "GUIDE_PLAN_EXPLAIN_MORE": {
-  "text": "Lagu, bacaan Alkitab, pengumuman, video, scene, berurutan",
-  "back": "Songs, Bible readings, announcements, videos, scenes, in sequence",
-  "why": "List"
+  "text": "Isinya bisa lagu, ayat Alkitab, pengumuman, video, atau musik. Semuanya sudah siap saat gilirannya tiba.",
+  "back": "It can hold songs, Bible verses, announcements, videos or music. All are ready when their turn comes.",
+  "why": "the kinds, ready"
  },
  "GUIDE_PLAN_ADD": {
-  "text": "Tekan tombol berlingkar untuk tambah ke ibadah",
-  "back": "Press the ringed button to add to the service",
-  "why": "Same pattern as GUIDE_PEOPLE_ADD"
+  "text": "Klik tombol ini untuk mengisi susunan",
+  "back": "Click this button to fill the order",
+  "why": "one press"
  },
  "GUIDE_PLAN_ADD_MORE": {
-  "text": "Pilih yang mau ditambah dari daftar yang terbuka",
-  "back": "Choose what you want to add from the list that opens",
-  "why": "Spoken register"
+  "text": "Pilih lagu, ayat Alkitab, video, atau judul bagian. Pilihanmu langsung masuk ke susunan.",
+  "back": "Choose a song, a Bible verse, a video or a part heading. Your choice goes straight into the order.",
+  "why": "four kinds, then the result"
  },
  "HELP_SCREENS": {
-  "text": "Atur monitor mana yang dilihat jemaat dan mana yang dilihat pemusik di panggung.",
-  "back": "Set which monitor the congregation sees and which the musicians on stage see.",
-  "why": "table terms reused, plain register"
+  "text": "Di sini kamu memberi tahu Artosia monitor mana untuk jemaat dan mana untuk pemusik",
+  "back": "Here you tell Artosia which monitor is for the congregation and which for the musicians",
+  "why": "purpose per display"
  },
  "HELP_PHONE": {
-  "text": "Ponsel di jaringan wifi gereja bisa menggeser slide dari mana saja di ruangan.",
-  "back": "A phone on the church wifi network can move slides from anywhere in the room.",
-  "why": "table terms reused, plain register"
+  "text": "Ganti slide dari ponsel sambil berdiri di mana saja. Tidak perlu memasang aplikasi, cukup buka halamannya di ponsel.",
+  "back": "Change slides from a phone standing anywhere. No app to install, just open the page on the phone.",
+  "why": "freedom, nothing to install"
  },
  "HELP_LISTEN": {
-  "text": "Mendengarkan ruangan lewat mikrofon, lalu menyarankan lagu atau ayat. Tidak menampilkan apa pun sendiri.",
-  "back": "Listens to the room through the microphone, then suggests a song or verse. Shows nothing itself.",
-  "why": "table terms reused, plain register"
+  "text": "Artosia mendengarkan ibadah, lalu menyarankan lagu atau ayat yang cocok. Mau ditayangkan atau tidak, kamu yang menentukan.",
+  "back": "Artosia listens to the service, then suggests the song or verse that fits. Whether to show it, you decide.",
+  "why": "proposal, person decides"
  },
  "GUIDE_SCREENS_SWITCH": {
-  "text": "Saklar ini menyalakan dan mematikan proyektor",
-  "back": "This switch turns the projector on and off",
-  "why": "table terms reused, plain register"
+  "text": "Tombol ini menyalakan dan mematikan proyektor",
+  "back": "This button turns the projector on and off",
+  "why": "same pair as elsewhere"
  },
  "GUIDE_SCREENS_SWITCH_MORE": {
-  "text": "Saat mati, tidak ada yang sampai ke layar jemaat",
-  "back": "When off, nothing arrives at the congregation's screen",
-  "why": "plain volunteer register, table words reused"
+  "text": "Kalau mati, jemaat tidak melihat apa pun. Pas untuk berlatih tanpa dilihat orang.",
+  "back": "When off, the congregation sees nothing. Right for practising without being seen.",
+  "why": "meaning and use"
  },
  "GUIDE_PHONE_OPEN": {
-  "text": "Tekan tombol berlingkar untuk buka remote ponsel",
-  "back": "Press the ringed button to open the phone remote",
-  "why": "table terms reused, plain register"
+  "text": "Klik tombol ini di bagian bawah jendela",
+  "back": "Click this button at the bottom of the window",
+  "why": "one press"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "Ponsel mana pun di wifi yang sama bisa jadi remote slide",
-  "back": "Any phone on the same wifi can become a slide remote",
-  "why": "table terms reused, plain register"
+  "text": "Ponsel dan komputer harus memakai Wi-Fi yang sama. Setelah itu ponsel bisa mengganti slide dan mencari lagu.",
+  "back": "Phone and computer must use the same Wi-Fi. After that the phone can change slides and search for songs.",
+  "why": "condition, then ability"
  },
  "GUIDE_PHONE_SWITCH": {
-  "text": "Nyalakan, lalu pindai kodenya dengan kamera ponsel",
-  "back": "Switch it on, then scan the code with the phone camera",
-  "why": "table terms reused, plain register"
+  "text": "Nyalakan ini, lalu arahkan kamera ponsel ke kodenya",
+  "back": "Turn this on, then point the phone's camera at the code",
+  "why": "two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Ponsel lalu minta PIN yang tampil di sini, setelah itu bisa menggeser slide",
-  "back": "The phone then asks for the PIN shown here, after that it can move slides",
-  "why": "table terms reused, plain register"
+  "text": "Sebuah halaman terbuka di ponsel. Ketik PIN empat angka yang tertulis di sini, lalu ponsel siap dipakai.",
+  "back": "A page opens on the phone. Type the four-digit PIN written here, then the phone is ready to use.",
+  "why": "what follows, in order"
  },
  "GUIDE_LISTEN_OPEN": {
-  "text": "Tekan tombol berlingkar untuk buka mikrofon",
-  "back": "Press the ringed button to open the microphone",
-  "why": "table terms reused, plain register"
+  "text": "Klik tombol ini di bagian bawah jendela",
+  "back": "Click this button at the bottom of the window",
+  "why": "one press"
  },
  "GUIDE_LISTEN_OPEN_MORE": {
-  "text": "Program mendengar ruangan lewat mikrofon",
-  "back": "The program hears the room through the microphone",
-  "why": "table terms reused, plain register"
+  "text": "Lewat mikrofon, Artosia mengenali lagu yang dinyanyikan atau ayat yang dibaca, lalu mencarikannya untukmu",
+  "back": "Through a microphone Artosia recognises the song being sung or verse being read, then finds it for you",
+  "why": "what it makes possible"
  },
  "GUIDE_LISTEN_MICS": {
-  "text": "Pilih mikrofon yang menangkap suara ruangan",
-  "back": "Pick the microphone that catches the room's sound",
-  "why": "table terms reused, plain register"
+  "text": "Pilih mikrofon yang dipakai di ruang ibadah",
+  "back": "Choose the microphone used in the worship room",
+  "why": "a choice in the list"
  },
  "GUIDE_LISTEN_MICS_MORE": {
-  "text": "Hasilnya muncul sebagai saran di atas Preview, tidak ada yang langsung tayang",
-  "back": "The result appears as a suggestion above Preview, nothing goes up right away",
-  "why": "table terms reused, plain register"
+  "text": "Kalau garis suaranya bergerak, pilihanmu benar. Saran muncul di bagian atas Persiapan, boleh dipakai atau dibiarkan.",
+  "back": "If the sound bar moves, your choice is right. Suggestions appear at the top of Preparation, to use or leave.",
+  "why": "how to tell, then where"
  },
  "CAL_EVERY_2_WEEKS": {
   "text": "Tiap 2 pekan",
@@ -5348,129 +5348,129 @@
   "why": "Not deleted"
  },
  "GUIDE_SCREENS_JOBS": {
-  "text": "Beri tiap monitor tugasnya",
-  "back": "Give each monitor its task",
-  "why": "plain volunteer register, table words reused"
+  "text": "Pilih gunanya tiap monitor: Proyektor atau Panggung",
+  "back": "Choose each monitor's use: Projector or Stage",
+  "why": "the choices as printed"
  },
  "GUIDE_SCREENS_JOBS_MORE": {
-  "text": "Proyektor untuk jemaat, Panggung untuk pemusik, atau Tidak dipakai",
-  "back": "Projector for the congregation, Stage for the musicians, or Not used",
-  "why": "plain volunteer register, table words reused"
+  "text": "Di Proyektor, jemaat melihat slide. Di Panggung, pemusik melihat lirik, slide berikutnya, dan jam.",
+  "back": "On Projector the congregation sees slides. On Stage the musicians see lyrics, the next slide and a clock.",
+  "why": "what is seen on each"
  },
  "HELP_STREAM": {
-  "text": "Kirim gambar proyektor dan suara ruangan secara langsung ke situs video.",
-  "back": "Send the projector picture and room sound live to a video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "Yang di rumah bisa ikut ibadah lewat YouTube saat itu juga. Mereka melihat isi proyektor dan mendengar suaranya.",
+  "back": "Those at home can join the service through YouTube as it happens. They see the projector's contents and hear the sound.",
+  "why": "what it does"
  },
  "HELP_WEB": {
-  "text": "Cari lirik sebuah lagu di internet, periksa, lalu impor ke daftar lagu.",
-  "back": "Look up a song's words on the internet, check, then import into the song list",
-  "why": "table words reused; plain volunteer register"
+  "text": "Cari lirik lagu di internet, lalu masukkan ke koleksi gereja. Bait dan reffnya sudah terbagi.",
+  "back": "Find song lyrics on the internet, then put them in the church's collection. Verses and chorus are already divided.",
+  "why": "online to library"
  },
  "HELP_PPTX": {
-  "text": "Impor PowerPoint apa adanya, atau susun ulang tulisannya dengan tampilan program.",
-  "back": "Import a PowerPoint as it is, or arrange its text again in the program's look",
-  "why": "table words reused; plain volunteer register"
+  "text": "Slide PowerPoint dijadikan pengumuman. Bisa persis seperti aslinya, atau disusun ulang dengan gaya Artosia.",
+  "back": "PowerPoint slides become announcements. They can be exactly like the original, or rearranged in an Artosia style.",
+  "why": "the two ways"
  },
  "GUIDE_STREAM_OPEN": {
-  "text": "Tekan tombol berlingkar untuk buka streaming",
-  "back": "Press the ringed button to open streaming",
-  "why": "table words reused; plain volunteer register"
+  "text": "Klik tombol ini di bagian bawah jendela",
+  "back": "Click this button at the bottom of the window",
+  "why": "one press"
  },
  "GUIDE_STREAM_OPEN_MORE": {
-  "text": "Gambar proyektor tayang langsung bersama suara ruangan",
-  "back": "The projector picture airs live, together with the room sound",
-  "why": "table words reused; plain volunteer register"
+  "text": "Yang di rumah melihat slide yang sama dengan jemaat di gereja, lengkap dengan suara ibadahnya",
+  "back": "Those at home see the same slides as the congregation in church, complete with the service's sound",
+  "why": "seen and heard"
  },
  "GUIDE_STREAM_FIELDS": {
-  "text": "Tempel URL dan kunci dari situs video",
-  "back": "Paste the URL and key from the video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "Tempel alamat siaran dan kunci siaran di sini",
+  "back": "Paste the broadcast address and broadcast key here",
+  "why": "fields by their names"
  },
  "GUIDE_STREAM_FIELDS_MORE": {
-  "text": "Keduanya ada di halaman siaran langsung situs videonya.",
-  "back": "Both are on the video site's live broadcast page.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Keduanya ada di halaman siaran langsung akun YouTube gerejamu. Cukup sekali, selanjutnya Artosia yang menyimpan.",
+  "back": "Both are on the live broadcast page of your church's YouTube account. Just once, after that Artosia keeps them.",
+  "why": "where, once, kept"
  },
  "GUIDE_STREAM_START": {
-  "text": "Tekan Mulai streaming saat ibadah dimulai",
-  "back": "Press Start streaming when the service starts",
-  "why": "table words reused; plain volunteer register"
+  "text": "Klik Mulai siaran saat ibadah akan dimulai",
+  "back": "Click Start broadcast when the service is about to begin",
+  "why": "the right moment"
  },
  "GUIDE_STREAM_START_MORE": {
-  "text": "Dengan rekaman aktif, file video tersimpan di komputer ini.",
-  "back": "If recording is on, a video file is also saved on this computer.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Setelah ibadah usai, klik Hentikan. Nyalakan Simpan juga rekamannya kalau videonya mau disimpan di komputer ini.",
+  "back": "After the service, click Stop. Turn on Also keep the recording if you want the video kept on this computer.",
+  "why": "the end and the separate switch"
  },
  "GUIDE_WEB_OPEN": {
-  "text": "Tekan tombol berlingkar untuk cari lagu di internet",
-  "back": "Press the ringed button to look for songs on the internet",
-  "why": "table words reused; plain volunteer register"
+  "text": "Klik baris yang dilingkari ini",
+  "back": "Click this circled line",
+  "why": "one press"
  },
  "GUIDE_WEB_OPEN_MORE": {
-  "text": "Program mencari di situs lagu dan menampilkan liriknya.",
-  "back": "The program searches song sites and shows the words.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Kamu cukup menulis judulnya. Artosia yang mencari liriknya di beberapa situs.",
+  "back": "You just write the title. Artosia looks for the lyrics on several sites.",
+  "why": "who does what"
  },
  "GUIDE_WEB_FIND": {
-  "text": "Ketik judul lagu, nomor KJ, atau alamat halaman web",
-  "back": "Type a song title, a KJ number or a web page address",
-  "why": "table words reused; plain volunteer register"
+  "text": "Ketik judul, nomor lagu, atau alamat halaman",
+  "back": "Type a title, a song number or a page address",
+  "why": "three things, as in the field"
  },
  "GUIDE_WEB_FIND_MORE": {
-  "text": "Pilih hasilnya, liriknya muncul di kanan",
-  "back": "Choose the result, its words appear on the right",
-  "why": "table words reused; plain volunteer register"
+  "text": "Klik salah satu hasil, lirik lengkapnya muncul di sebelahnya. Baca dulu, sudah benar atau belum.",
+  "back": "Click one of the results, its full lyrics appear beside it. Read first whether it is right.",
+  "why": "check first"
  },
  "GUIDE_WEB_BROWSER": {
-  "text": "Tidak ketemu? Cari di peramban",
-  "back": "Not found? Search in the browser",
-  "why": "table words reused; plain volunteer register"
+  "text": "Tidak ketemu? Klik Cari di Google",
+  "back": "Not found? Click Search on Google",
+  "why": "button by its new name"
  },
  "GUIDE_WEB_BROWSER_MORE": {
-  "text": "Salin alamat halaman pilihan, lalu tempel di kolom pencarian ini",
-  "back": "Copy the chosen page's address, then paste it in this search field",
-  "why": "table words reused; plain volunteer register"
+  "text": "Salin alamat halaman yang memuat liriknya, lalu tempel di kolom ini. Artosia mengambil liriknya saja.",
+  "back": "Copy the address of the page with the lyrics, then paste it in this field. Artosia takes just the lyrics.",
+  "why": "the way round"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "Impor menambahkan lagu ke lagu gereja",
-  "back": "Import adds the song to the church's songs",
-  "why": "table words reused; plain volunteer register"
+  "text": "Kalau sudah benar, klik tombol ini",
+  "back": "If it is right, click this button",
+  "why": "finishing press"
  },
  "GUIDE_WEB_IMPORT_MORE": {
-  "text": "Periksa dulu liriknya. Belum ada yang tersimpan sebelum ditekan.",
-  "back": "Check the words first. Nothing is saved before it is pressed.",
-  "why": "table words reused; plain volunteer register"
+  "text": "Lagunya tersimpan di koleksi gereja. Lain kali kamu bisa mencarinya tanpa internet.",
+  "back": "The song is kept in the church's collection. Next time you can search for it without internet.",
+  "why": "where it goes"
  },
  "GUIDE_PPTX_OPEN": {
-  "text": "Tekan tombol berlingkar, lalu pilih file PowerPoint",
-  "back": "Press the ringed button, then choose a PowerPoint file",
-  "why": "table words reused; plain volunteer register"
+  "text": "Klik tombol ini, lalu pilih berkas PowerPoint",
+  "back": "Click this button, then choose a PowerPoint file",
+  "why": "two steps"
  },
  "GUIDE_PPTX_OPEN_MORE": {
-  "text": "Slide-nya tampil dulu, sebelum ada yang ditambahkan",
-  "back": "Its slides show first, before anything is added",
-  "why": "table words reused; plain volunteer register"
+  "text": "Slidenya diperlihatkan dulu dan belum disimpan. Baru masuk ke pengumuman setelah kamu setuju.",
+  "back": "The slides are shown first and not saved yet. They go into the announcements only after you agree.",
+  "why": "reassurance"
  },
  "GUIDE_PPTX_WAY": {
-  "text": "Slide dibiarkan apa adanya, atau disusun ulang",
-  "back": "Slides left as they are, or arranged again",
-  "why": "table words reused; plain volunteer register"
+  "text": "Pilih seperti aslinya, atau salah satu gaya",
+  "back": "Choose like the original, or one of the styles",
+  "why": "the choices"
  },
  "GUIDE_PPTX_WAY_MORE": {
-  "text": "Susun ulang memakai tampilan program, dan isi tabel ditawarkan ke Jemaat dan Persembahan",
-  "back": "Arranging again uses the program's look, and the table contents are offered to Congregation and Offering",
-  "why": "table words reused; plain volunteer register"
+  "text": "Teksnya disusun ulang mengikuti gaya itu. Nama orang dan jumlah persembahan bisa ikut masuk ke daftar gereja.",
+  "back": "The text is rearranged to follow that style. People's names and offering amounts can go into the church's lists too.",
+  "why": "result and extra"
  },
  "GUIDE_PPTX_IMPORT": {
-  "text": "Impor menambahkan slide ke pengumuman",
-  "back": "Import adds the slides to the announcements",
-  "why": "table words reused; plain volunteer register"
+  "text": "Klik tombol ini untuk memasukkan slidenya",
+  "back": "Click this button to bring the slides in",
+  "why": "finishing press"
  },
  "GUIDE_PPTX_IMPORT_MORE": {
-  "text": "Belum ada yang ditambahkan sebelum ditekan",
-  "back": "Nothing is added before it is pressed",
-  "why": "table words reused; plain volunteer register"
+  "text": "Semua slide masuk ke daftar pengumuman. Mengubahnya sama seperti pengumuman lain.",
+  "back": "All slides go into the announcement list. Changing them is the same as other announcements.",
+  "why": "where they are"
  },
  "NOTICE_NEXT_WEEK": {
   "text": "Minggu depan",
@@ -5538,9 +5538,9 @@
   "why": ""
  },
  "NOTICE_CUT": {
-  "text": "Hari yang ditandai dipangkas agar muat di rentang kartu, atau rentang sendiri dibatasi satu tahun",
-  "back": "The marked days were trimmed to fit the card's stretch, or the own stretch was limited to one year",
-  "why": ""
+  "text": "Hari di luar rentang kartu tidak ikut ditandai. Rentang sendiri paling lama satu tahun.",
+  "back": "Days outside the card's stretch are not marked. Your own stretch is one year at most.",
+  "why": "read as translated"
  },
  "SETTINGS_WEEK_START": {
   "text": "Awal minggu",
@@ -5560,84 +5560,84 @@
   "why": "cari + pencarian, familiar register"
  },
  "HELP_SONGS": {
-  "text": "Tulis lagu sekali, lengkap dengan bait dan reff, lalu tampilkan kapan saja.",
-  "back": "Write a song once, complete with verses and chorus, then show it any time.",
-  "why": "Tombol berlingkar"
+  "text": "Lagu cukup ditulis sekali. Setelah itu bisa dipakai lagi di ibadah mana pun.",
+  "back": "A song is written just once. After that it can be used again in any service.",
+  "why": "once, then reused"
  },
  "HELP_BIBLE": {
-  "text": "Cari ayat dari nama kitab, pasal, dan ayat, atau dari kata-katanya.",
-  "back": "Find a verse from the book name, chapter and verse, or from its words.",
-  "why": "Tombol berlingkar"
+  "text": "Cari ayat dengan menulis kitab dan pasalnya, atau kata-kata yang kamu ingat",
+  "back": "Find a verse by writing its book and chapter, or words you remember",
+  "why": "two ways"
  },
  "GUIDE_SONG_NEW": {
-  "text": "Tekan tombol berlingkar untuk tulis lagu baru",
-  "back": "Press the ringed button to write a new song",
-  "why": "Tombol berlingkar"
+  "text": "Klik baris ini untuk menulis lagu baru",
+  "back": "Click this line to write a new song",
+  "why": "one press"
  },
  "GUIDE_SONG_NEW_MORE": {
-  "text": "Liriknya juga bisa ditempel dari mana saja.",
-  "back": "The words can also be pasted from anywhere.",
-  "why": "Tombol berlingkar"
+  "text": "Ketik sendiri liriknya, atau salin dari tempat lain lalu tempel di sini",
+  "back": "Type the lyrics yourself, or copy them from elsewhere and paste here",
+  "why": "two ways"
  },
  "GUIDE_SONG_WORDS": {
-  "text": "Ketik atau tempel lirik di sini",
-  "back": "Type or paste the words here",
-  "why": "Tombol berlingkar"
+  "text": "Tulis lirik lagunya di kotak besar ini",
+  "back": "Write the song's lyrics in this big box",
+  "why": "the field"
  },
  "GUIDE_SONG_WORDS_MORE": {
-  "text": "Baris kosong memulai slide berikutnya.",
-  "back": "An empty line starts the next slide.",
-  "why": "Tombol berlingkar"
+  "text": "Untuk pindah ke slide baru, beri satu baris kosong. Lirik setelahnya tayang di slide berikutnya.",
+  "back": "To go to a new slide, leave one blank line. The lyrics after it show on the next slide.",
+  "why": "the one rule"
  },
  "GUIDE_SONG_PARTS": {
-  "text": "Beri nama tiap bagian: bait, reff, bridge",
-  "back": "Name each part: verse, chorus, bridge",
-  "why": "Tombol berlingkar"
+  "text": "Pilih nama bagiannya, misalnya Bait atau Reff",
+  "back": "Choose the part's name, for example Verse or Chorus",
+  "why": "names as on the buttons"
  },
  "GUIDE_SONG_PARTS_MORE": {
-  "text": "Taruh kursor di satu bagian, lalu tekan tombol namanya.",
-  "back": "Put the cursor in one part, then press the button of its name.",
-  "why": "Tombol berlingkar"
+  "text": "Dengan begitu Artosia bisa mengulang reff pada waktunya. Tiap bagian punya warna sendiri supaya mudah dibedakan.",
+  "back": "That way Artosia can repeat the chorus at its time. Each part has its own colour so they are easy to tell apart.",
+  "why": "the reason"
  },
  "GUIDE_SONG_SAVE": {
-  "text": "Simpan menambah lagu ke daftar lagu gereja",
-  "back": "Save adds the song to the church's song list",
-  "why": "Tombol berlingkar"
+  "text": "Klik Simpan kalau sudah selesai",
+  "back": "Click Save when finished",
+  "why": "finishing press by name"
  },
  "GUIDE_SONG_SAVE_MORE": {
-  "text": "Lalu pencarian menemukannya lewat judul atau liriknya.",
-  "back": "Then the search finds it by its title or its words.",
-  "why": "Tombol berlingkar"
+  "text": "Nanti lagu ini bisa dicari dari judulnya atau dari sebaris liriknya",
+  "back": "Later this song can be found by its title or a line of its lyrics",
+  "why": "two ways to find it"
  },
  "GUIDE_BIBLE_OPEN": {
-  "text": "Tekan tombol berlingkar untuk cari ayat Alkitab",
-  "back": "Press the ringed button to look for a Bible verse",
-  "why": "Tombol berlingkar"
+  "text": "Klik baris ini untuk membuka Alkitab",
+  "back": "Click this line to open the Bible",
+  "why": "one press"
  },
  "GUIDE_BIBLE_OPEN_MORE": {
-  "text": "Ayat tampil dalam terjemahan Alkitab pilihan gereja.",
-  "back": "The verse shows in the Bible translation the church chose.",
-  "why": "Tombol berlingkar"
+  "text": "Yang terbuka adalah versi Alkitab yang dipilih gerejamu",
+  "back": "What opens is the Bible version your church chose",
+  "why": "which version"
  },
  "GUIDE_BIBLE_BOOKS": {
-  "text": "Pilih kitab, lalu pasal dan ayatnya",
-  "back": "Pick the book, then its chapter and verses",
-  "why": "Tombol berlingkar"
+  "text": "Klik kitabnya, lalu pasalnya, lalu ayatnya",
+  "back": "Click the book, then the chapter, then the verse",
+  "why": "three presses"
  },
  "GUIDE_BIBLE_BOOKS_MORE": {
-  "text": "Ayatnya lalu masuk ke Preview, siap tampil.",
-  "back": "The verses then go into Preview, ready to show.",
-  "why": "Tombol berlingkar"
+  "text": "Ayatnya masuk ke Persiapan. Slidenya sudah terbagi sendiri supaya pas di proyektor.",
+  "back": "The verse goes into Preparation. Its slides are already divided so they fit the projector.",
+  "why": "where and how"
  },
  "GUIDE_BIBLE_TYPE": {
-  "text": "Atau ketik rujukan, atau kata dari ayatnya",
-  "back": "Or type a reference, or a word from the verse",
-  "why": "Tombol berlingkar"
+  "text": "Lebih cepat lagi, ketik saja di sini",
+  "back": "Faster still, just type here",
+  "why": "the quicker way"
  },
  "GUIDE_BIBLE_TYPE_MORE": {
-  "text": "Misalnya Yohanes 3:16, atau kata yang teringat.",
-  "back": "For example John 3:16, or a word that comes to mind.",
-  "why": "Tombol berlingkar"
+  "text": "Tulis misalnya Yohanes 3:16, atau kata-kata dalam ayat yang kamu ingat. Lalu tekan Enter.",
+  "back": "Write for example John 3:16, or words in the verse that you remember. Then press Enter.",
+  "why": "two things and the key"
  },
  "PART_NEW": {
   "text": "Bagian baru",
@@ -5645,9 +5645,9 @@
   "why": "table's word for a song part, short"
  },
  "EDITOR_DETAILS": {
-  "text": "Detail lagu",
-  "back": "Song details",
-  "why": "table's word for a song part, short"
+  "text": "Keterangan lagu",
+  "back": "Information on the song",
+  "why": "replaces detail"
  },
  "PART_REMOVED": {
   "text": "Bagian dihapus",
@@ -5680,9 +5680,9 @@
   "why": "Passive, short, no full stop"
  },
  "PHONE_EDIT_RULE": {
-  "text": "Ponsel baru bisa ubah teks setelah diizinkan di sini. Remote mati, semua izin dicabut.",
-  "back": "A phone can change text only once allowed here. Remote off, every permission is withdrawn.",
-  "why": "Two short sentences; Remote is the table's short name"
+  "text": "Ponsel baru bisa ubah teks setelah diizinkan di sini. Remote ponsel mati, izinnya dicabut.",
+  "back": "A phone can change text only after being allowed here. Phone remote off, its permission is withdrawn.",
+  "why": "replaces same name as the feature"
  },
  "PHONE_EDIT_BUSY": {
   "text": "Perubahan ponsel dibuang karena sedang diubah di komputer ini",
@@ -6018,9 +6018,9 @@
   "why": "Pilihan names a set; numbered by place"
  },
  "STYLE_SERIF_ITALIC": {
-  "text": "Serif miring",
-  "back": "Slanted serif",
-  "why": "names the letter or layout look, apart from the other style names in this table"
+  "text": "Huruf miring",
+  "back": "Slanted letters",
+  "why": "replaces serif"
  },
  "STYLE_SWISS_NUMERALS": {
   "text": "Angka besar",
@@ -6113,9 +6113,9 @@
   "why": "Tahun gereja is the common GKI term"
  },
  "season_hint": {
-  "text": "Hari ini {season}. Kartu memakai palet masa itu jika gayanya punya.",
-  "back": "Today {season}. The card wears that season's palette if its style has one.",
-  "why": "short, familiar"
+  "text": "Hari ini {season}. Warna kartu ikut masa itu, jika gayanya bisa.",
+  "back": "Today is {season}. The card's colour follows that season, if its style can.",
+  "why": "replaces palet"
  },
  "SEASON_ADVENT": {
   "text": "Adven",
@@ -6173,14 +6173,14 @@
   "why": "church term"
  },
  "PPTX_PICK": {
-  "text": "Pilih cara slide masuk",
-  "back": "Choose how the slides come in",
-  "why": "Tema and slide as in table; tile label copied"
+  "text": "Pilih tampilan slidenya",
+  "back": "Choose how the slides look",
+  "why": "read as translated"
  },
  "PPTX_NO_FAMILY": {
-  "text": "Tidak ada tema yang memuat slide ini utuh. Hanya tersisa Sebagai gambar",
-  "back": "No theme holds these slides whole. Only As images is left",
-  "why": "Tema and slide as in table; tile label copied"
+  "text": "Tidak ada gaya yang memuat slide ini utuh. Hanya bisa Sebagai gambar",
+  "back": "No style holds this slide whole. Only As pictures is possible",
+  "why": "tema is the name of the design, these are gaya"
  },
  "LOOK_MOVING": {
   "text": "Latar bergerak",
@@ -6298,19 +6298,19 @@
   "why": "Lepas, short and familiar; tambah as the table's word for adding"
  },
  "DOUBLE_CLICK_SHOWS": {
-  "text": "Klik dua kali menayangkan item",
-  "back": "Double-click shows item",
-  "why": "menayangkan from the table's tayangkan"
+  "text": "Klik dua kali langsung tayang",
+  "back": "Double-click shows at once",
+  "why": "replaces item"
  },
  "DOUBLE_CLICK_SHOWS_HINT": {
-  "text": "Aktif: klik dua kali menayangkan item. Mati: hanya dibuka di Preview",
-  "back": "On: double-click shows the item. Off: only opened in Preview",
-  "why": "Aktif and mati as plain switch words; Preview kept as in the table"
+  "text": "Kalau menyala, acara langsung tayang. Kalau mati, hanya dibuka di Persiapan",
+  "back": "If on, the item shows at once. If off, it only opens in Preparation",
+  "why": "replaces item, Preview"
  },
  "DROP_TO_PREVIEW": {
-  "text": "Lepas untuk lihat di Preview",
-  "back": "Release to look in Preview",
-  "why": "Preview kept as pane name"
+  "text": "Lepas untuk lihat di Persiapan",
+  "back": "Let go to look at it in Preparation",
+  "why": "replaces Preview"
  },
  "DROP_TO_LIVE": {
   "text": "Lepas untuk menayangkan",
@@ -6318,14 +6318,14 @@
   "why": "Same verb as the table's tayangkan"
  },
  "SPLIT_PLAN": {
-  "text": "Lebar kolom rundown",
-  "back": "Width of the rundown column",
-  "why": "rundown is the table's word for the plan"
+  "text": "Lebar kolom susunan",
+  "back": "Width of the order column",
+  "why": "replaces rundown"
  },
  "SPLIT_PANES": {
-  "text": "Lebar Preview dan Live",
-  "back": "Width of Preview and Live",
-  "why": "Pane names as in the table"
+  "text": "Lebar Persiapan dan Tayang",
+  "back": "Width of Preparation and Showing",
+  "why": "replaces Preview, Live"
  },
  "drop_unknown": {
   "text": {
@@ -6337,5 +6337,201 @@
    "more": "{name} and {more} other files cannot be opened"
   },
   "why": "berkas is the everyday word for file; tidak bisa, not formal"
+ },
+ "GUIDE_SERVICE": {
+  "text": "Menayangkan lagu",
+  "back": "Showing songs",
+  "why": "short lesson name with the one verb for showing"
+ },
+ "HELP_SERVICE": {
+  "text": "Belajar menayangkan lirik, mengikuti nyanyian jemaat, dan menggelapkan proyektor saat doa atau khotbah",
+  "back": "Learn to show lyrics, follow the congregation's singing, and darken the projector during prayer or the sermon",
+  "why": "the three skills"
+ },
+ "CMD_LESSONS": {
+  "text": "Daftar panduan",
+  "back": "List of guides",
+  "why": "same noun as the tour, Panduan singkat"
+ },
+ "CMD_LESSONS_DETAIL": {
+  "text": "Tonton film pendek tiap bagian, lalu coba sendiri",
+  "back": "Watch a short film of each part, then try it yourself",
+  "why": "watch, then do"
+ },
+ "GUIDE_ALL": {
+  "text": "Lihat semua panduan",
+  "back": "See all guides",
+  "why": "quiet button to the list"
+ },
+ "GUIDE_SERVICE_PICK": {
+  "text": "Klik lagu yang dilingkari ini",
+  "back": "Click this circled song",
+  "why": "one press"
+ },
+ "GUIDE_SERVICE_PICK_MORE": {
+  "text": "Bait dan reffnya muncul di Persiapan. Hanya kamu yang melihatnya.",
+  "back": "Its verses and chorus appear in Preparation. Only you see it.",
+  "why": "result, then who sees it"
+ },
+ "GUIDE_SERVICE_PREVIEW": {
+  "text": "Tiap baris di sini adalah satu slide",
+  "back": "Each line here is one slide",
+  "why": "says what the lines are"
+ },
+ "GUIDE_SERVICE_PREVIEW_MORE": {
+  "text": "Slide yang disorot tayang lebih dulu. Kalau mau mulai dari bagian lain, klik slide itu.",
+  "back": "The highlighted slide shows first. If you want to start from another part, click that slide.",
+  "why": "first slide and how to change it"
+ },
+ "GUIDE_SERVICE_SHOW": {
+  "text": "Klik Tayangkan",
+  "back": "Click Show",
+  "why": "button by name"
+ },
+ "GUIDE_SERVICE_SHOW_MORE": {
+  "text": "Jemaat sudah melihat liriknya, dan Persiapan sudah maju ke slide berikutnya. Lain kali bisa juga tekan Enter.",
+  "back": "The congregation now sees the lyrics, and Preparation has moved to the next slide. Next time you can also press Enter.",
+  "why": "result and shortcut"
+ },
+ "GUIDE_SERVICE_NEXT": {
+  "text": "Klik Maju saat baris terakhir dinyanyikan",
+  "back": "Click Forward when the last line is being sung",
+  "why": "says when"
+ },
+ "GUIDE_SERVICE_NEXT_MORE": {
+  "text": "Slide berikutnya langsung tayang, bisa juga dengan menekan spasi. Kalau terlalu cepat, klik Mundur.",
+  "back": "The next slide shows at once, also by pressing the space bar. If too early, click Back.",
+  "why": "result, shortcut, way back"
+ },
+ "GUIDE_SERVICE_BLACK": {
+  "text": "Klik Hitam",
+  "back": "Click Black",
+  "why": "button by name"
+ },
+ "GUIDE_SERVICE_BLACK_MORE": {
+  "text": "Proyektor jadi gelap, cocok untuk doa atau khotbah. Slidenya tidak hilang, hanya ditutup.",
+  "back": "The projector goes dark, suited to prayer or the sermon. The slide is not lost, only covered.",
+  "why": "use and reassurance"
+ },
+ "GUIDE_SERVICE_BACK": {
+  "text": "Klik Hitam sekali lagi",
+  "back": "Click Black once more",
+  "why": "second press"
+ },
+ "GUIDE_SERVICE_BACK_MORE": {
+  "text": "Slide tadi tayang lagi, persis di tempatnya. Kamu tidak perlu mencarinya.",
+  "back": "The earlier slide shows again, exactly in its place. You do not need to look for it.",
+  "why": "back where it was"
+ },
+ "GUIDE_SERVICE_COLOURS": {
+  "text": "Merah berarti tayang, kuning berarti ditutup",
+  "back": "Red means showing, yellow means covered",
+  "why": "two colours, two meanings"
+ },
+ "GUIDE_SERVICE_COLOURS_MORE": {
+  "text": "Selama jemaat melihat slidenya, judul kolom ini merah. Begitu kamu klik Hitam atau Tanpa teks, warnanya jadi kuning.",
+  "back": "While the congregation sees the slide, this column's title is red. As soon as you click Black or No text, it turns yellow.",
+  "why": "cause and effect"
+ },
+ "GUIDE_SERVICE_AFTER": {
+  "text": "Acara berikutnya sudah siap di Persiapan",
+  "back": "The next item is already ready in Preparation",
+  "why": "nothing to do"
+ },
+ "GUIDE_SERVICE_AFTER_MORE": {
+  "text": "Lagu selesai, klik Tayangkan untuk acara berikutnya. Begitu terus sampai ibadah usai: Tayangkan, lalu Maju.",
+  "back": "The song is over, click Show for the next item. It goes on like that until the service ends: Show, then Forward.",
+  "why": "the rhythm of two buttons"
+ },
+ "GUIDE_PLAN_ORDER": {
+  "text": "Tahan lalu geser acara untuk mengubah urutannya",
+  "back": "Hold then slide an item to change its order",
+  "why": "the gesture in plain words"
+ },
+ "GUIDE_PLAN_ORDER_MORE": {
+  "text": "Acara ikut bergerak sampai kamu lepas di tempat barunya. Untuk mengeluarkannya dari susunan, klik tombol titik tiga.",
+  "back": "The item moves along until you let go at its new place. To take it out of the order, click the three-dot button.",
+  "why": "what is seen, then removal"
+ },
+ "GUIDE_PLAN_OTHERS": {
+  "text": "Tiap ibadah punya susunan sendiri di daftar ini",
+  "back": "Each service has its own order in this list",
+  "why": "one per service"
+ },
+ "GUIDE_PLAN_OTHERS_MORE": {
+  "text": "Klik tombol + untuk membuat susunan di hari dan jam lain. Klik namanya di daftar untuk pindah ke susunan itu.",
+  "back": "Click the + button to make an order for another day and hour. Click its name in the list to switch to it.",
+  "why": "create and switch"
+ },
+ "GUIDE_LOOK_PICK": {
+  "text": "Klik salah satu gambar latar kecil ini",
+  "back": "Click one of these small background pictures",
+  "why": "one press"
+ },
+ "GUIDE_LOOK_PICK_MORE": {
+  "text": "Contoh yang besar langsung berubah. Huruf diatur di bagian Teks, logo di bagian Logo.",
+  "back": "The big example changes at once. Letters are set in the Text part, the logo in the Logo part.",
+  "why": "result, then where the rest is"
+ },
+ "GUIDE_NOTICE_STYLE": {
+  "text": "Klik salah satu gaya di samping ini",
+  "back": "Click one of the styles beside this",
+  "why": "same noun as the heading Gaya"
+ },
+ "GUIDE_NOTICE_STYLE_MORE": {
+  "text": "Slidenya langsung berubah. Dua tombol di atasnya memakai gaya itu di semua pengumuman, atau di susunan ini saja.",
+  "back": "The slide changes at once. Two buttons above use that style in all announcements, or in this order only.",
+  "why": "result and reach"
+ },
+ "GUIDE_NOTICE_SHOW": {
+  "text": "Pilih Tayangkan langsung atau Jalankan pengumuman",
+  "back": "Choose Show right away or Run announcements",
+  "why": "both buttons by name"
+ },
+ "GUIDE_NOTICE_SHOW_MORE": {
+  "text": "Jalankan pengumuman menayangkan semuanya bergantian sendiri saat jemaat datang. Tayangkan langsung hanya yang ini.",
+  "back": "Run announcements shows all of them in turn by itself while people arrive. Show right away only this one.",
+  "why": "the difference"
+ },
+ "GUIDE_CAL_SAVE": {
+  "text": "Isi namanya, pilih hari dan jam, lalu simpan",
+  "back": "Fill in the name, choose day and hour, then save",
+  "why": "three actions"
+ },
+ "GUIDE_CAL_SAVE_MORE": {
+  "text": "Kegiatannya langsung muncul di halaman ini. Di proyektor, kegiatan itu ikut tayang di pengumuman jadwal ibadah.",
+  "back": "The event appears on this page at once. On the projector it shows in the service schedule announcement.",
+  "why": "where it shows"
+ },
+ "GUIDE_PEOPLE_SAVE": {
+  "text": "Isi namanya, isi tanggal lahir, lalu simpan",
+  "back": "Fill in the name, fill in the birth date, then save",
+  "why": "three actions"
+ },
+ "GUIDE_PEOPLE_SAVE_MORE": {
+  "text": "Saat ulang tahunnya tiba, namanya muncul sendiri di pengumuman pekan itu",
+  "back": "When the birthday comes, the name appears by itself in that week's announcement",
+  "why": "what happens unasked"
+ },
+ "GUIDE_GIVING_SAVE": {
+  "text": "Isi jumlahnya, lalu simpan",
+  "back": "Fill in the amount, then save",
+  "why": "two actions"
+ },
+ "GUIDE_GIVING_SAVE_MORE": {
+  "text": "Total di halaman ini dan di slide untuk jemaat langsung ikut berubah",
+  "back": "The total on this page and on the slide for the congregation changes at once",
+  "why": "both places"
+ },
+ "lessons_title": {
+  "text": {
+   "none": "Ada {total} panduan",
+   "some": "{done} dari {total} panduan selesai"
+  },
+  "back": {
+   "none": "There are {total} guides",
+   "some": "{done} of {total} guides finished"
+  },
+  "why": "count first, plain"
  }
 }

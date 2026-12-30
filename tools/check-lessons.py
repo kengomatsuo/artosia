@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXE = Path(os.environ.get("ARTOSIA_EXE", ROOT / "target" / "debug" / ("artosia.exe" if os.name == "nt" else "artosia")))
-LESSONS = ["basics", "screens", "calendar", "people", "giving", "notices", "look", "plan", "phone", "listen", "stream", "web", "pptx", "songs", "bible"]
+LESSONS = ["basics", "service", "screens", "calendar", "people", "giving", "notices", "look", "plan", "phone", "listen", "stream", "web", "pptx", "songs", "bible"]
 # Long enough for the poll, which wakes once a second, to scroll a ringed control into view.
 GAP = 1.6
 WORK = Path(tempfile.gettempdir()) / "artosia-check-lessons"
@@ -45,7 +45,7 @@ def look(lesson: str, events: list[dict], at: float) -> list[dict]:
     tree = WORK / f"{lesson}-tree.json"
     script.write_text(json.dumps({"events": events + [{"t": at, "type": "mark", "name": "end"}]}), encoding="utf-8")
     env = dict(os.environ, ARTOSIA_LESSON=lesson)
-    subprocess.run([str(EXE), "--scene", "lesson-from-env", "--script", str(script), "--tree", str(tree), "--at", str(at), "--size", "1366x768", "--scale", "1"],
+    subprocess.run([str(EXE), "--scene", "lesson-from-env", "--script", str(script), "--tree", str(tree), "--at", str(at), "--fps", "10", "--size", "1366x768", "--scale", "1"],
                    check=True, capture_output=True, env=env)
     return elements(json.loads(tree.read_text(encoding="utf-8")))
 

@@ -6,6 +6,7 @@ use artosia_core::languages;
 use rune::{Cursor, El, GrowthSpec, Key, KeyEvent, ScrollSpec, Tx, col, el, icon, row, text};
 use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, Switch, TextInput};
 
+use crate::ui::motion::OverWindow;
 use crate::song_languages::PickFor;
 use crate::state::{App, Editor};
 use crate::strings as t;
@@ -98,7 +99,7 @@ pub fn dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     body = body.child(rows).child(row().w_full().child(add));
     // A window lower than a laptop's scrolls the rows, never the buttons off the dialog.
     let body = col().w_full().max_h((tall - 120.0).max(240.0)).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(body).scroll_bar(k);
-    Dialog::new("languages", t::LANGUAGES_ON_SLIDE()).open(true).width(520.0).fit().on_close(close).child(body).build(k, layer);
+    Dialog::new("languages", t::LANGUAGES_ON_SLIDE()).open(true).width(520.0).fit().on_close(close).child(body).show(k, layer);
 }
 
 // ---------------------------------------------------------------- the picker
@@ -170,7 +171,7 @@ pub fn picker(s: &App, k: &Kit, layer: &mut Vec<El>) {
     };
     let list = col().key("language-list").role("listbox").label(t::LANGUAGE_PICK_TITLE()).w_full().h(LIST).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(inside).scroll_bar(k);
     let body = col().w_full().px(space::S4).pb(space::S4).gap(space::S3).child(field).child(list);
-    Dialog::new("language-pick", t::LANGUAGE_PICK_TITLE()).open(true).width(440.0).fit().on_close(|s: &mut App| s.close_language_pick()).child(body).build(k, layer);
+    Dialog::new("language-pick", t::LANGUAGE_PICK_TITLE()).open(true).width(440.0).fit().on_close(|s: &mut App| s.close_language_pick()).child(body).show(k, layer);
 }
 
 // ---------------------------------------------------------------- the editor's chips
@@ -214,7 +215,7 @@ fn chip(k: &Kit, editor: &Editor, at: usize, layer: &mut Vec<El>) -> El {
                 }
             })
             .item(MenuItem::new(t::LANGUAGE_REMOVE()).icon(&icons::TRASH).on_select(move |s: &mut App| s.editor_remove_language(at)))
-            .build(k, layer);
+            .show(k, layer);
         line = line.child(menu);
     }
     line

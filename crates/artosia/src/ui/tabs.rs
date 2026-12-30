@@ -48,7 +48,7 @@ pub fn key(tab: Tab) -> &'static str {
 fn plate(k: &Kit, key: String, name: &str, glyph: &'static Icon, on: bool, press: impl Fn(&mut App, &mut Tx) + 'static) -> El {
     let ink = if on { theme::on_accent() } else { k.c.text_muted };
     let plate = col().key(key).role("tab").label(name.to_string()).checked(on).w_full().h(58.0).px(2.0).gap(5.0).center().radius(k.radius.md).cursor(Cursor::Pointer).on_press_tx(press);
-    let plate = if on { plate.fill(theme::accent()) } else { plate.hover(k.c.hover).press(k.c.pressed) };
+    let plate = if on { plate.fill(theme::accent()) } else { plate.hover(k.c.hover) };
     plate.child(icon(glyph, 20.0).color(ink).a11y_hidden()).child(text(name.to_string()).font(type_::TINY).color(if on { ink } else { k.c.text_base }).truncate().max_w(size::RAIL - 12.0).a11y_hidden())
 }
 

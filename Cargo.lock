@@ -218,7 +218,6 @@ dependencies = [
  "artosia-update",
  "artosia-warp",
  "image",
- "png 0.17.16",
  "rune",
  "rune-kit",
  "serde",

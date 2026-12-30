@@ -1,8 +1,8 @@
 {
  "pair_title": {
-  "text": "Artosia 遙控器",
-  "back": "Artosia remote control",
-  "why": "遙控器是常說的詞"
+  "text": "Artosia 手機遙控",
+  "back": "Artosia phone remote",
+  "why": "one feature, one name"
  },
  "pin": {
   "text": "PIN 碼",
@@ -35,9 +35,9 @@
   "why": "無句號"
  },
  "tab_live": {
-  "text": "現場",
-  "back": "Live",
-  "why": "與電腦的窗格同詞"
+  "text": "投影中",
+  "back": "being shown",
+  "why": "same name as on the computer"
  },
  "tab_plan": {
   "text": "流程",
@@ -55,9 +55,9 @@
   "why": "不顯示"
  },
  "live": {
-  "text": "現場",
-  "back": "Live",
-  "why": "與電腦的窗格同詞"
+  "text": "投影中",
+  "back": "being shown",
+  "why": "same name as on the computer"
  },
  "next_btn": {
   "text": "下一張",
@@ -250,9 +250,9 @@
   "why": "全程同詞"
  },
  "keys_text": {
-  "text": "Space 和 ↓ 前進一張，↑ 後退一張。/ 開啟搜尋。C 跳到副歌，V 跳到下一段主歌，B 跳到橋段。1 到 9 跳到該段。F1 隱藏文字，F2 全黑，F3 投影標誌，F6 開關投影機。",
-  "back": "Space and ↓ go forward a slide, ↑ back a slide. / opens the search. C jumps to the chorus, V to the next verse, B to the bridge. 1 to 9 jump to that part. F1 hides the words, F2 goes all black, F3 shows the emblem, F6 switches the projector on or off.",
-  "why": "鍵名照鍵盤，每個鍵都列出"
+  "text": "按空白鍵（Space）或 ↓ 前進一張，按 ↑ 後退一張。按 / 開啟搜尋。C 跳到副歌，V 跳到下一段主歌，B 跳到橋段。1 到 9 跳到那一段。F1 隱藏文字，F2 全黑，F3 投影標誌，F6 開關投影機。",
+  "back": "Press the space bar (Space) or down to go forward one, up to go back one. Press / to open the search. C jumps to the chorus, V to the next verse, B to the bridge. 1 to 9 jump to that part. F1 hides the words, F2 black, F3 shows the logo, F6 switches the projector.",
+  "why": "空白鍵 is what everyone calls that key"
  },
  "lost": {
   "text": "與電腦的連線中斷",
@@ -275,9 +275,9 @@
   "why": "與電腦的段落名同詞"
  },
  "label.pre_chorus": {
-  "text": "預副歌",
-  "back": "Pre-chorus",
-  "why": "與電腦的段落名同詞"
+  "text": "導歌",
+  "back": "lead-in song part",
+  "why": "same name as on the computer"
  },
  "label.bridge": {
   "text": "橋段",
@@ -355,9 +355,9 @@
   "why": "投影 is the phone table's word"
  },
  "changed": {
-  "text": "電腦上剛被改過，尚未送出",
-  "back": "Just changed on the computer, not sent yet",
-  "why": "a statement"
+  "text": "電腦上剛改過，你的修改還沒送出",
+  "back": "It was just changed on the computer, your change has not been sent yet",
+  "why": "says whose change"
  },
  "use_theirs": {
   "text": "用電腦上的",

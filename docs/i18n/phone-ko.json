@@ -35,9 +35,9 @@
   "why": ""
  },
  "tab_live": {
-  "text": "라이브",
-  "back": "Live",
-  "why": ""
+  "text": "프로젝터",
+  "back": "Projector",
+  "why": "Same name as the pane"
  },
  "tab_plan": {
   "text": "순서",
@@ -55,9 +55,9 @@
   "why": ""
  },
  "live": {
-  "text": "라이브",
-  "back": "Live",
-  "why": ""
+  "text": "프로젝터",
+  "back": "Projector",
+  "why": "Same name as the pane"
  },
  "next_btn": {
   "text": "다음",
@@ -95,9 +95,9 @@
   "why": "same as the computer's tile"
  },
  "black": {
-  "text": "블랙",
+  "text": "검정",
   "back": "Black",
-  "why": ""
+  "why": "Same word as the computer's tile"
  },
  "logo": {
   "text": "로고",
@@ -115,9 +115,9 @@
   "why": ""
  },
  "screen_black": {
-  "text": "프로젝터가 블랙이에요",
-  "back": "The projector is black",
-  "why": ""
+  "text": "프로젝터 화면이 까매요",
+  "back": "The projector's screen is black",
+  "why": "No 블랙"
  },
  "logo_showing": {
   "text": "프로젝터에 로고 띄움",
@@ -135,9 +135,9 @@
   "why": ""
  },
  "plan_live": {
-  "text": "라이브",
-  "back": "Live",
-  "why": ""
+  "text": "띄움",
+  "back": "Showing",
+  "why": "라이브 replaced by the one verb"
  },
  "plan_empty": {
   "text": "예배 순서가 비어 있어요",
@@ -250,9 +250,9 @@
   "why": ""
  },
  "keys_text": {
-  "text": "Space와 아래 화살표는 다음, 위 화살표는 이전 슬라이드예요. 슬래시 키는 검색. C는 후렴, V는 다음 벌스, B는 브리지예요. 숫자 1부터 9는 그 번호 부분. F1은 글자 숨김, F2는 블랙, F3은 로고, F6은 프로젝터 켜기와 끄기예요.",
-  "back": "Space and the down arrow go to the next slide, the up arrow to the previous. The slash key is search. C is the chorus, V the next verse, B the bridge. The digits 1 to 9 are that numbered part. F1 hides the words, F2 is black, F3 the logo, F6 switches the projector on and off.",
-  "why": ""
+  "text": "Space와 아래 화살표는 다음, 위 화살표는 이전 슬라이드예요. / 키는 검색이에요. C는 후렴, V는 다음 절, B는 브리지로 가요. 숫자 1부터 9는 그 번호의 부분으로 가요. F1은 글자 숨김, F2는 검정, F3은 로고, F6은 프로젝터 켜고 끄기예요.",
+  "back": "Space and down arrow are next, up arrow is previous slide. The / key is search. C goes to the chorus, V to the next verse, B to the bridge. Digits 1 to 9 go to that part. F1 words hidden, F2 black, F3 logo, F6 projector on and off.",
+  "why": "New names"
  },
  "lost": {
   "text": "컴퓨터와 연결이 끊겼어요",
@@ -265,9 +265,9 @@
   "why": ""
  },
  "label.verse": {
-  "text": "벌스",
-  "back": "Verse",
-  "why": "same word as the window"
+  "text": "절",
+  "back": "Verse (of a song)",
+  "why": "Same as the computer"
  },
  "label.chorus": {
   "text": "후렴",
@@ -275,9 +275,9 @@
   "why": "same as the computer"
  },
  "label.pre_chorus": {
-  "text": "프리코러스",
-  "back": "Pre-chorus",
-  "why": ""
+  "text": "후렴 앞",
+  "back": "Before the chorus",
+  "why": "Same as the computer"
  },
  "label.bridge": {
   "text": "브리지",
@@ -300,9 +300,9 @@
   "why": ""
  },
  "label.numbered": {
-  "text": "{0} {1}",
-  "back": "the part's name and its number",
-  "why": "same order as the window"
+  "text": "{1}{0}",
+  "back": "{number}{name}, as in 1절",
+  "why": "Same order as the computer"
  },
  "pair_second": {
   "text": "편집용 PIN으로 연결",

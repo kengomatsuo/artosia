@@ -19,3 +19,4 @@
 .board-sessions
 # The Cloudflare token tools/publish-site.sh deploys with.
 /.env
+__pycache__/

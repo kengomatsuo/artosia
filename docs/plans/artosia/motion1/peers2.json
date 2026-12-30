@@ -1,0 +1,851 @@
+{
+ "crates/artosia-slides/src/audience.rs:sheet": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/stores.ts:247",
+    "ours": "fading(0.05, 0.2)",
+    "theirs": "media: { type: \"fade\", duration: 800, easing: \"sine\" }",
+    "differs": "One time for coming and leaving, 800 ms by default; ours brings the new one in 0.05 s and lets the old one clear for 0.2 s"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "presenter/src/main/kotlin/org/churchpresenter/presenter/FadeLayer.kt:77",
+    "ours": "fading(0.05, 0.2)",
+    "theirs": "outgoing.alpha = 1f - value",
+    "differs": "The old one fades by as much as the new one comes, over one duration; ours keeps the pair opaque"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/lyrics/LyricDrawer.java:361",
+    "ours": "fading(0.05, 0.2)",
+    "theirs": "fadeOut.setFromValue(1.0);",
+    "differs": "Only the words fade out over the new ones, for a time from the options; ours has a pair of its own for what covers the background"
+   },
+   {
+    "peer": "repo:openlp/openlp",
+    "at": "openlp/core/display/html/display.css:46",
+    "ours": "fading(0.05, 0.2)",
+    "theirs": "transition: opacity 800ms ease-in-out !important;",
+    "differs": "One 800 ms opacity for the slides, footer and background together"
+   }
+  ],
+  "affects": "The room, each time the announcements go from one sheet to the next",
+  "verdict": "KEEP",
+  "input": "one sheet to the next over a photograph: half way through an even crossfade both sheets are half clear and a quarter of the photograph shows through",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/2169",
+   "https://github.com/ChurchApps/FreeShow/issues/341"
+  ]
+ },
+ "crates/artosia-slides/src/warta/mod.rs:a_sheet_is_whole_on_a_projector_of_any_shape": {
+  "peers": [
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "canvas-engine/src/test/kotlin/org/churchpresenter/canvas/SceneCanvasFitTest.kt:66",
+    "ours": "assert!(left >= 0.0 && top >= 0.0 && left + W * u <= w + 0.01 && top + H * u <= h + 0.01, \"{w} by {h}\");",
+    "theirs": "assertTrue(canvas.top >= area.top - 1f && canvas.bottom <= area.bottom + 1f, within)",
+    "differs": "The same four edges, read from a composed window, with the shape and the middle asserted too; ours tests the arithmetic for three shapes"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/main/widgets/DisplayPreview.java:75",
+    "ours": "assert!(left >= 0.0 && top >= 0.0 && left + W * u <= w + 0.01 && top + H * u <= h + 0.01, \"{w} by {h}\");",
+    "theirs": "if (currentRatio < ratio) { //height too big",
+    "differs": "The same fit as two branches of margins, with no test of it"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/slide/Zoomed.svelte:83",
+    "ours": "assert!(left >= 0.0 && top >= 0.0 && left + W * u <= w + 0.01 && top + H * u <= h + 0.01, \"{w} by {h}\");",
+    "theirs": "$: ratio = Math.max(0.01, shouldUseHeightRatio ? slideHeight / outputRes.height : slideWidth / outputRes.width) / customZoom",
+    "differs": "Scales by the width, and by the height only for a portrait output; ours takes the smaller of the two, and no test holds theirs"
+   }
+  ],
+  "affects": "A church with a 4 by 3 projector, whose sheet was cut at the right",
+  "verdict": "KEEP",
+  "input": "a 1024 by 768 projector and a 2560 by 1080 wall in one test: ChurchPresenter's tests a portrait scene in a wide area, the other two have none",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/116",
+   "https://github.com/ChurchPresenter/ChurchPresenter/issues/502"
+  ]
+ },
+ "crates/artosia/build.rs:guide_clips": {
+  "peers": [
+   {
+    "peer": "crate:include_dir",
+    "at": "macros/src/lib.rs:264",
+    "ours": "println!(\"cargo:rerun-if-changed={}\", folder.display());",
+    "theirs": "#[cfg(feature = \"nightly\")]",
+    "differs": "The folder is watched on nightly Rust alone; ours names the folder and each language's folder to Cargo. It stops the build when the folder is missing, where ours builds an empty table and the lessons' test fails"
+   },
+   {
+    "peer": "crate:rust-embed-impl",
+    "at": "src/lib.rs:84",
+    "ours": "arms.push_str(&format!(\"        ({:?}, {:?}) => include_bytes!({:?}),\\n\", name(&language), name(clip), clip.display().to_string()));",
+    "theirs": "let position = ENTRIES.binary_search_by_key(&key.as_str(), |entry| entry.0);",
+    "differs": "A sorted table searched by path, with the hash and dates of each file; ours is a match on language and step"
+   },
+   {
+    "peer": "repo:charmbracelet/vhs",
+    "at": "embed.go:5",
+    "ours": "println!(\"cargo:rerun-if-changed={}\", folder.display());",
+    "theirs": "//go:embed examples/demo.tape",
+    "differs": "Go's own directive, one file named by hand; Rust's include_bytes also takes one file, so the list has to be written by the build"
+   }
+  ],
+  "affects": "Whoever records a clip and builds: the lesson's card plays it without a list to keep",
+  "verdict": "KEEP",
+  "input": "a clip of a new step recorded after the last build: include_dir and rust-embed name no folder to Cargo on stable Rust, so the program ships without it",
+  "issues": [
+   "https://github.com/Michael-F-Bryan/include_dir/issues/31",
+   "https://github.com/Michael-F-Bryan/include_dir/issues/77"
+  ]
+ },
+ "crates/artosia/src/edit_slide.rs:a_card_whose_window_is_empty_has_no_slide": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/drawer/calendar/calendar.ts:273",
+    "ours": "assert!(stage.shown.is_empty(), \"no events, no slide: the stage says so instead of drawing an empty one\");",
+    "theirs": "tempEvents = tempEvents.map(sortDayAndOnlyKeepNormalEvents).filter((a) => a.events.length)",
+    "differs": "Days without events are dropped, so an empty choice gives no slide as ours does; no test holds it"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "dictionary/src/test/kotlin/org/churchpresenter/dictionary/DictionaryEmptyStateTest.kt:21",
+    "ours": "assert!(stage.shown.is_empty(), \"no events, no slide: the stage says so instead of drawing an empty one\");",
+    "theirs": "assertTrue(showsExactly(\"No word selected\"), renderedText().toString())",
+    "differs": "Tests the words shown when nothing is picked; ours tests that no slide is built, which is what the words depend on"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/services/notice/NoticeDrawer.java:277",
+    "ours": "assert!(stage.shown.is_empty(), \"no events, no slide: the stage says so instead of drawing an empty one\");",
+    "theirs": "if (oldBacking == null) {",
+    "differs": "With no notice left the strip behind them fades out; ours has no strip, so there is nothing to draw"
+   }
+  ],
+  "affects": "The room in a week with nothing in the calendar: no empty sheet goes up",
+  "verdict": "KEEP",
+  "input": "a schedule card in a week without events: FreeShow makes a show with no slide in it and nothing says why, the other two have no card filled from a calendar",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/3"
+  ]
+ },
+ "crates/artosia/src/edit_slide.rs:one_press_gives_every_card_the_open_card_s_style_colours_and_faces": {
+  "peers": [
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "profiles/src/test/kotlin/org/churchpresenter/profiles/WallCardInteractionTest.kt:196",
+    "ours": "app.notice_apply(Target::Every);",
+    "theirs": "click(\"Copy to every tile\")",
+    "differs": "Presses the button and reads one other tile; ours reads every card and then takes it back"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/test/java/org/quelea/services/utils/UndoHandlerTest.java:42",
+    "ours": "app.notice_redo();",
+    "theirs": "history.add(\"A\", \"AX\");",
+    "differs": "Undo, redo and a new branch of one text; ours goes through a card's style, colours and faces and through two ways to undo"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/edit/EditTools.svelte:159",
+    "ours": "assert!(app.announcements.iter().all(|card| card.style == Some(NoticeStyle::Neon) && card.colourway == colours && card.title_face.bold));",
+    "theirs": "if (applyToAll) activeSlides = []",
+    "differs": "A copied style is pasted on every slide, one part (text, item, slide) at a time, with no test; ours gives the whole look at once"
+   }
+  ],
+  "affects": "The volunteer who gives every card one style and wants last week's look back",
+  "verdict": "KEEP",
+  "input": "a style given to a dozen cards and taken back: ChurchPresenter's copy has no undo in its test, Quelea's undo is of typed text alone",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/2717"
+  ]
+ },
+ "crates/artosia/src/templates.rs:the_gallery_and_the_styles_build_their_slides_well_inside_a_frame": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "config/testing/outputs/outputs.test.ts:319",
+    "ours": "assert!(each < 16.0, \"{each} ms\");",
+    "theirs": "expect(ra.unique).toBeGreaterThan(0)",
+    "differs": "Measures frames leaving a real output and writes the number down without a limit; ours has a limit"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/test/java/org/quelea/windows/presentation/powerpoint/PowerPointLiveTest.java:95",
+    "ours": "assert!(each < 16.0, \"{each} ms\");",
+    "theirs": "assertTrue(perCall < 200, \"the bridge should answer quickly, took \" + perCall + \" ms\");",
+    "differs": "The mean of ten calls against a limit; ours takes the fastest of five batches, since other tests share the cores"
+   },
+   {
+    "peer": "crate:rune",
+    "at": "scripts/real-frames.py:38",
+    "ours": "assert!(each < 16.0, \"{each} ms\");",
+    "theirs": "BUDGET_MS = 1000 / 120",
+    "differs": "A script for the whole program with percentiles, run by hand; ours runs with the tests and covers only what the gallery builds"
+   }
+  ],
+  "affects": "The volunteer on an old budget PC, whose window would stop while the gallery is open",
+  "verdict": "KEEP",
+  "input": "27 slides built for every frame: FreeShow's test asks only for more than no frame, so one ten times slower passes it",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/2326"
+  ]
+ },
+ "crates/artosia/src/ui/gallery.rs:colours": {
+  "peers": [
+   {
+    "peer": "crate:rune-kit",
+    "at": "crates/rune-kit/src/radio.rs:111",
+    "ours": ".focusable(true)",
+    "theirs": "self.acts.apply(root.focusable(!disabled).focus_selected(self.checked).disabled(disabled), !disabled)",
+    "differs": "The kit's radio tells Rune which one is chosen; ours says checked and leaves focus_selected out, though the styles' tiles in the same file have it"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "macros/src/main/kotlin/org/churchpresenter/macros/MacroColorChooser.kt:114",
+    "ours": ".role(\"radio\")",
+    "theirs": ".clickable(role = Role.RadioButton, onClick = onClick)",
+    "differs": "Each swatch is a stop of its own and an arrow changes nothing"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/inputs/MaterialColorInput.svelte:263",
+    "ours": ".role(\"radio\")",
+    "theirs": "<div data-value={color.value} class=\"pickColor\" class:active={!editMode && hexValue.toLowerCase() === color.value?.toLowerCase()}",
+    "differs": "Every colour is a Tab stop, one colour at a time; ours offers whole sets the designer paired"
+   },
+   {
+    "peer": "repo:openlp/openlp",
+    "at": "openlp/core/widgets/buttons.py:78",
+    "ours": ".role(\"radio\")",
+    "theirs": "new_color = QtWidgets.QColorDialog.getColor(QtGui.QColor(self._color), self.parent)",
+    "differs": "One button that opens the system's colour dialog"
+   }
+  ],
+  "affects": "The volunteer who works by keyboard: Tab lands on the first colour instead of the one in use, and an arrow then gives the card the second colour",
+  "verdict": "REPLACE",
+  "input": "",
+  "issues": [
+   "https://github.com/ChurchApps/FreeShow/issues/179",
+   "https://github.com/radix-ui/primitives/issues/4371"
+  ]
+ },
+ "crates/artosia/src/ui/mod.rs:statusbar": {
+  "peers": [
+   {
+    "peer": "repo:openlp/openlp",
+    "at": "openlp/core/ui/mainwindow.py:1171",
+    "ours": "let (lamp, words) = projector_says(s, k);",
+    "theirs": "self.status_bar.showMessage(message)",
+    "differs": "The last thing said and the default theme; ours is drawn from what is connected now"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/main/StatusIndicator.svelte:57",
+    "ours": "let (lamp, words) = projector_says(s, k);",
+    "theirs": "indicatorId = \"\"",
+    "differs": "One mark at a time that takes itself away after ten seconds at most; ours stays for as long as the state does"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "server-ui/src/main/kotlin/org/churchpresenter/serverui/ConnectionStatusRow.kt:59",
+    "ours": ".child(el().size(8.0, 8.0).fill(lamp).a11y_hidden())",
+    "theirs": ".size(10.dp)",
+    "differs": "The same dot and words, for a link to another computer alone; ours has the screens, phone, stream and microphone on one line"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/main/StatusPanelGroup.java:62",
+    "ours": "let (lamp, words) = projector_says(s, k);",
+    "theirs": "getChildren().remove(panel);",
+    "differs": "A panel for each long job, gone when it ends"
+   }
+  ],
+  "affects": "The volunteer at the desk who sees that the projector went dark before the room says so",
+  "verdict": "KEEP",
+  "input": "the projector's cable pulled out in the middle of a song: OpenLP's bar keeps the theme's name, FreeShow's mark tells of saving and copying, Quelea's of an import",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/312"
+  ]
+ },
+ "crates/artosia/src/ui/onboard.rs:progress": {
+  "peers": [
+   {
+    "peer": "crate:rune-kit",
+    "at": "crates/rune-kit/src/feedback.rs:118",
+    "ours": "let mut bars = row().w_full().gap(3.0).a11y_hidden();",
+    "theirs": "e.range_value((f64::from(v) * 1e4).round() / 1e4, 0.0, 1.0).a11y_value(format!(\"{}%\", (v * 100.0).round()))",
+    "differs": "The kit's bar has a role and a value; ours is hidden from a screen reader, and so is the page's number over it"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "app-settings/src/main/kotlin/org/churchpresenter/appsettings/SetupWizardShell.kt:104",
+    "ours": "let mut bars = row().w_full().gap(3.0).a11y_hidden();",
+    "theirs": "text = stringResource(Res.string.setup_wizard_step, currentStep + 1, ",
+    "differs": "The step and the count as words over the bar"
+   },
+   {
+    "peer": "repo:openlp/openlp",
+    "at": "openlp/core/ui/firsttimeform.py:453",
+    "ours": "let mut bars = row().w_full().gap(3.0).a11y_hidden();",
+    "theirs": "self.progress_page.setTitle(translate('OpenLP.FirstTimeWizard', 'Setting Up And Downloading'))",
+    "differs": "Titles alone: it never says how many pages there are"
+   }
+  ],
+  "affects": "A volunteer who sets the program up with a screen reader hears neither the page's number nor how many there are; everyone else sees both",
+  "verdict": "REPLACE",
+  "input": "",
+  "issues": [
+   "https://github.com/ChurchPresenter/ChurchPresenter/issues/55"
+  ]
+ },
+ "crates/artosia/src/ui/sheets.rs:open_sheet_over": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/main/popups/Initialize.svelte:36",
+    "ours": "self.sheet_behind = if self.settings_page() { self.sheet } else { Sheet::None };",
+    "theirs": "popupData.set({ back: \"initialize\" })",
+    "differs": "The page to go back to is named by the one that opens; ours keeps the dialog on top, so Bibles opened by Ctrl K over Languages over Settings keeps Languages and forgets Settings"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/options/PreferencesDialog.java:88",
+    "ours": "self.sheet_behind = if self.settings_page() { self.sheet } else { Sheet::None };",
+    "theirs": "initOwner(QueleaApp.get().getMainWindow());",
+    "differs": "Each dialog is a window with an owner, so the system keeps the order however deep"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/MainWindowDialogs.kt:58",
+    "ours": "self.sheet_behind = if self.settings_page() { self.sheet } else { Sheet::None };",
+    "theirs": "isVisible = showOptionsDialog,",
+    "differs": "A flag for each dialog, so one opened over another forgets nothing"
+   }
+  ],
+  "affects": "The volunteer who closes a dialog and lands in Settings, or loses Settings, in the middle of a service",
+  "verdict": "REPLACE",
+  "input": "",
+  "issues": [
+   "https://github.com/radix-ui/primitives/issues/1836",
+   "https://github.com/radix-ui/primitives/issues/2122"
+  ]
+ },
+ "crates/artosia/src/ui/sheets.rs:close_sheet": {
+  "peers": [
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/MainWindowDialogs.kt:117",
+    "ours": "self.sheet = std::mem::replace(&mut self.sheet_behind, Sheet::None);",
+    "theirs": "showKeyboardShortcutsDialog = false",
+    "differs": "Closing one clears its own flag and touches no other; ours goes to whatever sheet_behind still holds, which Ctrl / and Ctrl comma leave set"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/options/PreferencesDialog.java:153",
+    "ours": "self.sheet = std::mem::replace(&mut self.sheet_behind, Sheet::None);",
+    "theirs": "hide();",
+    "differs": "The window hides and the one that owns it is there"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/main/popups/Restore.svelte:82",
+    "ours": "self.sheet = std::mem::replace(&mut self.sheet_behind, Sheet::None);",
+    "theirs": "on:click={() => activePopup.set($popupData.back)}",
+    "differs": "Goes back only from a button the page itself shows; closing goes to the program"
+   }
+  ],
+  "affects": "The volunteer who closes a dialog and lands in Settings, or loses Settings, in the middle of a service",
+  "verdict": "REPLACE",
+  "input": "",
+  "issues": [
+   "https://github.com/radix-ui/primitives/issues/1836",
+   "https://github.com/radix-ui/primitives/issues/2122"
+  ]
+ },
+ "crates/artosia/src/ui/shell.rs:the_picture_fills_its_pane_and_leaves_the_list_the_most_of_the_height": {
+  "peers": [
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "shared-ui/src/test/kotlin/org/churchpresenter/sharedui/composables/PreviewChromeGeometryTest.kt:25",
+    "ours": "assert_eq!(Foot::fit((1024.0, 768.0), 506.0, 690.0), Foot { picture: 331.0, height: 248.0 });",
+    "theirs": "assertEquals(100.dp * (16f / 9f) + TvScreenBoxHorizontalChrome, tvScreenBoxWidthFor(total, 16f / 9f))",
+    "differs": "The width of a drawn monitor for a height; ours goes from the pane's width and a share of its height"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/main/widgets/DisplayPreview.java:76",
+    "ours": "assert_eq!(Foot::fit((1024.0, 768.0), 506.0, 690.0), Foot { picture: 331.0, height: 248.0 });",
+    "theirs": "double hDiff = (height - (width / ratio)) / 2;",
+    "differs": "Margins round the picture in whatever room the divider leaves, untested"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/slide/Zoomed.svelte:68",
+    "ours": "assert_eq!(Foot::fit((1024.0, 768.0), 506.0, 690.0), Foot { picture: 331.0, height: 248.0 });",
+    "theirs": "$: styleAspectRatio = stylesRatio.width / stylesRatio.height",
+    "differs": "The shape is a CSS ratio the browser lays out, untested"
+   }
+  ],
+  "affects": "The volunteer on a small laptop, who needs the list of slides more than a large picture",
+  "verdict": "KEEP",
+  "input": "a 1366 by 768 laptop: Quelea and FreeShow give the picture all the room of its pane, and no test of theirs says what is left for the list",
+  "issues": [
+   "https://github.com/quelea-projection/Quelea/issues/116"
+  ]
+ },
+ "crates/artosia/src/ui/tour.rs:features_card": {
+  "peers": [
+   {
+    "peer": "crate:rune-kit",
+    "at": "crates/rune-kit/src/list.rs:201",
+    "ours": ".focusable(true)",
+    "theirs": "r = r.focusable(true).focus_selected(item.selected);",
+    "differs": "The kit's list tells Rune which row is chosen; ours leaves it out, so Rune takes the first row"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "updater/src/main/kotlin/org/churchpresenter/updater/ReleaseNotesView.kt:83",
+    "ours": ".focusable(true)",
+    "theirs": "group.lines.forEach { line -> NotesLineRow(line, accent, onOpenUrl) }",
+    "differs": "What is new as lines of text with links to GitHub; ours plays each one and starts its lesson"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/main/popups/NewUpdate.svelte:38",
+    "ours": ".focusable(true)",
+    "theirs": "{@html changelog}",
+    "differs": "The changelog as text, before the update; ours is after it, with a clip"
+   }
+  ],
+  "affects": "The volunteer who opens the lessons by keyboard: the list stands on the first lesson not done, Tab lands on the first of all, and Down then picks the second",
+  "verdict": "REPLACE",
+  "input": "",
+  "issues": [
+   "https://github.com/radix-ui/primitives/issues/4371"
+  ]
+ },
+ "tools/record-guide.py:point": {
+  "peers": [
+   {
+    "peer": "repo:microsoft/playwright-python",
+    "at": "playwright/async_api/_generated.py:5825",
+    "ours": "return {\"do\": \"point\", \"key\": key, \"at\": (0.5, 0.5)}",
+    "theirs": "When set, this method only performs the [actionability](../actionability.md) checks and skips the action.",
+    "differs": "The same press that is not sent, for a test; ours is drawn into the clip as a press"
+   },
+   {
+    "peer": "repo:charmbracelet/vhs",
+    "at": "vhs.go:623",
+    "ours": "return {\"do\": \"point\", \"key\": key, \"at\": (0.5, 0.5)}",
+    "theirs": "vhs.recording = false",
+    "differs": "Hides what is really typed; ours shows what is not"
+   },
+   {
+    "peer": "npm:ghost-cursor",
+    "at": "lib/spoof.js:590",
+    "ours": "return {\"do\": \"point\", \"key\": key, \"at\": (0.5, 0.5)}",
+    "theirs": "return [4 /*yield*/, this.mouseDown()];",
+    "differs": "A click always presses the page"
+   }
+  ],
+  "affects": "Whoever records the stream's lesson: the clip shows the press and nothing goes on air",
+  "verdict": "KEEP",
+  "input": "Go live in the stream's lesson: a real press starts a broadcast, Playwright's trial leaves nothing in the picture, and VHS can hide a key but not show one it does not send",
+  "issues": [
+   "https://github.com/Xetera/ghost-cursor/issues/34"
+  ]
+ },
+ "tools/record-guide.py:drag": {
+  "peers": [
+   {
+    "peer": "crate:rune",
+    "at": "crates/rune/src/tooling/script.rs:151",
+    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
+    "theirs": "let f = f * f * (3.0 - 2.0 * f);",
+    "differs": "One curve moves the pointer and what it carries; ours sends the moves evenly in Player.do and draws the pointer on pointer_at's curve, up to 0.38 of the way ahead"
+   },
+   {
+    "peer": "repo:microsoft/playwright-python",
+    "at": "playwright/_impl/locator.py:305",
+    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
+    "theirs": "steps=steps,",
+    "differs": "Even steps from one place to the other, with no pointer drawn"
+   },
+   {
+    "peer": "npm:ghost-cursor",
+    "at": "lib/mouse-helper.js:78",
+    "ours": "return {\"do\": \"drag\", \"key\": source, \"to\": target}",
+    "theirs": "box.style.left = \"\".concat(event.pageX, \"px\");",
+    "differs": "The drawn pointer stands where the event was, so it cannot part from what it carries"
+   }
+  ],
+  "affects": "Whoever watches how the plan is put in order: the drawn pointer runs ahead of the row it carries",
+  "verdict": "REPLACE",
+  "input": "",
+  "issues": [
+   "https://github.com/microsoft/playwright-python/issues/2041",
+   "https://github.com/microsoft/playwright-python/issues/647"
+  ]
+ },
+ "tools/record-guide.py:bounds": {
+  "peers": [
+   {
+    "peer": "repo:microsoft/playwright-python",
+    "at": "playwright/_impl/locator.py:188",
+    "ours": "found.setdefault(part[\"key\"], part[\"bounds\"])",
+    "theirs": "return await self._with_element(lambda h, _: h.bounding_box(), timeout)",
+    "differs": "Asks a live page and refuses a name that stands for two things; ours takes the first, and Player.where stops when there is none"
+   },
+   {
+    "peer": "npm:ghost-cursor",
+    "at": "lib/spoof.js:247",
+    "ours": "found.setdefault(part[\"key\"], part[\"bounds\"])",
+    "theirs": "return [4 /*yield*/, element.boundingBox()];",
+    "differs": "The same rectangle from the browser, one element for each call; ours finds every wanted key in one walk"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "helper/src/main/kotlin/org/churchpresenter/helper/ui/GuideSpotlightHost.kt:154",
+    "ours": "found.setdefault(part[\"key\"], part[\"bounds\"])",
+    "theirs": "val ring = target?.let(registry::boundsOf)?.inflate(SPOTLIGHT_OUTSET.toPx())",
+    "differs": "Controls report their places to a registry while the window runs"
+   }
+  ],
+  "affects": "Whoever records again after a screen moved: the pointer goes where the control is now",
+  "verdict": "KEEP",
+  "input": "Rune's tree written to a file by a headless run: the browser tools ask a live page and ChurchPresenter's registry lives inside its program",
+  "issues": [
+   "https://github.com/microsoft/playwright-python/issues/647"
+  ]
+ },
+ "tools/record-guide.py:draw_pointer": {
+  "peers": [
+   {
+    "peer": "npm:ghost-cursor",
+    "at": "lib/mouse-helper.js:85",
+    "ours": "pen.polygon(shape, fill=(255, 255, 255, 255), outline=(10, 10, 10, 255), width=big)",
+    "theirs": "box.classList.add(\"button-\".concat(event.which));",
+    "differs": "A grey dot that darkens while pressed; ours is an arrow with a ring that opens, which a still picture shows too"
+   },
+   {
+    "peer": "repo:charmbracelet/vhs",
+    "at": "render.go:312",
+    "ours": "pen.polygon(shape, fill=(255, 255, 255, 255), outline=(10, 10, 10, 255), width=big)",
+    "theirs": "r.drawCursor(cursor, buf, cur)",
+    "differs": "The cursor is a layer of its own laid over the text; ours is a layer pasted on the cut picture"
+   },
+   {
+    "peer": "repo:asciinema/agg",
+    "at": "src/renderer/resvg.rs:297",
+    "ours": "pen.polygon(shape, fill=(255, 255, 255, 255), outline=(10, 10, 10, 255), width=big)",
+    "theirs": "self.push_background(svg, lines, cursor);",
+    "differs": "The cursor is a cell in other colours, with no edge to smooth; ours is drawn four times as large and made small"
+   }
+  ],
+  "affects": "A volunteer who sees in a clip where to press, over a dark window and a light slide",
+  "verdict": "KEEP",
+  "input": "a headless run of the program, which draws no pointer: ghost-cursor's is an element in a web page, and the other two draw a terminal's cursor",
+  "issues": [
+   "https://github.com/Xetera/ghost-cursor/issues/34"
+  ]
+ },
+ "tools/record-guide.py:room": {
+  "peers": [
+   {
+    "peer": "repo:charmbracelet/vhs",
+    "at": "draw.go:217",
+    "ours": "view.paste(picture.resize((sw, sh), Image.LANCZOS), (sx, sy))",
+    "theirs": "err = makeColorfulBar(termWidth, termHeight, false, opts, file)",
+    "differs": "A window's bar drawn once as a picture and laid on by ffmpeg; ours is drawn for each picture, since the wall glows with the slide"
+   },
+   {
+    "peer": "repo:charmbracelet/freeze",
+    "at": "svg/svg.go:12",
+    "ours": "view.paste(picture.resize((sw, sh), Image.LANCZOS), (sx, sy))",
+    "theirs": "func AddShadow(element *etree.Element, id string, x, y, blur float64) {",
+    "differs": "A shadow round a still picture"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "shared-ui/src/main/kotlin/org/churchpresenter/sharedui/composables/TvScreenBox.kt:137",
+    "ours": "view.paste(picture.resize((sw, sh), Image.LANCZOS), (sx, sy))",
+    "theirs": ".background(bezelColor),",
+    "differs": "A monitor with a neck and a foot for the settings; it says a screen, not a room"
+   }
+  ],
+  "affects": "A volunteer who has never used a projector sees that the press reached the wall",
+  "verdict": "KEEP",
+  "input": "a slide as the room sees it, over people's heads: the terminal tools frame a window and ChurchPresenter a monitor on a stand, inside its own program",
+  "issues": [
+   "https://github.com/charmbracelet/vhs/issues/173"
+  ]
+ },
+ "tools/record-guide.py:record": {
+  "peers": [
+   {
+    "peer": "repo:charmbracelet/vhs",
+    "at": "evaluator.go:93",
+    "ours": "player.path, player.presses = [], []",
+    "theirs": "if cmds[offset].Type == token.HIDE {",
+    "differs": "The same start hidden from the film, recorded by the clock; ours asks a headless run for pictures at set times, so a busy computer cannot change the speed"
+   },
+   {
+    "peer": "repo:asciinema/agg",
+    "at": "src/output.rs:15",
+    "ours": "if shown and shown[-1].tobytes() == image.tobytes():",
+    "theirs": "Some(h) if h.same_visual(&frame) => continue,",
+    "differs": "The same: a picture like the one before only lasts longer"
+   },
+   {
+    "peer": "repo:python-pillow/Pillow",
+    "at": "PIL/WebPImagePlugin.py:293",
+    "ours": "duration=lasts, loop=0, quality=62, method=6)",
+    "theirs": "timestamp += duration[frame_idx]",
+    "differs": "The writer ours calls, one time for each picture"
+   }
+  ],
+  "affects": "A church in any of the ten languages: each lesson's card plays its own window",
+  "verdict": "KEEP",
+  "input": "one step in ten languages, cut from the window with a wall beside it: VHS and agg record a terminal, and Pillow only writes the file",
+  "issues": [
+   "https://github.com/charmbracelet/vhs/issues/367"
+  ]
+ },
+ "tools/record-guide.py:main": {
+  "peers": [
+   {
+    "peer": "platform:argparse",
+    "at": "argparse.py:1928",
+    "ours": "if \"--jobs\" in args:",
+    "theirs": "msg = _('unrecognized arguments: %s') % ' '.join(argv)",
+    "differs": "Names the option that is not known, prints how to call it, and refuses a step that is not among the choices"
+   },
+   {
+    "peer": "platform:concurrent.futures",
+    "at": "concurrent/futures/_base.py:630",
+    "ours": "for done in [pool.submit(record, *one) for one in work]:",
+    "theirs": "future.cancel()",
+    "differs": "pool.map cancels what has not started once one fails; ours submits all, so leaving the pool waits for some 600 clips"
+   },
+   {
+    "peer": "repo:asciinema/agg",
+    "at": "src/main.rs:275",
+    "ours": "if \"--jobs\" in args:",
+    "theirs": "let cli = Cli::parse();",
+    "differs": "Options declared once, checked and explained by clap"
+   },
+   {
+    "peer": "repo:charmbracelet/vhs",
+    "at": "main.go:45",
+    "ours": "if \"--jobs\" in args:",
+    "theirs": "Args:          cobra.MaximumNArgs(1),",
+    "differs": "Checked by cobra before anything is recorded"
+   }
+  ],
+  "affects": "Whoever records: a mistyped option is taken for a step and ends in a KeyError, and after one clip fails every other is still recorded before it says so",
+  "verdict": "REPLACE",
+  "input": "",
+  "issues": [
+   "https://github.com/pytest-dev/pytest/issues/812"
+  ]
+ },
+ "crates/artosia/src/ui/motion.rs:message": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/main/Toast.svelte:48",
+    "ours": "line.instant_changes().transition(leaves_by_fading(Transition::offset(0.0, 14.0).combined(Transition::opacity()), COME))",
+    "theirs": "<div class=\"toast\" transition:slide>",
+    "differs": "Slides open and shut at Svelte's 400 ms; ours comes 14 points in 0.15 s and fades in 0.07 s"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "dialogs/src/main/kotlin/org/churchpresenter/dialogs/RemoteActivityToast.kt:106",
+    "ours": "line.instant_changes().transition(leaves_by_fading(Transition::offset(0.0, 14.0).combined(Transition::opacity()), COME))",
+    "theirs": "enter = fadeIn() + slideInVertically { it / 2 },",
+    "differs": "The same rise with a fade, from half its height, and it falls again as it leaves; ours only fades"
+   },
+   {
+    "peer": "crate:rune-kit",
+    "at": "crates/rune-kit/src/toast.rs:108",
+    "ours": "line.instant_changes().transition(leaves_by_fading(Transition::offset(0.0, 14.0).combined(Transition::opacity()), COME))",
+    "theirs": "root.transition(Transition::move_edge(Edge::Bottom)).motion(rune::Spring::new(0.28, 0.0))",
+    "differs": "Travels its whole height in 0.28 s both ways, from the corner; ours is in the foot's own line"
+   },
+   {
+    "peer": "npm:sonner",
+    "at": "dist/styles.css:89",
+    "ours": "line.instant_changes().transition(leaves_by_fading(Transition::offset(0.0, 14.0).combined(Transition::opacity()), COME))",
+    "theirs": "transition: transform 400ms, opacity 400ms, height 400ms, box-shadow 200ms;",
+    "differs": "400 ms for each change, with room for a pile"
+   }
+  ],
+  "affects": "The volunteer who removes a song and must see Undo without the message holding the eye",
+  "verdict": "KEEP",
+  "input": "a second message while the first is up: ours changes its words in place, FreeShow's waits in a queue four seconds for each",
+  "issues": [
+   "https://github.com/emilkowalski/sonner/issues/816"
+  ]
+ },
+ "crates/artosia/src/ui/motion.rs:show": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/main/Popup.svelte:52",
+    "ours": "let mut built = Vec::new();",
+    "theirs": "<div class=\"card\" transition:scale={{ duration: isOptimized ? 50 : 200 }}>",
+    "differs": "Grows from nothing in the middle in 200 ms and shrinks the same way; ours grows from 0.96 at the pointer, solid from its first frame"
+   },
+   {
+    "peer": "crate:rune-kit",
+    "at": "crates/rune-kit/src/dialog.rs:61",
+    "ours": "let mut built = Vec::new();",
+    "theirs": ".token_motion(k.motion.overlay), &k.elevation.overlay);",
+    "differs": "The dialog ours draws: the kit gives it one spring and Rune's own fade; ours lays the window's motion on what the kit built"
+   },
+   {
+    "peer": "npm:@radix-ui/react-dialog",
+    "at": "src/dialog.tsx:241",
+    "ours": "let mut built = Vec::new();",
+    "theirs": "<Presence present={forceMount || context.open}>",
+    "differs": "Keeps the parts until their leaving ends and leaves the motion to the app, as Rune does"
+   }
+  ],
+  "affects": "The volunteer who opens and closes dialogs in the middle of a service",
+  "verdict": "KEEP",
+  "input": "a dialog closed while the next slide is due: FreeShow holds the next popup back 250 ms and the kit fades both ways alike, ours is gone in about 0.1 s",
+  "issues": [
+   "https://github.com/radix-ui/primitives/issues/1241"
+  ]
+ },
+ "crates/artosia/src/ui/motion.rs:list": {
+  "peers": [
+   {
+    "peer": "crate:rune-kit",
+    "at": "crates/rune-kit/src/overlay.rs:118",
+    "ours": "layer.extend(built.into_iter().map(|part| part.transition(leaves_by_fading(Transition::identity(), Spring::NONE))));",
+    "theirs": "springs: SpringPair::new(tokens::INSTANT, Spring::new(0.25, 0.0)),",
+    "differs": "Its menus come at once as ours and fade for 0.25 s; ours fade for 0.07 s, and pick lists and popovers do the same"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/context/ContextMenu.svelte:230",
+    "ours": "layer.extend(built.into_iter().map(|part| part.transition(leaves_by_fading(Transition::identity(), Spring::NONE))));",
+    "theirs": "transition:fade={{ duration: 60 }}>",
+    "differs": "60 ms both ways, and 70 ms in which a second right press does nothing"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "composables/src/main/kotlin/org/churchpresenter/hosanna/composables/field/Dropdown.kt:198",
+    "ours": "layer.extend(built.into_iter().map(|part| part.transition(leaves_by_fading(Transition::identity(), Spring::NONE))));",
+    "theirs": "if (expanded) {",
+    "differs": "There and gone at once, with 250 ms in which it does not open again"
+   }
+  ],
+  "affects": "The volunteer who opens the plan's Add menu all through a service",
+  "verdict": "KEEP",
+  "input": "a pick list and a popover opened on the kit: only its menus are there on the next frame, the others grow from 0.96",
+  "issues": [
+   "https://github.com/radix-ui/primitives/issues/4195",
+   "https://github.com/radix-ui/primitives/issues/4371"
+  ]
+ },
+ "crates/artosia/src/ui/motion.rs:travels": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/guide/Guide.svelte:141",
+    "ours": "part.motion(TRAVEL).transition(Transition::none())",
+    "theirs": "transition: 0.8s all;",
+    "differs": "The same travelling frame in 0.8 s, and the whole guide fades in and out; ours takes 0.22 s and is there and gone at once"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "helper/src/main/kotlin/org/churchpresenter/helper/ui/GuideSpotlightHost.kt:172",
+    "ours": "part.motion(TRAVEL).transition(Transition::none())",
+    "theirs": "val land = remember(target) { Animatable(0f) }",
+    "differs": "A new ring lands on each control for 550 ms and then breathes without end, which draws every frame; ours is still once it is there"
+   },
+   {
+    "peer": "npm:react-joyride",
+    "at": "src/components/Overlay.tsx:75",
+    "ours": "part.motion(TRAVEL).transition(Transition::none())",
+    "theirs": "const showCutout = showSpotlight && !scrolling && !waiting;",
+    "differs": "The hole closes, the page scrolls and it opens again; ours moves"
+   }
+  ],
+  "affects": "A new volunteer, who follows the ring from one control to the next",
+  "verdict": "KEEP",
+  "input": "two steps at opposite sides of the window: ChurchPresenter's and Joyride's marks vanish at one and land at the other, so the eye has to look for them",
+  "issues": [
+   "https://github.com/gilbarbara/react-joyride/issues/376"
+  ]
+ },
+ "crates/artosia/src/ui/motion.rs:at_once": {
+  "peers": [
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "src/frontend/components/quicksearch/QuickSearch.svelte:171",
+    "ours": "part.instant_changes().transition(Transition::none())",
+    "theirs": "<div class=\"quicksearch\" class:centered transition:fade={{ duration: 50 }}>",
+    "differs": "50 ms each way for the box and a list that flies in after it"
+   },
+   {
+    "peer": "repo:ChurchPresenter/ChurchPresenter",
+    "at": "app-settings/src/main/kotlin/org/churchpresenter/appsettings/SetupWizardDialog.kt:248",
+    "ours": "part.instant_changes().transition(Transition::none())",
+    "theirs": "(slideInHorizontally { it * shift / SLIDE_DIVISOR } + fadeIn()) togetherWith",
+    "differs": "The first run's pages slide by a third and fade; ours are there on the next frame"
+   },
+   {
+    "peer": "repo:quelea-projection/Quelea",
+    "at": "Quelea/src/main/java/org/quelea/windows/style/UiEffects.java:36",
+    "ours": "part.instant_changes().transition(Transition::none())",
+    "theirs": "private static final Duration TAB_FADE = Duration.millis(160);",
+    "differs": "Tabs fade and rise for 160 ms"
+   }
+  ],
+  "affects": "The volunteer who types a song's name while the pastor waits",
+  "verdict": "KEEP",
+  "input": "Ctrl K and the first letter in the same moment: FreeShow fades the box and flies the list in 200 ms after it, ours has both on the next frame",
+  "issues": [
+   "https://github.com/radix-ui/primitives/issues/4371"
+  ]
+ },
+ "tools/check-motion.py:main": {
+  "peers": [
+   {
+    "peer": "repo:pytest-dev/pytest",
+    "at": "src/_pytest/main.py:391",
+    "ours": "if wanted and name not in wanted:",
+    "theirs": "elif session.testscollected == 0:",
+    "differs": "Nothing collected is an exit code of its own, and a name that is not there is an error"
+   },
+   {
+    "peer": "crate:rune",
+    "at": "scripts/real-frames.py:98",
+    "ours": "frames, at = moving(scene, before, action)",
+    "theirs": "p = subprocess.run(cmd, env=env, cwd=cwd, capture_output=True, text=True, timeout=args.timeout)",
+    "differs": "Each run has a time limit and a run that fails is named while the others go on; ours waits for ever and stops at the first that fails"
+   },
+   {
+    "peer": "repo:ChurchApps/FreeShow",
+    "at": "config/testing/outputs/outputs.test.ts:319",
+    "ours": "late = took > limit + 17 or not happened",
+    "theirs": "expect(ra.unique).toBeGreaterThan(0)",
+    "differs": "Asks that something moved and sets no limit; ours asks both"
+   }
+  ],
+  "affects": "Whoever checks one motion after a change: a mistyped name measures nothing and the check passes",
+  "verdict": "REPLACE",
+  "input": "",
+  "issues": [
+   "https://github.com/pytest-dev/pytest/issues/812"
+  ]
+ }
+}

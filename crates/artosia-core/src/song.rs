@@ -278,15 +278,17 @@ fn kind_from_word(word: &str) -> Option<SectionKind> {
     built_in_kind(word).or_else(|| learned_kind(word))
 }
 
+/// The kinds under the names every version reads: a song marked in a word an earlier version of Artosia
+/// used, such as the katakana ones, still finds its parts after the word changes.
 fn built_in_kind(word: &str) -> Option<SectionKind> {
     Some(match word {
         "verse" | "v" | "vers" | "stanza" | "bait" | "ayat" => SectionKind::Verse,
         "chorus" | "c" | "refrain" | "ref" | "reff" | "koor" | "chor" => SectionKind::Chorus,
-        "prechorus" | "pre" | "p" | "prareff" | "pra" => SectionKind::PreChorus,
+        "prechorus" | "pre" | "p" | "prareff" | "pra" | "プレサビ" | "프리코러스" | "預副歌" => SectionKind::PreChorus,
         "bridge" | "b" | "jembatan" => SectionKind::Bridge,
-        "intro" | "i" | "pembuka" => SectionKind::Intro,
-        "ending" | "end" | "outro" | "tag" | "coda" | "penutup" | "akhir" | "e" => SectionKind::Ending,
-        "part" | "x" | "o" | "other" | "bagian" => SectionKind::Other,
+        "intro" | "i" | "イントロ" | "pembuka" => SectionKind::Intro,
+        "ending" | "end" | "outro" | "tag" | "coda" | "アウトロ" | "penutup" | "akhir" | "e" => SectionKind::Ending,
+        "part" | "x" | "o" | "other" | "パート" | "파트" | "bagian" => SectionKind::Other,
         _ => return None,
     })
 }

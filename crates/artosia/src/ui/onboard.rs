@@ -1054,9 +1054,15 @@ fn done_page(k: &Kit) -> El {
 
 /// How far the first run has come: one bar for each page, filled up to this one.
 fn progress(k: &Kit, page: Page) -> El {
-    let mut bars = row().w_full().gap(3.0).a11y_hidden();
+    let mut bars = row()
+        .role("progressbar")
+        .label(t::CMD_FIRST_RUN())
+        .range_value(page.number() as f64, 1.0, Page::ALL.len() as f64)
+        .a11y_value(t::tour_place(page.number(), Page::ALL.len()))
+        .w_full()
+        .gap(3.0);
     for at in 1..=Page::ALL.len() {
-        bars = bars.child(el().grow(1.0).h(6.0).fill(if at <= page.number() { theme::accent() } else { k.c.layer_04 }));
+        bars = bars.child(el().grow(1.0).h(6.0).fill(if at <= page.number() { theme::accent() } else { k.c.layer_04 }).a11y_hidden());
     }
     bars
 }
@@ -1143,8 +1149,8 @@ pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
             s.onboard_land(tx);
         }).key("onboard-skip")))
         .modal(false, |s: &mut App| s.onboard_back());
-    layer.push(el().key("onboard-backdrop").absolute(0.0, 0.0).w_full().h_full().fill(k.c.bg_base).a11y_hidden());
-    layer.push(col().key("onboard-centre").absolute(0.0, 0.0).w_full().h_full().center().child(card));
+    layer.push(crate::ui::motion::at_once(el().key("onboard-backdrop").absolute(0.0, 0.0).w_full().h_full().fill(k.c.bg_base).a11y_hidden()));
+    layer.push(crate::ui::motion::at_once(col().key("onboard-centre").absolute(0.0, 0.0).w_full().h_full().center().child(card)));
 }
 
 // ---------------------------------------------------------------- scenes

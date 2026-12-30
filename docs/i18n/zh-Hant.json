@@ -240,9 +240,9 @@
   "why": "專有名稱不變"
  },
  "CMD_IMPORT_ZIP": {
-  "text": "從 zip 檔匯入詩歌",
-  "back": "Import songs from a zip file",
-  "why": "Reuses the existing import wording"
+  "text": "從 ZIP 壓縮檔匯入詩歌",
+  "back": "Import songs from a ZIP compressed file",
+  "why": "壓縮檔 is what a volunteer says"
  },
  "CMD_IMPORT_ZIP_DETAIL": {
   "text": "直接選下載的檔案，不必先解壓縮",
@@ -255,9 +255,9 @@
   "why": "一句，無句號"
  },
  "IMPORT_ZIP_EMPTY": {
-  "text": "這個 zip 檔裡沒有可匯入的詩歌",
-  "back": "This zip file has no songs that can be imported",
-  "why": "Follows the folder toast"
+  "text": "這個 ZIP 壓縮檔裡沒有可匯入的詩歌",
+  "back": "This ZIP compressed file has no songs that can be imported",
+  "why": "same name as the command"
  },
  "CMD_IMPORT": {
   "text": "從 EasiSlides 匯入",
@@ -505,9 +505,9 @@
   "why": "樂手說速度"
  },
  "LISTEN_BPM": {
-  "text": "BPM",
-  "back": "BPM",
-  "why": "樂手通用縮寫"
+  "text": "拍/分",
+  "back": "beats/minute",
+  "why": "native unit in place of the English letters"
  },
  "LISTEN_TEMPO_HALF": {
   "text": "減半",
@@ -945,54 +945,54 @@
   "why": "兩字"
  },
  "TOUR_PLAN": {
-  "text": "左邊是流程，依序列出聚會要投影的所有內容",
-  "back": "On the left is the plan, listing in order everything to be shown in the service",
-  "why": "一句"
+  "text": "這一欄是整場聚會的流程，從上往下進行",
+  "back": "This column is the running order of the whole service, going from top to bottom",
+  "why": "流程 names the column as its tab does"
  },
  "TOUR_PLAN_MORE": {
-  "text": "拖曳項目即可調整順序",
-  "back": "Drag an item to change the order",
-  "why": "不說一列"
+  "text": "按其中一項，內容就會出現在旁邊的預覽。投影機的畫面不會變。",
+  "back": "Press one item and its content appears in the preview beside it. The projector's picture does not change.",
+  "why": "cause first, then the reassurance"
  },
  "TOUR_PREVIEW": {
-  "text": "中間是預覽，放著接下來要投影的投影片",
-  "back": "In the middle is Preview, holding the slide that comes next",
-  "why": "與窗格標題同名"
+  "text": "中間的預覽只有你看得到，可以先看內容",
+  "back": "The preview in the middle is seen only by you, you can look at the content first",
+  "why": "says whose it is"
  },
  "TOUR_PREVIEW_MORE": {
-  "text": "預覽裡的內容，現場的人看不到",
-  "back": "What is in Preview, the people in the room cannot see",
-  "why": "重要的安心"
+  "text": "想從哪一張開始，就選哪一張。只是選取，會眾看到的畫面不會變。",
+  "back": "Pick whichever slide you want to start from. Only picking does not change what the congregation sees.",
+  "why": "everyday 哪一張 pattern"
  },
  "TOUR_SHOW": {
-  "text": "「投影」會把預覽的內容送到右邊的「現場」",
-  "back": "\"Show\" sends what is in Preview to \"Live\" on the right",
-  "why": "沿用窗格名稱"
+  "text": "按「投影」，等著的投影片就會給會眾看到",
+  "back": "Press Show and the waiting slide is seen by the congregation",
+  "why": "names the button"
  },
  "TOUR_SHOW_MORE": {
-  "text": "投影機開著，現場的人才看得到",
-  "back": "The room only sees it when the projector is on",
-  "why": "開與關一對"
+  "text": "選取的投影片會馬上出現在大家眼前。預覽會自動移到下一張。",
+  "back": "The picked slide appears before everyone at once. The preview moves to the next one by itself.",
+  "why": "two results in order"
  },
  "TOUR_LIVE": {
-  "text": "右邊是「現場」，現場的人此刻看到的內容",
-  "back": "On the right is \"Live\", what the room sees right now",
-  "why": "窗格名稱加說明"
+  "text": "這排按鈕控制會眾看到的畫面",
+  "back": "This row of buttons controls the picture the congregation sees",
+  "why": "short and concrete"
  },
  "TOUR_LIVE_MORE": {
-  "text": "下方紅色的「現場」按鈕可開關投影機（F6）",
-  "back": "The red \"Live\" button below turns the projector on and off (F6)",
-  "why": "按鈕二字，說清是紅色按鈕不是上方清單"
+  "text": "「下一張」和「上一張」換投影片，「全黑」暫時遮住畫面。「投影中」是投影機的開關。",
+  "back": "Next and Previous change slides, Black covers the picture for a while. On screen is the projector's switch.",
+  "why": "four buttons by name"
  },
  "TOUR_SEARCH": {
-  "text": "在這裡搜尋詩歌和經文",
-  "back": "Search songs and passages here",
-  "why": "去掉重複的聖經經文"
+  "text": "有人臨時點歌，就在這裡搜尋",
+  "back": "When someone asks for a song on the spot, search here",
+  "why": "點歌 is what people say for requesting a song"
  },
  "TOUR_SEARCH_MORE": {
-  "text": "先開啟結果，再按「新增到流程」",
-  "back": "Open the result first, then press \"Add to plan\"",
-  "why": "說清開啟什麼"
+  "text": "輸入詩歌名稱、任何一句歌詞，或經文章節，例如約翰福音 3:16。再按 Enter，就會在預覽中開啟。",
+  "back": "Type a song's name, any line of its words, or a Bible reference such as John 3:16. Then press Enter and it opens in the preview.",
+  "why": "reference in Taiwan's notation"
  },
  "START_SONGS": {
   "text": "詩歌",
@@ -1070,9 +1070,9 @@
   "why": "常說的預覽"
  },
  "LIVE": {
-  "text": "現場",
-  "back": "Live",
-  "why": "窗格與開關磚用不說狀態的詞，關閉時才不矛盾"
+  "text": "投影中",
+  "back": "being shown",
+  "why": "the literal word for live meant the room itself in other texts, this uses the program's one verb"
  },
  "BTN_NEXT": {
   "text": "下一張",
@@ -1125,9 +1125,9 @@
   "why": "無句號"
  },
  "HEARD_NOTHING": {
-  "text": "還沒有辨識到歌曲或經文",
-  "back": "No song or passage recognised yet",
-  "why": "無句號"
+  "text": "還沒有辨識到詩歌或經文",
+  "back": "No song or Bible passage recognised yet",
+  "why": "a song is 詩歌 everywhere"
  },
  "SUGGEST_HEARD": {
   "text": "剛聽到這首的歌詞",
@@ -1375,9 +1375,9 @@
   "why": "整理是清理貼上的字"
  },
  "TIDY_HELP": {
-  "text": "段落名稱那行會變成程式標記，只有和弦的行會刪除",
-  "back": "Lines naming a part become program markers; lines of only chords are removed",
-  "why": "提示"
+  "text": "段落名稱會變成程式認得的標記，只有和弦的行會刪掉",
+  "back": "Part names become markers the program knows, lines with only chords are removed",
+  "why": "clearer order"
  },
  "SUGGEST_LABEL": {
   "text": "同名詩歌",
@@ -1428,9 +1428,9 @@
   "why": "音樂人常說橋段"
  },
  "MARK_PRECHORUS": {
-  "text": "預副歌",
-  "back": "Pre-chorus",
-  "why": "五個鈕中最長"
+  "text": "導歌",
+  "back": "lead-in song part",
+  "why": "the word Taiwan's worship teams use, the old one was built on English pre-chorus"
  },
  "MARK_ENDING": {
   "text": "結尾",
@@ -2443,9 +2443,9 @@
   "why": "投影是唯一動詞"
  },
  "KEYS_SHOWING_ROWS[7].1": {
-  "text": "跳到投影中詩歌按下數字的那一段",
-  "back": "Jump to the part of the live song with the number pressed",
-  "why": "片語"
+  "text": "按幾就跳到投影中詩歌的第幾段",
+  "back": "Whichever number you press, jump to that part of the song being shown",
+  "why": "spoken Chinese for the digit keys"
  },
  "KEYS_SHOWING_ROWS[8].1": {
   "text": "C 跳到副歌，B 跳到橋段",
@@ -2453,9 +2453,9 @@
   "why": "字母取英文詞首"
  },
  "KEYS_SHOWING_ROWS[9].1": {
-  "text": "在預覽中選取該數字的段落",
-  "back": "Pick the numbered part in Preview",
-  "why": "片語"
+  "text": "按幾就在預覽中選取第幾段",
+  "back": "Whichever number you press, pick that part in the preview",
+  "why": "pair with the line above"
  },
  "KEYS_SHOWING_ROWS[10].1": {
   "text": "把投影中的詩歌放到預覽，再選別的段落",
@@ -2463,9 +2463,9 @@
   "why": "少用帶進"
  },
  "KEYS_SHOWING_ROWS[11].1": {
-  "text": "把先前投影的內容放回預覽；再按退更前一個",
-  "back": "Put back into Preview what was shown before; press again for the one before",
-  "why": "少用帶進"
+  "text": "把先前投影的內容放回預覽，再按就退到更前一個",
+  "back": "Put what was shown before back in the preview, press again to go to the one before that",
+  "why": "no semicolon"
  },
  "KEYS_SHOWING_ROWS[12].1": {
   "text": "隱藏文字，背景保留",
@@ -2503,9 +2503,9 @@
   "why": "片語"
  },
  "KEYS_FINDING_ROWS[1].1": {
-  "text": "開啟搜尋；沒輸入時列出所有詩歌",
-  "back": "Open the search; with nothing typed it lists every song",
-  "why": "片語"
+  "text": "開啟搜尋，沒輸入時列出所有詩歌",
+  "back": "Open the search, with nothing typed all songs are listed",
+  "why": "no semicolon"
  },
  "KEYS_FINDING_ROWS[2].1": {
   "text": "開啟選取的結果",
@@ -2518,9 +2518,9 @@
   "why": "片語"
  },
  "KEYS_FINDING_ROWS[4].1": {
-  "text": "新增到流程中投影中項目的後面",
-  "back": "Add after the item that is on the projector",
-  "why": "片語"
+  "text": "新增到流程，接在投影中那一項後面",
+  "back": "Add to the plan, following the item being shown",
+  "why": "two 中 in a row were hard to read"
  },
  "KEYS_FINDING_ROWS[5].1": {
   "text": "在選定的詩歌裡找段落",
@@ -2558,14 +2558,14 @@
   "why": "片語"
  },
  "KEYS_PLAN_ROWS[5].1": {
-  "text": "把預覽中的項目新增到流程；搜尋裡同樣可用",
-  "back": "Add the item in Preview to the plan; the same works in search",
-  "why": "片語"
+  "text": "把預覽中的項目新增到流程，搜尋裡也能用",
+  "back": "Add the item in the preview to the plan, works in the search too",
+  "why": "no semicolon"
  },
  "KEYS_PLAN_ROWS[6].1": {
-  "text": "開啟下一個流程，到底回到第一個；Shift 為上一個",
-  "back": "Open the next plan, going round to the first; Shift for the previous",
-  "why": "片語"
+  "text": "開啟下一個流程，最後接回第一個，加按 Shift 往前",
+  "back": "Open the next plan, the last joins back to the first, add Shift to go backwards",
+  "why": "no semicolon"
  },
  "KEYS_PLAN_ROWS[7].1": {
   "text": "開啟新增流程視窗，選星期和時間",
@@ -2588,9 +2588,9 @@
   "why": "片語"
  },
  "KEYS_EDITING_ROWS[3].1": {
-  "text": "插入主歌、副歌、預副歌、橋段或結尾的標記",
-  "back": "Insert the marker of a verse, chorus, pre-chorus, bridge or ending",
-  "why": "與標記鈕同詞"
+  "text": "插入主歌、副歌、導歌、橋段或結尾的標記",
+  "back": "Insert the marker of verse, chorus, lead-in, bridge or ending",
+  "why": "follows the new name"
  },
  "KEYS_EDITING_ROWS[4].1": {
   "text": "用標題下方建議的詩歌填滿整份表單",
@@ -2974,9 +2974,9 @@
   "why": "一般詞"
  },
  "section.pre_chorus": {
-  "text": "預副歌",
-  "back": "Pre-chorus",
-  "why": "三字與其他段落名一致"
+  "text": "導歌",
+  "back": "lead-in song part",
+  "why": "same name as the button"
  },
  "section.verse": {
   "text": "主歌",
@@ -3069,14 +3069,14 @@
   "why": "先說事再說檔名"
  },
  "MEDIA_VIDEO_SOFTWARE": {
-  "text": "顯示卡無法播放這段影片，改由處理器播放。舊電腦可能會卡頓。",
-  "back": "The graphics card could not play this video, so the processor plays it. An old computer may stutter.",
-  "why": "平靜"
+  "text": "顯示卡無法播放這段影片，改由處理器播放。舊電腦可能會不太順。",
+  "back": "The graphics card cannot play this video, the processor plays it instead. An old computer may not run it smoothly.",
+  "why": "the old word for stutter is a mainland one"
  },
  "MEDIA_VIDEO_NONE": {
-  "text": "這個安裝版本不含動態背景功能，無法使用影片或攝影機。",
-  "back": "This installed copy has no moving-background part, so video and camera cannot be used.",
-  "why": "說的是程式"
+  "text": "這個安裝版本不能用影片或攝影機畫面當背景。",
+  "back": "This installed version cannot use a video or camera picture as background.",
+  "why": "says the effect, not the missing part"
  },
  "LISTEN_MODEL_DAMAGED": {
   "text": "語音辨識檔壞了。請按上方按鈕重新下載。",
@@ -3411,9 +3411,9 @@
   "why": "無句號"
  },
  "CMD_PLAN_DELETE_DETAIL": {
-  "text": "刪除這個流程；可從提示復原",
-  "back": "Deletes this plan; the notice can bring it back",
-  "why": "無句號"
+  "text": "刪除這個流程，刪錯了可以馬上復原",
+  "back": "Delete this plan, if deleted by mistake it can be restored at once",
+  "why": "no semicolon, plain reassurance"
  },
  "CMD_START_HERE": {
   "text": "設為起始段落",
@@ -3541,9 +3541,9 @@
   "why": "名稱不變"
  },
  "ONBOARD_SONGS_ZIP": {
-  "text": "從 zip 檔匯入",
-  "back": "Import from a zip file",
-  "why": "Matches the folder row"
+  "text": "從 ZIP 壓縮檔匯入",
+  "back": "Import from a ZIP compressed file",
+  "why": "same name as the command"
  },
  "ONBOARD_SONGS_ZIP_HINT": {
   "text": "直接選下載的檔案，不用先解壓縮",
@@ -3641,9 +3641,9 @@
   "why": "一詞，原因接在後面"
  },
  "ONBOARD_BIBLE_FAILED": {
-  "text": "沒有遺失任何東西，程式會繼續運作。之後可在設定按「更多聖經譯本」新增。",
-  "back": "Nothing is lost and the program carries on. Later, add one in Settings with \"More Bible translations\".",
-  "why": "用按鈕本名"
+  "text": "沒有這個譯本，程式也照常能用。之後可在設定按「更多聖經譯本」新增。",
+  "back": "Without this translation the program still works as usual. Later you can add it in Settings by pressing More Bible translations.",
+  "why": "the old first sentence read as translated"
  },
  "ONBOARD_DONE_TITLE": {
   "text": "Artosia 準備好了",
@@ -4782,14 +4782,14 @@
   "why": "table word reused; composed in the language"
  },
  "GUIDE_SCREENS_OPEN": {
-  "text": "按下框起來的按鈕，設定投影機",
-  "back": "Press the boxed button and set up the projector",
-  "why": "投影機 from the table"
+  "text": "按視窗下方的「螢幕」",
+  "back": "Press Screens at the bottom of the window",
+  "why": "button by name"
  },
  "GUIDE_SCREENS_OPEN_MORE": {
-  "text": "選哪個螢幕給會眾看，哪個給台上的人看",
-  "back": "Choose which screen the congregation sees and which the stage sees",
-  "why": "螢幕 and 會眾 from the table"
+  "text": "會列出現在接在這台電腦上的每一個螢幕",
+  "back": "Lists every screen now connected to this computer",
+  "why": "what opens"
  },
  "GUIDE_OPEN_SEARCH": {
   "text": "用搜尋開啟",
@@ -5063,59 +5063,59 @@
   "why": "Spoken offer"
  },
  "HELP_CALENDAR": {
-  "text": "教會固定的聚會和活動只要輸入一次，公告裡的行程會自動填好。",
-  "back": "The church's regular gatherings and events only need entering once; the itinerary in the announcement fills itself.",
-  "why": "行事曆 and 公告 reused"
+  "text": "聚會和活動在這裡輸入一次就好。每週聚會時間的公告會直接取用這裡的內容。",
+  "back": "Services and events only need entering here once. The announcement of the week's service times takes its content straight from here.",
+  "why": "single entry"
  },
  "HELP_PEOPLE": {
-  "text": "會友的姓名和生日都放在這裡，生日公告會讀這份名單。",
-  "back": "The members' names and birthdays are all kept here; the birthday announcement reads this list.",
-  "why": "會友 matches the tab"
+  "text": "這裡記著教會的會友和他們的生日。生日公告會自動從這裡取出本週壽星的名字。",
+  "back": "The church's members and their birthdays are kept here. The birthday announcement takes the names of this week's birthday people from here by itself.",
+  "why": "壽星 is the church's word"
  },
  "HELP_GIVING": {
-  "text": "記錄奉獻和金額，公告裡的總額會自動加好。",
-  "back": "Record offerings and amounts; the total in the announcement is added up automatically.",
-  "why": "奉獻 matches the tab"
+  "text": "每一筆奉獻都記在這裡。奉獻公告會自動算出合計。",
+  "back": "Every offering is recorded here. The offering announcement works out the total by itself.",
+  "why": "record, then sum"
  },
  "GUIDE_CAL_NEW": {
-  "text": "按下框起來的按鈕，新增活動",
-  "back": "Press the boxed button and add an event",
-  "why": "Same pattern as GUIDE_SCREENS_OPEN"
+  "text": "按框起來的按鈕，新增聚會或活動",
+  "back": "Press the framed button to add a service or event",
+  "why": "same verb as the button"
  },
  "GUIDE_CAL_NEW_MORE": {
-  "text": "選好日期和時間。每週的聚會只要輸入一次。",
-  "back": "Pick the dates and time. A weekly gathering only needs entering once.",
-  "why": "Two facts"
+  "text": "每週都有的聚會只要輸入一次，以後每週都會自動出現",
+  "back": "A service held every week only needs entering once, after that it appears every week by itself",
+  "why": "one sentence"
  },
  "GUIDE_PEOPLE_ADD": {
-  "text": "按下框起來的按鈕，新增會友",
-  "back": "Press the boxed button and add a member",
-  "why": "Same pattern"
+  "text": "按框起來的按鈕，新增一位會友",
+  "back": "Press the framed button to add a member",
+  "why": "same verb as the button"
  },
  "GUIDE_PEOPLE_ADD_MORE": {
-  "text": "輸入姓名，選好生日",
-  "back": "Enter the name, pick the birthday",
-  "why": "Short, natural"
+  "text": "只要填兩樣：姓名和出生日期",
+  "back": "Only two things to fill in: name and date of birth",
+  "why": "as the form's labels"
  },
  "GUIDE_GIVING_ADD": {
-  "text": "按下框起來的按鈕，新增一筆奉獻",
-  "back": "Press the boxed button and add an offering",
-  "why": "一筆 is the natural measure"
+  "text": "按框起來的按鈕，記錄一筆奉獻",
+  "back": "Press the framed button to record an offering",
+  "why": "same verb as the button"
  },
  "GUIDE_GIVING_ADD_MORE": {
-  "text": "輸入金額，總額自動加好",
-  "back": "Enter the amount; the total is added up automatically",
-  "why": "Action then result"
+  "text": "只有金額一定要填。奉獻者的名字可填可不填。",
+  "back": "Only the amount must be filled in. The giver's name may be filled in or not.",
+  "why": "可填可不填 is spoken"
  },
  "GUIDE_TPL_USE": {
-  "text": "按下需要的類型",
-  "back": "Press the kind you need",
-  "why": "The picture is pressed, so no button is named"
+  "text": "按第一種「聚會行程」，列出本週的聚會",
+  "back": "Press the first kind, Service schedule, which lists this week's services",
+  "why": "template by its name"
  },
  "GUIDE_TPL_USE_MORE": {
-  "text": "內容會用教會的資料自動填好",
-  "back": "The content fills itself from the church's data",
-  "why": "One sentence"
+  "text": "內容直接取自教會的行事曆，不用打字。生日和奉獻的公告也是這樣。",
+  "back": "The content is taken straight from the church's calendar, no typing. The birthday and offering announcements are the same.",
+  "why": "then the other two"
  },
  "guide_open_tab": {
   "text": "開啟「{tab}」分頁",
@@ -5143,124 +5143,124 @@
   "why": "Matches the command name."
  },
  "HELP_NOTICES": {
-  "text": "禮拜前和各段之間播放的投影片，例如歡迎、行程、生日、奉獻。",
-  "back": "Slides played before the service and between its sections, for example welcome, itinerary, birthdays, offerings.",
-  "why": "Taiwan wording"
+  "text": "會眾陸續入座時，投影機會輪流投影這些公告。聚會時間、生日和奉獻的公告會自動填好，不用打字。",
+  "back": "While the congregation is taking its seats the projector shows these announcements in turn. Those for service times, birthdays and offerings are filled in automatically, no typing.",
+  "why": "three kinds"
  },
  "HELP_LOOK": {
-  "text": "外觀決定投影機畫出什麼：背景圖片或影片、文字的字型與顏色，還有標誌。",
-  "back": "The appearance decides what the projector draws: background picture or video, the text's typeface and colour, and the logo.",
-  "why": "外觀 is the table's design word"
+  "text": "會眾看到的畫面，樣子都在這裡決定：後面的背景、文字，還有教會標誌",
+  "back": "How the picture the congregation sees looks is all decided here: the background behind, the words, and the church logo",
+  "why": "three things after a colon"
  },
  "HELP_PLAN": {
-  "text": "流程是禮拜的先後順序：詩歌、聖經經文、公告、影片和場景，一項接一項播出。",
-  "back": "The flow is the order of the service: hymns, Bible passages, announcements, videos and scenes, one item after another.",
-  "why": "流程 is the tab word"
+  "text": "要投影的內容都放在這裡，照聚會的順序排好。聚會時從上往下，一項一項投影。",
+  "back": "Everything to be shown is put here, arranged in the order of the service. During the service it is shown from top to bottom, item by item.",
+  "why": "purpose, then use"
  },
  "GUIDE_NOTICE_NEW": {
-  "text": "按下框起來的按鈕，新增公告",
-  "back": "Press the boxed button, add an announcement",
-  "why": "Same pattern"
+  "text": "按框起來的按鈕，新增一則公告",
+  "back": "Press the framed button to add an announcement",
+  "why": "same verb as the button"
  },
  "GUIDE_NOTICE_NEW_MORE": {
-  "text": "可以從範本開始，也可以自己寫個簡單的",
-  "back": "You can start from a template, or write a simple one yourself",
-  "why": "範本 from the table"
+  "text": "會列出六種公告，每一種都看得到做好的樣子",
+  "back": "Six kinds of announcement are listed, for each you can see how it looks when done",
+  "why": "finished pictures"
  },
  "GUIDE_LOOK_FOR": {
-  "text": "外觀可以全部禮拜共用，或只給這場禮拜",
-  "back": "The appearance can be shared by all services, or given only to this service",
-  "why": "Short"
+  "text": "框起來的兩個按鈕，決定修改用在哪裡",
+  "back": "The two framed buttons decide where the change is used",
+  "why": "reach of a change"
  },
  "GUIDE_LOOK_FOR_MORE": {
-  "text": "有專屬外觀的禮拜，切換禮拜後外觀不會變",
-  "back": "A service with its own appearance keeps it after you switch services",
-  "why": "One sentence"
+  "text": "「一般外觀」是平常每場聚會都用的。另一個只用於目前開啟的流程，例如聖誕節或婚禮。",
+  "back": "Usual look is the one used at every ordinary service. The other is only for the plan now open, for example Christmas or a wedding.",
+  "why": "two occasions"
  },
  "GUIDE_PLAN_EXPLAIN": {
-  "text": "禮拜要用的內容都放進這份清單",
-  "back": "Everything the service uses goes into this list",
-  "why": "清單 is Taiwan usage"
+  "text": "按流程裡的任何一項，就能開啟",
+  "back": "Press any item in the plan and it opens",
+  "why": "any entry"
  },
  "GUIDE_PLAN_EXPLAIN_MORE": {
-  "text": "詩歌、經文、公告、影片、場景，依序排列",
-  "back": "Hymns, scripture, announcements, videos, scenes, arranged in order",
-  "why": "List"
+  "text": "詩歌、經文、公告和影片都可以先放進流程。聚會時按一下就能用。",
+  "back": "Songs, Bible passages, announcements and videos can all be put into the plan beforehand. During the service one press and you can use it.",
+  "why": "kinds, then why"
  },
  "GUIDE_PLAN_ADD": {
-  "text": "按下框起來的按鈕，加進禮拜",
-  "back": "Press the boxed button, add into the service",
-  "why": "Same pattern"
+  "text": "按框起來的按鈕，新增一個項目",
+  "back": "Press the framed button to add an item",
+  "why": "same verb as the button"
  },
  "GUIDE_PLAN_ADD_MORE": {
-  "text": "從打開的清單裡挑選要加入的內容",
-  "back": "From the list that opens, pick what to add",
-  "why": "Plain"
+  "text": "可以選詩歌、聖經、影片或分段。選好後就會加到流程裡。",
+  "back": "You can choose song, Bible, video or section divider. Once chosen it is added to the plan.",
+  "why": "names as in the menu"
  },
  "HELP_SCREENS": {
-  "text": "決定哪個螢幕給現場會眾看，哪個給台上的樂團看",
-  "back": "Decide which screen the people on site see and which the band on stage sees",
-  "why": "table terms reused, plain register"
+  "text": "每個螢幕做什麼用，在這裡告訴 Artosia：哪個給會眾看，哪個給樂團看",
+  "back": "What each screen is for, tell Artosia here: which one the congregation looks at, which one the band looks at",
+  "why": "purpose of each display"
  },
  "HELP_PHONE": {
-  "text": "教會無線網路上的手機，可以在場內任何地方切換投影片",
-  "back": "A phone on the church's wireless network can switch slides from anywhere in the venue",
-  "why": "table terms reused, plain register"
+  "text": "拿著手機，走到哪裡都能換投影片。手機不必安裝任何東西，用瀏覽器就可以。",
+  "back": "With the phone in hand you can change slides wherever you walk. Nothing to install on the phone, the browser will do.",
+  "why": "freedom, then ease"
  },
  "HELP_LISTEN": {
-  "text": "用麥克風聽現場聲音，建議詩歌或經文。它自己不會顯示任何東西",
-  "back": "Listens to the venue's sound with a microphone and suggests songs or verses. It displays nothing by itself",
-  "why": "table terms reused, plain register"
+  "text": "Artosia 會聽現場的聲音，建議正在唱的詩歌或正在讀的經文。要不要投影，都由你決定。",
+  "back": "Artosia listens to the sound in the room and suggests the song being sung or the passage being read. Whether to show it is always your decision.",
+  "why": "hears, then person decides"
  },
  "GUIDE_SCREENS_SWITCH": {
-  "text": "這個開關可以開啟或關閉投影機",
-  "back": "This switch can turn the projector on or off",
-  "why": "table terms reused, plain register"
+  "text": "這是投影機的開關",
+  "back": "This is the projector's switch",
+  "why": "points at it"
  },
  "GUIDE_SCREENS_SWITCH_MORE": {
-  "text": "關閉時，會眾的螢幕上什麼都不會出現",
-  "back": "When off, nothing appears on the congregation's screen",
-  "why": "plain volunteer register, table words reused"
+  "text": "關閉時，會眾什麼都看不到。要排練又不想讓人看到，就先關閉。",
+  "back": "When off, the congregation sees nothing. If you want to rehearse without people seeing, switch it off first.",
+  "why": "meaning, then use"
  },
  "GUIDE_PHONE_OPEN": {
-  "text": "按下框起來的按鈕，開啟手機遙控",
-  "back": "Press the boxed button to open the phone remote",
-  "why": "table terms reused, plain register"
+  "text": "按視窗下方的「手機遙控」",
+  "back": "Press Phone remote at the bottom of the window",
+  "why": "button by name"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "同一個無線網路的手機，都能當投影片遙控器",
-  "back": "A phone on the same wireless network can act as a slide remote",
-  "why": "table terms reused, plain register"
+  "text": "手機要和這台電腦連到同一個 Wi-Fi。連上後就能用手機換投影片。",
+  "back": "The phone must be on the same Wi-Fi as this computer. Once connected you can change slides with the phone.",
+  "why": "condition, then gain"
  },
  "GUIDE_PHONE_SWITCH": {
-  "text": "先開啟開關，再用手機相機掃描 QR Code",
-  "back": "First turn the switch on, then scan the QR Code with the phone camera",
-  "why": "table terms reused, plain register"
+  "text": "打開開關，再用手機相機掃描方形碼",
+  "back": "Turn on the switch, then scan the square code with the phone's camera",
+  "why": "方形碼 as in the dialog"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "手機接著會要求輸入這裡顯示的 PIN 碼，輸入後就能切換投影片",
-  "back": "The phone then asks you to enter the PIN shown here, and after that it can switch slides",
-  "why": "table terms reused, plain register"
+  "text": "手機會打開一個網頁。輸入這個螢幕上的四位數 PIN 碼，就可以開始遙控。",
+  "back": "The phone opens a web page. Enter the four-digit PIN on this screen and you can start controlling.",
+  "why": "steps in order"
  },
  "GUIDE_LISTEN_OPEN": {
-  "text": "按下框起來的按鈕，開啟麥克風辨識",
-  "back": "Press the boxed button to open microphone recognition",
-  "why": "table terms reused, plain register"
+  "text": "按視窗下方的「麥克風辨識」",
+  "back": "Press Microphone recognition at the bottom of the window",
+  "why": "button by name"
  },
  "GUIDE_LISTEN_OPEN_MORE": {
-  "text": "程式會透過麥克風聽現場的聲音",
-  "back": "The program listens to the venue's sound through the microphone",
-  "why": "table terms reused, plain register"
+  "text": "有了麥克風，Artosia 就聽得出正在唱哪首詩歌、讀哪段經文",
+  "back": "With a microphone, Artosia can tell which song is being sung, which passage read",
+  "why": "what it makes possible"
  },
  "GUIDE_LISTEN_MICS": {
-  "text": "選擇能聽到現場的麥克風",
-  "back": "Choose the microphone that can hear the venue",
-  "why": "table terms reused, plain register"
+  "text": "從框起來的清單選一支麥克風",
+  "back": "From the framed list choose a microphone",
+  "why": "支 is the counter for microphones"
  },
  "GUIDE_LISTEN_MICS_MORE": {
-  "text": "聽到的內容會以建議顯示在預覽上方，不會自己投影",
-  "back": "What is heard shows as a suggestion above the preview and will not project by itself",
-  "why": "table terms reused, plain register"
+  "text": "有聲音時，音量條會跟著動，就是選對了。建議會出現在預覽上方，用不用都可以。",
+  "back": "If the volume bar moves along when there is sound, you chose right. Suggestions appear at the top of the preview, use them or not.",
+  "why": "how to tell, then where"
  },
  "CAL_EVERY_2_WEEKS": {
   "text": "每兩週",
@@ -5370,10 +5370,10 @@
  },
  "scope_drops": {
   "text": {
-   "other": "{scope}會丟掉{count}個改過的日期。"
+   "other": "「{scope}」會去掉 {count} 個另外改過的日期。"
   },
-  "back": "{scope} would lose {count} changed dates.",
-  "why": "starts with the button name"
+  "back": "\"{scope}\" will take away {count} dates changed separately.",
+  "why": "the old verb meant to throw away"
  },
  "chip_cancelled": {
   "text": "{label}，已取消",
@@ -5386,129 +5386,129 @@
   "why": "not a deletion word"
  },
  "GUIDE_SCREENS_JOBS": {
-  "text": "為每個螢幕指定用途",
-  "back": "Assign a use to each screen",
-  "why": "plain volunteer register, table words reused"
+  "text": "幫每個螢幕選一個用途",
+  "back": "Choose one use for each screen",
+  "why": "one per display"
  },
  "GUIDE_SCREENS_JOBS_MORE": {
-  "text": "投影機給會眾，樂團給樂手，或不使用",
-  "back": "Projector for the congregation, band for the players, or not used",
-  "why": "plain volunteer register, table words reused"
+  "text": "選「投影機」的螢幕給會眾看歌詞和經文。選「樂團」的螢幕還會顯示下一張和時鐘，給台上的人看。",
+  "back": "The screen set to Projector gives the congregation words and Bible passages. The one set to Band also shows the next slide and a clock, for the people on stage.",
+  "why": "by what is seen"
  },
  "HELP_STREAM": {
-  "text": "把投影機的畫面和現場的聲音，即時送到影音網站直播。",
-  "back": "Sends the projector's picture and the venue's sound live to a video site",
-  "why": "table words reused; plain volunteer register"
+  "text": "在家的弟兄姊妹可以透過 YouTube 同步參加聚會，看到投影的畫面，也聽到聲音",
+  "back": "Brothers and sisters at home can take part in the service at the same time through YouTube, seeing the shown picture and hearing the sound",
+  "why": "弟兄姊妹 is how churches speak"
  },
  "HELP_WEB": {
-  "text": "到網路上找一首詩歌的歌詞，確認後匯入自己的詩歌。",
-  "back": "Find a hymn's words on the web, confirm, then import into your own hymns",
-  "why": "table words reused; plain volunteer register"
+  "text": "從網路上找詩歌的歌詞，加到教會的詩歌庫。歌詞會自動分好段落。",
+  "back": "Find a song's words on the internet and add them to the church's song library. The words are divided into parts automatically.",
+  "why": "look up, then land"
  },
  "HELP_PPTX": {
-  "text": "PowerPoint 可以照原樣匯入，也可以把文字改用程式的樣式重新排版。",
-  "back": "A PowerPoint can be imported as is, or its text re-typeset in the program's style",
-  "why": "table words reused; plain volunteer register"
+  "text": "把 PowerPoint 投影片變成公告。可以照原樣做成圖片，也可以用 Artosia 的版型重新排過。",
+  "back": "Turn PowerPoint slides into announcements. They can be made into pictures as they are, or laid out again in Artosia's layouts.",
+  "why": "two ways"
  },
  "GUIDE_STREAM_OPEN": {
-  "text": "按下框起來的按鈕，開啟直播",
-  "back": "Press the boxed button to open the livestream",
-  "why": "table words reused; plain volunteer register"
+  "text": "按視窗下方的「直播與錄影」",
+  "back": "Press Stream and recording at the bottom of the window",
+  "why": "button by name"
  },
  "GUIDE_STREAM_OPEN_MORE": {
-  "text": "投影機的畫面連同現場聲音即時播出",
-  "back": "The projector's picture goes out live with the venue sound",
-  "why": "table words reused; plain volunteer register"
+  "text": "在家的人看得到投影機的畫面，也聽得到現場的聲音",
+  "back": "People at home can see the projector's picture and hear the sound of the room",
+  "why": "see and hear"
  },
  "GUIDE_STREAM_FIELDS": {
-  "text": "貼上影音網站提供的直播網址和串流金鑰",
-  "back": "Paste the livestream URL and stream key the video site provides",
-  "why": "table words reused; plain volunteer register"
+  "text": "把直播網址和串流金鑰貼到框起來的欄位",
+  "back": "Paste the stream address and stream key into the framed fields",
+  "why": "labels as in the dialog"
  },
  "GUIDE_STREAM_FIELDS_MORE": {
-  "text": "兩樣都在影音網站的開始直播頁面上",
-  "back": "Both are on the video site's start-live page",
-  "why": "table words reused; plain volunteer register"
+  "text": "這兩樣都在影音網站的直播設定裡，例如 YouTube。只要貼一次，Artosia 就會記住。",
+  "back": "Both are in the live settings of the video website, for example YouTube. Paste them just once and Artosia will remember.",
+  "why": "where, then one time"
  },
  "GUIDE_STREAM_START": {
-  "text": "禮拜開始時，按下開始直播",
-  "back": "When the service begins, press Start livestream",
-  "why": "table words reused; plain volunteer register"
+  "text": "聚會快開始時，按「開始直播」",
+  "back": "When the service is about to start, press Start streaming",
+  "why": "right moment"
  },
  "GUIDE_STREAM_START_MORE": {
-  "text": "開啟錄影後，這台電腦也會留一個影片檔",
-  "back": "With recording on, this computer also keeps a video file",
-  "why": "table words reused; plain volunteer register"
+  "text": "聚會結束後，按「結束直播」。打開「同時錄影存檔」，影片也會存在這台電腦上。",
+  "back": "After the service press End streaming. Turn on Also record to a file and the video is also stored on this computer.",
+  "why": "end, then the switch"
  },
  "GUIDE_WEB_OPEN": {
-  "text": "按下框起來的按鈕，到網路上找詩歌",
-  "back": "Press the boxed button to look for hymns on the web",
-  "why": "table words reused; plain volunteer register"
+  "text": "按一下框起來的這一項",
+  "back": "Press this framed item once",
+  "why": "ringed line"
  },
  "GUIDE_WEB_OPEN_MORE": {
-  "text": "程式會到詩歌網站查找，並顯示找到的歌詞",
-  "back": "The program searches hymn sites and shows the words found",
-  "why": "table words reused; plain volunteer register"
+  "text": "你輸入詩歌名稱，Artosia 會到好幾個網站幫你找",
+  "back": "You enter the song's name, Artosia goes to several websites to look for you",
+  "why": "who does what"
  },
  "GUIDE_WEB_FIND": {
-  "text": "輸入詩歌標題、詩歌本編號或網頁網址",
-  "back": "Enter a hymn title, hymnal number or web page URL",
-  "why": "table words reused; plain volunteer register"
+  "text": "可以輸入名稱、詩歌本編號或網頁位址",
+  "back": "You can enter a name, a hymn book number or a web page address",
+  "why": "three things"
  },
  "GUIDE_WEB_FIND_MORE": {
-  "text": "點選一個結果，歌詞就顯示在右邊",
-  "back": "Click a result and the words show on the right",
-  "why": "table words reused; plain volunteer register"
+  "text": "按一下找到的詩歌，整首歌詞就會顯示在旁邊。先看看對不對，再決定要不要匯入。",
+  "back": "Press a song that was found and its whole words show beside it. First see if it is right, then decide whether to import.",
+  "why": "check first"
  },
  "GUIDE_WEB_BROWSER": {
-  "text": "找不到時，改用瀏覽器搜尋",
-  "back": "When not found, search with the browser instead",
-  "why": "table words reused; plain volunteer register"
+  "text": "找不到合適的，就按「用瀏覽器搜尋」",
+  "back": "If you find nothing suitable, press Search with the browser",
+  "why": "button by name"
  },
  "GUIDE_WEB_BROWSER_MORE": {
-  "text": "把挑好的頁面網址複製起來，貼回這個搜尋欄",
-  "back": "Copy the chosen page's URL and paste it back into this search box",
-  "why": "table words reused; plain volunteer register"
+  "text": "把有歌詞的網頁位址複製起來，貼到這個欄位。Artosia 會自動取出網頁裡的歌詞。",
+  "back": "Copy the address of a page that has the words and paste it in this field. Artosia takes out the words in the page by itself.",
+  "why": "the way round"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "匯入按鈕會把這首詩歌加進教會的詩歌",
-  "back": "The import button adds this hymn to the church's hymns",
-  "why": "table words reused; plain volunteer register"
+  "text": "按「匯入」就完成了",
+  "back": "Press Import and it is done",
+  "why": "finishing button"
  },
  "GUIDE_WEB_IMPORT_MORE": {
-  "text": "先確認歌詞，沒按匯入就不會儲存",
-  "back": "Confirm the words first; without pressing import nothing is saved",
-  "why": "table words reused; plain volunteer register"
+  "text": "詩歌會存進教會的詩歌庫。以後沒有網路也搜尋得到。",
+  "back": "The song is stored in the church's song library. Later it can be found even without internet.",
+  "why": "where, then offline"
  },
  "GUIDE_PPTX_OPEN": {
-  "text": "按下框起來的按鈕，選一個 PowerPoint 檔",
-  "back": "Press the boxed button and pick a PowerPoint file",
-  "why": "table words reused; plain volunteer register"
+  "text": "按框起來的按鈕，選 PowerPoint 檔案",
+  "back": "Press the framed button, choose the PowerPoint file",
+  "why": "two actions"
  },
  "GUIDE_PPTX_OPEN_MORE": {
-  "text": "會先顯示它的投影片，還沒加入任何東西",
-  "back": "Its slides show first, nothing added yet",
-  "why": "table words reused; plain volunteer register"
+  "text": "投影片會先給你看，這時還沒有加入。要你自己按下匯入，才會變成公告。",
+  "back": "The slides are shown to you first, at this point not added yet. Only when you yourself press import do they become announcements.",
+  "why": "reassurance"
  },
  "GUIDE_PPTX_WAY": {
-  "text": "投影片可以照原樣做成圖片，也可以重新排",
-  "back": "Slides can be made into pictures as is, or re-laid",
-  "why": "table words reused; plain volunteer register"
+  "text": "從框起來的圖選：照原樣，或換一種版型",
+  "back": "Choose from the framed pictures: as it is, or change to a layout",
+  "why": "choices"
  },
  "GUIDE_PPTX_WAY_MORE": {
-  "text": "重新排會用程式的樣式，並把表格裡的人和奉獻提供給會友和奉獻視窗",
-  "back": "Re-laying uses the program's style and offers the people and gifts in the tables to the Members and Offerings windows",
-  "why": "table words reused; plain volunteer register"
+  "text": "選了版型，文字會重新排過。檔案裡的姓名和奉獻金額，也可以加到會友名單和奉獻紀錄。",
+  "back": "If you choose a layout, the text is laid out again. Names and offering amounts in the file can also be added to the members list and offering records.",
+  "why": "then the lists"
  },
  "GUIDE_PPTX_IMPORT": {
-  "text": "匯入按鈕會把投影片加進公告",
-  "back": "The import button adds the slides to the announcements",
-  "why": "table words reused; plain volunteer register"
+  "text": "都選好了，就按「匯入」",
+  "back": "When everything is chosen, press Import",
+  "why": "finishing button"
  },
  "GUIDE_PPTX_IMPORT_MORE": {
-  "text": "沒按匯入，就不會加入任何東西",
-  "back": "Without pressing import, nothing is added",
-  "why": "table words reused; plain volunteer register"
+  "text": "投影片會排進公告清單。要修改，就和平常改公告一樣。",
+  "back": "The slides go into the announcement list. To change them, it is the same as ordinarily changing an announcement.",
+  "why": "where, then how"
  },
  "NOTICE_NEXT_WEEK": {
   "text": "下週",
@@ -5551,14 +5551,14 @@
   "why": "last day of the stretch"
  },
  "NOTICE_HIGHLIGHT": {
-  "text": "突出顯示",
-  "back": "Make stand out",
-  "why": "verb heading with the traditional character form"
+  "text": "特別標示",
+  "back": "specially marked",
+  "why": "what one says for making a name stand out"
  },
  "NOTICE_HL_NONE": {
-  "text": "不突出",
-  "back": "None stand out",
-  "why": "one short phrase"
+  "text": "不標示",
+  "back": "not marked",
+  "why": "pair with the heading"
  },
  "NOTICE_HL_PAST": {
   "text": "過去7天",
@@ -5576,9 +5576,9 @@
   "why": "plain"
  },
  "NOTICE_CUT": {
-  "text": "突出的日子限在卡片讀取的範圍內，自訂範圍最長一年，已照此縮短",
-  "back": "Highlighted days are kept inside the range the card reads, a custom range is at most one year, shortened accordingly",
-  "why": "two short clauses, traditional wording 照此"
+  "text": "只能標示卡片範圍內的日子，自訂範圍最長一年，已自動縮短",
+  "back": "Only days within the card's range can be marked, a custom range is at most one year, shortened automatically",
+  "why": "plain, follows the new word"
  },
  "SETTINGS_WEEK_START": {
   "text": "每週從哪天開始",
@@ -5587,10 +5587,10 @@
  },
  "read_members_marked": {
   "text": {
-   "other": "取自會友名單，共 {count} 人，突出 {marked} 人"
+   "other": "取自會友名單，共 {count} 人，特別標示 {marked} 人"
   },
-  "back": "From the member list, {count} people in all, {marked} stand out",
-  "why": "extends the table's 取自會友名單 wording"
+  "back": "From the members list, {count} people in all, {marked} specially marked",
+  "why": "follows the new word"
  },
  "guide_find": {
   "text": "在搜尋中找到「{name}」",
@@ -5598,84 +5598,84 @@
   "why": "table word 搜尋, Taiwan quotes"
  },
  "HELP_SONGS": {
-  "text": "詩歌只要寫一次，歌詞與各段都會記住，隨時能投影。",
-  "back": "A song only needs writing once; its words and parts are remembered, and it can be projected any time.",
-  "why": "按下框起來的按鈕"
+  "text": "每首詩歌只要輸入一次。以後哪一場聚會要唱，都可以再拿出來用。",
+  "back": "Each song only needs entering once. Whatever service sings it later, it can be taken out and used again.",
+  "why": "once, then always"
  },
  "HELP_BIBLE": {
-  "text": "聖經經文可依書卷、章、節尋找，也能用經文裡的字詞找",
-  "back": "Passages can be found by book, chapter, verse, or by words in the passage",
-  "why": "按下框起來的按鈕"
+  "text": "找經文有兩種方法。可以輸入章節，也可以輸入你記得的一句話。",
+  "back": "There are two ways to find a Bible text. You can enter the reference, or a phrase you remember.",
+  "why": "two ways"
  },
  "GUIDE_SONG_NEW": {
-  "text": "按下框起來的按鈕，新增一首詩歌",
-  "back": "Press the boxed button, add a song",
-  "why": "按下框起來的按鈕"
+  "text": "按框起來的這一項，開始寫一首新詩歌",
+  "back": "Press this framed item to start writing a new song",
+  "why": "empty editor"
  },
  "GUIDE_SONG_NEW_MORE": {
-  "text": "歌詞也能從其他地方貼上",
-  "back": "The words can also be pasted from other places",
-  "why": "按下框起來的按鈕"
+  "text": "可以自己打歌詞，也可以把複製好的歌詞貼上",
+  "back": "You can type the words yourself, or paste words you have copied",
+  "why": "two ways"
  },
  "GUIDE_SONG_WORDS": {
-  "text": "在這裡輸入或貼上歌詞",
-  "back": "Type or paste the words here",
-  "why": "按下框起來的按鈕"
+  "text": "歌詞就寫在這個大欄位裡",
+  "back": "The words are written right in this big field",
+  "why": "points at it"
  },
  "GUIDE_SONG_WORDS_MORE": {
-  "text": "空一行就是下一張投影片",
-  "back": "One empty line is the next slide",
-  "why": "按下框起來的按鈕"
+  "text": "空一行，後面的歌詞就會換到下一張投影片",
+  "back": "Leave a blank line and the words after it go to the next slide",
+  "why": "the one rule"
  },
  "GUIDE_SONG_PARTS": {
-  "text": "替每一段取名，例如主歌、副歌、橋段",
-  "back": "Give each part a name, for example verse, chorus, bridge",
-  "why": "按下框起來的按鈕"
+  "text": "從這排名稱選：這段是主歌還是副歌",
+  "back": "Choose from this row of names: is this part a verse or the chorus",
+  "why": "asks for the right one"
  },
  "GUIDE_SONG_PARTS_MORE": {
-  "text": "游標放進某一段，再按那一段名稱的按鈕",
-  "back": "Put the cursor into a part, then press that part's name button",
-  "why": "按下框起來的按鈕"
+  "text": "標好段落，唱到副歌時 Artosia 就能自動帶回副歌。每種段落顏色不同，一看就分得出來。",
+  "back": "With the parts marked, Artosia can bring back the chorus by itself when it is time to sing it. Each kind of part has a different colour, you can tell at a glance.",
+  "why": "reason, then colours"
  },
  "GUIDE_SONG_SAVE": {
-  "text": "儲存後，這首詩歌就收進教會的詩歌庫",
-  "back": "After saving, this song is taken into the church's song library",
-  "why": "按下框起來的按鈕"
+  "text": "寫好了，就按「儲存」",
+  "back": "When it is written, press Save",
+  "why": "finishing button"
  },
  "GUIDE_SONG_SAVE_MORE": {
-  "text": "之後用搜尋，輸入標題或歌詞就找得到",
-  "back": "After that, use search; type the title or words and it is found",
-  "why": "按下框起來的按鈕"
+  "text": "以後輸入名稱或任何一句歌詞，都找得到這首詩歌",
+  "back": "Later, entering its name or any line of its words will find this song",
+  "why": "two ways"
  },
  "GUIDE_BIBLE_OPEN": {
-  "text": "按下框起來的按鈕，尋找一段經文",
-  "back": "Press the boxed button, find a passage",
-  "why": "按下框起來的按鈕"
+  "text": "按一下框起來的這一項，打開聖經",
+  "back": "Press this framed item once to open the Bible",
+  "why": "ringed line"
  },
  "GUIDE_BIBLE_OPEN_MORE": {
-  "text": "經文會用教會選定的聖經譯本顯示",
-  "back": "The passage is shown in the Bible translation the church selected",
-  "why": "按下框起來的按鈕"
+  "text": "會顯示教會選用的聖經譯本",
+  "back": "Shows the Bible translation the church has chosen to use",
+  "why": "which version"
  },
  "GUIDE_BIBLE_BOOKS": {
-  "text": "先點書卷，再選章與節",
-  "back": "First tap the book, then pick chapter and verses",
-  "why": "按下框起來的按鈕"
+  "text": "先選書卷，再選章，最後選節",
+  "back": "First choose the book, then the chapter, last the verse",
+  "why": "three presses"
  },
  "GUIDE_BIBLE_BOOKS_MORE": {
-  "text": "經文接著進到預覽，隨時可以投影",
-  "back": "The passage then goes into Preview, can be projected any time",
-  "why": "按下框起來的按鈕"
+  "text": "經文會出現在預覽裡。長度會自動分好，每張都放得進投影機。",
+  "back": "The text appears in the preview. Its length is divided automatically, each slide fits the projector.",
+  "why": "where, then cut"
  },
  "GUIDE_BIBLE_TYPE": {
-  "text": "也能直接輸入經文出處，或經文裡的字詞",
-  "back": "You can also type the reference directly, or words in the passage",
-  "why": "按下框起來的按鈕"
+  "text": "更快的方法：直接在這裡打字",
+  "back": "The quicker way: type right here",
+  "why": "keyboard way"
  },
  "GUIDE_BIBLE_TYPE_MORE": {
-  "text": "例如約翰福音 3:16，或是記得的幾個字",
-  "back": "For example John 3:16, or a few words you remember",
-  "why": "按下框起來的按鈕"
+  "text": "輸入約翰福音 3:16 這樣的章節，或經文裡你記得的一句話。最後按 Enter。",
+  "back": "Enter a reference like John 3:16, or a phrase you remember from the text. Last press Enter.",
+  "why": "two things, then the key"
  },
  "PART_NEW": {
   "text": "新增段落",
@@ -5786,9 +5786,9 @@
   "why": "uses the table's 導覽, unlike 略過"
  },
  "course_part": {
-  "text": "第 {at} 段,共 {total} 段:{name}",
-  "back": "Segment {at}, {total} in all: {name}",
-  "why": "Taiwan phrasing, part place then feature name"
+  "text": "第 {at} 項，共 {total} 項：{name}",
+  "back": "Item {at}, {total} items in all: {name}",
+  "why": "a part of a song is also 段, and the marks were half width"
  },
  "PART_TOO_LONG": {
   "text": "這行太長，投影機放不下",
@@ -5826,9 +5826,9 @@
   "why": "program's own words for update and projector, plain volunteer register"
  },
  "KEYS_EDITING_ROWS[6].1": {
-  "text": "跳到投影片上下一處可修改的地方，最後一處之後是按鈕",
-  "back": "Jump to the next place on the slide that can be changed; after the last one come the buttons",
-  "why": "投影片 as the table"
+  "text": "依序選取投影片上能修改的地方，最後輪到按鈕",
+  "back": "Pick the places on the slide that can be changed in turn, last come the buttons",
+  "why": "the old one was hard to parse"
  },
  "KEYS_EDITING_ROWS[7].1": {
   "text": "把游標放進選取的文字，直接在投影片上修改",
@@ -5836,9 +5836,9 @@
   "why": "游標 and 選取 are the Taiwan editor words"
  },
  "KEYS_EDITING_ROWS[8].1": {
-  "text": "每按一次退一層：輸入、選取的部分及面板，最後是公告",
-  "back": "Each press steps back one layer: typing, the picked part and its sheet, finally the announcement",
-  "why": "One layer per press"
+  "text": "每按一次退一層：先停止輸入，再取消選取，最後關閉公告",
+  "back": "Each press steps back one level: first stop typing, then drop the pick, last close the announcement",
+  "why": "says what each press does"
  },
  "KEYS_EDITING_ROWS[9].1": {
   "text": "取回剛復原的修改",
@@ -5896,9 +5896,9 @@
   "why": "Taiwan editor name"
  },
  "EDIT_SHRUNK": {
-  "text": "已縮小以放得下",
-  "back": "Made smaller to fit",
-  "why": "State"
+  "text": "字已縮小，放得下",
+  "back": "Letters made smaller, they fit",
+  "why": "the old phrase was not said by anyone"
  },
  "EDIT_SMALLEST": {
   "text": "已縮到最小",
@@ -6026,9 +6026,9 @@
   "why": "bank's own 戶名"
  },
  "SLIDE_SCAN": {
-  "text": "用手機掃一掃奉獻",
-  "back": "Scan with your phone to give",
-  "why": "掃一掃 is the everyday phone phrase"
+  "text": "請用手機掃描奉獻",
+  "back": "Please scan with the phone to give",
+  "why": "the old doubled verb is mainland usage"
  },
  "SLIDE_STICKER": {
   "text": "公告",
@@ -6133,9 +6133,9 @@
   "why": "plain everyday word, distinct from the other STYLE_ names"
  },
  "SLIDE_COL_SHARE": {
-  "text": "占比",
+  "text": "比例",
   "back": "proportion",
-  "why": "plain everyday word, distinct from the other STYLE_ names"
+  "why": "the word Taiwan uses for a table column"
  },
  "SLIDE_COL_SUM": {
   "text": "金額",
@@ -6148,14 +6148,14 @@
   "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
  },
  "season_hint": {
-  "text": "今天是{season}。樣式有該節期配色的卡片會用上。",
-  "back": "Today is {season}. A card whose style has that season's colours uses them.",
-  "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
+  "text": "今天是{season}。公告的版型若有這個節期的配色，就會自動換上。",
+  "back": "Today is {season}. If the announcement's layout has this season's colours, they are put on automatically.",
+  "why": "the old sentence was twisted"
  },
  "SEASON_ADVENT": {
-  "text": "將臨期",
-  "back": "Advent",
-  "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
+  "text": "待降節",
+  "back": "season of waiting for the coming",
+  "why": "the name Taiwan's Protestant churches use"
  },
  "SEASON_CHRISTMAS": {
   "text": "聖誕節期",
@@ -6163,24 +6163,24 @@
   "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
  },
  "SEASON_EPIPHANY": {
-  "text": "主顯節",
-  "back": "Epiphany",
-  "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
+  "text": "顯現節",
+  "back": "Manifestation day",
+  "why": "Protestant name, the old one is Catholic"
  },
  "SEASON_LENT": {
-  "text": "四旬期",
-  "back": "Lent",
-  "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
+  "text": "大齋期",
+  "back": "great fasting season",
+  "why": "Protestant name, the old one is Catholic"
  },
  "SEASON_HOLY_WEEK": {
-  "text": "聖週",
-  "back": "Holy Week",
-  "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
+  "text": "受難週",
+  "back": "Passion week",
+  "why": "what Taiwan's churches call this week"
  },
  "SEASON_GOOD_FRIDAY": {
-  "text": "受難節",
-  "back": "Good Friday",
-  "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
+  "text": "受難日",
+  "back": "Passion day",
+  "why": "the everyday name of the day"
  },
  "SEASON_EASTER": {
   "text": "復活節期",
@@ -6188,9 +6188,9 @@
   "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
  },
  "SEASON_ASCENSION": {
-  "text": "升天節",
-  "back": "Ascension Day",
-  "why": "Taiwan and Hong Kong Protestant season names; table's 公告"
+  "text": "升天日",
+  "back": "Ascension day",
+  "why": "the usual name"
  },
  "SEASON_PENTECOST": {
   "text": "聖靈降臨節",
@@ -6213,9 +6213,9 @@
   "why": "外觀 and 投影片 as in table; tile label copied"
  },
  "PPTX_NO_FAMILY": {
-  "text": "沒有外觀能完整放下這些投影片，只剩照原樣做成圖片",
-  "back": "No appearance can hold these slides whole, only make as pictures as they are remains",
-  "why": "外觀 and 投影片 as in table; tile label copied"
+  "text": "所有版型都放不下這些投影片，只能照原樣做成圖片",
+  "back": "None of the layouts can hold these slides, they can only be made into pictures as they are",
+  "why": "natural sentence, and layouts are 版型"
  },
  "LOOK_MOVING": {
   "text": "動態背景",
@@ -6358,9 +6358,9 @@
   "why": "流程 is the table's plan word"
  },
  "SPLIT_PANES": {
-  "text": "預覽與現場的寬度",
-  "back": "Width of the preview and the live",
-  "why": "現場 is the table's live name"
+  "text": "預覽與投影中的寬度",
+  "back": "Width of preview and being shown",
+  "why": "pane renamed"
  },
  "drop_unknown": {
   "text": {
@@ -6372,5 +6372,198 @@
    "more": "{name} cannot be opened, and {more} other files cannot either"
   },
   "why": "檔案 and 開啟 as the usual Taiwan words"
+ },
+ "GUIDE_SERVICE": {
+  "text": "敬拜時投影詩歌",
+  "back": "Showing songs during worship",
+  "why": "lesson name"
+ },
+ "HELP_SERVICE": {
+  "text": "學會把歌詞投影給會眾看，跟著大家唱的速度換投影片。禱告或講道時，也知道怎麼遮住畫面。",
+  "back": "Learn to show the words to the congregation and change slides at the pace they sing. For prayer or the sermon you also know how to cover the picture.",
+  "why": "the three skills"
+ },
+ "CMD_LESSONS": {
+  "text": "操作教學",
+  "back": "How-to lessons",
+  "why": "the everyday name for lessons in using something, apart from 導覽"
+ },
+ "CMD_LESSONS_DETAIL": {
+  "text": "每項功能都有短片，看完可以自己動手做一遍",
+  "back": "Every feature has a short film, afterwards you can do it once yourself",
+  "why": "動手做 is spoken"
+ },
+ "GUIDE_ALL": {
+  "text": "看所有操作教學",
+  "back": "See all the how-to lessons",
+  "why": "same name as the list"
+ },
+ "GUIDE_SERVICE_PICK": {
+  "text": "按一下框起來的這首詩歌",
+  "back": "Press this framed song once",
+  "why": "框起來 is how one says ringed"
+ },
+ "GUIDE_SERVICE_PICK_MORE": {
+  "text": "這首詩歌的每一段都會出現在預覽裡，只有你看得到",
+  "back": "Every part of this song appears in the preview, only you can see it",
+  "why": "one sentence"
+ },
+ "GUIDE_SERVICE_PREVIEW": {
+  "text": "預覽裡列出的，就是一張張投影片",
+  "back": "What the preview lists are the slides, one by one",
+  "why": "says what the lines are"
+ },
+ "GUIDE_SERVICE_PREVIEW_MORE": {
+  "text": "會眾會先看到選取的那一張。想從別張開始，按一下那張就好。",
+  "back": "The congregation will first see the picked one. To start from another, just press that one.",
+  "why": "picked slide as in the keys sheet"
+ },
+ "GUIDE_SERVICE_SHOW": {
+  "text": "按一下「投影」",
+  "back": "Press Show once",
+  "why": "button by name"
+ },
+ "GUIDE_SERVICE_SHOW_MORE": {
+  "text": "會眾現在看得到歌詞，預覽也已經移到下一張。直接按 Enter 也可以。",
+  "back": "The congregation can now see the words, and the preview has already moved to the next one. Pressing Enter directly also works.",
+  "why": "result then shortcut"
+ },
+ "GUIDE_SERVICE_NEXT": {
+  "text": "會眾快唱完這張時，按「下一張」",
+  "back": "When the congregation has nearly finished singing this one, press Next",
+  "why": "when, then what"
+ },
+ "GUIDE_SERVICE_NEXT_MORE": {
+  "text": "投影機會馬上換到下一張，按空白鍵（Space）也一樣。要退回去，就按「上一張」。",
+  "back": "The projector changes to the next one at once, the space bar (Space) does the same. To go back, press Previous.",
+  "why": "空白鍵 is the everyday name, Space is drawn on the key cap"
+ },
+ "GUIDE_SERVICE_BLACK": {
+  "text": "按一下「全黑」",
+  "back": "Press Black once",
+  "why": "button by name"
+ },
+ "GUIDE_SERVICE_BLACK_MORE": {
+  "text": "投影機會全黑，適合禱告或有人講話的時候。投影片還留著，不會不見。",
+  "back": "The projector goes all black, good for prayer or when someone is speaking. The slide is still kept, it will not vanish.",
+  "why": "use, then reassurance"
+ },
+ "GUIDE_SERVICE_BACK": {
+  "text": "再按一次「全黑」",
+  "back": "Press Black once more",
+  "why": "second press"
+ },
+ "GUIDE_SERVICE_BACK_MORE": {
+  "text": "剛才那張投影片會原樣回來，不用重新找",
+  "back": "The slide from just now comes back as it was, no need to look for it again",
+  "why": "one sentence"
+ },
+ "GUIDE_SERVICE_COLOURS": {
+  "text": "標題紅色表示會眾看得到，黃色表示已遮住",
+  "back": "A red title means the congregation can see it, yellow means it is covered",
+  "why": "two colours side by side"
+ },
+ "GUIDE_SERVICE_COLOURS_MORE": {
+  "text": "正在投影時，標題是紅色。按了「全黑」或「文字隱藏」，會眾看不到歌詞，標題就變黃色。",
+  "back": "While showing, the title is red. After pressing Black or Words hidden the congregation cannot see the words and the title turns yellow.",
+  "why": "two buttons by name"
+ },
+ "GUIDE_SERVICE_AFTER": {
+  "text": "下一項已經在預覽裡準備好了",
+  "back": "The next item is already prepared in the preview",
+  "why": "no work needed"
+ },
+ "GUIDE_SERVICE_AFTER_MORE": {
+  "text": "一首唱完，按「投影」就接到下一項。整場聚會就是按「投影」，再一直按「下一張」。",
+  "back": "When one song is finished, press Show to go on to the next item. The whole service is pressing Show, then pressing Next again and again.",
+  "why": "the rhythm"
+ },
+ "GUIDE_PLAN_ORDER": {
+  "text": "按住項目拖曳，就能調整順序",
+  "back": "Hold an item down and drag to adjust the order",
+  "why": "拖曳 as in the row's tooltip"
+ },
+ "GUIDE_PLAN_ORDER_MORE": {
+  "text": "拖曳時，項目會跟著移動，放開就停在那裡。要移除某一項，按它的三個點按鈕。",
+  "back": "While dragging the item moves along, let go and it stays there. To remove an item, press its three-dot button.",
+  "why": "seen, then removal"
+ },
+ "GUIDE_PLAN_OTHERS": {
+  "text": "每場聚會都有自己的流程，都列在這裡",
+  "back": "Every service has its own plan, all are listed here",
+  "why": "separate one for each"
+ },
+ "GUIDE_PLAN_OTHERS_MORE": {
+  "text": "按加號按鈕，就能為別的日子和時間新增一個流程。按一下清單裡的名稱，就會換到那個流程。",
+  "back": "Press the plus button to add a plan for another day and time. Press a name in the list and it changes to that plan.",
+  "why": "create, then switch"
+ },
+ "GUIDE_LOOK_PICK": {
+  "text": "選一張喜歡的背景小圖",
+  "back": "Pick a small background picture you like",
+  "why": "friendly and short"
+ },
+ "GUIDE_LOOK_PICK_MORE": {
+  "text": "大張的範例會馬上換成新的樣子。文字和教會標誌，在「文字」和「標誌」分頁裡設定。",
+  "back": "The big example changes to the new look at once. Words and church logo are set in the Words and Logo tabs.",
+  "why": "tabs by their names"
+ },
+ "GUIDE_NOTICE_STYLE": {
+  "text": "從側邊選一種你喜歡的版型",
+  "back": "From the side choose a layout you like",
+  "why": "版型 as the heading over them"
+ },
+ "GUIDE_NOTICE_STYLE_MORE": {
+  "text": "公告會馬上換成新的樣子。上方的兩個按鈕，可以套用到所有公告，或只套用到這個流程的公告。",
+  "back": "The announcement changes to the new look at once. The two buttons above can apply it to all announcements, or only to this plan's.",
+  "why": "effect, then reach"
+ },
+ "GUIDE_NOTICE_SHOW": {
+  "text": "按「立即投影」或「開始輪播」，給會眾看",
+  "back": "Press Show now or Start the loop, for the congregation to see",
+  "why": "two ways by name"
+ },
+ "GUIDE_NOTICE_SHOW_MORE": {
+  "text": "「開始輪播」會自動一則接一則，適合會眾入座的時候。「立即投影」只投影開啟的這一則。",
+  "back": "Start the loop goes one after another by itself, good while the congregation is taking its seats. Show now shows only the open one.",
+  "why": "the difference"
+ },
+ "GUIDE_CAL_SAVE": {
+  "text": "填名稱，選日子和時間，再按「儲存」",
+  "back": "Fill in the name, choose day and time, then press Save",
+  "why": "three actions"
+ },
+ "GUIDE_CAL_SAVE_MORE": {
+  "text": "行事曆上馬上就看得到。投影機上的本週聚會公告也會跟著更新。",
+  "back": "It is seen on the calendar at once. The announcement of this week's services on the projector is updated along with it.",
+  "why": "here, then the projector"
+ },
+ "GUIDE_PEOPLE_SAVE": {
+  "text": "填姓名，填出生日期，再按「儲存」",
+  "back": "Fill in the name, fill in the date of birth, then press Save",
+  "why": "three actions"
+ },
+ "GUIDE_PEOPLE_SAVE_MORE": {
+  "text": "到了生日那一週，這個名字會自動出現在公告上",
+  "back": "When the week of the birthday comes, this name appears on the announcement by itself",
+  "why": "unasked"
+ },
+ "GUIDE_GIVING_SAVE": {
+  "text": "填好金額，再按「儲存」",
+  "back": "Fill in the amount, then press Save",
+  "why": "two actions"
+ },
+ "GUIDE_GIVING_SAVE_MORE": {
+  "text": "這一頁和公告投影片上的合計，都會馬上更新",
+  "back": "The totals on this page and on the announcement slide are both updated at once",
+  "why": "both places"
+ },
+ "lessons_title": {
+  "text": {
+   "none": "共 {total} 項教學",
+   "some": "已完成 {done} 項，共 {total} 項"
+  },
+  "back": "none: {total} lessons in all. some: {done} finished, {total} in all",
+  "why": "counts lessons with 項, the same as the progress line"
  }
 }
