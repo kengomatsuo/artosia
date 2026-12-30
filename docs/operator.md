@@ -834,3 +834,20 @@ Researched from eight worship apps, Microsoft, Apple and NN/g (`~/Shared/inspo/a
 | Carry a part card by its grip, an announcement row or rail number | Moves it to where it lands; the rows it passes step aside | `widgets::sortable`, `drop_carried`, `move_part_to`, `move_notice_to` |
 
 The plan, the part cards and the announcements share one set of carry maths (`widgets::drop_place`, `carried_shift`). A part card is carried by its grip: its words open it for typing.
+
+### Backups, and what a crash keeps (2026-12-30)
+
+- `backups.rs` copies the library into `backups` beside it once a day and before each import, and keeps
+  the last 14 days. Settings, General lists the newest five. Restore waits for the next start, so a
+  service is never cut off; the library from before is kept as a copy too.
+- A library file that no longer opens is replaced by its newest sound copy at start, and kept beside it.
+- Settings, Songs, "Export all songs" writes every song as OpenLyrics files in one zip.
+- `resume.rs` keeps what is live, the words being typed, the PINs and the paired phones for three hours
+  after a crash. Closing Artosia on purpose clears it.
+
+### The projector's window and the keyboard (2026-12-30)
+
+- The projector's window hands the keyboard back when it comes on screen (`artosia-output/src/displays.rs`,
+  `keep_off`), so Space and Enter work in the operator's window from the first second.
+- PowerPoint takes "always on top" off its show at once. While it plays, the projector's window goes
+  behind it, and comes in front again for the logo, No text, a code, or when the show ends (`slideshow.rs`).

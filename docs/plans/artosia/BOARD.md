@@ -7,6 +7,7 @@ Cards done more than 7 days ago are in [ARCHIVE.md](ARCHIVE.md).
 - **STORES1** Artosia in the Mac App Store and the Linux app stores (Flathub, Snap, AUR) · source: owner 2026-11-13: Not register to app store and linux's many distro app stores?
 - **STOCK1** Stock pictures come with the program, and there are more of them · source: owner 2026-11-13: Why the stock images not bundled in? Also need more of them
 - **ANNOUNCE2** Announcements from the warta jemaat: templates for the weekly schedule, money reports and birthdays that fill themselves, shown before they are picked · source: owner 2026-11-13: it's useless to just set preset birthday and pre-fill fill in the name · The owner's bulletin (six slides, kept outside the repository) holds: a weekly schedule as a two-column table with a day shown once for several times; one event of three lines; a month of birthdays as numbered names in three tables side by side, 30 names on one slide; a giving account of five lines; a picture alone; a list of nine gifts with amounts and a total. The templates follow these shapes
+- **PREUPDATE1** Everything before the update: phones in every language with or without the church's Wi-Fi, three codes, PowerPoint from the plan, Christian song search, and every module reviewed against its peers and mended · source: owner · Relay deploy (tools/publish-relay.sh) waits for a Cloudflare sign-in on the Mac; the release waits for the owner
 
 ## Ready
 

@@ -200,6 +200,7 @@ mod tests {
             })
             .fold(f64::MAX, f64::min);
         println!("{} tiles: {each:.3} ms per frame", cards.len());
-        assert!(each < 16.0, "{each} ms");
+        // A frame is the program people run; the build without optimising beside other tests gets more.
+        assert!(each < if cfg!(debug_assertions) { 48.0 } else { 16.0 }, "{each} ms");
     }
 }

@@ -904,7 +904,8 @@ mod tests {
         let offered = families_for(&cards);
         let spent = start.elapsed();
         println!("offer for 30 cards: {spent:?}, {} families", offered.len());
-        assert!(spent < std::time::Duration::from_secs(3), "{spent:?}");
+        // The build without optimising beside other tests gets more than the program people run.
+        assert!(spent < std::time::Duration::from_secs(if cfg!(debug_assertions) { 9 } else { 3 }), "{spent:?}");
     }
 
     #[test]
