@@ -10,14 +10,14 @@
    },
    {
     "peer": "repo:quelea-projection/Quelea",
-    "at": "Quelea/src/main/java/org/quelea/services/notice/NoticeDialog.java:113",
+    "at": "Quelea/src/main/java/org/quelea/services/notice/NoticeDialog.java:97",
     "ours": "self.notice_change(|form| form.colourway = id.to_string());",
     "theirs": "Notice notice = NoticeEntryDialog.getNotice(noticeList.getSelectionModel().getSelectedItem(), false);",
     "differs": "A notice's colour is set in a second dialog and applied on OK, with no undo; ours changes the slide at once and Undo takes it back"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
-    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsTab.kt:118",
+    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsTab.kt:130",
     "ours": "self.notice_change(|form| form.colourway = id.to_string());",
     "theirs": "LaunchedEffect(appSettings.announcementsSettings) {\n        viewModel.syncFromSettings(appSettings.announcementsSettings)",
     "differs": "One announcement whose settings are the app's own; ours keeps the colours on each card"
@@ -41,14 +41,14 @@
    },
    {
     "peer": "repo:quelea-projection/Quelea",
-    "at": "Quelea/src/main/java/org/quelea/services/notice/NoticeDialog.java:150",
+    "at": "Quelea/src/main/java/org/quelea/services/notice/NoticeDialog.java:134",
     "ours": "let card = draft.as_ref().filter(|_| picked).unwrap_or(item);",
     "theirs": "noticeList = new ListView<>();",
     "differs": "The notices are a list of text rows in a dialog; ours are the slides themselves, the open one as it is being written"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
-    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsTab.kt:155",
+    "at": "announcements/src/main/kotlin/org/churchpresenter/announcements/AnnouncementsTab.kt:179",
     "ours": "let card = draft.as_ref().filter(|_| picked).unwrap_or(item);",
     "theirs": "AnnouncementsLeftColumn(viewModel)",
     "differs": "One text box and one timer, no list: a second announcement replaces the first"
@@ -143,7 +143,7 @@
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
-    "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/dialogs/OptionsDialog.kt:206",
+    "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/dialogs/OptionsDialog.kt:297",
     "ours": "Sheet::Screens => (t::BTN_SCREENS(), screens(s, k)),",
     "theirs": "onOk = {\n                                applySettings()\n                                onDismiss()",
     "differs": "Changes wait for Apply or OK; ours take effect at once"
@@ -174,7 +174,7 @@
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
-    "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/dialogs/OptionsDialog.kt:155",
+    "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/dialogs/OptionsDialog.kt:237",
     "ours": "s.settings.learn = !s.settings.learn;",
     "theirs": "settingsManager.saveSettings(currentSettings)",
     "differs": "A working copy saved on Apply"
@@ -205,7 +205,7 @@
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
-    "at": "server-ui/src/main/kotlin/org/churchpresenter/serverui/ServerSettingsTab.kt:250",
+    "at": "server-ui/src/main/kotlin/org/churchpresenter/serverui/ServerSettingsTab.kt:272",
     "ours": "if let Some(code) = &s.remote_qr {",
     "theirs": "ServerPortField(",
     "differs": "Port, host, API key and uploads are fields on one card and the address is a line to copy; ours shows the address with a code to scan and asks for nothing"
@@ -229,7 +229,7 @@
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
-    "at": "src/frontend/components/helpers/output.ts:1",
+    "at": "src/frontend/components/helpers/output.ts:853",
     "ours": "let (sw, sh) = if wide * 9.0 / 16.0 <= high { (wide, wide * 9.0 / 16.0) } else { (high * 16.0 / 9.0, high) };",
     "theirs": "return styleRatio || { width: 16, height: 9 }",
     "differs": "16 by 9 when no style sets a ratio"
@@ -260,7 +260,7 @@
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
-    "at": "src/frontend/components/helpers/output.ts:1",
+    "at": "src/frontend/components/helpers/output.ts:853",
     "ours": "(width / wide * high).round()",
     "theirs": "return styleRatio || { width: 16, height: 9 }",
     "differs": "The ratio comes from the output's style and its cropping; ours has no cropping"

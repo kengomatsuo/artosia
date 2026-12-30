@@ -91,8 +91,15 @@ def main():
     asked = [one for one in every if not wanted or one[0] in wanted]
     # A headless run keeps its own clock, so a busy machine changes no time and several run at once.
     with ThreadPoolExecutor(4) as pool:
-        runs = list(pool.map(lambda one: moving(*one[:4]), asked))
-    for (name, _, _, action, limit), (frames, at) in zip(asked, runs):
+        runs = [pool.submit(moving, *one[:4]) for one in asked]
+    for (name, _, _, action, limit), run in zip(asked, runs):
+        # One that does not run is named, and the others are still measured.
+        try:
+            frames, at = run.result()
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            slow += 1
+            print(f"FAIL {name}: {error} {(error.stderr or b'')[-400:].decode(errors='replace')}", flush=True)
+            continue
         # A tap is let go 83 ms after it is pressed, and what it does begins then. A picture drawn
         # small is redrawn sharp a moment later (`scale-settle`), which is not a movement.
         begins = at * 1000 + (84 if action["type"] == "tap" else 0)

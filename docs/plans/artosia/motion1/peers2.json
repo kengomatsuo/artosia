@@ -202,28 +202,28 @@
     "at": "crates/rune-kit/src/radio.rs:111",
     "ours": ".focus_selected(on)",
     "theirs": "self.acts.apply(root.focusable(!disabled).focus_selected(self.checked).disabled(disabled), !disabled)",
-    "differs": "The kit's radio tells Rune which one is chosen; ours says checked and leaves focus_selected out, though the styles' tiles in the same file have it"
+    "differs": "The same call: the chosen one is where Tab lands"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "macros/src/main/kotlin/org/churchpresenter/macros/MacroColorChooser.kt:114",
     "ours": ".focus_selected(on)",
     "theirs": ".clickable(role = Role.RadioButton, onClick = onClick)",
-    "differs": "Each swatch is a stop of its own and an arrow changes nothing"
+    "differs": "Each swatch is its own Tab stop with the role of a radio button, and only its border says which is chosen; ours says it to a screen reader and moves by arrows"
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "src/frontend/components/inputs/MaterialColorInput.svelte:263",
     "ours": ".focus_selected(on)",
     "theirs": "<div data-value={color.value} class=\"pickColor\" class:active={!editMode && hexValue.toLowerCase() === color.value?.toLowerCase()}",
-    "differs": "Every colour is a Tab stop, one colour at a time; ours offers whole sets the designer paired"
+    "differs": "A div with tabindex 0 for every colour and a class for the chosen one, with no role; ours is one Tab stop with a role and a name"
    },
    {
     "peer": "repo:openlp/openlp",
     "at": "openlp/core/widgets/buttons.py:78",
     "ours": ".focus_selected(on)",
     "theirs": "new_color = QtWidgets.QColorDialog.getColor(QtGui.QColor(self._color), self.parent)",
-    "differs": "One button that opens the system's colour dialog"
+    "differs": "One button that opens the system's colour dialog; ours shows the designer's sets beside the card"
    }
   ],
   "affects": "The volunteer who works by keyboard: Tab lands on the first colour instead of the one in use, and an arrow then gives the card the second colour",
@@ -279,21 +279,21 @@
     "at": "crates/rune-kit/src/feedback.rs:118",
     "ours": ".range_value(page.number() as f64, 1.0, Page::ALL.len() as f64)",
     "theirs": "e.range_value((f64::from(v) * 1e4).round() / 1e4, 0.0, 1.0).a11y_value(format!(\"{}%\", (v * 100.0).round()))",
-    "differs": "The kit's bar has a role and a value; ours is hidden from a screen reader, and so is the page's number over it"
+    "differs": "The same two calls; the kit reads a percentage, ours the page's number of how many"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "app-settings/src/main/kotlin/org/churchpresenter/appsettings/SetupWizardShell.kt:104",
     "ours": ".range_value(page.number() as f64, 1.0, Page::ALL.len() as f64)",
     "theirs": "text = stringResource(Res.string.setup_wizard_step, currentStep + 1, ",
-    "differs": "The step and the count as words over the bar"
+    "differs": "The step and the count as words over the bar, and a rail of steps that can each be pressed; ours has Back and no rail, so going from the last page to the first is a press for each page"
    },
    {
     "peer": "repo:openlp/openlp",
-    "at": "openlp/core/ui/firsttimeform.py:453",
+    "at": "openlp/core/ui/firsttimeform.py:462",
     "ours": ".range_value(page.number() as f64, 1.0, Page::ALL.len() as f64)",
     "theirs": "self.progress_page.setTitle(translate('OpenLP.FirstTimeWizard', 'Setting Up And Downloading'))",
-    "differs": "Titles alone: it never says how many pages there are"
+    "differs": "Counts what is downloaded, not the pages: no page says how many there are"
    }
   ],
   "affects": "A volunteer who sets the program up with a screen reader hears neither the page's number nor how many there are; everyone else sees both",
@@ -310,21 +310,21 @@
     "at": "src/frontend/components/main/popups/Initialize.svelte:36",
     "ours": "let page = if is_page(self.sheet) { self.sheet } else { self.page_behind() };",
     "theirs": "popupData.set({ back: \"initialize\" })",
-    "differs": "The page to go back to is named by the one that opens; ours keeps the dialog on top, so Bibles opened by Ctrl K over Languages over Settings keeps Languages and forgets Settings"
+    "differs": "The opener names the page to go back to in popupData, which the next popup overwrites: Restore's own confirm drops it; ours keeps the page under a second dialog"
    },
    {
     "peer": "repo:quelea-projection/Quelea",
     "at": "Quelea/src/main/java/org/quelea/windows/options/PreferencesDialog.java:88",
     "ours": "let page = if is_page(self.sheet) { self.sheet } else { self.page_behind() };",
     "theirs": "initOwner(QueleaApp.get().getMainWindow());",
-    "differs": "Each dialog is a window with an owner, so the system keeps the order however deep"
+    "differs": "Every dialog is a window owned by the main window, not by the dialog that opened it"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/MainWindowDialogs.kt:58",
     "ours": "let page = if is_page(self.sheet) { self.sheet } else { self.page_behind() };",
     "theirs": "isVisible = showOptionsDialog,",
-    "differs": "A flag for each dialog, so one opened over another forgets nothing"
+    "differs": "A flag for each dialog, so all that were opened are still there; ours keeps the page alone, so a dialog between it and the top one is not returned to"
    }
   ],
   "affects": "The volunteer who closes a dialog and lands in Settings, or loses Settings, in the middle of a service",
@@ -342,21 +342,21 @@
     "at": "composeApp/src/jvmMain/kotlin/org/churchpresenter/app/churchpresenter/MainWindowDialogs.kt:117",
     "ours": "self.sheet = self.page_behind();",
     "theirs": "showKeyboardShortcutsDialog = false",
-    "differs": "Closing one clears its own flag and touches no other; ours goes to whatever sheet_behind still holds, which Ctrl / and Ctrl comma leave set"
+    "differs": "Clears its own flag and counts the dismissal; ours goes back to the page only if that page was kept for the dialog being closed"
    },
    {
     "peer": "repo:quelea-projection/Quelea",
     "at": "Quelea/src/main/java/org/quelea/windows/options/PreferencesDialog.java:153",
     "ours": "self.sheet = self.page_behind();",
     "theirs": "hide();",
-    "differs": "The window hides and the one that owns it is there"
+    "differs": "The window hides and the main window is there"
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "src/frontend/components/main/popups/Restore.svelte:82",
     "ours": "self.sheet = self.page_behind();",
     "theirs": "on:click={() => activePopup.set($popupData.back)}",
-    "differs": "Goes back only from a button the page itself shows; closing goes to the program"
+    "differs": "Goes back from a button the popup draws; ours goes back from every way of closing"
    }
   ],
   "affects": "The volunteer who closes a dialog and lands in Settings, or loses Settings, in the middle of a service",
@@ -405,21 +405,21 @@
     "at": "crates/rune-kit/src/list.rs:201",
     "ours": ".focus_selected(on)",
     "theirs": "r = r.focusable(true).focus_selected(item.selected);",
-    "differs": "The kit's list tells Rune which row is chosen; ours leaves it out, so Rune takes the first row"
+    "differs": "The same two calls, so the chosen row is where Tab lands"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "updater/src/main/kotlin/org/churchpresenter/updater/ReleaseNotesView.kt:83",
     "ours": ".focus_selected(on)",
     "theirs": "group.lines.forEach { line -> NotesLineRow(line, accent, onOpenUrl) }",
-    "differs": "What is new as lines of text with links to GitHub; ours plays each one and starts its lesson"
+    "differs": "What is new as lines of text whose links open in a browser; ours plays each one and starts its lesson"
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "src/frontend/components/main/popups/NewUpdate.svelte:38",
     "ours": ".focus_selected(on)",
     "theirs": "{@html changelog}",
-    "differs": "The changelog as text, before the update; ours is after it, with a clip"
+    "differs": "The changelog as text under a download button, before the update; ours is after it, with a clip"
    }
   ],
   "affects": "The volunteer who opens the lessons by keyboard: the list stands on the first lesson not done, Tab lands on the first of all, and Down then picks the second",
@@ -467,21 +467,21 @@
     "at": "crates/rune/src/tooling/script.rs:151",
     "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
     "theirs": "let f = f * f * (3.0 - 2.0 * f);",
-    "differs": "One curve moves the pointer and what it carries; ours sends the moves evenly in Player.do and draws the pointer on pointer_at's curve, up to 0.38 of the way ahead"
+    "differs": "Eases in and out with 120 moves a second, one curve for the pointer and what it carries; ours slows into the end with ten moves a second, which is every picture of the clip, on the curve that draws the pointer"
    },
    {
     "peer": "repo:microsoft/playwright-python",
     "at": "playwright/_impl/locator.py:305",
     "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
     "theirs": "steps=steps,",
-    "differs": "Even steps from one place to the other, with no pointer drawn"
+    "differs": "Passes the number of steps to the browser and draws no pointer"
    },
    {
     "peer": "npm:ghost-cursor",
     "at": "lib/mouse-helper.js:78",
     "ours": "part, when = 1 - (1 - step / steps) ** 3, step / steps",
     "theirs": "box.style.left = \"\".concat(event.pageX, \"px\");",
-    "differs": "The drawn pointer stands where the event was, so it cannot part from what it carries"
+    "differs": "The drawn pointer stands where the event was; ours works both out from one formula"
    }
   ],
   "affects": "Whoever watches how the plan is put in order: the drawn pointer runs ahead of the row it carries",
@@ -497,21 +497,21 @@
    {
     "peer": "repo:microsoft/playwright-python",
     "at": "playwright/_impl/locator.py:188",
-    "ours": "found.setdefault(part[\"key\"], part[\"bounds\"])",
+    "ours": "found.setdefault(part[\"key\"], (part[\"bounds\"], seen))",
     "theirs": "return await self._with_element(lambda h, _: h.bounding_box(), timeout)",
     "differs": "Asks a live page and refuses a name that stands for two things; ours takes the first, and Player.where stops when there is none"
    },
    {
     "peer": "npm:ghost-cursor",
     "at": "lib/spoof.js:247",
-    "ours": "found.setdefault(part[\"key\"], part[\"bounds\"])",
+    "ours": "found.setdefault(part[\"key\"], (part[\"bounds\"], seen))",
     "theirs": "return [4 /*yield*/, element.boundingBox()];",
     "differs": "The same rectangle from the browser, one element for each call; ours finds every wanted key in one walk"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "helper/src/main/kotlin/org/churchpresenter/helper/ui/GuideSpotlightHost.kt:154",
-    "ours": "found.setdefault(part[\"key\"], part[\"bounds\"])",
+    "ours": "found.setdefault(part[\"key\"], (part[\"bounds\"], seen))",
     "theirs": "val ring = target?.let(registry::boundsOf)?.inflate(SPOTLIGHT_OUTSET.toPx())",
     "differs": "Controls report their places to a registry while the window runs"
    }
@@ -623,28 +623,28 @@
     "at": "argparse.py:1928",
     "ours": "asked.add_argument(\"--steps\", nargs=\"+\", choices=list(CLIPS), default=list(CLIPS))",
     "theirs": "msg = _('unrecognized arguments: %s') % ' '.join(argv)",
-    "differs": "Names the option that is not known, prints how to call it, and refuses a step that is not among the choices"
+    "differs": "What ours now calls"
    },
    {
     "peer": "platform:concurrent.futures",
     "at": "concurrent/futures/_base.py:630",
     "ours": "asked.add_argument(\"--steps\", nargs=\"+\", choices=list(CLIPS), default=list(CLIPS))",
     "theirs": "future.cancel()",
-    "differs": "pool.map cancels what has not started once one fails; ours submits all, so leaving the pool waits for some 600 clips"
+    "differs": "What ours now uses: pool.map cancels what has not started once one fails"
    },
    {
     "peer": "repo:asciinema/agg",
     "at": "src/main.rs:275",
     "ours": "asked.add_argument(\"--steps\", nargs=\"+\", choices=list(CLIPS), default=list(CLIPS))",
     "theirs": "let cli = Cli::parse();",
-    "differs": "Options declared once, checked and explained by clap"
+    "differs": "Options declared once and checked by clap; ours by argparse"
    },
    {
     "peer": "repo:charmbracelet/vhs",
     "at": "main.go:45",
     "ours": "asked.add_argument(\"--steps\", nargs=\"+\", choices=list(CLIPS), default=list(CLIPS))",
     "theirs": "Args:          cobra.MaximumNArgs(1),",
-    "differs": "Checked by cobra before anything is recorded"
+    "differs": "Takes one file and checks how many before it runs; ours checks each name against the clips there are"
    }
   ],
   "affects": "Whoever records: a mistyped option is taken for a step and ends in a KeyError, and after one clip fails every other is still recorded before it says so",
@@ -824,21 +824,21 @@
     "at": "src/_pytest/main.py:391",
     "ours": "sys.exit(f\"no such action: {', '.join(sorted(unknown))}\")",
     "theirs": "elif session.testscollected == 0:",
-    "differs": "Nothing collected is an exit code of its own, and a name that is not there is an error"
+    "differs": "Nothing collected is an exit code of its own; ours refuses a name it does not know before it runs"
    },
    {
     "peer": "crate:rune",
     "at": "scripts/real-frames.py:98",
     "ours": "sys.exit(f\"no such action: {', '.join(sorted(unknown))}\")",
     "theirs": "p = subprocess.run(cmd, env=env, cwd=cwd, capture_output=True, text=True, timeout=args.timeout)",
-    "differs": "Each run has a time limit and a run that fails is named while the others go on; ours waits for ever and stops at the first that fails"
+    "differs": "Names the run that failed and goes on with the others, each with a time limit; ours does the same, four at once"
    },
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "config/testing/outputs/outputs.test.ts:319",
     "ours": "sys.exit(f\"no such action: {', '.join(sorted(unknown))}\")",
     "theirs": "expect(ra.unique).toBeGreaterThan(0)",
-    "differs": "Asks that something moved and sets no limit; ours asks both"
+    "differs": "Asks only that new frames came; ours sets a limit in milliseconds too"
    }
   ],
   "affects": "Whoever checks one motion after a change: a mistyped name measures nothing and the check passes",
