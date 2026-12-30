@@ -104,9 +104,10 @@ fn words() -> Transition {
 }
 
 /// A sheet or a picture that covers the background: the new one is whole at once and the old one clears
-/// off it, so the background never shows through between two of them.
+/// off it, so the background never shows through between two of them. It clears as fast as words do: two
+/// announcements read through each other as badly as two verses.
 fn sheet() -> Transition {
-    fading(0.05, 0.2)
+    fading(0.05, 0.08)
 }
 
 /// What goes with Black, and the logo.

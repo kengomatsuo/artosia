@@ -4,28 +4,28 @@
    {
     "peer": "repo:ChurchApps/FreeShow",
     "at": "src/frontend/stores.ts:247",
-    "ours": "fading(0.05, 0.2)",
+    "ours": "fading(0.05, 0.08)",
     "theirs": "media: { type: \"fade\", duration: 800, easing: \"sine\" }",
-    "differs": "One time for coming and leaving, 800 ms by default; ours brings the new one in 0.05 s and lets the old one clear for 0.2 s"
+    "differs": "One time for coming and leaving, 800 ms by default; ours brings the new one in 0.05 s and clears the old one in 0.08 s"
    },
    {
     "peer": "repo:ChurchPresenter/ChurchPresenter",
     "at": "presenter/src/main/kotlin/org/churchpresenter/presenter/FadeLayer.kt:77",
-    "ours": "fading(0.05, 0.2)",
+    "ours": "fading(0.05, 0.08)",
     "theirs": "outgoing.alpha = 1f - value",
     "differs": "The old one fades by as much as the new one comes, over one duration; ours keeps the pair opaque"
    },
    {
     "peer": "repo:quelea-projection/Quelea",
     "at": "Quelea/src/main/java/org/quelea/windows/lyrics/LyricDrawer.java:361",
-    "ours": "fading(0.05, 0.2)",
+    "ours": "fading(0.05, 0.08)",
     "theirs": "fadeOut.setFromValue(1.0);",
     "differs": "Only the words fade out over the new ones, for a time from the options; ours has a pair of its own for what covers the background"
    },
    {
     "peer": "repo:openlp/openlp",
     "at": "openlp/core/display/html/display.css:46",
-    "ours": "fading(0.05, 0.2)",
+    "ours": "fading(0.05, 0.08)",
     "theirs": "transition: opacity 800ms ease-in-out !important;",
     "differs": "One 800 ms opacity for the slides, footer and background together"
    }

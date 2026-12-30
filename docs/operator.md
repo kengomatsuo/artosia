@@ -531,7 +531,7 @@ The owner found the fades excessive, badly placed and slow. Rune fades every ele
 | The tour's ring | Faded out and in | Travels from one control to the next |
 | The search | In the middle of the window, under a dark scrim | Where the search box is |
 | The room: words to words | Two verses crossed for 0.3 s | The old words are gone in 0.08 s, the new ones come in 0.16 s |
-| The room: sheet to sheet | Dipped to the background between them | The new sheet is whole under the old one, which clears off it |
+| The room: sheet to sheet | Dipped to the background between them | The new sheet is whole under the old one, which clears off it as fast as words do |
 | The phone's sheet and drawer | No movement | Come from the foot of the screen and go back there; none where the phone asks for less motion |
 
 A row being carried is the one place in the window that moves on its own: the rows it passes step aside. From Apple's guidelines (avoid motion on what happens often, let motion say where a thing came from) and Microsoft's (150 to 300 ms at most, under 50 ms for a press or a selection, no cross-fade between items). FreeShow switches pages with no transition and fades its menus for 80 to 100 ms, ChurchPresenter crosses its tabs in 120 ms, and Quelea fades only on the projector.

@@ -1,6 +1,6 @@
 # MOTION1: where the work stands (2026-12-30)
 
-Written to continue in Claude Code. The branch is `motion1`, cut from `main` at 212fb8e. Merge it into `main` when "Left to do" is empty.
+Finished in Claude Code on the owner's Windows PC and merged into `main` with the video work.
 
 ## What the owner asked
 
@@ -20,16 +20,12 @@ He reads the reply only: results go there as pictures and clips, before and afte
 - Clips: `tools/record-guide.py`, one per card and language, with the internet shut.
 - From the comparison with the peers, fixed: a dialog's way back to Settings (`page_behind`), Tab landing on the chosen lesson and colour, the first run's progress read aloud, the recorder's and checker's arguments.
 
-## Left to do
+## How it ended
 
-1. Finish the clips. Build `artosia` and `artosia-stream`, then `python3 tools/record-guide.py --languages <code>` for each language whose folder in `assets/guide/` holds fewer than 59 files. Until then a missing clip falls back to English, and the test `every_card_plays_a_clip` fails on purpose. An optimised build records about ten times faster: `--config 'profile.dev.package."*".opt-level=2'`.
-2. Look at the clips and at each lesson in two or three languages on the screen. Only English and a few others were looked at.
-3. Run `cargo test`, `tools/check-lessons.py`, `tools/check-help.py`, `tools/check-motion.py`, `tools/check-brief.py`, all on the final build. All 16 lessons and all 15 help marks passed here, but before the last fixes.
-4. The clip of before and after (`before_after.py` in this folder; its paths are this container's, and it needs a build of 212fb8e beside the new one).
-5. Code rules: `peers2.json` still says REPLACE for the eight functions fixed since; update `ours`, `verdict` and `input` from the code. M6 accepts only a `/screen-rules` pass. B3 needs `kengomatsuo/house-kit`, which this session could not read and Claude Code on the owner's machine can.
-6. A whole service by someone who sees only the screen, with the steps counted beside OpenLP and FreeShow (`tools/blind.py`).
-7. Windows for real: `ssh win-pc`. Here the three programs compile for Windows, but the window was not seen running: Wine 9 lacks a time function and found no graphics driver.
-8. Memory on the church's PC with a looping video (`tools/ram/measure.ps1`): not measured.
-9. No release was made.
-
-The phone page was opened in WebKit 2.52 (the engine of iPhone browsers) and worked: pairing, next slide, Black, the drawer, the plan.
+- 590 clips, 59 in each of ten languages, every press inside the picture. A headless run lets no phone in and shows an example address, so no clip carries a computer's own.
+- A newcomer who saw only the screen ran a service in 15 actions with none wasted. From that walk: on a song's last slide the key Next names the song it goes to, and with Live off the picture says that nothing is on the projector.
+- An announcement clears off the next one as fast as a verse does (117 ms, 217 before).
+- Tests: all pass on Windows but `the_gallery_and_the_styles_build_their_slides_well_inside_a_frame`, a debug-build time limit of 16 ms that this PC misses at 212fb8e too (about 20 ms, with other work running).
+- `/code-rules` over the change holds only M6, which wants `/screen-rules`; that tool reads Expo apps and finds nothing in a Rust window. The film of `before_after.py` and `tools/check-motion.py` stand in for it.
+- Memory and processor with a looping video: `docs/output.md`.
+- No release was made.

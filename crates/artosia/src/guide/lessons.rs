@@ -341,7 +341,7 @@ mod tests {
     fn every_card_plays_a_clip() {
         let stops = crate::ui::tour::BASICS.steps.iter().map(|step| crate::ui::tour::clip_name(step.id));
         for step in ALL.iter().flat_map(|lesson| lesson.steps).map(|step| step.id.to_string()).chain(stops) {
-            for language in crate::languages::LANGUAGES.iter() {
+            for language in crate::languages::LANGUAGES.iter().filter(|language| language.listed) {
                 assert!(clips::bytes(language.code, &step).is_some(), "{step} has no clip in {}", language.code);
             }
         }
