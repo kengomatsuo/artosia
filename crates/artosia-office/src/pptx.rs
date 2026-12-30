@@ -43,6 +43,10 @@ pub struct Slide {
     pub pictures: Vec<Picture>,
     /// Paragraphs, tables and pictures mixed in reading order (top to bottom, then left to right).
     pub order: Vec<Item>,
+    /// What the author wrote for the speaker under the slide.
+    pub notes: String,
+    /// Charts and diagrams, which hold no words or picture that can be read out of them.
+    pub drawings: usize,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -97,6 +101,7 @@ enum Found {
     Text { paragraphs: Vec<Paragraph>, title: bool },
     Table(Table),
     Picture(Picture),
+    Drawing,
 }
 
 struct Entry {
@@ -215,6 +220,7 @@ impl Reader<'_> {
                 }
                 "graphicFrame" => {
                     let rect = shape.child("xfrm").and_then(emu).map(|r| map.apply(r));
+                    let before = out.len();
                     let mut tables = Vec::new();
                     shape.descendants("tbl", &mut tables);
                     if tables.is_empty() {
@@ -224,6 +230,9 @@ impl Reader<'_> {
                         for pic in pics {
                             let own = pic.child("spPr").and_then(|s| s.child("xfrm")).and_then(emu).map(|r| map.apply(r));
                             self.picture(rels, pic, own.or(rect), out);
+                        }
+                        if out.len() == before {
+                            out.push(Entry { rect, found: Found::Drawing });
                         }
                     }
                     for tbl in tables {
@@ -272,6 +281,14 @@ impl Reader<'_> {
     }
 }
 
+/// The body of a notes page; its picture of the slide and its page number are not notes.
+fn notes_of(page: &Element) -> String {
+    let mut shapes = Vec::new();
+    page.descendants("sp", &mut shapes);
+    let body = shapes.into_iter().filter(|shape| placeholder(shape).is_some_and(|(kind, _)| kind.as_deref() == Some("body"))).filter_map(|shape| shape.child("txBody"));
+    body.flat_map(paragraphs_of).map(|paragraph| paragraph.text).collect::<Vec<_>>().join("\n")
+}
+
 fn find_placeholder_rect(part: &Element, want: &(Option<String>, Option<String>), by_idx: bool) -> Option<Emu> {
     let mut shapes = Vec::new();
     part.descendants("sp", &mut shapes);
@@ -293,8 +310,7 @@ fn find_placeholder_rect(part: &Element, want: &(Option<String>, Option<String>)
 }
 
 fn read(mut package: Package) -> Result<Pptx, Error> {
-    let root_rels = package.rels("");
-    let presentation = root_rels.iter().find(|r| r.kind == "officeDocument").map_or("ppt/presentation.xml", |r| r.target.as_str()).to_string();
+    let presentation = package.main_part("ppt/presentation.xml");
     let doc = package.read_xml(&presentation)?;
     let size = doc
         .child("sldSz")
@@ -316,7 +332,8 @@ fn read(mut package: Package) -> Result<Pptx, Error> {
         if let Some(tree) = xml.path(&["cSld", "spTree"]) {
             reader.walk(part, &slide_rels, tree, Map::IDENTITY, &mut entries);
         }
-        slides.push(build(at + 1, xml.attr("show") == Some("0"), entries, size));
+        let notes = slide_rels.iter().find(|rel| rel.kind == "notesSlide").and_then(|rel| reader.package.read_xml(&rel.target).ok()).map(|page| notes_of(&page)).unwrap_or_default();
+        slides.push(Slide { notes, ..build(at + 1, xml.attr("show") == Some("0"), entries, size) });
     }
     Ok(Pptx { size, slides })
 }
@@ -366,6 +383,7 @@ fn build(number: usize, hidden: bool, mut entries: Vec<Entry>, size: (i64, i64))
                 slide.order.push(Item::Table(slide.tables.len()));
                 slide.tables.push(table);
             }
+            Found::Drawing => slide.drawings += 1,
             Found::Picture(mut picture) => {
                 picture.rect = entry.rect.map(fraction);
                 slide.order.push(Item::Picture(slide.pictures.len()));

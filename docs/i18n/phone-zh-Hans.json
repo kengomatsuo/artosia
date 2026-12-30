@@ -2,17 +2,17 @@
  "pair_title": {
   "text": "Artosia手机遥控",
   "back": "Artosia phone remote",
-  "why": "names the program as a remote"
+  "why": "names the program as a remote. Unchanged, names no length"
  },
  "pin": {
   "text": "PIN码",
   "back": "PIN code",
-  "why": "same word as the computer's label"
+  "why": "same word as the computer's label. Unchanged, names no length"
  },
  "pin_hint": {
   "text": "输入电脑上“手机遥控”窗口里显示的数字",
   "back": "Type the number shown in the computer's \"Phone remote\" window",
-  "why": "says where the number comes from"
+  "why": "says where the number comes from. Unchanged, names no length"
  },
  "connect": {
   "text": "连接",
@@ -468,5 +468,60 @@
   "text": "要删除这一天的{0}吗？其他日期保留",
   "back": "Delete {0} on this day? Its other dates stay",
   "why": "this day only, said plainly"
+ },
+ "live_language": {
+  "text": "投影屏上显示的歌词语言",
+  "back": "Lyric language shown on the projector screen",
+  "why": "Not the page language"
+ },
+ "all_languages": {
+  "text": "全部",
+  "back": "All",
+  "why": "Short button"
+ },
+ "kind_song": {
+  "text": "诗歌",
+  "back": "Song",
+  "why": "The table's word"
+ },
+ "kind_passage": {
+  "text": "经文",
+  "back": "Scripture",
+  "why": "The table's word"
+ },
+ "kind_item": {
+  "text": "其他",
+  "back": "Other",
+  "why": "Fits any other item"
+ },
+ "follow_wait": {
+  "text": "投影屏上有歌词或经文时，这里会自动显示",
+  "back": "When the projector screen has lyrics or scripture, it shows here automatically",
+  "why": "No console jargon for the pews"
+ },
+ "follow_off": {
+  "text": "这个页面暂时关闭了",
+  "back": "This page is closed for now",
+  "why": "Neutral and short"
+ },
+ "follow_language": {
+  "text": "这部手机上的阅读语言",
+  "back": "Reading language on this phone",
+  "why": "Only this phone"
+ },
+ "follow_bigger": {
+  "text": "放大文字",
+  "back": "Enlarge the words",
+  "why": "文字 as in the table"
+ },
+ "follow_smaller": {
+  "text": "缩小文字",
+  "back": "Shrink the words",
+  "why": "Pair of the above"
+ },
+ "too_long": {
+  "text": "文字太长，不能在手机上修改。请在电脑上编辑。",
+  "back": "The text is too long to change on the phone. Please edit on the computer.",
+  "why": "Table verb 编辑"
  }
 }

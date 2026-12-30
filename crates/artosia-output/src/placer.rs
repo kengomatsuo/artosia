@@ -32,12 +32,35 @@ struct Live {
     opened: Instant,
     /// A full-screen window starts hidden and is shown once it covers its screen exactly.
     settled: bool,
+    /// It has been shown; a later fit moves it and does not bring it forward again.
+    shown: bool,
     fixes: u8,
 }
 
+/// More tries than this and a window is left as it is.
+const FIXES: u8 = 8;
+
 impl Live {
     fn new(handle: Option<WindowHandle>, spot: Spot) -> Live {
-        Live { handle, spot, opened: Instant::now(), settled: false, fixes: 0 }
+        Live { handle, spot, opened: Instant::now(), settled: false, shown: false, fixes: 0 }
+    }
+
+    /// Whether the window lies exactly on its screen; None where that cannot be told or asked.
+    fn fits(&self) -> Option<bool> {
+        let Spot::Screen { disp, .. } = &self.spot else { return None };
+        let at = self.handle.as_ref()?.placement()?;
+        let near = |a: i32, b: i32| (a - b).abs() <= 1;
+        let (want_at, want_size, size) = (disp.position, disp.size, at.content_size);
+        Some(near(at.position.0, want_at.0) && near(at.position.1, want_at.1) && near(size.0 as i32, want_size.0 as i32) && near(size.1 as i32, want_size.1 as i32))
+    }
+
+    /// Windows moves a window off a screen that goes away and does not always bring it back
+    /// with the screen. The list of screens can read the same before and after, so the window
+    /// itself is looked at. One that could not be fitted at all is left alone.
+    fn moved_away(&mut self) {
+        if self.settled && self.fixes < FIXES && displays::tells_positions() && self.fits() == Some(false) {
+            (self.settled, self.fixes, self.opened) = (false, 0, Instant::now());
+        }
     }
 
     /// Windows moves a new window to its screen at that screen's scale, which can leave it
@@ -64,11 +87,10 @@ impl Live {
             trace(|| format!("{}: window shown after {} ms", name(role), self.opened.elapsed().as_millis()));
             return;
         };
-        let near = |a: i32, b: i32| (a - b).abs() <= 1;
         let (want_at, want_size) = (disp.position, disp.size);
         let size = at.content_size;
-        let right = near(at.position.0, want_at.0) && near(at.position.1, want_at.1) && near(size.0 as i32, want_size.0 as i32) && near(size.1 as i32, want_size.1 as i32);
-        let gave_up = self.fixes >= 8 || self.opened.elapsed().as_secs() >= 4;
+        let right = self.fits() == Some(true);
+        let gave_up = self.fixes >= FIXES || self.opened.elapsed().as_secs() >= 4;
         if !right && !gave_up {
             self.fixes += 1;
             let scale = at.scale.max(0.1) as f32;
@@ -92,10 +114,13 @@ impl Live {
         }
         if gave_up && !right {
             trace(|| format!("{}: could not fit the window to the screen, showing it as it is", name(role)));
+            self.fixes = FIXES;
         }
-        displays::hide_from_taskbar(handle);
-        handle.show();
-        self.settled = true;
+        if !self.shown {
+            displays::hide_from_taskbar(handle);
+            handle.show();
+        }
+        (self.settled, self.shown) = (true, true);
         trace(|| format!("{}: covers {} exactly after {} fixes, shown at {} ms", name(role), spot_name(&self.spot), self.fixes, self.opened.elapsed().as_millis()));
     }
 }
@@ -115,6 +140,10 @@ struct Placer {
     slots: [Slot; 2],
     /// Since when the video is held back for a window change; None when it is not.
     quiet_since: Option<Instant>,
+    /// Held while a projector or stage window is open: a verse stands through a long sermon
+    /// with no key pressed, and the screen must not go dark under it.
+    /// Inside it, None where the system would not: it is asked once for each opening.
+    awake: Option<Option<keepawake::KeepAwake>>,
 }
 
 thread_local! {
@@ -147,7 +176,7 @@ pub fn init(plan: &Plan) {
         Slot { role: Role::Audience, current: plan.audience.as_ref().map(live), pending: None, waiting: None },
         Slot { role: Role::Stage, current: plan.stage.as_ref().map(live), pending: None, waiting: None },
     ];
-    PLACER.with(|placer| *placer.borrow_mut() = Some(Placer { epoch: displays::epoch(), serial: 0, slots, quiet_since: None }));
+    PLACER.with(|placer| *placer.borrow_mut() = Some(Placer { epoch: displays::epoch(), serial: 0, slots, quiet_since: None, awake: None }));
 }
 
 /// Gives the placer the handle of a window the start list opened.
@@ -235,10 +264,21 @@ pub fn tick() {
             slot.finish();
         }
         placer.hold_video();
+        placer.hold_screens();
     });
 }
 
 impl Placer {
+    /// Asked on the event thread only, whose request it is and whose end would end it.
+    fn hold_screens(&mut self) {
+        let open = self.slots.iter().any(|slot| slot.current.is_some() || slot.pending.is_some());
+        if open == self.awake.is_some() {
+            return;
+        }
+        self.awake = open.then(|| keepawake::Builder::default().display(true).idle(true).reason("Showing the service").app_name("Artosia").app_reverse_domain("com.matsuokengo.artosia").create().ok());
+        trace(|| format!("screens are {}", if matches!(self.awake, Some(Some(_))) { "kept on" } else { "not held" }));
+    }
+
     /// Holds the video back from the moment a window is wanted until all are done.
     fn hold_video(&mut self) {
         let busy = self.slots.iter().any(Slot::busy);
@@ -350,6 +390,7 @@ impl Slot {
     fn finish(&mut self) {
         let role = self.role;
         if let Some(current) = self.current.as_mut() {
+            current.moved_away();
             current.settle(role);
         }
         if let Some(pending) = self.pending.as_mut() {

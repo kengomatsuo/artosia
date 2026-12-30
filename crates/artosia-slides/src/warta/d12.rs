@@ -4,7 +4,7 @@ use artosia_core::deck::NoticeKind;
 
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, Pic, Pos, R, Sheet, Split, Tx, VerseBox, W, fit_cells, largest, name_in, paragraph, put_lines, verse};
+use super::{Fits, H, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, largest, name_in, paragraph, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -37,12 +37,13 @@ fn page(sl: &mut Sheet, d: &Data, have: Have, title: Option<&str>, sub: Option<&
     let op = sl.g("kicker_op");
     let left = sl.text("kicker", &d.kicker(""), Tx::l(mx, ky).cy().op(op).maxw(x2 - mx - sl.mark_reserve()));
     sl.mark_after(left.x + left.w);
+    let kept = sl.beside("sub", sub.unwrap_or(""), 40.0, x2 - mx, 0.4);
     if let Some(title) = title.filter(|title| !title.is_empty()) {
         let (x, base) = (mx - sl.g("title_dx"), sl.g("title_base"));
-        sl.text("title", title, Tx::l(x, base).maxw(x2 - x - reserve));
+        sl.text("title", title, Tx::l(x, base).maxw(x2 - x - reserve.max(kept)));
     }
     if let Some(sub) = sub.filter(|sub| !sub.is_empty()) {
-        sl.text("sub", sub, Tx::r(x2, sub_cy).cy().maxw(x2 - mx));
+        sl.text("sub", sub, Tx::r(x2, sub_cy).cy().maxw(kept - 40.0));
     }
 }
 
@@ -71,9 +72,9 @@ fn s01(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let n = rows.len().max(1);
     page(sl, d, have, Some(&d.title), Some(&d.week_short), 0.0);
     let (left, right) = (px + pad + sl.g("day_in"), W - px - pad - sl.g("day_in"));
-    let firsts: Vec<bool> = (0..rows.len()).map(|i| i == 0 || rows[i].day != rows[i - 1].day).collect();
+    let firsts: Vec<bool> = rows.iter().map(|row| row.first).collect();
     let gaps = firsts.iter().filter(|first| **first).count().saturating_sub(1) as f32 * k("group_gap");
-    let day_w = (0..rows.len()).filter(|i| firsts[*i]).map(|i| sl.measure("day", &rows[i].day, None, None)).fold(0.0, f32::max) + 2.0 * k("pill_pad");
+    let day_w = (0..rows.len()).filter(|i| firsts[*i]).map(|i| sl.measure("day", &rows[i].label, None, None)).fold(0.0, f32::max) + 2.0 * k("pill_pad");
     let time_w = rows.iter().map(|r| sl.measure("time", &r.time, None, None)).fold(0.0, f32::max);
     let (time_x, special) = (left + day_w + k("gap_x"), rows.iter().any(|r| r.special));
     let event_x = time_x + time_w + k("gap_x");
@@ -81,7 +82,7 @@ fn s01(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let ev_w = right - event_x - if special { tag_w + 24.0 } else { 0.0 };
     let (top, bottom) = (k("top"), k("bottom"));
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) + gaps <= bottom - top).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) + gaps <= bottom - top)?;
     let pitch = (k("ratio_max") * size + extra).min((bottom - top - gaps) / n as f32);
     // The plate holds the rows and no more, up to the whole height.
     let used = (2.0 * (top - py) + n as f32 * pitch + gaps).min(ph);
@@ -98,7 +99,7 @@ fn s01(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
         }
         if firsts[i] {
             sl.push(R::new(left, mid - pill_h / 2.0, day_w, pill_h).fill(if r.special { "plate" } else { "accent_tint" }).pill());
-            sl.text("day", &r.day, Tx::c(left + day_w / 2.0, mid).cy().maxw(day_w - k("pill_pad")));
+            sl.text("day", &r.label, Tx::c(left + day_w / 2.0, mid).cy().maxw(day_w - k("pill_pad")));
         }
         sl.text("time", &r.time, Tx::l(time_x, mid).cy().maxw(time_w + 4.0));
         put_lines(sl, if r.special { "event_hl" } else { "event" }, &cells[i], event_x, mid, size, ev_w);
@@ -180,16 +181,16 @@ fn s03(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     plate(sl, px, py, k("plate_w"), ph);
     let (xl, xr) = (px + pad, px + k("plate_w") - pad);
     let pitch = (ph - 2.0 * pv) / n as f32;
-    let digits_w = funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), None, None)).fold(0.0, f32::max);
-    let col = digits_w + k("rp_gap") + sl.measure("rp", "Rp", None, None);
+    let digits_w = funds.iter().map(|f| sl.measure("amount", &f.figure, None, None)).fold(0.0, f32::max);
+    let col = digits_w + k("rp_gap") + sl.measure("rp", &d.symbol, None, None);
     let label_w = xr - xl - col - k("lab_gap");
     let labels: Vec<&str> = funds.iter().map(|f| f.label.as_str()).collect();
-    let (size, cells, _) = fit_cells(sl, "fund", &labels, |_| label_w, k("size_max"), k("size_floor"), |z, e| z + e <= pitch - 12.0).ok_or(Split)?;
+    let (size, cells, _) = fit_cells(sl, "fund", &labels, |_| label_w, k("size_max"), k("size_floor"), |z, e| z + e <= pitch - 12.0)?;
     for (i, f) in funds.iter().enumerate() {
         let cy = py + pv + (i as f32 + 0.5) * pitch;
         put_lines(sl, "fund", &cells[i], xl, cy, size, label_w);
-        let at = sl.text("amount", &fit::digits(f.rupiah), Tx::r(xr, cy).cy());
-        sl.text("rp", "Rp", Tx::r(at.x - k("rp_gap"), cy).cy());
+        let at = sl.text("amount", &f.figure, Tx::r(xr, cy).cy());
+        sl.text("rp", &d.symbol, Tx::r(at.x - k("rp_gap"), cy).cy());
         if i + 1 < funds.len() {
             rule(sl, xl, cy + pitch / 2.0, xr - xl);
         }
@@ -200,8 +201,8 @@ fn s03(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let rx = sl.g("plate_rx");
     sl.push(R::new(tx, ty, tw, th).fill("accent").rx(rx));
     sl.text("total_label", &d.w.total_gifts, Tx::l(tx + tpad, ty + sl.g("tot_label_dy")).cy().maxw(tw - 2.0 * tpad));
-    sl.text("total_rp", "Rp", Tx::l(tx + tpad, ty + sl.g("tot_rp_dy")).cy());
-    let total = fit::digits(d.total());
+    sl.text("total_rp", &d.symbol, Tx::l(tx + tpad, ty + sl.g("tot_rp_dy")).cy());
+    let total = d.total_figure();
     let fits = |z: f32| sl.measure("total", &total, Some(z), None) <= tw - 2.0 * tpad;
     let z = sl.must(largest(sl.g("total_fit"), sl.g("total_min"), fits), sl.g("total_min"))?;
     sl.text("total", &total, Tx::l(tx + tpad, ty + sl.g("tot_fig_dy")).cy().size(z));

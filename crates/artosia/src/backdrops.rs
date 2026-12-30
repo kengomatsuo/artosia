@@ -243,6 +243,8 @@ impl App {
 
     /// Back to Design, where the browser was opened.
     pub fn close_backdrops(&mut self) {
+        // A backdrop still on its way is kept when it comes, and changes nothing the room sees.
+        self.backdrops.apply = false;
         self.sheet = Sheet::None;
         self.tab = crate::state::Tab::Look;
         self.backdrops.returned = true;
@@ -644,6 +646,20 @@ mod tests {
             other => panic!("the look is {other:?}"),
         }
         let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn a_backdrop_that_arrives_after_the_browser_was_closed_is_kept_and_not_shown() {
+        let mut app = App::practice();
+        let before = app.look().background;
+        app.open_backdrops();
+        app.backdrops.fetch = Some(Fetch { id: "sky".into(), got: Arc::default(), total: Arc::default(), cancel: Arc::default() });
+        app.backdrops.apply = true;
+        app.close_backdrops();
+        app.backdrops.events.lock().unwrap_or_else(|error| panic!("{error}")).push(Event::Downloaded("sky".into(), Ok(PathBuf::from("sky.jpg"))));
+        app.poll_backdrops();
+        assert!(app.backdrops.fetch.is_none() && app.backdrops.have.contains("sky"));
+        assert_eq!(app.look().background, before);
     }
 
     #[test]

@@ -11,6 +11,7 @@
 
 mod actions;
 mod backdrops;
+mod backups;
 mod bibles;
 mod calendar;
 mod data;
@@ -28,13 +29,16 @@ mod onboard;
 mod palette;
 mod parts;
 mod people;
+mod phone_code;
 mod phone_edit;
 mod plans;
 mod pptx_import;
 mod recordings;
+mod resume;
 mod run;
 mod starts;
 mod templates;
+mod slideshow;
 mod song_languages;
 mod shortcut_icon;
 mod speech_model;
@@ -54,7 +58,6 @@ mod web_songs;
 mod why;
 
 use artosia_core::song::Song;
-use artosia_slides::frame::ToOutput;
 use std::io::{BufRead, BufReader, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::time::Duration;
@@ -71,12 +74,15 @@ fn setup(s: &mut App, waker: Waker) {
     let (first, second) = (s.settings.bible.clone(), s.settings.second_bible.clone());
     s.want_bible(&first);
     s.want_bible(&second);
+    s.want_plan_bibles();
     // The projector stays off while practising and in headless runs.
     if s.folder.is_some() && !rune::is_headless() && !data::has_flag("--no-output") {
         if update::just_updated() {
             // A projector left running by the old version would not understand the new one.
             link::quit_stale_output();
         }
+        // A stream that outlived a crash is found again, so it can be seen and stopped.
+        s.stream = stream::Stream::adopt(Some(waker.clone()));
         let options = s.output_options();
         s.link.start(waker, options);
     }
@@ -89,13 +95,13 @@ fn setup(s: &mut App, waker: Waker) {
     // A downloaded update is asked about at start, unless something else opens first.
     if let Some(version) = crate::update::waiting() {
         s.update_waiting = Some(version);
-        s.update_card = !rune::is_headless();
+        s.update_card = !rune::is_headless() && s.live.is_none();
     }
     if s.first_run {
         s.start_first_run();
     } else if !rune::is_headless() && (!s.settings.toured || s.folder.is_none()) {
         s.start_tour();
-    } else if !rune::is_headless() && s.has_news() {
+    } else if !rune::is_headless() && s.live.is_none() && s.has_news() {
         // An update brought new features: they are shown once, after the tour has been seen.
         s.news = Some(0);
     }
@@ -141,6 +147,10 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if s.onboard.is_some() {
         return s.onboard_key(ev, tx);
     }
+    // A lesson keeps the room's screen to the key its step asks for.
+    if s.guide_key(ev, tx) {
+        return true;
+    }
     // A modifier on its own. Shift let go shows the slide picked while it was held. This is a
     // key event because Rune's `App::on_modifiers` is never called in a single-window app:
     // `src/window.rs` at the pinned rev wires `modifier_keys` and leaves `on_mods` unset.
@@ -160,6 +170,12 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         return held_changed;
     }
     let focused = tx.focused().is_some();
+    // A key held down goes on only where it moves a ring: held a moment too long, F2 lifted Black
+    // again and Enter showed the next song.
+    let moves_ring = matches!(ev.key, Key::Up | Key::Down | Key::Left | Key::Right) && (ev.mods.ctrl || ev.mods.cmd || ev.mods.shift || s.live.is_none());
+    if tx.key_repeat() && !moves_ring && !s.palette.open {
+        return !focused;
+    }
     // The song editor lives in the plan's tab and keeps its words while another tab is open.
     let song_editor = s.editor.is_some() && s.tab == Tab::Plan;
     let editing = song_editor || s.notices.is_some();
@@ -297,8 +313,19 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         // A toast that offers Undo prints Ctrl Z, so the key takes it back over a dialog too
         // (Delete all in Listen left the key dead while its toast was up). A text field uses
         // the key for its own typing first and only what it leaves arrives here.
-        Key::Command('z') if s.sheet != Sheet::None && s.toast.as_ref().is_some_and(|toast| toast.undo.is_some()) => {
+        Key::Command('z') if (s.sheet != Sheet::None || song_editor) && s.toast.as_ref().is_some_and(|toast| toast.undo.is_some()) => {
             s.undo();
+            return true;
+        }
+        // Ctrl and a digit start a part from the title and wherever else in the editor; in a part's own
+        // words they pick its kind (`ui::editor`).
+        Key::Command(digit @ '1'..='5') if song_editor && s.sheet == Sheet::None && !s.palette.open && !s.under_a_dialog() => {
+            s.add_part(parts::SECTION_KEYS[*digit as usize - '1' as usize]);
+            return true;
+        }
+        // The strip over the words prints Ctrl M on Mark.
+        Key::Command('m') if song_editor && s.sheet == Sheet::None && !s.palette.open => {
+            s.change_words(App::apply_marks);
             return true;
         }
         Key::Escape if s.palette.open => {
@@ -314,6 +341,12 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         // the slides went on turning a deaf ear while the calendar was open.
         Key::PageDown | Key::PageUp if s.live.is_some() && ev.mods == Default::default() && !s.palette.open => {
             if ev.key == Key::PageDown { s.next() } else { s.previous() }
+            follow(s, tx);
+            return true;
+        }
+        // The bar at the foot of every other page prints Space on Next.
+        Key::Text(typed) if typed == " " && !focused && ev.mods == Default::default() && s.bar_hears_space() => {
+            s.next();
             follow(s, tx);
             return true;
         }
@@ -351,7 +384,7 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         return false;
     }
     // The projector's keys act where Preview and Live are in view, and nowhere else.
-    if focused || editing || s.web.is_some() || s.sheet != Sheet::None || s.tab != Tab::Plan {
+    if focused || editing || s.wants_focus() || s.tab != Tab::Plan {
         return false;
     }
     // The arrows are EasiSlides': Up and Down are the slide before and after, Left the first
@@ -391,6 +424,8 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         // A presenter's clicker sends Page Down and Page Up.
         Key::Down | Key::PageDown => s.next(),
         Key::Text(typed) if typed == " " => s.next(),
+        // The black button of a presenter's clicker sends a full stop, as PowerPoint takes it.
+        Key::Text(typed) if typed == "." => s.toggle_black(),
         Key::Up | Key::PageUp => s.previous(),
         Key::Left | Key::Home => s.go_to_edge(false),
         Key::Right | Key::End => s.go_to_edge(true),
@@ -677,12 +712,12 @@ Until we reach the house
         s.open_tab(crate::state::Tab::Look);
     }),
     ("design-network-camera", |s| {
-        let look = artosia_slides::look::Look { background: artosia_slides::look::Background::Camera("rtsp://192.168.1.20:8554/live".into()), shadow: true, ..s.look() };
+        let look = artosia_slides::look::Look { background: artosia_slides::look::Background::Camera("rtsp://192.168.1.20:8554/live".into()), ..s.look() };
         s.set_look(look);
         s.open_tab(crate::state::Tab::Look);
     }),
     ("camera-background", |s| {
-        let look = artosia_slides::look::Look { background: artosia_slides::look::Background::Camera(String::new()), place: artosia_slides::look::Place::Bottom, shadow: true, ..s.look() };
+        let look = artosia_slides::look::Look { background: artosia_slides::look::Background::Camera(String::new()), place: artosia_slides::look::Place::Bottom, ..s.look() };
         s.set_look(look);
         s.open_song(0, None);
         s.show(2);
@@ -699,6 +734,37 @@ Until we reach the house
         s.sheet = Sheet::Screens;
     }),
     ("remote", |s| s.sheet = Sheet::Remote),
+    ("remote-watch", |s| {
+        s.set_remote(true);
+        s.set_follow(true);
+        s.remote_code = phone_code::For::Watch;
+        s.sheet = Sheet::Remote;
+    }),
+    ("remote-far", |s| {
+        s.set_remote(true);
+        s.set_follow(true);
+        s.set_phones_far(true);
+        s.settings.far_pews.code = "ABCDEFGHJKMN".into();
+        s.remote_code = phone_code::For::Watch;
+        s.sheet = Sheet::Remote;
+    }),
+    ("remote-control", |s| {
+        s.set_remote(true);
+        s.sheet = Sheet::Remote;
+    }),
+    ("remote-edit", |s| {
+        s.set_remote(true);
+        s.set_follow(true);
+        s.set_remote_edit_pin(true);
+        s.remote_code = phone_code::For::Edit;
+        s.sheet = Sheet::Remote;
+    }),
+    ("live-join", |s| {
+        s.set_remote(true);
+        s.set_follow(true);
+        s.start_service();
+        s.toggle_join();
+    }),
     // The two states of the firewall step, drawn without a server: nothing here listens.
     ("remote-firewall-asking", |s| {
         s.firewall = firewall::Standing::Asking;
@@ -957,7 +1023,7 @@ Until we reach the house
         s.scene_clears(crate::run::Layer::Video, true);
     }),
     // OVPPTX1: the import dialog with both ways, a money table whose total differs, and no renderer.
-    // WEBDLG1: the Songs from the internet dialog with made-up results and words, a pasted page, and LRCLIB failing.
+    // WEBDLG1: the Songs from the internet dialog with made-up results and words, a pasted page, and no titles yet with no internet.
     ("web-songs", |s| s.demo_web_songs("results")),
     ("web-songs-pasted", |s| s.demo_web_songs("pasted")),
     ("web-songs-offline", |s| s.demo_web_songs("offline")),
@@ -1352,6 +1418,20 @@ enum Instance {
     Free,
 }
 
+/// The port, once nobody else holds it, or None when that takes longer than `patience`.
+fn claim_port(address: SocketAddr, patience: Duration) -> Option<TcpListener> {
+    let until = std::time::Instant::now() + patience;
+    loop {
+        if let Ok(listener) = TcpListener::bind(address) {
+            return Some(listener);
+        }
+        if std::time::Instant::now() >= until {
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
 /// Two Artosias on one library would fight over the projector and overwrite each other's
 /// plan, so the second start hands over to the first and leaves.
 fn claim_instance(handed: &[std::path::PathBuf]) -> Instance {
@@ -1359,7 +1439,8 @@ fn claim_instance(handed: &[std::path::PathBuf]) -> Instance {
         return Instance::Free;
     }
     let address = SocketAddr::from((Ipv4Addr::LOCALHOST, INSTANCE_PORT));
-    if let Ok(listener) = TcpListener::bind(address) {
+    // The copy that pressed Restart now is closing: its claim is waited for, never asked for.
+    if let Some(listener) = claim_port(address, if update::was_asked() { Duration::from_secs(20) } else { Duration::ZERO }) {
         return Instance::First(listener);
     }
     let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(500)) else { return Instance::Free };
@@ -1384,15 +1465,18 @@ fn main() {
         return;
     }
     let handed = handed::from_args();
-    let instance = claim_instance(&handed);
+    let mut instance = claim_instance(&handed);
     if matches!(instance, Instance::Second) {
         return;
     }
-    // An update downloaded last time is swapped in before any window opens. The new program
-    // is then started, and this one lets go of its claim and leaves.
-    if update::apply_before_window() {
+    // An update downloaded last time is swapped in before any window opens. This one then lets go
+    // of its claim, so the new program finds it free, starts that program and leaves.
+    if let Some(program) = update::apply_before_window() {
         drop(instance);
-        return;
+        if artosia_update::relaunch(&program).is_ok() {
+            return;
+        }
+        instance = claim_instance(&handed);
     }
     // The mark on the window, the taskbar and Alt+Tab (docs/brand.md).
     let _ = rune::set_app_icon(include_bytes!("../../../assets/brand/artosia-icon-256.png").to_vec());
@@ -1411,14 +1495,7 @@ fn main() {
     // 2026-11-11: "summoning the window partly out of bounds").
     // The compositor paints live backgrounds in previews, samples and tiles (LIVEBG1); with
     // none on screen the frame is Rune's own.
-    let app = rune::App::new(spec).compositor(artosia_warp::LiveCompositor::new()).titlebar(Titlebar::new(theme::size::TOPBAR)).maximized(true).modifier_keys().on_close(|s: &mut App, _: &mut Tx| {
-        // Closing the operator on purpose closes the projector too, and ends a stream cleanly;
-        // a crash never gets here, and then both go on.
-        if let Some(stream) = s.stream.as_mut() {
-            stream.stop();
-        }
-        s.link.send(ToOutput::Quit);
-    });
+    let app = rune::App::new(spec).compositor(artosia_warp::LiveCompositor::new()).titlebar(Titlebar::new(theme::size::TOPBAR)).maximized(true).modifier_keys().on_quit(|s: &mut App, _: &mut Tx| s.close_down(false)).on_close(|s: &mut App, _: &mut Tx| s.close_down(true));
     handed::hand(handed);
     if let Instance::First(listener) = instance {
         let handle = app.handle();
@@ -1440,4 +1517,24 @@ fn main() {
         });
     }
     app.run();
+}
+
+#[cfg(test)]
+mod claim_tests {
+    use super::*;
+
+    #[test]
+    fn the_copy_restart_now_starts_waits_for_the_one_that_is_closing() {
+        let held = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap_or_else(|e| panic!("{e}"));
+        let address = held.local_addr().unwrap_or_else(|e| panic!("{e}"));
+        assert!(claim_port(address, Duration::ZERO).is_none(), "any other start does not wait");
+        let closing = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(300));
+            drop(held);
+        });
+        let from = std::time::Instant::now();
+        assert!(claim_port(address, Duration::from_secs(10)).is_some());
+        assert!(from.elapsed() < Duration::from_secs(5), "{:?}", from.elapsed());
+        let _ = closing.join();
+    }
 }

@@ -8,7 +8,7 @@ use std::hash::{Hash, Hasher};
 use artosia_core::deck::{Slide, SlideKind};
 use rune::{Align, Color, El, Pixels, Spring, SpringPair, SurfaceFit, TextStyle, Transition, col, el, row, text};
 
-use crate::frame::{Countdown, OutputState};
+use crate::frame::{Countdown, JoinCode, OutputState};
 use crate::feed::{self, Which};
 use crate::fonts;
 use crate::look::{Background, Look, Outline, Place, rgb};
@@ -126,12 +126,12 @@ struct Sizes {
     gap: f32,
 }
 
-fn sizes(size: f32, look: &Look) -> Sizes {
-    let family = fonts::family(&look.font);
+fn sizes(size: f32, look: &Look, slide: &Slide) -> Sizes {
+    let second = TextStyle::new((size * 0.7).round(), (look.weight - 200.0).max(400.0)).family(fonts::family_for(&look.font, "", &slide.second)).lh((size * 0.7 * 1.26).round());
     Sizes {
-        main: TextStyle::new(size, look.weight).family(family).lh((size * 1.24).round()),
-        second: TextStyle::new((size * 0.7).round(), (look.weight - 200.0).max(400.0)).family(family).italic().lh((size * 0.7 * 1.26).round()),
-        heading: TextStyle::new((size * 1.3).round(), 800.0).family(family).lh((size * 1.3 * 1.15).round()),
+        main: TextStyle::new(size, look.weight).family(fonts::family_for(&look.font, &slide.lang, &slide.text)).lh((size * 1.24).round()),
+        second: if fonts::cjk(&slide.second) { second } else { second.italic() },
+        heading: TextStyle::new((size * 1.3).round(), 800.0).family(fonts::family_for(&look.font, &slide.lang, &slide.heading)).lh((size * 1.3 * 1.15).round()),
         gap: (size * 0.42).round(),
     }
 }
@@ -142,7 +142,7 @@ fn sizes(size: f32, look: &Look) -> Sizes {
 fn dressed(look: &Look, detail: Detail, h: f32, width: f32, ink: Color, paint: impl Fn(Color) -> El) -> El {
     let u = h / 1080.0;
     let body = paint(ink);
-    let shaded = look.shadow && detail == Detail::Output;
+    let shaded = look.shaded() && detail == Detail::Output;
     // A thumbnail is too small to show a line round the letters, and a plan can hold many.
     let outline = if detail == Detail::Tile { Outline::Off } else { look.outline };
     if !shaded && outline == Outline::Off {
@@ -150,8 +150,8 @@ fn dressed(look: &Look, detail: Detail, h: f32, width: f32, ink: Color, paint: i
     }
     let mut stack = el().w(width);
     if shaded {
-        // A blurred black copy under the text keeps it readable over a bright video frame.
-        stack = stack.child(paint(Color::BLACK).absolute(0.0, (3.0 * u).max(1.0)).blur((7.0 * u).max(1.0)).opacity(0.75).a11y_hidden());
+        // A blurred copy under the text keeps it readable over a video frame as bright as the words.
+        stack = stack.child(paint(look.shade()).absolute(0.0, (3.0 * u).max(1.0)).blur((7.0 * u).max(1.0)).opacity(0.9).a11y_hidden());
     }
     if outline != Outline::Off {
         let reach = outline.reach(h);
@@ -194,7 +194,7 @@ fn fit(slide: &Slide, look: &Look, width: f32, height: f32, base: f32, floor: f3
     if let Some(rows) = table_of(&slide.text) {
         // A table never wraps a cell: it shrinks until its widest row and all its rows fit.
         for _ in 0..40 {
-            let s = sizes(size, look);
+            let s = sizes(size, look, slide);
             let (widths, gap) = column_widths(&rows, s.main);
             let wide = widths.iter().sum::<f32>() + gap * widths.len().saturating_sub(1) as f32;
             let mut tall = rows.len() as f32 * (size * 1.24).round();
@@ -210,20 +210,22 @@ fn fit(slide: &Slide, look: &Look, width: f32, height: f32, base: f32, floor: f3
     }
     if slide.kind == SlideKind::Lyrics {
         // A sung line reads best unbroken: shrink until the widest line fits before wrapping any.
-        let style = sizes(size, look).main;
+        let style = sizes(size, look, slide).main;
         let widest = slide.text.lines().map(|line| rune::text::measure(line, &[], style, None).0).fold(0.0, f32::max);
         if widest > width {
             size = (size * width / widest).floor().max((base * 0.6).floor());
         }
     }
+    // Measured as `slide_text` draws them: Korean wraps between words and may take a line more.
+    let [words, heading, second] = [&slide.text, &slide.heading, &slide.second].map(|words| artosia_core::text::keep_words(words));
     for _ in 0..28 {
-        let s = sizes(size, look);
-        let mut total = rune::text::measure(&slide.text, &[], s.main, Some(width)).1;
-        if !slide.heading.is_empty() {
-            total += rune::text::measure(&slide.heading, &[], s.heading, Some(width)).1 + s.gap;
+        let s = sizes(size, look, slide);
+        let mut total = rune::text::measure(&words, &[], s.main, Some(width)).1;
+        if !heading.is_empty() {
+            total += rune::text::measure(&heading, &[], s.heading, Some(width)).1 + s.gap;
         }
-        if !slide.second.is_empty() {
-            total += rune::text::measure(&slide.second, &[], s.second, Some(width)).1 + s.gap;
+        if !second.is_empty() {
+            total += rune::text::measure(&second, &[], s.second, Some(width)).1 + s.gap;
         }
         if total <= height || size <= floor {
             break;
@@ -233,11 +235,10 @@ fn fit(slide: &Slide, look: &Look, width: f32, height: f32, base: f32, floor: f3
     size.max(floor)
 }
 
-/// A slide's picture: the whole screen when the slide has no words, the upper part when it has.
+/// A slide's picture: the whole screen, to its edges, when the slide has no words, the upper part when it has.
 fn slide_picture(slide: &Slide, picture: &Pixels, w: f32, h: f32) -> El {
-    let wordless = slide.heading.trim().is_empty() && slide.text.trim().is_empty();
-    let (mx, my) = ((w * 0.04).round(), (h * 0.05).round());
-    let tall = if wordless { h - 2.0 * my } else { (h * PICTURE_SHARE).round() - my };
+    let (mx, my) = if notice::is_picture(slide) { (0.0, 0.0) } else { ((w * 0.04).round(), (h * 0.05).round()) };
+    let tall = if notice::is_picture(slide) { h } else { (h * PICTURE_SHARE).round() - my };
     el().key(format!("{}-picture", key_of(slide))).absolute(mx, my).size(w - 2.0 * mx, tall).pixels_fit(picture, SurfaceFit::Fit).transition(sheet()).a11y_hidden()
 }
 
@@ -257,8 +258,8 @@ pub fn plain_boxes(slide: &Slide, look: &Look, w: f32, h: f32, under_picture: bo
         my = top;
     }
     let (base_size, floor) = ((66.0 * u * look.size).round(), (26.0 * u).round().max(4.0));
-    let s = sizes(fit(slide, look, box_w, box_h, base_size, floor), look);
-    let tall = |content: &str, style: TextStyle| rune::text::measure(content, &[], style, Some(box_w)).1;
+    let s = sizes(fit(slide, look, box_w, box_h, base_size, floor), look, slide);
+    let tall = |content: &str, style: TextStyle| rune::text::measure(&artosia_core::text::keep_words(content), &[], style, Some(box_w)).1;
     let head_h = if slide.heading.is_empty() { 0.0 } else { tall(&slide.heading, s.heading) };
     let words_h = match (slide.text.is_empty(), table_of(&slide.text)) {
         (true, _) => 0.0,
@@ -310,10 +311,9 @@ fn slide_text(slide: &Slide, look: &Look, w: f32, h: f32, detail: Detail, under_
     let (base_size, floor) = ((base * u * look.size).round(), (26.0 * u).round().max(4.0));
     // Several languages are blocks of one size; one language keeps the fit it always had.
     let items = voices::of(slide);
-    let texts: Vec<&str> = items.iter().map(|(_, words)| *words).collect();
     let multi = !slide.more.is_empty();
-    let size = if multi { voices::fit(&texts, voices::face(look), box_w, box_h, voices::gap(h), base_size, floor) } else { fit(slide, look, box_w, box_h, base_size, floor) };
-    let s = sizes(size, look);
+    let size = if multi { voices::fit(&items, voices::face(look), box_w, box_h, voices::gap(h), base_size, floor) } else { fit(slide, look, box_w, box_h, base_size, floor) };
+    let s = sizes(size, look, slide);
     let align = if look.centered { Align::Center } else { Align::Start };
     let line = |content: &str, style: TextStyle, color: Color| -> El {
         // A Korean word is never cut in two where a line of a song wraps.
@@ -329,8 +329,8 @@ fn slide_text(slide: &Slide, look: &Look, w: f32, h: f32, detail: Detail, under_
         block = block.child(line(&slide.heading, s.heading, ink).key("heading"));
     }
     if multi {
-        let style = voices::face(look).at(size);
-        block = block.child(voices::column(&items, box_w, box_h, voices::gap(h), &|place| look.voice_ink(place), &|content, color| line(content, style, color)));
+        let face = voices::face(look);
+        block = block.child(voices::column(&items, box_w, box_h, voices::gap(h), &|place| look.voice_ink(place), &|voice, color| line(voice.words, face.of(voice).at(size), color)));
     } else if let Some(rows) = table_of(&slide.text) {
         let (widths, gap) = column_widths(&rows, s.main);
         let wide = widths.iter().sum::<f32>() + gap * widths.len().saturating_sub(1) as f32;
@@ -357,7 +357,7 @@ fn slide_text(slide: &Slide, look: &Look, w: f32, h: f32, detail: Detail, under_
     }
     let mut layer = el().key("text-layer").absolute(0.0, 0.0).size(w, h).transition(words()).child(block);
     if !slide.caption.is_empty() {
-        let style = TextStyle::new((30.0 * u).round().max(3.0), 500.0).family(fonts::family(&look.font));
+        let style = TextStyle::new((30.0 * u).round().max(3.0), 500.0).family(fonts::family_for(&look.font, &slide.lang, &slide.caption));
         layer = layer.child(
             text(slide.caption.clone())
                 .key(format!("{}-caption", key_of(slide)))
@@ -417,6 +417,41 @@ fn message(message: &str, w: f32, h: f32) -> El {
     col().key("message-layer").absolute(0.0, (h * 0.045).round()).w(w).transition(whole()).center().child(pill.instant_changes())
 }
 
+/// The code the room scans, as large as the last row needs: a phone reads one from about ten times
+/// its width away, so it takes more than half the height.
+fn join(code: &JoinCode, w: f32, h: f32) -> El {
+    let u = h / 1080.0;
+    let count = code.rows.len().max(1) as f32;
+    // Whole points to a module, so no hairline shows between two dark ones.
+    let module = (530.0 * u / count).floor().max(1.0);
+    let quiet = module * 4.0;
+    let side = module * count + 2.0 * quiet;
+    let mut plate = el().key("join-code").size(side, side).fill(Color::WHITE);
+    for (y, line) in code.rows.iter().enumerate() {
+        let mut x = 0;
+        while x < line.len() {
+            let run = line[x..].iter().take_while(|dark| **dark == line[x]).count();
+            if line[x] {
+                plate = plate.child(el().absolute(quiet + x as f32 * module, quiet + y as f32 * module).size(run as f32 * module, module).fill(Color::BLACK));
+            }
+            x += run;
+        }
+    }
+    let line = |words: &str, size: f32, weight: f32, ink: Color| text(words.to_string()).font(TextStyle::new((size * u).round().max(4.0), weight)).color(ink).align(Align::Center).wrap().max_w(w * 0.9);
+    col()
+        .key("join")
+        .absolute(0.0, 0.0)
+        .size(w, h)
+        .fill(Color::BLACK)
+        .center()
+        .gap((34.0 * u).round())
+        .transition(whole())
+        .child(line(&code.title, 76.0, 700.0, Color::WHITE))
+        .child(plate)
+        .child(line(&code.how, 44.0, 500.0, Color::WHITE))
+        .child(line(&code.address, 38.0, 500.0, Color::WHITE.alpha(0.72)))
+}
+
 /// The whole audience screen at `w` by `h` points. `now` is seconds since the Unix epoch.
 pub fn audience(state: &OutputState, w: f32, h: f32, media: Media, detail: Detail, now: f64) -> El {
     audience_over(state, w, h, media, false, detail, now)
@@ -440,7 +475,9 @@ pub fn audience_over(state: &OutputState, w: f32, h: f32, media: Media, item: bo
         root = root.child(el().key("item").absolute(0.0, 0.0).size(w, h).fill(Color::BLACK).pixels_fit(picture, SurfaceFit::Fit).a11y_hidden());
     }
     let logo = media.logo.filter(|_| state.logo_on);
-    if let Some(logo) = logo {
+    if let Some(code) = &state.join {
+        root = root.child(join(code, w, h));
+    } else if let Some(logo) = logo {
         let (lw, lh) = ((w * 0.5).round(), (h * 0.5).round());
         root = root.child(
             el().key("logo")

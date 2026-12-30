@@ -1,9 +1,10 @@
-//! What the Offerings window keeps and works out: funds with a name and a colour, gifts in whole
-//! rupiah, and the church's transfer account. A total is summed every time and never stored.
+//! What the Offerings window keeps and works out: funds with a name and a colour, gifts in the
+//! church's currency, and its transfer account. A total is summed every time and never stored.
 
 use serde::{Deserialize, Serialize};
 
 use crate::calendar::Date;
+use crate::cldr::Currency;
 
 /// What a gift is given for.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,7 +38,7 @@ impl Method {
     }
 }
 
-/// One gift: money in whole rupiah, the date it came in, and who gave it (empty for the plate).
+/// One gift: money in the smallest unit of the church's currency, the date it came in, and who gave it (empty for the plate).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Gift {
     pub id: i64,
@@ -71,28 +72,7 @@ pub struct Giving<'a> {
     pub funds: &'a [Fund],
     pub gifts: &'a [Gift],
     pub account: &'a Account,
-}
-
-/// An amount as the church writes it: "Rp" and the digits in groups of three with dots.
-pub fn rupiah(amount: i64) -> String {
-    let digits = amount.unsigned_abs().to_string();
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3 + 4);
-    if amount < 0 {
-        out.push('-');
-    }
-    out.push_str("Rp ");
-    for (at, digit) in digits.chars().enumerate() {
-        if at > 0 && (digits.len() - at).is_multiple_of(3) {
-            out.push('.');
-        }
-        out.push(digit);
-    }
-    out
-}
-
-/// The amount typed in a field: only its digits count, and too many stop at the largest amount.
-pub fn parse_amount(text: &str) -> i64 {
-    text.chars().filter_map(|c| c.to_digit(10)).fold(0i64, |sum, digit| sum.saturating_mul(10).saturating_add(i64::from(digit)))
+    pub currency: &'a Currency,
 }
 
 /// The sum of gifts; a sum too big for the figure stops at the largest.
@@ -136,8 +116,8 @@ pub fn offering_text(giving: &Giving, total_word: &str) -> Option<String> {
         return None;
     }
     let all = sums.iter().fold(0i64, |sum, (_, each)| sum.saturating_add(*each));
-    let mut lines: Vec<String> = sums.iter().map(|(name, sum)| format!("{name}\t{}", rupiah(*sum))).collect();
-    lines.push(format!("== {total_word}\t{}", rupiah(all)));
+    let mut lines: Vec<String> = sums.iter().map(|(name, sum)| format!("{name}\t{}", giving.currency.format(*sum))).collect();
+    lines.push(format!("== {total_word}\t{}", giving.currency.format(all)));
     Some(lines.join("\n"))
 }
 
@@ -171,42 +151,13 @@ mod tests {
     }
 
     #[test]
-    fn an_amount_is_written_with_dots_and_rp() {
-        for (amount, written) in [
-            (0, "Rp 0"),
-            (7, "Rp 7"),
-            (999, "Rp 999"),
-            (1_000, "Rp 1.000"),
-            (12_345, "Rp 12.345"),
-            (100_000, "Rp 100.000"),
-            (2_500_000, "Rp 2.500.000"),
-            (123_456_789_012, "Rp 123.456.789.012"),
-            (i64::MAX, "Rp 9.223.372.036.854.775.807"),
-            (-1_500, "-Rp 1.500"),
-            (i64::MIN, "-Rp 9.223.372.036.854.775.808"),
-        ] {
-            assert_eq!(rupiah(amount), written);
-        }
-    }
-
-    #[test]
-    fn a_typed_amount_keeps_its_digits_and_stops_at_the_largest() {
-        assert_eq!(parse_amount("Rp 2.500.000"), 2_500_000);
-        assert_eq!(parse_amount(""), 0);
-        assert_eq!(parse_amount("abc"), 0);
-        assert_eq!(parse_amount("0007"), 7);
-        assert_eq!(parse_amount("99999999999999999999999"), i64::MAX);
-        assert_eq!(parse_amount(&rupiah(123_456_789_012)), 123_456_789_012);
-    }
-
-    #[test]
     fn sums_are_worked_out_from_the_rows_and_do_not_overflow() {
         let gifts = vec![gift(1, 1, Method::Cash, 100), gift(1, 2, Method::Transfer, 250), gift(8, 1, Method::Cash, 50)];
         assert_eq!(total(&gifts), 400);
         assert_eq!(fund_sum(&gifts, 1), 150);
         assert_eq!(fund_sum(&gifts, 3), 0);
         let big = vec![gift(1, 1, Method::Cash, 900_000_000_000), gift(1, 1, Method::Cash, 99_999_999_999)];
-        assert_eq!(rupiah(total(&big)), "Rp 999.999.999.999");
+        assert_eq!(total(&big), 999_999_999_999);
         assert_eq!(total(&[gift(1, 1, Method::Cash, i64::MAX), gift(1, 1, Method::Cash, 1)]), i64::MAX);
         assert_eq!(total(&[]), 0);
     }
@@ -228,12 +179,14 @@ mod tests {
         let account = Account::default();
         let funds = funds();
         let gifts = vec![gift(1, 1, Method::Cash, 999), gift(8, 1, Method::Cash, 1_000), gift(8, 2, Method::Transfer, 250_000), gift(8, 1, Method::Transfer, 500)];
-        let giving = Giving { funds: &funds, gifts: &gifts, account: &account };
+        let giving = Giving { funds: &funds, gifts: &gifts, account: &account, currency: crate::cldr::currency("IDR") };
         assert_eq!(offering_text(&giving, "Total").as_deref(), Some("Tithe\tRp 1.500\nMissions\tRp 250.000\n== Total\tRp 251.500"));
         let none = Giving { gifts: &[], ..giving };
         assert_eq!(offering_text(&none, "Total"), None);
         let stray = vec![gift(8, 9, Method::Cash, 5)];
         assert_eq!(offering_text(&Giving { gifts: &stray, ..giving }, "Total"), None, "a gift of no known fund has no line");
+        let dollars = Giving { currency: crate::cldr::currency("USD"), ..giving };
+        assert_eq!(offering_text(&dollars, "Total").as_deref(), Some("Tithe\t$15.00\nMissions\t$2,500.00\n== Total\t$2,515.00"));
     }
 
     #[test]

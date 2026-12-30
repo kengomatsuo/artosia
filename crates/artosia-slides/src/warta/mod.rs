@@ -213,6 +213,41 @@ fn interned(name: &str) -> &'static str {
     kept
 }
 
+/// What draws a slide in Vietnamese in place of a family that lacks its letters: the bundled face
+/// nearest in character, for every text of the slide, so no word mixes two fonts. The missing file, then
+/// the stand-in's family, weight, slant and file.
+const VIETNAMESE: &[(&str, &str, f32, bool, &str)] = &[
+    ("BodoniModaDisplay-600.ttf", "Source Serif 4 Display", 600.0, false, "SourceSerif4Display-600.ttf"),
+    ("BodoniModaDisplay-600i.ttf", "Source Serif 4 Display", 400.0, true, "SourceSerif4Display-400i.ttf"),
+    ("BodoniModaText-500.ttf", "Source Serif 4 Text", 400.0, false, "SourceSerif4Text-400.ttf"),
+    ("BodoniModaText-700.ttf", "Source Serif 4 Text", 600.0, false, "SourceSerif4Text-600.ttf"),
+    ("Cinzel-600.ttf", "Source Serif 4 Display", 600.0, false, "SourceSerif4Display-600.ttf"),
+    ("Cinzel-700.ttf", "Source Serif 4 Display", 600.0, false, "SourceSerif4Display-600.ttf"),
+    ("Figtree-500.ttf", "Hanken Grotesk", 500.0, false, "HankenGrotesk-500.ttf"),
+    ("Figtree-700.ttf", "Hanken Grotesk", 700.0, false, "HankenGrotesk-700.ttf"),
+    ("InstrumentSans-500.ttf", "Inter", 500.0, false, "Inter-500.ttf"),
+    ("InstrumentSans-600.ttf", "Inter", 600.0, false, "Inter-600.ttf"),
+    ("InstrumentSans-700.ttf", "Inter", 700.0, false, "Inter-700.ttf"),
+    ("InstrumentSansCondensed-500.ttf", "Archivo SemiCondensed", 500.0, false, "ArchivoSemiCondensed-500.ttf"),
+    ("InstrumentSansCondensed-600.ttf", "Archivo SemiCondensed", 600.0, false, "ArchivoSemiCondensed-600.ttf"),
+    ("Jost-300.ttf", "Hanken Grotesk", 300.0, false, "HankenGrotesk-300.ttf"),
+    ("Jost-500.ttf", "Hanken Grotesk", 500.0, false, "HankenGrotesk-500.ttf"),
+    ("Jost-600.ttf", "Hanken Grotesk", 700.0, false, "HankenGrotesk-700.ttf"),
+    ("LibreCaslonDisplay-400.ttf", "Source Serif 4 Display", 400.0, false, "SourceSerif4Display-400.ttf"),
+    ("LibreCaslonText-400.ttf", "Source Serif 4 Text", 400.0, false, "SourceSerif4Text-400.ttf"),
+    ("LibreCaslonText-400i.ttf", "Source Serif 4 Text", 400.0, true, "SourceSerif4Text-400i.ttf"),
+    ("LibreCaslonText-700.ttf", "Source Serif 4 Text", 600.0, false, "SourceSerif4Text-600.ttf"),
+    ("Sora-300.ttf", "Hanken Grotesk", 300.0, false, "HankenGrotesk-300.ttf"),
+    ("Sora-600.ttf", "Plus Jakarta Sans", 600.0, false, "PlusJakartaSans-600.ttf"),
+];
+
+/// Every word a slide puts on the screen, to tell which letters it needs.
+fn all_words(slide: &Slide) -> String {
+    let words = &slide.words;
+    let fixed = [&words.church_news, &words.local_time, &words.special, &words.total, &words.total_gifts, &words.account, &words.holder, &words.scan, &words.sticker];
+    [&slide.heading, &slide.text, &slide.church, &slide.label].into_iter().chain(fixed).chain(&words.kinds).chain(&words.weekdays).map(String::as_str).collect::<Vec<_>>().join("\n")
+}
+
 fn number(v: &Value) -> f32 {
     v.as_f64().unwrap_or(0.0) as f32
 }
@@ -468,6 +503,9 @@ pub struct Sheet {
     styled: Vec<(String, bool, bool)>,
     /// The season mark this card draws, if its family has a spot for one.
     mark: Option<&'static Icon>,
+    /// The slide holds Vietnamese, and the writing of its Han characters.
+    vietnamese: bool,
+    han: Option<fonts::Han>,
 }
 
 thread_local! {
@@ -497,6 +535,9 @@ type Advances = HashMap<(&'static str, u32, bool, u32, String), f32>;
 /// The least distance in px between the season mark and any text.
 pub const MARK_CLEAR: f32 = 8.0;
 
+/// The size a line that has to share its row is never set below: the look's own floor (`voices::HARD_FLOOR`).
+const TEXT_FLOOR: f32 = crate::voices::HARD_FLOOR;
+
 /// The size a body is never set below, and the least a person at the back can read.
 pub const BODY_FLOOR: f32 = 40.0;
 
@@ -507,12 +548,19 @@ impl Sheet {
         if ADVANCES_OF.replace(epoch) != epoch {
             ADVANCES.with(|all| all.borrow_mut().clear());
         }
-        Sheet { d: dir_of(style, colourway), items: Vec::new(), body_px: None, title_cap: None, force: false, styled: Vec::new(), mark: None }
+        Sheet { d: dir_of(style, colourway), items: Vec::new(), body_px: None, title_cap: None, force: false, styled: Vec::new(), mark: None, vietnamese: false, han: None }
     }
 
     /// `found`, or the floor when a drawing is forced; the layout cannot hold it otherwise.
     pub fn must<T>(&self, found: Option<T>, floor: T) -> Result<T, Split> {
         found.or(self.force.then_some(floor)).ok_or(Split)
+    }
+
+    /// How many columns `n` names take, by the family's own table; the most it has when a drawing is forced.
+    pub fn columns(&self, n: usize) -> Result<usize, Split> {
+        let table = self.list("s02", "cols");
+        let most = table.last().map_or(1.0, |row| row[1]);
+        self.must(table.iter().find(|row| n as f32 <= row[0]).map(|row| row[1]), most).map(|cols| cols as usize)
     }
 
     /// Ok while `holds`, or while a drawing is forced.
@@ -567,6 +615,61 @@ impl Sheet {
                 At::Centre => (t.x + t.w / 2.0 - max / 2.0, t.x + t.w / 2.0 + max / 2.0),
             };
             t.x = if align == Align::Centre { from + (to - from - t.w) / 2.0 } else { to - t.w };
+        }
+    }
+
+    /// Sets the cells of a typed table under one another. A style draws a row of it as one line, its cells
+    /// parted by a space; where every row stands on a line of its own and the columns have the room, each
+    /// cell goes to its column.
+    fn lay_table(&mut self, body: &str) {
+        const ROLES: [&str; 2] = ["n_body", "n_body_b"];
+        let rows: Vec<Vec<&str>> = body.lines().filter(|line| !line.trim().is_empty()).map(|line| line.split('\t').map(str::trim).collect()).collect();
+        if rows.iter().all(|cells| cells.len() < 2) {
+            return;
+        }
+        let lines: Vec<(usize, &Tt)> = self.items.iter().enumerate().filter_map(|(at, item)| if let Item::Text(t) = item { Some((at, t)) } else { None }).filter(|(_, t)| t.rot == 0.0 && ROLES.contains(&t.role.as_str())).collect();
+        let anchor = |t: &Tt| match t.at {
+            At::Left => t.x,
+            At::Centre => t.x + t.w / 2.0,
+            At::Right => t.x + t.w,
+        };
+        let Some((_, first)) = lines.first() else { return };
+        if lines.len() != rows.len() || lines.iter().any(|(_, t)| (anchor(t) - anchor(first)).abs() > 1.0) {
+            return;
+        }
+        let mut widths = vec![0f32; rows.iter().map(Vec::len).max().unwrap_or(0)];
+        // A row of one cell is a heading across the table and claims no column.
+        for ((_, t), cells) in lines.iter().zip(&rows).filter(|(_, cells)| cells.len() > 1) {
+            for (width, cell) in widths.iter_mut().zip(cells) {
+                *width = width.max(self.measure(&t.role, cell, Some(t.size), None));
+            }
+        }
+        let gap = first.size * 1.1;
+        let whole = widths.iter().sum::<f32>() + gap * (widths.len() - 1) as f32;
+        if first.maxw.is_none_or(|max| whole > max) {
+            return;
+        }
+        let left = match first.at {
+            At::Left => anchor(first),
+            At::Centre => anchor(first) - whole / 2.0,
+            At::Right => anchor(first) - whole,
+        };
+        let mut set: Vec<(usize, Vec<Item>)> = Vec::new();
+        for ((at, t), cells) in lines.iter().zip(&rows).filter(|(_, cells)| cells.len() > 1) {
+            let mut x = left;
+            let mut placed = Vec::new();
+            for (width, cell) in widths.iter().zip(cells) {
+                if !cell.is_empty() {
+                    let s = if self.ty(&t.role).caps { cell.to_uppercase() } else { cell.to_string() };
+                    placed.push(Item::Text(Tt { x, w: self.measure(&t.role, cell, Some(t.size), None), s, ..(*t).clone() }));
+                }
+                x += width + gap;
+            }
+            set.push((*at, placed));
+        }
+        // From the last, so the places before it stay true.
+        for (at, cells) in set.into_iter().rev() {
+            drop(self.items.splice(at..=at, cells));
         }
     }
 
@@ -693,7 +796,16 @@ impl Sheet {
         let (key, slant) = key.strip_suffix("~i").map_or((key, false), |own| (own, true));
         let spec = &self.d["fonts"][key];
         let slanted = spec["italic"].as_bool().unwrap_or(false) || slant;
-        (interned(spec["family"].as_str().unwrap_or("")), number(&spec["weight"]), slanted, spec["file"].as_str().unwrap_or("").to_string())
+        let file = spec["file"].as_str().unwrap_or("");
+        let (family, weight, slanted, file) = match VIETNAMESE.iter().find(|(missing, ..)| self.vietnamese && *missing == file) {
+            Some(&(_, family, weight, italic, file)) => (family, weight, italic || slant, file),
+            None => (spec["family"].as_str().unwrap_or(""), number(&spec["weight"]), slanted, file),
+        };
+        let family = match fonts::with_han(Family::Named(interned(family)), self.han) {
+            Family::Named(list) => list,
+            _ => interned(family),
+        };
+        (family, weight, slanted, file.to_string())
     }
 
     fn rune_style(family: &'static str, weight: f32, italic: bool, size: f32) -> TextStyle {
@@ -729,6 +841,12 @@ impl Sheet {
         self.adv(font.unwrap_or(&ty.font), &s, size, ty.ls * size)
     }
 
+    /// What a line beside others keeps for `words` in `role`: their width and the gap before them, at
+    /// most `share` of `whole`; nothing for no words.
+    pub fn beside(&self, role: &str, words: &str, gap: f32, whole: f32, share: f32) -> f32 {
+        if words.is_empty() { 0.0 } else { self.measure(role, words, None, None).min(whole * share) + gap }
+    }
+
     /// The capital height of a type role's face at `size`.
     pub fn cap(&self, font: &str, size: f32) -> f32 {
         metrics(&self.font_of(font).3).cap * size
@@ -750,18 +868,23 @@ impl Sheet {
         self.items.push(Item::Image(Im { pic, x, y, w, h, rx, contain, pos }));
     }
 
-    /// Puts `s` in the type role `role`. A text wider than `maxw` is set smaller to fit it, to the
-    /// label floor of 32 px, which is the least a person at the back can read.
+    /// Puts `s` in the type role `role`. A text wider than `maxw` is set smaller to fit it, down to
+    /// [`TEXT_FLOOR`], and ends in dots where even that is too wide: it never runs over what is beside it.
     pub fn text(&mut self, role: &str, s: &str, o: Tx) -> Tm {
         let ty = self.ty(role);
         let mut size = o.size.unwrap_or(ty.size);
-        let s = if ty.caps { s.to_uppercase() } else { s.to_string() };
+        let mut s = if ty.caps { s.to_uppercase() } else { s.to_string() };
         let font_key = o.font.as_deref().map_or_else(|| ty.font.clone(), |own| self.styled_key(role, own));
         let (family, weight, italic, file) = self.font_of(&font_key);
         let mut w = self.adv(&font_key, &s, size, ty.ls * size);
         if let Some(max) = o.maxw.filter(|max| w > *max + 0.5) {
-            size = (size * max / w).floor().max(32.0_f32.min(size));
+            size = (size * max / w).floor().max(TEXT_FLOOR.min(size));
             w = self.adv(&font_key, &s, size, ty.ls * size);
+            while w > max + 0.5 && s.chars().count() > 2 {
+                let kept = s.chars().count() - 1 - usize::from(s.ends_with('\u{2026}'));
+                s = format!("{}\u{2026}", s.chars().take(kept).collect::<String>().trim_end());
+                w = self.adv(&font_key, &s, size, ty.ls * size);
+            }
         }
         let left = match o.at {
             At::Left => o.x,
@@ -926,8 +1049,8 @@ pub fn repeats(label: &str, title: &str) -> bool {
 }
 
 /// The largest size at which every name fits `width` in `role`, shortened by the ladder where it must be.
-pub fn largest_name_size(sl: &Sheet, names: &[&str], role: &str, width: f32, hi: f32, lo: f32) -> Option<f32> {
-    largest(hi, lo, |z| names.iter().all(|name| fit::ladder(name, width, &|s| sl.measure(role, s, Some(z), None)).is_some()))
+pub fn largest_name_size(sl: &Sheet, names: &[&str], role: &str, width: f32, hi: f32, lo: f32) -> Result<f32, Split> {
+    sl.must(largest(hi, lo, |z| names.iter().all(|name| fit::ladder(name, width, &|s| sl.measure(role, s, Some(z), None)).is_some())), lo)
 }
 
 /// A name as it fits `width` at `size` in `role`, with whether it had to be shortened.
@@ -953,8 +1076,8 @@ pub fn paragraphs(sl: &Sheet, text: &str, font: &str, size: f32, width: f32) -> 
 /// The height one more line of text costs, as a share of its size.
 pub const LINE: f32 = 1.12;
 
-/// Each text on one line, or on two balanced lines when it is wider than `width` at `z`; None when one needs three.
-fn cell_lines(sl: &Sheet, role: &str, texts: &[&str], z: f32, width: f32) -> Option<Vec<Vec<String>>> {
+/// Each text on one line, or on balanced lines when it is wider than `width` at `z`; None when one needs more than `most`.
+fn cell_lines(sl: &Sheet, role: &str, texts: &[&str], z: f32, width: f32, most: usize) -> Option<Vec<Vec<String>>> {
     let face = sl.face_of(role);
     texts
         .iter()
@@ -962,24 +1085,31 @@ fn cell_lines(sl: &Sheet, role: &str, texts: &[&str], z: f32, width: f32) -> Opt
             if sl.measure(role, text, Some(z), None) <= width {
                 return Some(vec![(*text).to_string()]);
             }
-            Some(paragraph(sl, text, &face, z, width)).filter(|lines| lines.len() <= 2 && lines.iter().all(|line| sl.measure(role, line, Some(z), None) <= width))
+            Some(paragraph(sl, text, &face, z, width)).filter(|lines| lines.len() <= most && (sl.force || lines.iter().all(|line| sl.measure(role, line, Some(z), None) <= width)))
         })
         .collect()
 }
 
 /// The size and lines at which `texts` fill their cells: the largest size where every text is on one line and
-/// `rows_fit(size, 0)` holds; failing that, the largest where each is on at most two balanced lines and
-/// `rows_fit(size, extra)` holds, `extra` being the height of the second line. None when not even the floor does.
-pub fn fit_cells(sl: &Sheet, role: &str, texts: &[&str], width_at: impl Fn(f32) -> f32, hi: f32, lo: f32, rows_fit: impl Fn(f32, f32) -> bool) -> Option<(f32, Vec<Vec<String>>, f32)> {
+/// `rows_fit(size, 0)` holds; failing that, the largest where each is on at most two balanced lines, and then
+/// four, and `rows_fit(size, extra)` holds, `extra` being the height of the lines after the first. When not even
+/// the floor does, a forced drawing gets the floor and as many lines as it takes.
+pub fn fit_cells(sl: &Sheet, role: &str, texts: &[&str], width_at: impl Fn(f32) -> f32, hi: f32, lo: f32, rows_fit: impl Fn(f32, f32) -> bool) -> Result<(f32, Vec<Vec<String>>, f32), Split> {
     let single = largest(hi, lo, |z| rows_fit(z, 0.0) && texts.iter().all(|text| sl.measure(role, text, Some(z), None) <= width_at(z)));
     if let Some(z) = single {
-        return Some((z, texts.iter().map(|text| vec![(*text).to_string()]).collect(), 0.0));
+        return Ok((z, texts.iter().map(|text| vec![(*text).to_string()]).collect(), 0.0));
     }
-    let two = |z: f32| cell_lines(sl, role, texts, z, width_at(z)).filter(|lines| rows_fit(z, if lines.iter().any(|line| line.len() > 1) { LINE * z } else { 0.0 }));
-    let z = largest(hi, lo, |z| two(z).is_some())?;
-    let lines = two(z)?;
-    let extra = if lines.iter().any(|line| line.len() > 1) { LINE * z } else { 0.0 };
-    Some((z, lines, extra))
+    let extra = |z: f32, lines: &[Vec<String>]| lines.iter().map(Vec::len).max().unwrap_or(1).saturating_sub(1) as f32 * LINE * z;
+    for most in [2, 4] {
+        let held = |z: f32| cell_lines(sl, role, texts, z, width_at(z), most).filter(|lines| rows_fit(z, extra(z, lines)));
+        if let Some((z, lines)) = largest(hi, lo, |z| held(z).is_some()).and_then(|z| Some((z, held(z)?))) {
+            let extra = extra(z, &lines);
+            return Ok((z, lines, extra));
+        }
+    }
+    let lines = cell_lines(sl, role, texts, lo, width_at(lo), usize::MAX).filter(|_| sl.force).ok_or(Split)?;
+    let extra = extra(lo, &lines);
+    Ok((lo, lines, extra))
 }
 
 /// `lines` of a cell centred on `cy`, one under another.
@@ -1002,23 +1132,25 @@ pub struct VerseBox<'a> {
 /// A verse set in the section's size search with its numbers raised in the same line. Returns the size.
 pub fn verse(sl: &mut Sheet, verses: &[(u32, String)], b: &VerseBox) -> Result<f32, Split> {
     let (scale, gap, rise, lh) = (sl.s(b.section, "sup_scale"), sl.s(b.section, "sup_gap"), sl.s(b.section, "sup_rise"), sl.s(b.section, "lh"));
-    let toks: Vec<fit::Tok> = verses.iter().flat_map(|(n, t)| std::iter::once(fit::Tok::Num(n.to_string())).chain(fit::words(t))).collect();
+    // A verse that goes on from the slide before has no number of its own.
+    let toks: Vec<fit::Tok> = verses.iter().flat_map(|(n, t)| (*n > 0).then(|| fit::Tok::Num(n.to_string())).into_iter().chain(fit::words(t))).collect();
     let lines_at = |sl: &Sheet, z: f32| {
         let space = sl.adv(b.font, " ", z, 0.0);
         let word = |s: &str| sl.adv(b.font, s, z, 0.0);
         let num = |s: &str| sl.adv(b.font, s, z * scale, 0.0) + gap * z;
         fit::balanced(&toks, b.w, space, &word, &num).0
     };
-    let z = largest(sl.s(b.section, "size_max"), sl.s(b.section, "size_floor"), |z| lines_at(sl, z).len() as f32 * lh * z <= b.room).ok_or(Split)?;
+    let floor = sl.s(b.section, "size_floor");
+    let z = sl.must(largest(sl.s(b.section, "size_max"), floor, |z| lines_at(sl, z).len() as f32 * lh * z <= b.room), floor)?;
     let lines = lines_at(sl, z);
     let cap = sl.cap(b.font, z);
     let space = sl.adv(b.font, " ", z, 0.0);
     for (i, line) in lines.iter().enumerate() {
         let base = b.top + (i as f32 + 0.5) * lh * z + cap / 2.0;
-        let (mut x, mut run): (f32, Vec<&str>) = (b.x, Vec::new());
-        let flush = |sl: &mut Sheet, x: &mut f32, run: &mut Vec<&str>| {
+        let (mut x, mut run): (f32, Vec<fit::Tok>) = (b.x, Vec::new());
+        let flush = |sl: &mut Sheet, x: &mut f32, run: &mut Vec<fit::Tok>| {
             if !run.is_empty() {
-                let at = sl.text("verse", &run.join(" "), Tx::l(*x, base).size(z));
+                let at = sl.text("verse", &fit::join(run), Tx::l(*x, base).size(z));
                 *x += at.w + space;
                 run.clear();
             }
@@ -1030,7 +1162,7 @@ pub fn verse(sl: &mut Sheet, verses: &[(u32, String)], b: &VerseBox) -> Result<f
                     let at = sl.text("verse_n", n, Tx::l(x, base - rise * z).size(32.0_f32.max((z * scale).round())));
                     x += at.w + gap * z;
                 }
-                fit::Tok::Word(word) => run.push(word),
+                word => run.push(word.clone()),
             }
         }
         flush(sl, &mut x, &mut run);
@@ -1117,6 +1249,8 @@ fn build(slide: &Slide, style: NoticeStyle, have: data::Have, body: Option<f32>,
     let mut sheet = Sheet::new(style, &slide.colourway);
     (sheet.body_px, sheet.force) = (body, force);
     sheet.mark = mark_of(slide, style).and_then(marks::mark);
+    let words = all_words(slide);
+    (sheet.vietnamese, sheet.han) = (words.chars().any(fonts::vietnamese), fonts::Han::of(&slide.lang, &words));
     if slide.notice == NoticeKind::Plain {
         sheet.title_cap = (slide.title_face.size > 0).then(|| f32::from(slide.title_face.size));
         sheet.style_roles(&["title", "title_w", "n_title"], slide.title_face);
@@ -1144,6 +1278,9 @@ fn build(slide: &Slide, style: NoticeStyle, have: data::Have, body: Option<f32>,
     foot(&mut sheet, slide, style);
     if slide.notice == NoticeKind::Plain {
         sheet.align(slide.title_face.align, &["title", "title_w", "n_title"]);
+        if slide.body_face.align == Align::Start {
+            sheet.lay_table(&slide.text);
+        }
         sheet.align(slide.body_face.align, &["n_body", "n_body_b"]);
     }
     sheet.keep_mark_clear();
@@ -1206,9 +1343,29 @@ pub fn holds(slide: &Slide, style: NoticeStyle) -> bool {
 }
 
 /// The slide in two halves of its rows, each with its place in `part`; None for a kind with no rows to cut.
+/// A passage is cut between its verses, and one long verse between its words.
 fn split(slide: &Slide, style: NoticeStyle) -> Option<(Slide, Slide)> {
     if slide.notice == NoticeKind::Plain {
         return cut(slide, style);
+    }
+    if slide.notice == NoticeKind::Verse {
+        let (first, second) = match slide.verses.as_slice() {
+            [] => return None,
+            [(number, words)] => {
+                let toks = fit::words(words);
+                let (before, after) = toks.split_at(toks.len().div_ceil(2));
+                if after.is_empty() {
+                    return None;
+                }
+                (vec![(*number, fit::join(before))], vec![(0, fit::join(after))])
+            }
+            verses => {
+                let (before, after) = verses.split_at(verses.len().div_ceil(2));
+                (before.to_vec(), after.to_vec())
+            }
+        };
+        let piece = |verses: Vec<(u32, String)>| Slide { text: verses.iter().map(|(_, words)| words.as_str()).collect::<Vec<_>>().join(" "), verses, ..slide.clone() };
+        return Some((piece(first), piece(second)));
     }
     let lines: Vec<&str> = slide.text.lines().filter(|line| !line.trim().is_empty()).collect();
     let rows: Vec<&str> = lines.iter().copied().filter(|line| !line.starts_with("== ")).collect();
@@ -1243,24 +1400,20 @@ pub fn paginate_pages(pages: Vec<(usize, Slide)>, look_style: NoticeStyle) -> Ve
         .collect()
 }
 
-/// The slides a card needs in a poster style: itself when it fits, else halves of its rows, each
-/// with its place in `part` and the range it holds in `caption`.
+/// The slides a card needs in a poster style: itself when it fits, else halves of its rows, cut until
+/// each one holds, each with its place in `part` and the range it holds in `caption`.
 pub fn paginate(slide: &Slide, style: NoticeStyle) -> Vec<Slide> {
-    fn go(slide: &Slide, style: NoticeStyle, depth: u8, out: &mut Vec<Slide>) {
-        if depth >= 3 || holds(slide, style) {
-            out.push(slide.clone());
-            return;
-        }
-        match split(slide, style) {
+    fn go(slide: &Slide, style: NoticeStyle, out: &mut Vec<Slide>) {
+        match split(slide, style).filter(|_| !holds(slide, style)) {
             Some((first, second)) => {
-                go(&first, style, depth + 1, out);
-                go(&second, style, depth + 1, out);
+                go(&first, style, out);
+                go(&second, style, out);
             }
             None => out.push(slide.clone()),
         }
     }
     let mut pages = Vec::new();
-    go(slide, style, 0, &mut pages);
+    go(slide, style, &mut pages);
     let count = pages.len() as u16;
     if count > 1 {
         for (at, page) in pages.iter_mut().enumerate() {
@@ -1360,6 +1513,122 @@ mod tests {
         assert_eq!(first.text.lines().count() + second.text.lines().count(), 60);
         assert!(split(&Slide { notice: NoticeKind::Plain, text: "a\nb".into(), ..Slide::default() }, NoticeStyle::Greige).is_none());
     }
+    /// Slides of every kind with the words a real church types: long titles, a long church name, a date
+    /// on every row and a highlighted week.
+    fn trying(church: &str, title: &str) -> Vec<Slide> {
+        let day = |day: u8| Date { year: 2026, month: 11, day };
+        let base = Slide { heading: title.into(), church: church.into(), label: "Ester 8:9".into(), ..Slide::default() };
+        let week = Some((day(15), day(21)));
+        vec![
+            Slide { notice: NoticeKind::Schedule, text: "Minggu\t07.00\tIbadah Raya\n\t09.30\tIbadah Keluarga\nRabu\t19.00\tDoa\nMinggu\t07.00\tIbadah Pemuda".into(), dates: vec![day(15), day(15), day(18), day(22)], marked: vec![1], week, ..base.clone() },
+            Slide { notice: NoticeKind::Birthdays, text: "Ibu Contoh\t15 November\nBapak Contoh\t16 November\nAdik Contoh\t20 November".into(), dates: vec![day(15), day(16), day(20)], marked: vec![0], week, ..base.clone() },
+            Slide { notice: NoticeKind::Money, text: "Persembahan umum\tRp 1.500.000\nPembangunan gedung\tRp 500.000\n== Jumlah\tRp 2.000.000".into(), ..base.clone() },
+            Slide { notice: NoticeKind::Account, text: "Bank Contoh\nFR76 3000 6000 0112 3456 7890 189\nGereja Contoh\nBerita: nama dan nomor".into(), ..base.clone() },
+            Slide { notice: NoticeKind::Verse, text: "Satu dua tiga".into(), verses: vec![(9, "Satu dua tiga".into())], ..base.clone() },
+            Slide { notice: NoticeKind::Plain, text: "Sabtu 12 Desember\nPendaftaran di meja informasi".into(), ..base },
+        ]
+    }
+
+    fn drawn(slide: &Slide, style: NoticeStyle, have: data::Have) -> Sheet {
+        sheet(slide, style, have).or_else(|_| forced(slide, style, have)).unwrap_or_else(|_| panic!("{style:?} {:?} is blank", slide.notice))
+    }
+
+    fn texts(sheet: &Sheet) -> impl Iterator<Item = &Tt> {
+        sheet.items.iter().filter_map(|item| if let Item::Text(t) = item { Some(t) } else { None })
+    }
+
+    #[test]
+    fn no_text_runs_over_another_or_off_the_sheet() {
+        let mut faults = Vec::new();
+        for style in posters() {
+            for title in ["Jadwal ibadah pekan ini", "Selamat ulang tahun untuk seluruh jemaat pekan ini"] {
+                for slide in trying("Gereja Kristen Indonesia Jemaat Pondok Indah Jakarta Selatan", title) {
+                    for photo in [false, true] {
+                        let sheet = drawn(&slide, style, data::Have { photo, photo2: photo, qris: false });
+                        // The letters that stand on the line, from the baseline to the capitals' height.
+                        let boxes: Vec<_> = texts(&sheet).filter(|t| t.rot == 0.0 && !t.s.is_empty()).map(|t| (t.s.as_str(), t.x, t.y - metrics(&t.file).cap * t.size, t.x + t.w, t.y)).collect();
+                        for (at, (words, x0, y0, x1, y1)) in boxes.iter().enumerate() {
+                            if *x0 < -1.0 || *x1 > W + 1.0 || *y0 < -1.0 || *y1 > H + 1.0 {
+                                faults.push(format!("{style:?} {:?} photo {photo}: {words:?} leaves the sheet, {x0:.0} to {x1:.0}, {y0:.0} to {y1:.0}", slide.notice));
+                            }
+                            for (other, a0, b0, a1, b1) in &boxes[at + 1..] {
+                                if *x0 < a1 - 2.0 && *a0 < x1 - 2.0 && *y0 < b1 - 2.0 && *b0 < y1 - 2.0 {
+                                    faults.push(format!("{style:?} {:?} photo {photo}: {words:?} over {other:?}", slide.notice));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(faults.is_empty(), "{} faults\n{}", faults.len(), faults.join("\n"));
+    }
+
+    #[test]
+    fn a_passage_of_any_length_is_shown_whole_on_as_many_slides_as_it_takes() {
+        let words = (0..260).map(|n| format!("kata{n}")).collect::<Vec<_>>().join(" ");
+        for style in posters() {
+            let slide = Slide { notice: NoticeKind::Verse, text: words.clone(), verses: vec![(9, words.clone())], image: "photo.png".into(), ..Slide::default() };
+            let pages = paginate(&slide, style);
+            assert!(pages.len() > 1 && pages.iter().all(|page| holds(page, style)), "{style:?}: {} pages", pages.len());
+            assert_eq!(pages.iter().map(|page| page.text.as_str()).collect::<Vec<_>>().join(" "), words, "{style:?}: no word is lost");
+            let numbers: Vec<u32> = pages.iter().map(|page| page.verses[0].0).collect();
+            assert!(numbers[0] == 9 && numbers[1..].iter().all(|number| *number == 0), "{style:?}: the number is written once: {numbers:?}");
+        }
+    }
+
+    #[test]
+    fn what_nothing_can_hold_is_still_drawn() {
+        let event = "Ibadah Syukur HUT ke-50 Jemaat dan Perjamuan Kasih Bersama Seluruh Komisi ".repeat(6);
+        let number = "FR76 3000 6000 0112 3456 7890 189 ".repeat(2);
+        for style in posters() {
+            for slide in [
+                Slide { notice: NoticeKind::Schedule, text: format!("Senin\t19.00\t{event}"), dates: vec![Date { year: 2026, month: 11, day: 16 }], marked: vec![0], ..Slide::default() },
+                Slide { notice: NoticeKind::Account, text: format!("Bank\n{number}\n{event}\n{event}"), ..Slide::default() },
+            ] {
+                assert!(texts(&drawn(&slide, style, layout::have_of(&slide, &Pics::default()))).count() > 1, "{style:?} {:?}", slide.notice);
+            }
+        }
+    }
+
+    #[test]
+    fn a_long_row_is_on_a_slide_and_no_row_is_lost() {
+        let event = "Ibadah Syukur HUT ke-50 Jemaat dan Perjamuan Kasih Bersama Seluruh Komisi dan Undangan dari Gereja Tetangga di Kota Ini ".repeat(3);
+        let rows: Vec<String> = (0..10).map(|at| format!("Minggu\t0{at}.00\t{}", if at == 1 { event.trim() } else { "Doa" })).collect();
+        let slide = Slide { notice: NoticeKind::Schedule, text: rows.join("\n"), ..Slide::default() };
+        for style in posters() {
+            let pages = paginate(&slide, style);
+            assert_eq!(pages.iter().map(|page| page.text.lines().count()).sum::<usize>(), 10, "{style:?}");
+            // Only a page of one row may still be past its floor; it is drawn all the same.
+            assert!(pages.iter().all(|page| holds(page, style) || page.text.lines().count() == 1), "{style:?}");
+        }
+    }
+
+    #[test]
+    fn a_chinese_notice_wraps_inside_its_sheet() {
+        let words = "本周六上午十点在教会门口集合一起前往郊外退修会场请大家自备饮水和午餐并且准时到达如有疑问请联系教会办公室".repeat(2);
+        for style in posters() {
+            let slide = Slide { notice: NoticeKind::Plain, heading: "教会退修会".into(), text: words.clone(), ..Slide::default() };
+            let pages = paginate(&slide, style);
+            assert_eq!(pages.iter().map(|page| page.text.as_str()).collect::<String>(), words, "{style:?}");
+            for page in &pages {
+                let sheet = drawn(page, style, layout::have_of(page, &Pics::default()));
+                assert!(texts(&sheet).all(|t| t.x >= 0.0 && t.x + t.w <= W), "{style:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_vietnamese_slide_is_set_in_faces_that_hold_every_letter() {
+        for style in posters() {
+            for slide in trying("Hội Thánh Tin Lành", "Lịch thờ phượng tuần này") {
+                for t in texts(&drawn(&slide, style, layout::have_of(&slide, &Pics::default()))) {
+                    assert!(fonts::holds_vietnamese(&t.file), "{style:?} {:?}: {} has no Vietnamese for {:?}", slide.notice, t.file, t.s);
+                }
+            }
+        }
+    }
+
     fn posters() -> impl Iterator<Item = NoticeStyle> {
         NoticeStyle::ALL.iter().copied().filter(|style| style.is_poster())
     }

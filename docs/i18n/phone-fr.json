@@ -2,17 +2,17 @@
  "pair_title": {
   "text": "Télécommande Artosia",
   "back": "Artosia remote control",
-  "why": "names the program and the remote"
+  "why": "names the program and the remote. Unchanged, names no length"
  },
  "pin": {
   "text": "Code PIN",
   "back": "PIN code",
-  "why": "same word as the computer label"
+  "why": "same word as the computer label. Unchanged, names no length"
  },
  "pin_hint": {
   "text": "Le code s'affiche sur l'ordinateur, dans Télécommande",
   "back": "The code shows on the computer, in Remote control",
-  "why": "one short sentence"
+  "why": "one short sentence. Unchanged, names no length"
  },
  "connect": {
   "text": "Connecter",
@@ -468,5 +468,60 @@
   "text": "Supprimer {0} à cette date seulement ?",
   "back": "Delete {0} on this date only?",
   "why": "This date only"
+ },
+ "live_language": {
+  "text": "Langue des paroles projetées",
+  "back": "Language of the projected lyrics",
+  "why": "Not the page language"
+ },
+ "all_languages": {
+  "text": "Toutes",
+  "back": "All",
+  "why": "Agrees with langues"
+ },
+ "kind_song": {
+  "text": "Chant",
+  "back": "Song",
+  "why": "The table's word"
+ },
+ "kind_passage": {
+  "text": "Texte biblique",
+  "back": "Bible text",
+  "why": "Usual in churches"
+ },
+ "kind_item": {
+  "text": "Autre",
+  "back": "Other",
+  "why": "Fits any other item"
+ },
+ "follow_wait": {
+  "text": "Les textes s'afficheront ici dès qu'ils seront projetés",
+  "back": "The texts will appear here as soon as they are projected",
+  "why": "Calm, covers lyrics and Bible"
+ },
+ "follow_off": {
+  "text": "Cette page est fermée pour le moment",
+  "back": "This page is closed for the moment",
+  "why": "Neutral and friendly"
+ },
+ "follow_language": {
+  "text": "Votre langue de lecture",
+  "back": "Your reading language",
+  "why": "Only this reader's choice"
+ },
+ "follow_bigger": {
+  "text": "Agrandir le texte",
+  "back": "Enlarge the text",
+  "why": "Usual command"
+ },
+ "follow_smaller": {
+  "text": "Réduire le texte",
+  "back": "Reduce the text",
+  "why": "Usual command"
+ },
+ "too_long": {
+  "text": "Texte trop long pour le téléphone. Modifiez-le sur l'ordinateur.",
+  "back": "Text too long for the phone. Change it on the computer.",
+  "why": "Table verb modifier"
  }
 }

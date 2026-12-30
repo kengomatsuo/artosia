@@ -14,7 +14,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use artosia_update::{Applied, TrustedKeys, UpdateError, apply_on_start_with, check_with, download_with, staging_dir};
+use artosia_update::{Applied, TrustedKeys, UpdateError, apply_on_start_with, check_with, download_with, settle_for_install, staging_dir};
 
 use crate::entry;
 use crate::places::Places;
@@ -109,25 +109,43 @@ impl From<UpdateError> for Failed {
 #[derive(Debug)]
 pub struct Installed {
     pub version: String,
-    /// False when the program was already in the folder and nothing was downloaded.
+    /// False when every file was already in the folder and nothing was downloaded.
     pub downloaded: bool,
+}
+
+/// What the newest release takes on the disk beside itself: its files wait in full before the swap.
+const SPARE: u64 = 50 * 1_048_576;
+
+/// Puts the newest release into the folder: all of it the first time, and over an installed copy
+/// only the files that are missing, damaged or older, so running the setup again mends one.
+fn fetch_release(places: &Places, feed: &str, keys: &TrustedKeys, report: &dyn Fn(Step)) -> Result<(Installed, u64), Failed> {
+    let release = check_with(feed, "0.0.0", keys)?.ok_or_else(|| Failed::new(Kind::Other, "the feed has no release"))?;
+    if !places.app_exe().is_file() && crate::win::free_space(&places.install).is_some_and(|free| free < release.size + SPARE) {
+        return Err(Failed::new(Kind::Disk, format!("{} bytes and room to spare are needed", release.size)));
+    }
+    let fetched = std::cell::Cell::new(false);
+    download_with(&release, &staging_dir(&places.install), keys, &|done, total| {
+        fetched.set(total > 0);
+        report(Step::Downloading { done, total });
+    })?;
+    report(Step::SettingUp);
+    match apply_on_start_with(&places.install, keys)? {
+        Applied::Updated { .. } => Ok((Installed { version: release.version, downloaded: fetched.get() }, release.size)),
+        other => Err(Failed::new(Kind::Other, format!("the files were not put in place: {other:?}"))),
+    }
 }
 
 /// Installs into `places.install`. `keys` is `TrustedKeys::compiled()` outside tests.
 pub fn install(places: &Places, feed: &str, keys: &TrustedKeys, self_exe: &Path, report: &dyn Fn(Step)) -> Result<Installed, Failed> {
-    let (version, bytes, downloaded) = if places.app_exe().is_file() {
-        let version = crate::installed_version(places).unwrap_or_default();
-        (version, dir_size(&places.install), false)
-    } else {
-        report(Step::Checking);
-        let release = check_with(feed, "0.0.0", keys)?.ok_or_else(|| Failed::new(Kind::Other, "the feed has no release"))?;
-        download_with(&release, &staging_dir(&places.install), keys, &|done, total| report(Step::Downloading { done, total }))?;
-        report(Step::SettingUp);
-        match apply_on_start_with(&places.install, keys)? {
-            Applied::Updated { .. } => {}
-            other => return Err(Failed::new(Kind::Other, format!("the files were not put in place: {other:?}"))),
+    report(Step::Checking);
+    settle_for_install(&places.install)?;
+    let (Installed { version, downloaded }, bytes) = match fetch_release(places, feed, keys, report) {
+        // With no internet a copy that is there still gets its shortcuts and its entry.
+        Err(failed) if failed.kind == Kind::Network && places.app_exe().is_file() => {
+            let version = crate::installed_version(places).unwrap_or_default();
+            (Installed { version, downloaded: false }, dir_size(&places.install))
         }
-        (release.version, release.size, true)
+        done => done?,
     };
     keep_setup_copy(places, self_exe)?;
     if let Err(failed) = write_shortcuts_and_entry(places, &version, bytes) {

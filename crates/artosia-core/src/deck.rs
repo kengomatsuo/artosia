@@ -164,6 +164,17 @@ pub struct NoticeWords {
     pub months: Vec<String>,
     /// Seven weekday names, Sunday first.
     pub weekdays: Vec<String>,
+    /// The same names short, as the language abbreviates them.
+    #[serde(default)]
+    pub months_short: Vec<String>,
+    #[serde(default)]
+    pub weekdays_short: Vec<String>,
+    /// How the language writes a day of a month and a whole date, with `{day}`, `{month}` and `{year}`
+    /// where they go: "{day} {month}", "{year}年{month}{day}日".
+    #[serde(default)]
+    pub day_month: String,
+    #[serde(default)]
+    pub date_long: String,
     /// What each kind of card is called: schedule, birthdays, offerings, announcement, verse.
     pub kinds: Vec<String>,
     pub church_news: String,
@@ -223,6 +234,10 @@ pub struct Slide {
     pub short: String,
     /// The section colour; None for scripture and announcements.
     pub tag: Option<Tag>,
+    /// What the slide is a piece of: a song's section, counted from 1 as it is sung, so a chorus
+    /// sung twice in a row is two; an announcement's card, by its id. 0 where nothing is cut.
+    #[serde(default)]
+    pub section: i64,
     /// The heading drawn above the text on announcement slides.
     pub heading: String,
     pub text: String,
@@ -231,6 +246,9 @@ pub struct Slide {
     pub second: String,
     /// Small print under the text: the reference and translation, or the song credit.
     pub caption: String,
+    /// What the speaker reads on the stage view; the room never sees it.
+    #[serde(default)]
+    pub note: String,
     /// A picture shown with the words, or alone when there are none, as a path; empty for none.
     #[serde(default)]
     pub image: String,
@@ -290,6 +308,8 @@ pub enum DeckSource {
     Announcements,
     /// A rundown video, sound or scene, by `PlanEntry::media_key`.
     Media(String),
+    /// A PowerPoint of the plan, by the folder its pictures are in.
+    Slides(String),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -551,13 +571,19 @@ pub fn source_count(item: &Announcement, people: &[Person], events: &[Event], gi
 }
 
 /// The lines of a schedule card: the weekday, the time and the name, with the weekday left empty
-/// on a line of the same day as the line above, so it is written once.
-fn schedule_lines(found: &[(Date, u16, String)], today: &Today) -> Vec<String> {
+/// on a line of the same day as the line above, so it is written once. With `dated` the day carries
+/// its date, for a window that holds a weekday more than once.
+fn schedule_lines(found: &[(Date, u16, String)], today: &Today, dated: bool) -> Vec<String> {
     let mut before = None;
     found
         .iter()
         .map(|(date, start, name)| {
-            let day = if before == Some(*date) { "" } else { today.weekdays[usize::from((date.weekday() + 6) % 7)] };
+            let weekday = today.weekdays[usize::from((date.weekday() + 6) % 7)];
+            let day = match before == Some(*date) {
+                true => String::new(),
+                false if dated => format!("{weekday}, {}", (today.date)(date.day, today.months[usize::from(date.month.clamp(1, 12)) - 1])),
+                false => weekday.to_string(),
+            };
             before = Some(*date);
             let (hour, minute) = crate::calendar::hour_minute(*start);
             format!("{day}	{}	{name}", (today.clock)(hour, minute))
@@ -624,6 +650,9 @@ impl Languages {
     /// A translation with no code (the second text of a library from 0.1.16 never had one) that
     /// the list does not name follows the others, as 0.1.16 drew `second`, in a place after the
     /// list's own. A solo code the song lacks changes nothing.
+    ///
+    /// A first language with no code is the song's own words, whichever language they are in, so
+    /// it leads the slide, in a place after the list's own.
     pub fn pick(&self, song: &Song) -> Vec<(u8, usize)> {
         let texts: Vec<(&str, &str)> = song.texts().collect();
         let find = |code: &str| texts.iter().position(|(have, text)| fits(have, code) && !text.trim().is_empty());
@@ -636,10 +665,14 @@ impl Languages {
         if let Some(only) = self.solo.as_deref().and_then(find).and_then(|at| picked.iter().find(|(_, have)| *have == at)) {
             return vec![*only];
         }
+        let mut next = self.shown.len();
         if picked.is_empty() {
             picked.push((0, 0));
+            next = next.max(1);
+        } else if texts[0].0.is_empty() && !texts[0].1.trim().is_empty() {
+            picked.insert(0, (u8::try_from(next).unwrap_or(u8::MAX), 0));
+            next += 1;
         }
-        let mut next = (self.shown.len()).max(picked.iter().map(|(slot, _)| usize::from(*slot) + 1).max().unwrap_or(0));
         for (at, (code, text)) in texts.iter().enumerate().skip(1) {
             if code.is_empty() && !text.trim().is_empty() && picked.iter().all(|(_, have)| *have != at) {
                 picked.push((u8::try_from(next).unwrap_or(u8::MAX), at));
@@ -656,13 +689,15 @@ pub fn fits(have: &str, listed: &str) -> bool {
     if have.is_empty() || listed.is_empty() {
         return false;
     }
-    let script = |tag: &str| tag.split(['-', '_']).skip(1).find(|part| part.len() == 4 && part.chars().all(|c| c.is_ascii_alphabetic())).map(str::to_ascii_lowercase);
+    // The last script a tag names is the one its words are in: `zh-Hans-Latn` is pinyin.
+    let script = |tag: &str| tag.split(['-', '_']).skip(1).filter(|part| part.len() == 4 && part.chars().all(|c| c.is_ascii_alphabetic())).last().map(str::to_ascii_lowercase);
     let chinese = |tag: &str| tag.get(..2).is_some_and(|first| first.eq_ignore_ascii_case("zh"));
-    if chinese(have) && chinese(listed) && script(listed).is_some() {
+    let latin = |tag: &str| script(tag).as_deref() == Some("latn");
+    if chinese(have) && chinese(listed) && script(listed).is_some() && !latin(have) && !latin(listed) {
         // Chinese is told apart by script: Taiwan's tag is Traditional and fits no Simplified entry.
         return artosia_locale::pick(have, &["zh-Hans", "zh-Hant"]).is_some_and(|got| script(got) == script(listed));
     }
-    artosia_locale::pick(have, &[listed]).is_some() && (script(have).is_none() || script(have) == script(listed))
+    artosia_locale::pick(have, &[listed]).is_some() && (script(have) == script(listed) || (script(have).is_none() && !latin(listed)))
 }
 
 /// Cuts one slide's lines, a list of lines for each language, into the fewest pieces in which
@@ -708,10 +743,11 @@ pub fn song_deck(song: &Song, max_lines: usize, licence: &str) -> Deck {
 pub fn song_deck_in(song: &Song, max_lines: usize, licence: &str, languages: &Languages, fits: &dyn Fn(&[&[String]]) -> bool) -> Deck {
     let picked = languages.pick(song);
     let texts: Vec<(&str, &str)> = song.texts().collect();
-    let parsed: Vec<Vec<crate::song::Section>> = picked.iter().map(|&(_, at)| crate::song::parse_lyrics(texts[at].1)).collect();
+    let all = song.parsed();
+    let parsed: Vec<&Vec<crate::song::Section>> = picked.iter().map(|&(_, at)| &all[at]).collect();
     let credit = song_credit(song, licence);
     let mut slides = Vec::new();
-    for section in song.arranged() {
+    for (sung, section) in song.arranged().into_iter().enumerate() {
         let have: Vec<(usize, &crate::song::Section)> =
             parsed.iter().enumerate().filter_map(|(k, sections)| sections.iter().find(|other| other.tag == section.tag).map(|other| (k, other))).collect();
         let Some(&(lead_voice, reference)) = have.first() else { continue };
@@ -747,6 +783,7 @@ pub fn song_deck_in(song: &Song, max_lines: usize, licence: &str, languages: &La
                     label: section.tag.label(),
                     short: section.tag.short(),
                     tag: Some(section.tag),
+                    section: sung as i64 + 1,
                     text: lead.text,
                     lang: lead.lang,
                     slot: lead.slot,
@@ -761,6 +798,36 @@ pub fn song_deck_in(song: &Song, max_lines: usize, licence: &str, languages: &La
     Deck { title: song.title.clone(), subtitle: song.author.clone(), source: DeckSource::Song(song.id), slides }
 }
 
+/// The words of the slide at `index` of a song's deck in every language the song has, whichever the
+/// slide draws, as (code, words): the slide's own languages first, in its order. A language the slide
+/// leaves out is cut at the same place in the section, in proportion when it has more or fewer lines.
+pub fn words_in_every_language(deck: &Deck, index: usize, song: &Song) -> Vec<(String, String)> {
+    let Some(slide) = deck.slides.get(index) else { return Vec::new() };
+    let mut out: Vec<(String, String)> = std::iter::once((slide.lang.clone(), slide.text.clone())).chain(slide.more.iter().map(|voice| (voice.lang.clone(), voice.text.clone()))).collect();
+    let texts: Vec<(&str, Vec<crate::song::Section>)> = song.texts().map(|(code, _)| code).zip(song.parsed()).collect();
+    let section = |sections: &[crate::song::Section]| sections.iter().find(|section| Some(section.tag) == slide.tag).map(|section| section.lines.clone());
+    let whole = texts.iter().find(|(code, _)| *code == slide.lang).and_then(|(_, sections)| section(sections)).map_or(0, |lines| lines.len());
+    if whole == 0 {
+        return out;
+    }
+    // Where the slide starts in its section: the lines on the slides of the section before it.
+    let before: usize = deck.slides[..index].iter().rev().take_while(|other| other.tag == slide.tag).map(|other| other.text.lines().count()).sum();
+    let from = before % whole;
+    let to = (from + slide.text.lines().count()).min(whole);
+    for (code, sections) in &texts {
+        if out.iter().any(|(have, _)| have == code) {
+            continue;
+        }
+        let Some(lines) = section(sections) else { continue };
+        let cut = |at: usize| (at * lines.len() + whole / 2) / whole;
+        let words = lines[cut(from)..cut(to)].join("\n");
+        if !words.trim().is_empty() {
+            out.push((code.to_string(), words));
+        }
+    }
+    out
+}
+
 /// A passage's slides, `per_slide` verses on each. With a second translation the same verses
 /// are shown under the first.
 pub fn passage_deck(bible: &Bible, reference: &Reference, second: Option<&Bible>, per_slide: usize) -> Deck {
@@ -769,13 +836,18 @@ pub fn passage_deck(bible: &Bible, reference: &Reference, second: Option<&Bible>
     let mut slides = Vec::new();
     for group in verses.chunks(per_slide) {
         let (Some(first), Some(last)) = (group.first(), group.last()) else { continue };
-        let span = Reference { book: first.book, chapter: first.chapter, verse: first.verse, end_chapter: last.chapter, end_verse: last.verse };
+        let end_verse = bible.last_of(last);
+        let span = Reference { book: first.book, chapter: first.chapter, verse: first.verse, end_chapter: last.chapter, end_verse };
         let numbered = group.len() > 1;
         let join = |bible: &Bible, span: &Reference| -> String {
             bible
                 .verses(span)
                 .iter()
-                .map(|verse| if numbered { format!("{} {}", verse.verse, verse.text) } else { verse.text.to_string() })
+                .map(|verse| match (numbered, bible.last_of(verse)) {
+                    (false, _) => verse.text.to_string(),
+                    (true, last) if last > verse.verse => format!("{}-{last} {}", verse.verse, verse.text),
+                    (true, _) => format!("{} {}", verse.verse, verse.text),
+                })
                 .collect::<Vec<_>>()
                 .join(" ")
         };
@@ -787,7 +859,7 @@ pub fn passage_deck(bible: &Bible, reference: &Reference, second: Option<&Bible>
         slides.push(Slide {
             kind: SlideKind::Scripture,
             label: label.clone(),
-            short: if numbered { format!("{}-{}", first.verse, last.verse) } else { first.verse.to_string() },
+            short: if numbered || end_verse != first.verse { format!("{}-{end_verse}", first.verse) } else { first.verse.to_string() },
             tag: None,
             heading: String::new(),
             text: join(bible, &span),
@@ -838,12 +910,13 @@ pub fn announcement_pages(announcements: &[Announcement], people: &[Person], eve
         }
         if item.fill == Fill::Schedule {
             // A week of services fits one slide; a longer one goes on, the weekday written again where a day is cut.
+            let shown = today.shown(&item.window);
+            let dated = shown.to.days() - shown.from.days() >= 7;
             for group in even_chunks(&window_events(events, today, &item.window, &item.calendars), LINES_PER_SLIDE) {
-                let mut slide = announcement_slide(&Announcement { body: schedule_lines(group, today).join("
+                let mut slide = announcement_slide(&Announcement { body: schedule_lines(group, today, dated).join("
 "), ..item.clone() });
                 slide.notice = NoticeKind::Schedule;
                 slide.dates = group.iter().map(|(date, _, _)| *date).collect();
-                let shown = today.shown(&item.window);
                 slide.week = Some((shown.from, shown.to));
                 // A highlighted day of the window marks its rows, which a style draws with a word.
                 slide.marked = group.iter().enumerate().filter(|(_, (date, _, _))| shown.highlight.is_some_and(|(from, to)| *date >= from && *date <= to)).map(|(at, _)| at).collect();
@@ -984,7 +1057,7 @@ mod tests {
 
     fn nothing() -> Giving<'static> {
         static ACCOUNT: Account = Account { bank: String::new(), number: String::new(), holder: String::new(), note: String::new() };
-        Giving { funds: &[], gifts: &[], account: &ACCOUNT }
+        Giving { funds: &[], gifts: &[], account: &ACCOUNT, currency: crate::cldr::currency("IDR") }
     }
 
     #[test]
@@ -997,7 +1070,7 @@ mod tests {
         let cards = vec![Announcement { title: "Offering".into(), fill: Fill::Offerings, ..Announcement::default() }, Announcement { title: "Transfer".into(), fill: Fill::Transfer, ..Announcement::default() }];
         const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         let today = today_on(11, 13, &MONTHS);
-        let pages = announcement_pages(&cards, &[], &[], &Giving { funds: &funds, gifts: &gifts, account: &account }, &today, None, 2);
+        let pages = announcement_pages(&cards, &[], &[], &Giving { funds: &funds, gifts: &gifts, account: &account, currency: crate::cldr::currency("IDR") }, &today, None, 2);
         assert_eq!(pages.len(), 2);
         assert_eq!((pages[0].1.notice, pages[0].1.text.as_str()), (NoticeKind::Money, "Tithe	Rp 1.000
 Missions	Rp 250.000
@@ -1268,11 +1341,16 @@ Write the fund"));
         // Its colour is a place after the list's own, so it never takes a listed language's colour.
         let deck = song_deck_in(&song, 4, "", &languages(&["en", "id"]), &room(99));
         assert_eq!(deck.slides[0].more[0].slot, 2);
-        // A language the list does name is drawn once, in its listed place, not twice.
+        // A language the list does name is drawn once, in its listed place, not twice, and the
+        // song's own words, which nobody named, stay in front of it.
         let mut named = song.clone();
         named.translations[0].lang = "es".into();
-        let deck = song_deck_in(&named, 4, "", &languages(&["es"]), &room(99));
-        assert_eq!((deck.slides[0].lang.as_str(), deck.slides[0].more.len()), ("es", 0));
+        let deck = song_deck_in(&named, 4, "", &languages(&["id", "es"]), &room(99));
+        assert_eq!((deck.slides[0].text.as_str(), deck.slides[0].lang.as_str(), deck.slides[0].slot), ("one\ntwo", "", 2));
+        assert_eq!(deck.slides[0].more, [Voice { lang: "es".into(), slot: 1, text: "uno\ndos".into() }]);
+        // Shown alone, the named one is alone.
+        let alone = Languages { shown: vec!["id".into(), "es".into()], solo: Some("es".into()) };
+        assert_eq!(song_deck_in(&named, 4, "", &alone, &room(99)).slides[0].more.len(), 0);
         // A translation that has a code the list leaves out stays out.
         let deck = song_deck_in(&named, 4, "", &languages(&["id"]), &room(99));
         assert_eq!(deck.slides[0].more.len(), 0);
@@ -1285,6 +1363,11 @@ Write the fund"));
         assert!(!fits("id", "en") && !fits("", "en") && !fits("en", ""));
         // A transliteration is kept apart from the language it writes.
         assert!(!fits("ja-Latn", "ja") && fits("ja-Latn", "ja-Latn") && fits("ja", "ja"));
+        // Pinyin too, whichever Chinese it writes, and Chinese characters are never taken for it.
+        for pinyin in ["zh-Latn", "zh-Hans-Latn", "zh-Hant-Latn"] {
+            assert!(fits(pinyin, "zh-Latn") && !fits(pinyin, "zh-Hans") && !fits(pinyin, "zh-Hant") && !fits(pinyin, "zh"), "{pinyin}");
+        }
+        assert!(!fits("zh-Hans", "zh-Latn") && !fits("zh", "zh-Latn") && !fits("ja", "ja-Latn"));
         let song = Song { lang: "en-US".into(), lyrics: "[1]\na\n".into(), translations: vec![Translation { lang: "zh-TW".into(), text: "[1]\nb\n".into() }], ..Song::default() };
         let deck = song_deck_in(&song, 4, "", &languages(&["zh-Hant", "en"]), &room(99));
         assert_eq!((deck.slides[0].lang.as_str(), deck.slides[0].slot, deck.slides[0].more[0].slot), ("zh-TW", 0, 1));
@@ -1320,6 +1403,48 @@ Write the fund"));
         assert_eq!(song_deck_in(&song, 4, "", &languages(&["id", "en"]), &room(8)).slides[0].part, None);
         let alone = song_deck_in(&song, 4, "", &languages(&["id"]), &room(1));
         assert_eq!((alone.slides.len(), alone.slides[0].part), (1, None));
+    }
+
+    #[test]
+    fn a_reader_finds_every_language_of_the_song_at_the_place_the_room_is() {
+        let song = Song {
+            lyrics: "[1]\nsatu\ndua\ntiga\nempat\n[chorus]\nref\n".into(),
+            lang: "id".into(),
+            order: String::new(),
+            translations: vec![
+                crate::song::Translation { lang: "en".into(), text: "[1]\none\ntwo\nthree\nfour\n[chorus]\nref en\n".into() },
+                crate::song::Translation { lang: "ja".into(), text: "[1]\nichi\nni\n".into() },
+            ],
+            ..Song::default()
+        };
+        let words = |shown: &[&str], solo: Option<&str>, max: usize, index: usize| {
+            let languages = Languages { shown: shown.iter().map(|code| code.to_string()).collect(), solo: solo.map(str::to_string) };
+            let deck = song_deck_in(&song, max, "", &languages, &|_| true);
+            words_in_every_language(&deck, index, &song)
+        };
+        let pair = |code: &str, text: &str| (code.to_string(), text.to_string());
+        // The room sees Indonesian alone, two lines at a time; the others are cut where it is.
+        assert_eq!(words(&["id"], None, 2, 1), [pair("id", "tiga\nempat"), pair("en", "three\nfour"), pair("ja", "ni")]);
+        // One language alone for a while changes only which comes first.
+        assert_eq!(words(&["id", "en"], Some("en"), 4, 0), [pair("en", "one\ntwo\nthree\nfour"), pair("id", "satu\ndua\ntiga\nempat"), pair("ja", "ichi\nni")]);
+        // A language with no such section is left out, never filled with another part.
+        assert_eq!(words(&["id"], None, 4, 1), [pair("id", "ref"), pair("en", "ref en")]);
+        assert!(words(&["id"], None, 4, 9).is_empty());
+    }
+
+    #[test]
+    fn two_differently_worded_parts_under_one_mark_are_both_shown_in_every_language() {
+        let song = Song {
+            lyrics: "[1]\nsatu\n[chorus]\nref a\n[chorus]\nref b\n".into(),
+            lang: "id".into(),
+            translations: vec![Translation { lang: "en".into(), text: "[1]\none\n[chorus]\nref a en\n[chorus]\nref b en\n".into() }],
+            ..Song::default()
+        };
+        let deck = song_deck_in(&song, 4, "", &languages(&["id", "en"]), &room(99));
+        let shown: Vec<_> = deck.slides.iter().map(|s| (s.short.as_str(), s.text.as_str(), s.more[0].text.as_str())).collect();
+        assert_eq!(shown, [("V1", "satu", "one"), ("C", "ref a", "ref a en"), ("C2", "ref b", "ref b en")]);
+        let alone = song_deck_in(&song, 4, "", &languages(&["id"]), &room(99));
+        assert_eq!(words_in_every_language(&alone, 2, &song)[1], ("en".to_string(), "ref b en".to_string()));
     }
 
     #[test]
@@ -1433,6 +1558,19 @@ Wednesday	18.30	Prayer");
         assert!(week_events(std::slice::from_ref(&weekly), &today).is_empty());
         let card = Announcement { fill: Fill::Schedule, ..Announcement::default() };
         assert_eq!(source_count(&card, &[], &[weekly], &nothing(), &today, None), Some(0));
+    }
+
+    #[test]
+    fn a_schedule_longer_than_a_week_says_which_sunday() {
+        const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        let today = today_on(11, 1, &MONTHS);
+        let sundays = Event { id: 1, calendar: 1, name: "Service".into(), date: Date { year: 2026, month: 11, day: 1 }, start: 540, end: 600, repeat: crate::calendar::Repeat::Weekly(1, 1), until: None, overrides: Vec::new() };
+        let text = |range: Range| {
+            let card = Announcement { fill: Fill::Schedule, window: Window { range, highlight: None }, ..Announcement::default() };
+            announcement_pages(&[card], &[], std::slice::from_ref(&sundays), &nothing(), &today, None, 2)[0].1.text.clone()
+        };
+        assert_eq!(text(Range::Coming(7)), "Sunday\t09.00\tService");
+        assert_eq!(text(Range::Coming(8)), "Sunday, 1 November\t09.00\tService\nSunday, 8 November\t09.00\tService");
     }
 
     #[test]

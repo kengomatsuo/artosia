@@ -1119,6 +1119,24 @@
   "notes": "No full stop."
  },
  {
+  "key": "STREAM_LOCKED",
+  "kind": "const",
+  "screen": "Settings, the page for the live stream, under the switch that records the video.",
+  "moment": "The stream is running and the volunteer wants another quality, or to start recording.",
+  "role": "help line under a switch",
+  "does": "Says why the quality choices and the recording switch cannot be pressed: they change only while no stream runs.",
+  "budget": 70,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream",
+   "recordings"
+  ],
+  "notes": ""
+ },
+ {
   "key": "BTN_STREAM_START",
   "kind": "const",
   "screen": "Stream dialog, bottom bar, a button on the right; it turns red and changes its word while a broadcast runs.",
@@ -1259,6 +1277,258 @@
    "stream"
   ],
   "notes": "The reason is a technical sentence of unknown language, often English from a library; put it after a colon, never inside the sentence."
+ },
+ {
+  "key": "STREAM_ONLY_RECORDING",
+  "kind": "const",
+  "screen": "Stream dialog, bottom bar, and the line at the foot of the main window.",
+  "moment": "The video site will not take the broadcast, and the recording on this computer goes on.",
+  "role": "status line",
+  "does": "States that nobody at home receives the service now and that the file is still being made.",
+  "budget": 32,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "A state, no full stop."
+ },
+ {
+  "key": "STREAM_DIED",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The broadcast ended and nobody pressed the end button.",
+  "role": "warning",
+  "does": "Says the broadcast ended without being asked to, and that the start button begins it again.",
+  "budget": 70,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "Name the button exactly as BTN_STREAM_START is worded."
+ },
+ {
+  "key": "STREAM_NO_ENCODER",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The person pressed start and this computer has no working way to turn the picture into video.",
+  "role": "warning",
+  "does": "Says this computer was not able to prepare the video, so there is no broadcast.",
+  "budget": 75,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "No word for encoder or codec."
+ },
+ {
+  "key": "STREAM_ENCODER_FAILED",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "In the middle of a broadcast every way this computer has of making the video has failed.",
+  "role": "warning",
+  "does": "Says the computer can no longer make the video, and that the start button tries once more.",
+  "budget": 90,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "Name the button exactly as BTN_STREAM_START is worded."
+ },
+ {
+  "key": "STREAM_BAD_ADDRESS",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The address the person pasted is not one that can be used.",
+  "role": "warning",
+  "does": "Says the address cannot be used and asks the person to look at how it is typed.",
+  "budget": 70,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "Use the same word for the address as STREAM_ADDRESS."
+ },
+ {
+  "key": "STREAM_UNREACHABLE",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The program tries to reach the video site and gets no answer; it goes on trying by itself.",
+  "role": "warning",
+  "does": "Says the video site gives no answer and that the program keeps trying, so nothing has to be pressed.",
+  "budget": 60,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "Same way of saying it tries again as STREAM_RECONNECTING."
+ },
+ {
+  "key": "STREAM_REFUSED",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The video site answers and then closes the broadcast each time, which is what happens with a wrong key.",
+  "role": "warning",
+  "does": "Says the video site closes the broadcast every time and asks the person to look at the key.",
+  "budget": 75,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "Use the same word for the key as STREAM_KEY."
+ },
+ {
+  "key": "STREAM_SLOW",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The church's internet cannot carry the broadcast, so viewers miss pieces of it.",
+  "role": "warning",
+  "does": "Says the internet is slower than the broadcast needs, and that viewers miss parts.",
+  "budget": 80,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "No full stop. No number."
+ },
+ {
+  "key": "RECORDING_STOPPED",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The file on this computer can no longer be written, most often because the disk is full.",
+  "role": "warning",
+  "does": "Says the recording has ended and asks the person to look at how much room is left on the computer.",
+  "budget": 75,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "The broadcast may still be going on."
+ },
+ {
+  "key": "RECORDING_UNCLEAN",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The recording was ended and its last moment may not have been saved.",
+  "role": "warning",
+  "does": "Says the end of the recording, about a second, may not be in the file.",
+  "budget": 60,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "No full stop. Nothing for the person to do."
+ },
+ {
+  "key": "STREAM_NO_PICTURE",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The projector picture was switched off or its screen was unplugged while the broadcast runs.",
+  "role": "warning",
+  "does": "Says that because the projector shows nothing, people at home still see the last thing it showed.",
+  "budget": 85,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream",
+   "projector"
+  ],
+  "notes": "No full stop. Use the same word for the projector as elsewhere."
+ },
+ {
+  "key": "STREAM_SCREEN_REFUSED",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "Linux only: the desktop asked which screen to share and the person closed that question or said no.",
+  "role": "warning",
+  "does": "Says the screen was not shared, and gives the way out: end the broadcast, begin it again and pick the projector's screen when asked.",
+  "budget": 130,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "Steps in the order they are done."
+ },
+ {
+  "key": "STREAM_SCREEN_FORBIDDEN",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "Mac only: macOS has not given Artosia permission to record the screen, so viewers see black.",
+  "role": "warning",
+  "does": "Says the Mac has not allowed it yet and where to allow it.",
+  "budget": 130,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "Name System Settings and Privacy & Security exactly as macOS prints them in this language."
+ },
+ {
+  "key": "STREAM_NO_SOUND",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "The broadcast began on a computer with no microphone or other sound input.",
+  "role": "warning",
+  "does": "Says there is no microphone to be found and that people at home hear nothing.",
+  "budget": 70,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "No full stop."
+ },
+ {
+  "key": "STREAM_QUIET",
+  "kind": "const",
+  "screen": "Three places: the line at the foot of the main window, a short message that floats up for a few seconds, and the Stream dialog above its button.",
+  "moment": "There is a microphone and nothing at all has been heard on it for half a minute: it is off, unplugged, or the mixing desk is turned down.",
+  "role": "warning",
+  "does": "Says nothing is heard and asks the person to look at a microphone or mixing desk.",
+  "budget": 75,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stream"
+  ],
+  "notes": "Use the word church sound people use for the mixing desk."
  },
  {
   "key": "stream_live",
@@ -2213,6 +2483,41 @@
   "notes": "Row title: a short name for the action, the thing a person types or reads to find it."
  },
  {
+  "key": "CMD_MESSAGE",
+  "kind": "const",
+  "screen": "The search panel in the middle of the window: commands and songs in a list, and the same words as the empty field's hint once the command is chosen.",
+  "moment": "A car blocks the entrance, or a parent is needed; the volunteer looks for a way to tell everyone in the room.",
+  "role": "command, then the name of the field the message is typed in",
+  "does": "Turns the search field into the field of a short message that the projector shows over the slide.",
+  "budget": 28,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "room_message"
+  ],
+  "notes": "Start with the word a volunteer would type to find it, the everyday word for a message. The search finds the command by this name."
+ },
+ {
+  "key": "CMD_STAGE_MESSAGE",
+  "kind": "const",
+  "screen": "The search panel in the middle of the window, beside the command for a message to the room.",
+  "moment": "The leader wants one more chorus and the band must know, without the congregation reading it.",
+  "role": "command, then the name of the field the message is typed in",
+  "does": "Turns the search field into the field of a short message that only the musicians' screen shows.",
+  "budget": 32,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stage_message",
+   "stage_screen"
+  ],
+  "notes": "Same first word as CMD_MESSAGE, and the word for the musicians that the Screens page uses."
+ },
+ {
   "key": "CMD_HIDE_MESSAGE_DETAIL",
   "kind": "const",
   "screen": "Search panel, results list: a row for an action the program can do (not a song). Icon at the left, bold title, and a lighter line under it that says what the action does. The row shows when the typed words match the action or when the field is empty.",
@@ -2954,6 +3259,23 @@
    "plan"
   ],
   "notes": "The same word the divider concept uses."
+ },
+ {
+  "key": "PLAN_HEADING_RENAME",
+  "kind": "const",
+  "screen": "The service plan, the list on the left of the main window. A divider of the plan (such as Worship or Word) has a three-dot menu.",
+  "moment": "The volunteer wants the divider to say what part of the service follows it.",
+  "role": "menu item",
+  "does": "Opens a small box where the divider's name is typed.",
+  "budget": 18,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "divider"
+  ],
+  "notes": "One word where the language has it, with a pencil icon."
  },
  {
   "key": "PLAN_HEADING_WORSHIP",
@@ -4473,6 +4795,23 @@
   "notes": "A state."
  },
  {
+  "key": "STATE_CODE",
+  "kind": "const",
+  "screen": "Main window, the yellow line in the Live pane that says what hides the slide.",
+  "moment": "The square code for the pews is on the wall.",
+  "role": "state",
+  "does": "Says that the square code is what the room sees now.",
+  "budget": 28,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "on_projector"
+  ],
+  "notes": "A state."
+ },
+ {
   "key": "STATE_MESSAGE",
   "kind": "const",
   "screen": "Main window, Live title strip, a small yellow pill with a close cross at the right of the strip.",
@@ -5657,6 +5996,24 @@
   "notes": "Plain and short, one register throughout. No full stop."
  },
  {
+  "key": "ORDER_UNSUNG",
+  "kind": "const",
+  "screen": "The song editor, over the strip at its foot that shows the order the parts are sung in.",
+  "moment": "The song has its own order and some verse is not in it, so its words would never reach the screen.",
+  "role": "short warning label before the names of the parts left out",
+  "does": "Says that the parts named after it are not in the sung order. Each name is a button that adds the part at the end.",
+  "budget": 18,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "section",
+   "song_order"
+  ],
+  "notes": "Yellow, a warning. Followed by names such as Verse 2."
+ },
+ {
   "key": "ORDER_CHORUS_EACH",
   "kind": "const",
   "screen": "Song editor: it takes the place of the Preview pane. Heading and Delete, Cancel and Save buttons across the top; below them the fields Title, Author, Key, Copyright and CCLI song number; then the big box for the words with a row of small buttons above it; under it the order of the song; and a column of slide thumbnails at the right. A small button at the right of the order label row.",
@@ -5910,6 +6267,24 @@
   "notes": "Centred, wraps over three lines."
  },
  {
+  "key": "WEB_LIST_LOADING",
+  "kind": "const",
+  "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
+  "moment": "The person opened the dialog for the first time on this computer and the program is still collecting the names of songs from several websites. It happens once; later the list is already on the computer.",
+  "role": "waiting state",
+  "does": "Says the list of songs is being collected and that this first time takes one or two minutes.",
+  "budget": 80,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "search"
+  ],
+  "notes": "Seen in two places: centred in the empty list of results, and as a grey line under the results, where it wraps to two lines. No website is named. No full stop at the end."
+ },
+ {
   "key": "WEB_PICK_HINT",
   "kind": "const",
   "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
@@ -5928,42 +6303,6 @@
   "notes": "Centred in the empty right side, wraps."
  },
  {
-  "key": "WEB_INDEX_LOADING",
-  "kind": "const",
-  "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
-  "moment": "The first time the dialog opens, or once a week, the program reads a long list of song titles from one website in the background.",
-  "role": "status",
-  "does": "Says the list of one website's songs is being read and that until it is done only the other source is searched.",
-  "budget": 85,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "song",
-   "lyrics_service"
-  ],
-  "notes": "Grey, quiet, under the results, wraps to two lines. Gema SABDA and LRCLIB are names of websites and stay as they are."
- },
- {
-  "key": "WEB_INDEX_FAILED",
-  "kind": "const",
-  "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
-  "moment": "The list of a website's songs could not be read, for example with no internet.",
-  "role": "status",
-  "does": "Says the website's list failed to load, so only the other source is searched.",
-  "budget": 70,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "song",
-   "lyrics_service"
-  ],
-  "notes": "Grey, under the results, wraps to two lines. Gema SABDA and LRCLIB are names of websites and stay as they are."
- },
- {
   "key": "WEB_BROWSER",
   "kind": "const",
   "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
@@ -5980,6 +6319,24 @@
    "lyrics_service"
   ],
   "notes": "A button with a globe icon, about 200 points wide."
+ },
+ {
+  "key": "WEB_IMPORT",
+  "kind": "const",
+  "screen": "The box Songs from the internet: results on the left, the chosen song's words on the right.",
+  "moment": "The words are the right ones and the volunteer wants them in the church's songs.",
+  "role": "button, the main one of the box",
+  "does": "Saves the shown song in the church's songs and opens it.",
+  "budget": 14,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "import"
+  ],
+  "notes": "No file is involved: never a word that means taking from a file. One word, with a download icon."
  },
  {
   "key": "WEB_BROWSER_HELP",
@@ -6034,6 +6391,24 @@
    "song"
   ],
   "notes": "Grey second line under the address, one line, no full stop."
+ },
+ {
+  "key": "WEB_OTHERS",
+  "kind": "const",
+  "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
+  "moment": "The picked song's words are shown, and other websites have a song of the same name too.",
+  "role": "label before buttons",
+  "does": "Introduces one to three buttons, each a website's name, that show that website's copy of the song instead.",
+  "budget": 16,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "lyrics_service"
+  ],
+  "notes": "Small grey text at the start of a line, followed by buttons such as Gema SABDA and Songbase. No colon, no full stop."
  },
  {
   "key": "suggest_web",
@@ -8902,6 +9277,240 @@
   "notes": "Two words at most."
  },
  {
+  "key": "PHONE_WATCH",
+  "kind": "const",
+  "screen": "Phone remote dialog, the first of three choices in a switch; the other two are PHONE_CONTROL and PHONE_EDIT.",
+  "moment": "The person picks who a square code is meant for.",
+  "role": "choice in a switch",
+  "does": "Chooses the code for people in the pews, whose phones only read the words that are showing and can press nothing.",
+  "budget": 12,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One word that contrasts with the two that may do something."
+ },
+ {
+  "key": "PHONE_CODE_FOR",
+  "kind": "const",
+  "screen": "Phone remote dialog, small bold heading over the switch of three choices.",
+  "moment": "The person is about to let someone scan a square code.",
+  "role": "heading",
+  "does": "Names what the three choices under it decide: how much a phone that scans the code may do.",
+  "budget": 36,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "A heading, not a question."
+ },
+ {
+  "key": "PHONE_FAR",
+  "kind": "const",
+  "screen": "Phone remote dialog, the label of a switch row over the square code; it counts for all three choices.",
+  "moment": "The people's phones are not on the church's wireless network, or it has none.",
+  "role": "setting",
+  "does": "Turns on that phones may join from any connection, such as their own mobile data, and not only from the church's network.",
+  "budget": 50,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "A label. Names the freedom gained, not the technique."
+ },
+ {
+  "key": "PHONE_FAR_HINT",
+  "kind": "const",
+  "screen": "Phone remote dialog, a grey line under that switch while it is on.",
+  "moment": "The switch was just turned on.",
+  "role": "helper text",
+  "does": "States two facts: this computer has to be online for it, and what is sent is locked so that only a phone with the code can open it.",
+  "budget": 110,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "Two short sentences. No technical words such as server or encryption."
+ },
+ {
+  "key": "PHONE_FAR_WAITING",
+  "kind": "const",
+  "screen": "Phone remote dialog, a grey line in place of the count of phones.",
+  "moment": "The switch was turned on a moment ago.",
+  "role": "state",
+  "does": "Says that the way over the internet is being opened.",
+  "budget": 40,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "A state that passes by itself."
+ },
+ {
+  "key": "PHONE_FAR_LOST",
+  "kind": "const",
+  "screen": "Phone remote dialog, a yellow line under the switch.",
+  "moment": "This computer lost its internet, or never had it.",
+  "role": "warning",
+  "does": "Says that this computer is offline, so only phones on the church's own network still work, and that it keeps trying.",
+  "budget": 110,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One or two short sentences, calm."
+ },
+ {
+  "key": "PHONE_WATCH_SWITCH",
+  "kind": "const",
+  "screen": "Phone remote dialog, the label of a switch row, seen when the choice for people in the pews is picked.",
+  "moment": "The church has never opened this to the pews, or wants to close it.",
+  "role": "setting",
+  "does": "Turns on that everybody in the room may read the words of the service on their own phone.",
+  "budget": 50,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "A label. Says that it is for all, and that they read along."
+ },
+ {
+  "key": "PHONE_WATCH_HINT",
+  "kind": "const",
+  "screen": "Phone remote dialog, a grey line under the code for people in the pews.",
+  "moment": "The code for the pews is shown.",
+  "role": "helper text",
+  "does": "States two facts: these phones need no number, and each person chooses the language they read in.",
+  "budget": 90,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One or two short sentences."
+ },
+ {
+  "key": "PHONE_SHOW_CODE",
+  "kind": "const",
+  "screen": "Phone remote dialog, a button under the code for people in the pews.",
+  "moment": "The person wants the whole room to scan it.",
+  "role": "button",
+  "does": "Puts this square code large on the wall in place of the words, until something else is sent there.",
+  "budget": 34,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote",
+   "projector"
+  ],
+  "notes": "A command."
+ },
+ {
+  "key": "PHONE_HIDE_CODE",
+  "kind": "const",
+  "screen": "Phone remote dialog, the same button while the square code is on the wall.",
+  "moment": "Everyone has scanned it.",
+  "role": "button",
+  "does": "Takes the square code away from the wall, so what was there before shows again.",
+  "budget": 34,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote",
+   "projector"
+  ],
+  "notes": "A command."
+ },
+ {
+  "key": "watchers",
+  "kind": "sentence",
+  "screen": "Phone remote dialog, a small grey line beside the code for people in the pews.",
+  "moment": "People have scanned the code.",
+  "role": "status",
+  "does": "Says how many phones are reading along now.",
+  "budget": 30,
+  "variables": [],
+  "cases": [],
+  "counts": "count = number of phones; forms for zero, one and many.",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "Count first where the language does so. Reading along, not controlling."
+ },
+ {
+  "key": "JOIN_TITLE",
+  "kind": "const",
+  "screen": "The projector: the large line over a big square code, read from the last row.",
+  "moment": "The church invites the room to take out their phones.",
+  "role": "heading on the wall",
+  "does": "Invites everyone to read the words of the service on their own phone.",
+  "budget": 34,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "Spoken to the whole congregation. Warm and short."
+ },
+ {
+  "key": "JOIN_WIFI",
+  "kind": "const",
+  "screen": "The projector: the smaller line under the big square code.",
+  "moment": "A person holds up a phone that may still be on mobile data.",
+  "role": "instruction on the wall",
+  "does": "Tells the room the two steps in order: be on the church's own wireless network, then point the camera at the code.",
+  "budget": 56,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "One line. Say Wi-Fi as people say it."
+ },
+ {
+  "key": "JOIN_FAR",
+  "kind": "const",
+  "screen": "The projector: the smaller line under the big square code.",
+  "moment": "The room is asked to scan, and any connection will do.",
+  "role": "instruction on the wall",
+  "does": "Tells the room to point the phone's camera at the code.",
+  "budget": 44,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "One line, spoken to the whole congregation."
+ },
+ {
   "key": "PHONE_CONTROL",
   "kind": "const",
   "screen": "Phone remote dialog, the left half of a two-part switch on each phone's row.",
@@ -8952,23 +9561,6 @@
    "phone_remote"
   ],
   "notes": "A label, not a sentence."
- },
- {
-  "key": "PHONE_EDIT_PIN_HINT",
-  "kind": "const",
-  "screen": "Phone remote dialog, a grey line under the switch for the extra number, shown with the number itself.",
-  "moment": "The extra number is switched on and shown.",
-  "role": "helper line",
-  "does": "Tells the person where this extra number is used: a phone types it in place of the first number when it joins.",
-  "budget": 60,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "One short line without a full stop."
  },
  {
   "key": "PHONE_EDIT_RULE",
@@ -9695,6 +10287,52 @@
   "notes": "A small label over the tiles; no full stop."
  },
  {
+  "key": "pptx_more",
+  "kind": "sentence",
+  "screen": "Import dialog for a presentation file, opened over any window after a file is chosen. A gallery of tiles: the file as made first, then redrawn designs. Under it the choices and what the tables hold; Cancel and Import at the foot.",
+  "moment": "A table of offerings has more rows than the five listed.",
+  "role": "last line of a list",
+  "does": "Says how many further rows there are.",
+  "budget": 20,
+  "variables": [
+   {
+    "name": "count",
+    "example": "7",
+    "meaning": "how many rows are not listed, 1 or more"
+   }
+  ],
+  "cases": [],
+  "counts": "count",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "offering"
+  ],
+  "notes": ""
+ },
+ {
+  "key": "pptx_drawings",
+  "kind": "sentence",
+  "screen": "Import dialog for a presentation file, opened over any window after a file is chosen. A gallery of tiles: the file as made first, then redrawn designs. Under it the choices and what the tables hold; Cancel and Import at the foot.",
+  "moment": "Some slides hold a chart or a diagram.",
+  "role": "note",
+  "does": "Says that charts and diagrams come along only when the slides are taken as made, and lists the numbers of the slides that hold one.",
+  "budget": 110,
+  "variables": [
+   {
+    "name": "slides",
+    "example": "3, 7",
+    "meaning": "slide numbers with commas between them"
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide"
+  ],
+  "notes": ""
+ },
+ {
   "key": "PPTX_NO_FAMILY",
   "kind": "const",
   "screen": "Import dialog for a presentation file, opened over any window after a file is chosen. A file name and slide count on top, then one gallery of tiles in rows: the first tile is the file as made, drawn from its first slide picture, and each tile after it is the redrawn first card in one design; the picked tile has a ring. Under the gallery sit a progress bar with Cancel while the pictures are drawn, or the reason there are none, and, for a redraw, what the tables offer for Members and Offerings, each with a tick; Cancel and Import (Ctrl Enter) at the foot.",
@@ -10090,6 +10728,108 @@
    "import"
   ],
   "notes": ""
+ },
+ {
+  "key": "PPTX_TO",
+  "kind": "const",
+  "screen": "Import dialog for a presentation file, opened over any window after a file is chosen. A gallery of tiles: the file as made first, then redrawn designs. Under it the choices and what the tables hold; Cancel and Import at the foot.",
+  "moment": "The slides as made are picked.",
+  "role": "label before a switch of two",
+  "does": "Asks which place the slides go to: the service plan, or the announcements.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide"
+  ],
+  "notes": "The two choices are worded by TAB_PLAN and CMD_ANNOUNCEMENTS."
+ },
+ {
+  "key": "PPTX_GIVEN",
+  "kind": "const",
+  "screen": "Import dialog for a presentation file, opened over any window after a file is chosen. A gallery of tiles: the file as made first, then redrawn designs. Under it the choices and what the tables hold; Cancel and Import at the foot.",
+  "moment": "A table of offerings in the file names no day.",
+  "role": "label before a switch of days",
+  "does": "Asks on which day these offerings were given. The choices are the last Sundays and today, as short dates.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "offering"
+  ],
+  "notes": ""
+ },
+ {
+  "key": "DECK_PLAY",
+  "kind": "const",
+  "screen": "Service plan, the column at the left of the main window: the row of a presentation file, with a small switch under its title.",
+  "moment": "The presentation is in the plan.",
+  "role": "switch",
+  "does": "Turns on that the program PowerPoint itself shows these slides, with everything that moves and sounds in them.",
+  "budget": 26,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide"
+  ],
+  "notes": "PowerPoint is a name and stays as it is."
+ },
+ {
+  "key": "DECK_PLAY_HELP",
+  "kind": "const",
+  "screen": "Service plan, the column at the left of the main window: the row of a presentation file, with a small switch under its title.",
+  "moment": "The pointer rests on the switch.",
+  "role": "help text",
+  "does": "Says what is seen with it on (moving parts, video and sound, shown by PowerPoint) and with it off (still pictures).",
+  "budget": 120,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide"
+  ],
+  "notes": "Two short sentences."
+ },
+ {
+  "key": "DECK_PLAY_MISSING",
+  "kind": "const",
+  "screen": "Short message that floats up for a few seconds at the foot of the main window.",
+  "moment": "The slides went live and PowerPoint is not installed.",
+  "role": "message",
+  "does": "Says PowerPoint was not found on the computer and that the slides are shown as still pictures instead.",
+  "budget": 90,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide"
+  ],
+  "notes": "Nothing is broken: the room sees the slides."
+ },
+ {
+  "key": "DECK_PLAY_FAILED",
+  "kind": "const",
+  "screen": "Short message that floats up for a few seconds at the foot of the main window.",
+  "moment": "PowerPoint did not open the file.",
+  "role": "message",
+  "does": "Says PowerPoint did not manage to run the file and that the slides are shown as still pictures instead.",
+  "budget": 90,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide"
+  ],
+  "notes": "Nothing is broken: the room sees the slides."
  },
  {
   "key": "pptx_members",
@@ -11873,6 +12613,30 @@
    "slide"
   ],
   "notes": "Two figures."
+ },
+ {
+  "key": "stage_hidden",
+  "kind": "sentence",
+  "screen": "The stage screen, the picture facing the musicians (black background, big white words). Text is large and read from a few metres. The small line at the top left, over the live words.",
+  "moment": "The song is in progress, and the volunteer has taken the words off the projector for a while. The musicians still see them, in grey.",
+  "role": "label",
+  "does": "Names the part being sung and says the people in the church do not see these words now.",
+  "budget": 34,
+  "variables": [
+   {
+    "name": "label",
+    "example": "Verse 2",
+    "meaning": "The name of the part of the song, already in the window's language."
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "stage_screen",
+   "slide"
+  ],
+  "notes": "The name comes first, then the remark, in brackets if the language does that."
  },
  {
   "key": "LOOK_LANGUAGE",
@@ -14214,6 +14978,21 @@
   "notes": "A clause that follows a colon inside a longer sentence: it starts in lower case and has no full stop. It must read naturally after sentences such as the ones that say a Bible, a backdrop or the speech file could not be fetched."
  },
  {
+  "key": "WHY_LOCKED",
+  "kind": "const",
+  "screen": "Short message that floats up for a few seconds at the foot of the main window.",
+  "moment": "A chosen Office file is protected by a password.",
+  "role": "reason that finishes a sentence",
+  "does": "Says a password protects the file. It follows could_not_read.",
+  "budget": 40,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "Starts in lower case where the language does so after a colon."
+ },
+ {
   "key": "WHY_NOT_BIBLE",
   "kind": "const",
   "screen": "A toast at the bottom of the main window, or a line inside a dialog, after something could not be fetched from the internet or read from a file. The program first says what failed (for example that a Bible or a backdrop could not be fetched), then a colon, then this text as the reason.",
@@ -14253,6 +15032,51 @@
   "role": "reason inside a sentence",
   "does": "Gives the reason: writing to this computer's storage failed.",
   "budget": 48,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A clause that follows a colon inside a longer sentence: it starts in lower case and has no full stop. It must read naturally after sentences such as the ones that say a Bible, a backdrop or the speech file could not be fetched."
+ },
+ {
+  "key": "WHY_PLACE_TAKEN",
+  "kind": "const",
+  "screen": "The Phone dialog, a line in the warning colour. It ends the sentence that says the phone remote could not start.",
+  "moment": "The phone remote was switched on, but something else already runs in the place it needs.",
+  "role": "reason inside a sentence",
+  "does": "Gives the reason, a second program already holds what is needed, and what helps: starting the computer again.",
+  "budget": 60,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A clause that follows a colon."
+ },
+ {
+  "key": "WHY_NO_NETWORK",
+  "kind": "const",
+  "screen": "The Phone dialog, a line in the warning colour. It ends the sentence that says the phone remote could not start.",
+  "moment": "The phone remote was switched on and the computer refused it a network connection.",
+  "role": "reason inside a sentence",
+  "does": "Gives the reason: the computer would not open a connection.",
+  "budget": 50,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A clause that follows a colon."
+ },
+ {
+  "key": "WHY_FILE_IN_USE",
+  "kind": "const",
+  "screen": "A toast at the bottom of the main window, or a line inside a dialog, after something could not be fetched from the internet or read from a file. The program first says what failed (for example that a Bible or a backdrop could not be fetched), then a colon, then this text as the reason.",
+  "moment": "A list file could not be opened. The words follow a colon after \"that file could not be read\".",
+  "role": "reason inside a sentence",
+  "does": "Gives the reason: the file is no longer there, or it is still open in another program such as Excel.",
+  "budget": 70,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -15874,6 +16698,42 @@
   "notes": "A noun phrase. It is about the words of songs on the projector, never the language of the window."
  },
  {
+  "key": "SONGS_SAVE_ALL",
+  "kind": "const",
+  "screen": "Settings, the page Songs, a button.",
+  "moment": "The person wants the songs on another computer or in another program.",
+  "role": "button",
+  "does": "Writes all of the church's songs into one file that they choose a place for.",
+  "budget": 32,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A command."
+ },
+ {
+  "key": "songs_saved_all",
+  "kind": "sentence",
+  "screen": "A toast at the foot of the window.",
+  "moment": "The file was written.",
+  "role": "toast",
+  "does": "Says how many songs are in the file.",
+  "budget": 50,
+  "variables": [
+   {
+    "name": "count",
+    "example": "128",
+    "meaning": "How many songs."
+   }
+  ],
+  "cases": [],
+  "counts": "songs",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": ""
+ },
+ {
   "key": "LANGUAGES_HINT",
   "kind": "const",
   "screen": "The dialog that chooses which languages a slide shows: a grey line under its title, over a list of languages with a switch on each.",
@@ -15967,6 +16827,29 @@
    "live"
   ],
   "notes": "A plain statement of what is true. The language's name arrives in the window's language."
+ },
+ {
+  "key": "only_language_missing",
+  "kind": "sentence",
+  "screen": "The thin status line at the bottom of the window, as a small yellow button with a cross.",
+  "moment": "The volunteer chose to show one language of the lyrics alone, and the song that is live now has no words in it, so the room sees the song's other languages.",
+  "role": "status, on a button that shows all languages again",
+  "does": "Says that the live song has no lyrics in the chosen language.",
+  "budget": 44,
+  "variables": [
+   {
+    "name": "language",
+    "example": "Indonesian"
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song_language",
+   "live"
+  ],
+  "notes": "Stands where only_language_showing stands and alternates with it as songs change. A plain statement of what is true. The language's name arrives in the window's language."
  },
  {
   "key": "match_language",
@@ -17335,6 +18218,23 @@
   "notes": "One word. Also what a column of the imported file is called when it holds names."
  },
  {
+  "key": "PEOPLE_COL_SURNAME",
+  "kind": "const",
+  "screen": "The window that opens on a list file (Word, PowerPoint, Excel or csv) brought into Members. A row for each column of the file: a list that says what the column holds, the column's own heading, and its first values. Under them the first people found, and the choice to add to the list or replace it.",
+  "moment": "The person says what a column of the file holds.",
+  "role": "choice in a list",
+  "does": "Names the column that holds the part of a member's name shared with the family, in a file that keeps it apart from the given name.",
+  "budget": 16,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "member"
+  ],
+  "notes": "A choice beside the ones for the whole name, the birth date, the day, the month and the year."
+ },
+ {
   "key": "PEOPLE_COL_BORN",
   "kind": "const",
   "screen": "Members window, the fourth tab under the title bar. A title with a count, a strip of twelve month tiles each with its number of birthdays, a name search with Import and Add person buttons, a table of people (name, birth date, next birthday, group, age, and an edit and a delete icon per row), and a side panel with the birthday slide, an Open the card button and a drop box for a list file.",
@@ -17752,6 +18652,23 @@
    "import"
   ],
   "notes": "A grey sentence above the columns."
+ },
+ {
+  "key": "PEOPLE_DATE_ORDER",
+  "kind": "const",
+  "screen": "The window that opens on a list file (Word, PowerPoint, Excel or csv) brought into Members. A row for each column of the file: a list that says what the column holds, the column's own heading, and its first values. Under them the first people found, and the choice to add to the list or replace it.",
+  "moment": "Every date in the file is two small numbers, so none shows which is the month. Two buttons follow on the same line: the 3rd of May and the 5th of March, each written out.",
+  "role": "label before two choices",
+  "does": "Asks how a date written 3/5 has to be understood; the two buttons finish the line.",
+  "budget": 40,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "member"
+  ],
+  "notes": "Keep 3/5 as it is."
  },
  {
   "key": "PEOPLE_FIRST_ROW",
@@ -18586,6 +19503,40 @@
   "notes": "Short; a plural noun."
  },
  {
+  "key": "SAVE_FAILED",
+  "kind": "const",
+  "screen": "Any window that keeps something: calendar, members, offerings, plans.",
+  "moment": "The person pressed Save and the computer refused to write it. The window stays open with what was typed.",
+  "role": "problem line at the foot of the window",
+  "does": "Says that nothing was kept, and that the likely reason is a disk with no room left.",
+  "budget": 70,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "offering"
+  ],
+  "notes": "A sentence. Says it was not kept and the likeliest reason."
+ },
+ {
+  "key": "GIVING_CURRENCY",
+  "kind": "const",
+  "screen": "Offerings window, the fifth tab under the title bar. A title with the date of the latest service, filters for dates, fund and method with the number of gifts and their sum, a table of gifts (date, giver, fund, method, amount, and an edit and a delete icon per row), an Add gift button with the total under the table, and a side panel with the money slide, the sum per fund and the transfer account.",
+  "moment": "The person sees a small closed list beside the title, showing for example USD $.",
+  "role": "name of a list, read by a screen reader",
+  "does": "Names the money the church counts its gifts in, such as rupiah or dollars.",
+  "budget": 16,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "offering"
+  ],
+  "notes": "Short heading over figures; also names the field in which a figure is typed."
+ },
+ {
   "key": "GIVING_FUND_NAME",
   "kind": "const",
   "screen": "Funds dialog, opened over the Offerings window: the funds as chips, a name field, the colour row with its picker, and Add fund, Delete fund and Close.",
@@ -19051,6 +20002,32 @@
     "name": "amount",
     "example": "Rp 2.500.000",
     "meaning": "The amount of the gift, with Rp and dots."
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "offering"
+  ],
+  "notes": "Past tense."
+ },
+ {
+  "key": "gift_changed",
+  "kind": "sentence",
+  "screen": "Offerings window, the fifth tab under the title bar. A title with the date of the latest service, filters for dates, fund and method with the number of gifts and their sum, a table of gifts (date, giver, fund, method, amount, and an edit and a delete icon per row), an Add gift button with the total under the table, and a side panel with the money slide, the sum per fund and the transfer account.",
+  "moment": "An amount was typed over in the table and the field was left. The line stands at the foot with an Undo button.",
+  "role": "confirmation",
+  "does": "Says which amount a gift had and which it has now.",
+  "budget": 60,
+  "variables": [
+   {
+    "name": "before",
+    "example": "Rp 1.500.000"
+   },
+   {
+    "name": "after",
+    "example": "Rp 1.250.000"
    }
   ],
   "cases": [],
@@ -19733,6 +20710,150 @@
   "notes": ""
  },
  {
+  "key": "BACKUPS",
+  "kind": "const",
+  "screen": "Settings, the page General, the name of a row near the foot, with a short list of days beside it.",
+  "moment": "The person wonders whether their songs are safe.",
+  "role": "setting",
+  "does": "Names the safety copies of everything the church has put in: songs, plans, announcements, people and settings.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A label."
+ },
+ {
+  "key": "BACKUPS_HINT",
+  "kind": "const",
+  "screen": "Settings, the page General, a grey line under that list.",
+  "moment": "As above.",
+  "role": "helper text",
+  "does": "States that a copy is made each day by itself, that the last fourteen days are kept, and that they are on this computer.",
+  "budget": 110,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "One or two short sentences."
+ },
+ {
+  "key": "BACKUP_RESTORE",
+  "kind": "const",
+  "screen": "Settings, the page General, a button at the end of each day of that list.",
+  "moment": "Something was deleted or spoiled, and an earlier day was still right.",
+  "role": "button",
+  "does": "Brings back everything as it was on that day.",
+  "budget": 16,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A command."
+ },
+ {
+  "key": "backup_waits",
+  "kind": "sentence",
+  "screen": "A toast at the foot of the window.",
+  "moment": "The person pressed that button.",
+  "role": "toast",
+  "does": "Says that the library of the named day comes back when the program is closed and opened again.",
+  "budget": 90,
+  "variables": [
+   {
+    "name": "day",
+    "example": "28 December 2026",
+    "meaning": "The day of the copy."
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "Names the day. Until then nothing changes, so a service can be finished first."
+ },
+ {
+  "key": "backup_back",
+  "kind": "sentence",
+  "screen": "A toast at the foot of the window, right after the program opened.",
+  "moment": "The copy of that day was put back.",
+  "role": "toast",
+  "does": "Says that the library is now as it was on the named day, and that the one from before is kept as a copy too.",
+  "budget": 110,
+  "variables": [
+   {
+    "name": "day",
+    "example": "28 December 2026",
+    "meaning": "The day of the copy."
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "Calm, a fact."
+ },
+ {
+  "key": "backup_mended",
+  "kind": "sentence",
+  "screen": "A toast at the foot of the window, right after the program opened.",
+  "moment": "The library file was damaged and could not be opened, so the newest copy took its place by itself.",
+  "role": "toast",
+  "does": "Says that the library was damaged, that the copy of the named day took its place, and that the broken one is still there.",
+  "budget": 120,
+  "variables": [
+   {
+    "name": "day",
+    "example": "28 December 2026",
+    "meaning": "The day of the copy."
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "Calm. The person may miss what they did since that day."
+ },
+ {
+  "key": "library_unread",
+  "kind": "sentence",
+  "screen": "A toast at the foot of the window, right after the program opened.",
+  "moment": "Some entries of the library were written by a newer program or are damaged.",
+  "role": "toast",
+  "does": "Says how many entries could not be read, and that they were not touched and not deleted.",
+  "budget": 100,
+  "variables": [
+   {
+    "name": "count",
+    "example": "3",
+    "meaning": "How many entries."
+   }
+  ],
+  "cases": [],
+  "counts": "entries of the library: songs, plans, people and the like",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": ""
+ },
+ {
+  "key": "BACKUP_EMPTY",
+  "kind": "const",
+  "screen": "Settings, the page General, in place of the list of days.",
+  "moment": "The program was installed today.",
+  "role": "empty state",
+  "does": "Says that no safety copy exists yet and that the first is made today.",
+  "budget": 60,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "One line."
+ },
+ {
   "key": "ANNOUNCEMENT_PICTURE2",
   "kind": "const",
   "screen": "Announcements editor, label at the left of a small button that chooses a picture, under the card's first picture; it shows once a first picture is chosen.",
@@ -19768,6 +20889,24 @@
    "church_calendar"
   ],
   "notes": "Chips follow it, one per calendar."
+ },
+ {
+  "key": "NOTICE_KIND",
+  "kind": "const",
+  "screen": "Announcements page: the cards as slides down the left, the open card large in the middle, and beside it the panel that changes it. The first row of the panel's Words part.",
+  "moment": "The person wants a card that exists already to show something else: the church's services instead of words they typed, or the other way round.",
+  "role": "section heading",
+  "does": "Labels a row of choices for where the card's words come from: service schedule, birthdays, offering, offering transfer, verse of the week, plain text.",
+  "budget": 26,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "announcement",
+   "slide_template"
+  ],
+  "notes": "Over the kinds named by TPL_SCHEDULE, TPL_BIRTHDAYS, TPL_OFFERINGS, TPL_TRANSFER, TPL_PASSAGE and TPL_PLAIN. The next heading of the panel is NOTICE_WINDOW (Show), the days the card covers: the two must not read the same."
  },
  {
   "key": "NOTICE_WINDOW",
@@ -22339,14 +23478,14 @@
   "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
   "moment": "The film above is playing.",
   "role": "lighter line: what then happens and how it works",
-  "does": "Walks through what follows: a web page opens, a four-digit number from this screen is typed, and then it works.",
+  "does": "Says that the camera leads to a web page on that phone, that the figures shown here are typed there, and that it is then joined.",
   "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [],
-  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+  "notes": "CHANGED on 2026-12-30: the PIN now has six figures and its length must not be named. Correct any language that says four."
  },
  {
   "key": "GUIDE_LISTEN_OPEN",
@@ -23210,6 +24349,24 @@
   "notes": "A plain statement, no exclamation."
  },
  {
+  "key": "EDITOR_WORDS_CHANGED",
+  "kind": "const",
+  "screen": "A line at the foot of the window for a few seconds, with an Undo button beside it.",
+  "moment": "The volunteer pressed Mark or Tidy in the song editor, which rewrote the whole song's words.",
+  "role": "short notice",
+  "does": "Says that the words of the song were changed, so the Undo beside it is understood.",
+  "budget": 30,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "slide_words",
+   "undo"
+  ],
+  "notes": ""
+ },
+ {
   "key": "TOUR_END",
   "kind": "const",
   "screen": "A guide card during the whole tour, which runs a short lesson for every feature one after another; three buttons at its foot: Skip (this lesson), this one, and Next.",
@@ -23919,5 +25076,22 @@
    "update"
   ],
   "notes": "Plain; no exclamation."
+ },
+ {
+  "key": "SCREENS_SAME_PICTURE",
+  "kind": "const",
+  "screen": "Screens dialog, under the line that says to plug in the projector.",
+  "moment": "Windows only, one screen found. A projector may be plugged in and show the same thing as the laptop, because Windows is set to copy the screen.",
+  "role": "help text",
+  "does": "Tells the person how to get a second screen when this window is what the wall shows very window: the keys to press together and the choice to take.",
+  "budget": 105,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "projector"
+  ],
+  "notes": "Name the Windows key as a keyboard prints it, and Extend exactly as Windows prints it in this language in its Project panel."
  }
 ]

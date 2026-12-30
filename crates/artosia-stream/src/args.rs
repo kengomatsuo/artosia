@@ -83,6 +83,11 @@ pub struct Args {
     pub stop_on_eof: bool,
     /// Stop when this file appears.
     pub stop_file: Option<PathBuf>,
+    /// Where the newest status line is kept while the program runs.
+    pub status_file: Option<PathBuf>,
+    /// The first line of stdin is an address to send to. The command line of a program can be
+    /// read by every other one, and the address ends in the stream key.
+    pub address_on_stdin: bool,
     pub list: bool,
     pub help: bool,
 }
@@ -104,6 +109,8 @@ impl Default for Args {
             x264_preset: "superfast".to_string(),
             stop_on_eof: false,
             stop_file: None,
+            status_file: None,
+            address_on_stdin: false,
             list: false,
             help: false,
         }
@@ -116,12 +123,15 @@ artosia-stream: send the projector picture and the room's sound out.
 Usage:
   artosia-stream [--window \"Artosia projector\" [--window-pid N] | --monitor N]
                  [--audio \"<device name>\" | --no-audio]
-                 (--rtmp <url-with-key> | --srt <uri> | --record <file.mp4>)...
+                 (--address-on-stdin | --rtmp <url-with-key> | --srt <uri> | --record <file.mp4>)...
                  [--width 1280] [--height 720] [--fps 30] [--auto]
                  [--video-kbps 2500] [--audio-kbps 128]
                  [--encoder auto|qsv|mf|nvenc|x264|va|vt|openh264] [--x264-preset superfast]
-                 [--stop-on-eof] [--stop-file <path>]
+                 [--stop-on-eof] [--stop-file <path>] [--status-file <path>]
   artosia-stream --list
+
+With --address-on-stdin the first line typed or piped in is an rtmp://, rtmps:// or srt://
+address, so its key is not on a command line that other programs can read.
 
 With --auto the size and rate are the most this computer encodes in time, and never more
 than --width, --height and --fps.
@@ -162,7 +172,9 @@ where
             "--list" => args.list = true,
             "--auto" => args.auto = true,
             "--stop-on-eof" => args.stop_on_eof = true,
+            "--address-on-stdin" => args.address_on_stdin = true,
             "--stop-file" => args.stop_file = Some(PathBuf::from(value("--stop-file")?)),
+            "--status-file" => args.status_file = Some(PathBuf::from(value("--status-file")?)),
             "--window" => {
                 let v = value("--window")?;
                 if v.trim().is_empty() {
@@ -272,10 +284,22 @@ where
     if args.width % 2 != 0 || args.height % 2 != 0 {
         return Err("--width and --height must be even numbers.".to_string());
     }
-    if args.destinations.is_empty() {
+    if args.destinations.is_empty() && !args.address_on_stdin {
         return Err("Give at least one place to send to: --rtmp, --srt or --record.".to_string());
     }
     Ok(args)
+}
+
+/// An address read from stdin. The error never repeats it.
+pub fn address(line: &str) -> Result<Destination, String> {
+    let address = line.trim();
+    if address.starts_with("rtmp://") || address.starts_with("rtmps://") {
+        Ok(Destination::Rtmp(address.to_string()))
+    } else if address.starts_with("srt://") {
+        Ok(Destination::Srt(address.to_string()))
+    } else {
+        Err("The address must start with rtmp://, rtmps:// or srt://.".to_string())
+    }
 }
 
 fn number(text: &str, name: &str, min: u32, max: u32) -> Result<u32, String> {
@@ -304,6 +328,14 @@ mod tests {
         assert_eq!(a.video_kbps, 2500);
         assert_eq!(a.audio, Audio::Default);
         assert_eq!(a.destinations.len(), 1);
+    }
+
+    #[test]
+    fn an_address_comes_in_on_stdin_and_an_error_never_repeats_it() {
+        assert!(p(&["--address-on-stdin"]).unwrap().destinations.is_empty());
+        assert_eq!(address("rtmps://x/live/KEY\r\n"), Ok(Destination::Rtmp("rtmps://x/live/KEY".into())));
+        assert_eq!(address("srt://h:1\n"), Ok(Destination::Srt("srt://h:1".into())));
+        assert!(!address("https://x/KEY").unwrap_err().contains("KEY"));
     }
 
     #[test]

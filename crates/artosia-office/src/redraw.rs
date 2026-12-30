@@ -58,7 +58,7 @@ pub struct Mapped {
 
 /// Every table of the bulletin, classified.
 pub fn redraw(deck: &Pptx) -> Vec<Mapped> {
-    deck.slides.iter().flat_map(|s| s.tables.iter().map(|t| Mapped { slide: s.number, kind: classify(t) })).collect()
+    deck.slides.iter().filter(|s| !s.hidden).flat_map(|s| s.tables.iter().map(|t| Mapped { slide: s.number, kind: classify(t) })).collect()
 }
 
 /// A money table is checked first: its date and name columns would also read as birthdays.
@@ -97,6 +97,13 @@ pub fn parse_rupiah(text: &str) -> Option<i64> {
         }
     }
     groups.concat().parse().ok()
+}
+
+/// Whether an amount is written as money: with a currency, with `,-` after it, or as thousands. A
+/// count of people is none of these.
+fn reads_as_money(cell: &str) -> bool {
+    let cell = cell.trim().to_lowercase();
+    cell.starts_with("rp") || cell.starts_with("idr") || cell.ends_with(['-', '=']) || parse_rupiah(&cell).is_some_and(|amount| amount >= 1000)
 }
 
 #[derive(Default)]
@@ -147,6 +154,9 @@ fn read_money(table: &Table) -> Option<Money> {
         (cols.amount.is_some() && (cols.giver.is_some() || cols.fund.is_some())).then_some((i, cols))
     })?;
     let amount_at = cols.amount?;
+    let head = table.rows[header_at].get(amount_at).map(|cell| cell.to_lowercase()).unwrap_or_default();
+    let currency_in_head = has_any(&head, &["rupiah", "nominal"]) || head.split(|c: char| !c.is_alphanumeric()).any(|word| matches!(word, "rp" | "idr"));
+    let mut written_as_money = 0;
     let text = |row: &[String], col: Option<usize>| col.and_then(|c| row.get(c)).map(|c| c.trim().to_string()).unwrap_or_default();
     let mut money = Money::default();
     for row in &table.rows[header_at + 1..] {
@@ -159,6 +169,7 @@ fn read_money(table: &Table) -> Option<Money> {
             money.printed_total = amount.or_else(|| row.iter().rev().find_map(|c| parse_rupiah(c)));
             continue;
         }
+        written_as_money += usize::from(row.get(amount_at).is_some_and(|cell| reads_as_money(cell)));
         match amount {
             Some(amount) => money.gifts.push(Gift {
                 date: cols.date.and_then(|c| row.get(c)).and_then(|c| parse_date_year(c)),
@@ -169,6 +180,10 @@ fn read_money(table: &Table) -> Option<Money> {
             }),
             None => money.unread += 1,
         }
+    }
+    // "Keterangan | Jumlah" heads the attendance as often as the offerings.
+    if !currency_in_head && written_as_money * 2 < money.gifts.len() {
+        return None;
     }
     (!money.gifts.is_empty() || money.printed_total.is_some()).then_some(money)
 }
@@ -253,6 +268,17 @@ mod tests {
     #[test]
     fn a_dated_name_and_amount_table_is_money_even_though_it_would_read_as_birthdays() {
         let t = table(&[&["Tanggal", "Nama", "Jumlah"], &["5 Jan", "Giver One", "Rp 100.000"]]);
+        assert!(matches!(classify(&t), TableKind::Money(_)));
+    }
+
+    #[test]
+    fn an_attendance_table_is_not_money() {
+        let t = table(&[&["Keterangan", "Jumlah"], &["Laki-laki", "45"], &["Perempuan", "60"], &["Total", "105"]]);
+        assert_eq!(classify(&t), TableKind::Other);
+        // The same heading over money still reads, and so does a column that names the currency.
+        let t = table(&[&["Keterangan", "Jumlah"], &["Kolekte", "1.250.000"], &["Perpuluhan", "800.000"]]);
+        assert!(matches!(classify(&t), TableKind::Money(_)));
+        let t = table(&[&["Keterangan", "Jumlah (Rp)"], &["Kolekte", "500"]]);
         assert!(matches!(classify(&t), TableKind::Money(_)));
     }
 

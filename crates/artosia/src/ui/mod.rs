@@ -210,12 +210,21 @@ pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
         .child(btn(t::BTN_PHONE()).icon(&icons::PHONE).small().ghost().active(s.remote.is_some()).help(if s.remote.is_some() { t::REMOTE_ON() } else { t::BTN_PHONE() }).anchor(Command::Remote, Place::Bar).build(k, |s, _| s.sheet = Sheet::Remote))
         .child(btn(t::BTN_STREAM()).icon(&icons::STREAM).small().ghost().active(s.stream.is_some()).anchor(Command::Stream, Place::Bar).build(k, |s, _| s.open_stream()))
         .child(btn(t::BTN_LISTEN()).icon(&icons::MIC).small().ghost().active(s.listener.is_some()).anchor(Command::Listen, Place::Bar).build(k, |s, _| s.open_listen()));
+    // The stream dialog is closed during a service: how the stream stands is read here.
+    if let Some(problem) = s.stream.as_ref().and_then(|stream| stream.status().problem()).or_else(|| s.stream_problem.clone()) {
+        bar = bar.child(text(problem).key("stream-status").font(type_::SMALL).color(theme::warn_ink()).truncate());
+    } else if let Some(stream) = &s.stream {
+        bar = bar.child(text(stream.words()).key("stream-status").font(type_::SMALL).color(k.c.text_muted).truncate());
+    }
     if let Some(error) = &status.media_error {
         bar = bar.child(text(crate::why::media_problem(error)).font(type_::SMALL).color(theme::warn_ink()).truncate());
     }
     // One language alone is held back from the room's others: the whole line turns yellow, as for anything hidden.
-    if let Some(only) = &s.only_language {
-        bar = bar.child(text(t::only_language_showing(&crate::ui::languages::name_in_sentence(only))).font(type_::SMALL_STRONG).color(theme::warn_ink()).truncate().key("only-language-status"));
+    // A press ends it, on every page and with any song live: the Live pane has no chip for it when the song lacks it.
+    if let Some((only, shows)) = s.alone() {
+        let name = crate::ui::languages::name_in_sentence(only);
+        let words = if shows { t::only_language_showing(&name) } else { t::only_language_missing(&name) };
+        bar = bar.child(shell::off_pill(k, "only-language-status", words, t::CMD_ALL_LANGUAGES(), App::show_all_languages));
     }
     // Lit for as long as what is heard is being kept, and a press opens where that is switched.
     if s.recording() {
@@ -309,9 +318,8 @@ fn page(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) -> El {
             Tab::Giving => giving::view(s, cx, k, layer),
         }
     };
-    let panes = s.tab == Tab::Plan && !s.settings_page() && s.editor.is_none();
     let body = col().w_full().grow(1.0).min_h(0.0).fill(theme::surf().work).child(body);
-    col().key("page").grow(1.0).min_w(0.0).h_full().min_h(0.0).child(body).children((!panes).then(|| live::bar(s, k)))
+    col().key("page").grow(1.0).min_w(0.0).h_full().min_h(0.0).child(body).children(s.has_live_bar().then(|| live::bar(s, k)))
 }
 
 /// While files hover over the window: a ring round it and what a drop does, in its middle.
@@ -361,7 +369,7 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
         .fill(sf.chrome)
         .child(topbar(s, k, insets))
         .child(row().w_full().grow(1.0).min_h(0.0).child(tabs::rail(s, k)).child(page(s, cx, k, &mut layer)))
-        .child(statusbar(s, k).fill(if s.only_language.is_some() { theme::warn().alpha(0.22) } else { sf.chrome }))
+        .child(statusbar(s, k).fill(if s.alone().is_some_and(|(_, shows)| shows) { theme::warn().alpha(0.22) } else { sf.chrome }))
         .on_paste(|s: &mut App, text: &str, _: &mut Tx| s.song_from_clipboard(text))
         // A drop anywhere is imported by what each file holds (GESTURES1).
         .on_drop_files(|s: &mut App, paths: &[std::path::PathBuf], _: &mut Tx| {
@@ -381,6 +389,7 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
     pptx_import::view(s, k, &mut layer, cx.layout_size("window").map(|size| size[1]).unwrap_or(768.0));
     web_songs::view(s, k, &mut layer);
     plans::view(s, k, &mut layer);
+    plan::heading_box(s, k, &mut layer);
     scene::dialog(s, k, &mut layer, cx.layout_size("window").map(|size| size[1]).unwrap_or(768.0));
     layer.extend(toast(s, k));
     tour::view(s, cx, k, &mut layer);

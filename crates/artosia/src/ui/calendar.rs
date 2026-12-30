@@ -43,11 +43,6 @@ pub(super) fn dot(colour: [u8; 3], d: f32) -> El {
     el().size(d, d).fill(rgb(colour)).a11y_hidden()
 }
 
-/// The first letters of a weekday's name, as a column head or a toggle prints it.
-pub(super) fn short(name: &str) -> String {
-    name.chars().take(3).collect()
-}
-
 fn hline(sf: &theme::Surf) -> El {
     el().h(1.0).w_full().fill(sf.edge).a11y_hidden()
 }
@@ -256,7 +251,7 @@ fn rail(s: &App, k: &Kit) -> El {
     // The saved card's own title, or the template's when it has none or there is no card.
     let mut card = s.announcements.iter().find(|card| card.fill == Fill::Schedule).cloned().unwrap_or(Announcement { fill: Fill::Schedule, seconds: 10, ..Announcement::default() });
     if card.title.trim().is_empty() {
-        card.title = t::ANNOUNCEMENT_TEMPLATES()[crate::calendar::SCHEDULE_TEMPLATE].0.to_string();
+        card.title = crate::templates::name(card.fill.template()).to_string();
     }
     let slide = s.card_slides(&card).into_iter().next();
     let width = RAIL - 2.0 * space::S4;
@@ -323,7 +318,7 @@ fn month(s: &App, cx: &Cx<App>, k: &Kit) -> El {
     let room = row_height - 2.0 * 4.0 - NUMBER - 2.0;
     let mut heads = row().w_full().h(26.0);
     for day in 0..7u8 {
-        heads = heads.child(row().w(0.0).grow(1.0).px(space::S2).justify_end().center_y().child(cap(k, &short(weekday_name((s.first_weekday() + day) % 7)))));
+        heads = heads.child(row().w(0.0).grow(1.0).px(space::S2).justify_end().center_y().child(cap(k, t::weekday_short(s.first_weekday() + day))));
     }
     let mut grid = col().key("cal-grid").w_full().grow(1.0).min_h(0.0).child(hline(&sf)).child(heads);
     for week in 0..weeks {
@@ -391,7 +386,7 @@ fn week(s: &App, cx: &Cx<App>, k: &Kit) -> El {
             let geo = Geo { first, weeks: 1, cell: [width / 7.0, 0.0], at: (day as i32, 0), inset: [6.0, 0.0], week: true };
             chips = chips.child(week_chip(s, k, item, geo));
         }
-        let head = col().w_full().h(64.0).items_end().justify_center().px(space::S2).gap(2.0).child(cap(k, &short(weekday_name(date.weekday())))).child(number(k, date, today, false));
+        let head = col().w_full().h(64.0).items_end().justify_center().px(space::S2).gap(2.0).child(cap(k, t::weekday_short(date.weekday()))).child(number(k, date, today, false));
         columns = columns.child(
             col()
                 .key(format!("cal-day-{}", date.code()))
@@ -541,7 +536,7 @@ fn day_toggle(k: &Kit, weekday: u8, on: bool) -> El {
         .focusable(true)
         .on_key(enter_key)
         .cursor(Cursor::Pointer);
-    let e = if on { e.fill(theme::accent()).child(text(short(name)).font(type_::BODY_STRONG).color(theme::on_accent()).a11y_hidden()) } else { e.fill(k.c.layer_02).border(1.0, k.c.border_base).hover(k.c.hover).child(text(short(name)).font(type_::BODY).color(k.c.text_base).a11y_hidden()) };
+    let e = if on { e.fill(theme::accent()).child(text(t::weekday_short(weekday)).font(type_::BODY_STRONG).color(theme::on_accent()).a11y_hidden()) } else { e.fill(k.c.layer_02).border(1.0, k.c.border_base).hover(k.c.hover).child(text(t::weekday_short(weekday)).font(type_::BODY).color(k.c.text_base).a11y_hidden()) };
     e.on_press(move |s: &mut App| s.event_toggle_day(weekday))
 }
 
@@ -562,7 +557,7 @@ pub(super) fn month_grid(s: &App, k: &Kit, id: &str, shown: Date, on: impl Fn(Da
         .child(btn(t::CAL_NEXT()).icon(&icons::ARROW_RIGHT).icon_only().small().focusable().build(k, move |s, _| step(s, 1)));
     let mut heads = row().w_full();
     for day in 0..7u8 {
-        heads = heads.child(row().w(0.0).grow(1.0).h(20.0).center().child(cap(k, &short(weekday_name((s.first_weekday() + day) % 7)))));
+        heads = heads.child(row().w(0.0).grow(1.0).h(20.0).center().child(cap(k, t::weekday_short(s.first_weekday() + day))));
     }
     let mut grid = col().key(format!("{id}-month")).role("grid").w_full().gap(2.0).focus_group().focus_follows();
     // As many weeks as the month has, so a short month does not end in a row of next month's days.
@@ -679,7 +674,7 @@ fn event_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         Kind::Once => {}
         Kind::Week => {
             let mut days = row().key("event-days").role("group").label(t::CAL_DAYS()).gap(space::S1).focus_group();
-            for weekday in 0..7u8 {
+            for weekday in (0..7u8).map(|day| (s.first_weekday() + day) % 7) {
                 days = days.child(day_toggle(k, weekday, form.days & (1 << weekday) != 0));
             }
             which.push(field(k, t::CAL_DAYS(), days));
@@ -700,8 +695,8 @@ fn event_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                     }
                 })
                 .build(k, &mut popups);
-            // The list reads Sunday first, as the calendar does.
-            let days: Vec<&str> = (0..7u8).map(weekday_name).collect();
+            // The list starts on the day the calendar's week does.
+            let days: Vec<&str> = (0..7u8).map(|day| weekday_name((s.first_weekday() + day) % 7)).collect();
             let weekday = Select::new("event-weekday", &days)
                 .label(t::CAL_WEEKDAY())
                 .appearance(SelectAppearance::Field)

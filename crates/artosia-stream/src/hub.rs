@@ -54,6 +54,8 @@ pub struct Hub {
     pub frames_repeated: AtomicU64,
     /// Encoded bytes, video and audio together.
     pub bytes_out: AtomicU64,
+    /// When something was last heard on the sound input; the start until then.
+    heard: Mutex<Option<Instant>>,
     /// Set once the encoder has sent its last packet.
     pub finished: AtomicBool,
     eos_seen: AtomicU64,
@@ -62,6 +64,18 @@ pub struct Hub {
 impl Hub {
     pub fn new() -> Arc<Self> {
         Arc::new(Self::default())
+    }
+
+    /// Sound came in.
+    pub fn sound(&self) {
+        if let Ok(mut heard) = self.heard.lock() {
+            *heard = Some(Instant::now());
+        }
+    }
+
+    /// How long nothing has been heard.
+    pub fn quiet_for(&self) -> std::time::Duration {
+        self.heard.lock().map(|mut heard| heard.get_or_insert_with(Instant::now).elapsed()).unwrap_or_default()
     }
 
     /// Remembers the encoder element, so a new destination can ask it for a keyframe.
@@ -77,13 +91,25 @@ impl Hub {
     /// A connection has this many bytes of video it could not send yet: the bitrate follows.
     /// Returns the new one when it changed.
     pub fn unsent(&self, bytes: u64) -> Option<u32> {
-        let kbps = {
-            let mut rate = self.rate.lock().ok()?;
-            let (rate, began) = rate.as_mut()?;
-            rate.heard(rate.milliseconds(bytes), began.elapsed().as_secs())?
-        };
+        self.change_rate(|rate, second| rate.heard(rate.milliseconds(bytes), second))
+    }
+
+    /// A connection begins: what the last one could not carry says nothing about it.
+    pub fn fresh_connection(&self) {
+        self.change_rate(|rate, _| rate.reset());
+    }
+
+    /// Kept only when the encoder took it, so the sums stay those of the stream that is sent.
+    fn change_rate(&self, change: impl FnOnce(&mut Rate, u64) -> Option<u32>) -> Option<u32> {
         let encoder = self.encoder.lock().ok()?.clone()?;
-        crate::encoder::set_bitrate(&encoder, kbps).then_some(kbps)
+        let mut kept = self.rate.lock().ok()?;
+        let (rate, began) = kept.as_mut()?;
+        let mut next = *rate;
+        let kbps = change(&mut next, began.elapsed().as_secs())?;
+        crate::encoder::set_bitrate(&encoder, kbps).then(|| {
+            *rate = next;
+            kbps
+        })
     }
 
     /// Asks the encoder for a keyframe with fresh headers. Safe to call at any time.

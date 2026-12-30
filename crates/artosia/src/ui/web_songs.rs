@@ -45,8 +45,14 @@ fn row_keys(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
     true
 }
 
+/// Where a result is from, and its language when the source names it.
+pub(super) fn from(found: &artosia_lyrics::Found) -> String {
+    let source = t::suggest_web("", &found.source);
+    if found.lang.is_empty() { source } else { format!("{source}, {}", artosia_core::languages::name(&found.lang, t::language_code())) }
+}
+
 fn result(k: &Kit, at: usize, found: &artosia_lyrics::Found, picked: bool) -> El {
-    let detail = if found.source == artosia_lyrics::PASTED { t::WEB_PASTED().to_string() } else { t::suggest_web(&found.artist, &found.source) };
+    let detail = if found.source == artosia_lyrics::PASTED { t::WEB_PASTED().to_string() } else { from(found) };
     row()
         .key(format!("web-result-{at}"))
         .role("option")
@@ -84,29 +90,23 @@ fn results(s: &App, k: &Kit) -> El {
         centred(k, "web-hint", t::WEB_TYPE_HINT().to_string(), false)
     } else if web.searching {
         centred(k, "web-searching", t::WEB_SEARCHING().to_string(), false)
-    } else {
+    } else if s.titles.index.is_some() {
         centred(k, "web-nothing", t::WEB_NOTHING().to_string(), false)
+    } else if let Some(problem) = s.titles.problem.clone().filter(|_| !s.titles.reading) {
+        centred(k, "web-problem", problem, true)
+    } else {
+        centred(k, "web-first", t::WEB_LIST_LOADING().to_string(), false)
     };
     col().key("web-list").w_full().h(LIST).radius(k.radius.lg).fill(k.c.layer_02).clip_rounded(k.radius.lg).child(inside)
 }
 
-/// Under the results: LRCLIB's problem, else the state of the index. Quiet either way.
+/// Under the results, while the first reading still brings titles: a song that is missing may come.
 fn status(s: &App, k: &Kit) -> El {
-    let Some(web) = s.web.as_ref() else { return el() };
-    let line = if let Some(problem) = &web.problem {
-        Some((problem.clone(), true))
-    } else if s.gema.failed {
-        Some((t::WEB_INDEX_FAILED().to_string(), false))
-    } else if s.gema.reading && s.gema.index.is_none() {
-        Some((t::WEB_INDEX_LOADING().to_string(), false))
-    } else {
-        None
-    };
     let note = col().key("web-status").w_full().h(NOTE).min_h(0.0);
-    match line {
-        Some((words, warn)) => note.child(wrapped(words).font(type_::SMALL).color(if warn { theme::warn_ink() } else { k.c.text_muted }).wrap()),
-        None => note,
+    if s.titles.reading && s.titles.index.as_ref().is_some_and(|index| !index.whole()) {
+        return note.child(wrapped(t::WEB_LIST_LOADING()).font(type_::SMALL).color(k.c.text_muted).wrap());
     }
+    note
 }
 
 /// One section: its chip and its lines, as the slides will carry them.
@@ -118,7 +118,10 @@ fn section(k: &Kit, at: usize, section: &artosia_core::song::Section) -> El {
     row().key(format!("web-section-{at}")).w_full().gap(space::S3).child(el().w(CHIPS).child(section_chip(section.tag))).child(lines)
 }
 
-fn preview_of(k: &Kit, ready: &Ready) -> El {
+/// Other copies offered under a song at most: one line of buttons.
+const MOST_COPIES: usize = 3;
+
+fn preview_of(k: &Kit, ready: &Ready, copies: &[artosia_lyrics::Found]) -> El {
     let fetched = &ready.fetched;
     let mut head = col().w_full().px(space::S3).pt(space::S3).pb(space::S2).child(text(ready.song.title.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate());
     if !ready.song.author.is_empty() {
@@ -128,8 +131,15 @@ fn preview_of(k: &Kit, ready: &Ready) -> El {
     for (at, one) in ready.sections.iter().enumerate() {
         sections = sections.child(section(k, at, one));
     }
+    // The same title at other sources: a name twice is two pages of one source.
+    let mut others = row().key("web-others").w_full().gap(space::S2).center_y().child(text(t::WEB_OTHERS()).font(type_::SMALL).color(k.c.text_muted));
+    for (at, copy) in copies.iter().take(MOST_COPIES).enumerate() {
+        let before = copies[..at].iter().filter(|other| other.source == copy.source).count();
+        let name = if before == 0 { copy.source.clone() } else { format!("{} {}", copy.source, before + 1) };
+        others = others.child(btn(name).small().ghost().focusable().build(k, move |s, _| s.web_turn(at)).key(format!("web-other-{at}")));
+    }
     let scrolling = col().w_full().grow(1.0).min_h(0.0).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(size::FADE).child(sections).scroll_bar(k);
-    let credit = col()
+    let mut credit = col()
         .key("web-credit")
         .w_full()
         .px(space::S3)
@@ -137,6 +147,9 @@ fn preview_of(k: &Kit, ready: &Ready) -> El {
         .gap(2.0)
         .child(wrapped(t::words_from(&fetched.source)).font(type_::SMALL).color(k.c.text_muted).wrap())
         .child(text(fetched.url.clone()).font(type_::SMALL).color(k.c.text_faint).truncate());
+    if !copies.is_empty() {
+        credit = credit.child(others);
+    }
     col().w_full().h_full().min_h(0.0).child(head).child(scrolling).child(divider(k)).child(credit)
 }
 
@@ -147,7 +160,7 @@ fn preview(s: &App, k: &Kit) -> El {
         Words::Nothing => centred(k, "web-pick", t::WEB_PICK_HINT().to_string(), false),
         Words::Loading => centred(k, "web-getting", t::SUGGEST_FETCHING().to_string(), false),
         Words::Failed(why) => centred(k, "web-failed", why.clone(), true),
-        Words::Ready(ready) => preview_of(k, ready),
+        Words::Ready(ready) => preview_of(k, ready, web.pick().map_or(&[][..], |found| &found.others[..])),
     };
     col().key("web-preview").w_full().h(LIST).radius(k.radius.lg).fill(k.c.layer_02).clip_rounded(k.radius.lg).child(inside)
 }
@@ -178,7 +191,7 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         // The address is built here from a fixed https host, so it always passes the check.
         let _ = tx.open_url(&crate::web_songs::browser_search(&words));
     });
-    let go = btn(t::PEOPLE_IMPORT()).icon(&icons::IMPORT).primary().hint(t::KEY_IMPORT()).disabled(!web.ready()).focusable().build(k, |s, _| s.web_import()).key("web-go");
+    let go = btn(t::WEB_IMPORT()).icon(&icons::IMPORT).primary().hint(t::KEY_IMPORT()).disabled(!web.ready()).focusable().build(k, |s, _| s.web_import()).key("web-go");
     let foot = row().w_full().px(space::S4).py(space::S3).gap(space::S2).center_y().child(browser.key("web-browser")).child(spacer()).child(btn(t::BTN_CANCEL()).hint("Esc").focusable().build(k, |s, _| s.close_web_songs()).key("web-cancel")).child(go);
     Dialog::new("web-songs-dialog", t::CMD_WEB_SONGS()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.close_web_songs()).child(col().w_full().child(el().w_full().px(space::S4).pb(space::S3).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::WebSongs))).child(body).child(divider(k)).child(foot)).show(k, layer);
 }

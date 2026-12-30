@@ -1,472 +1,527 @@
 {
-  "pair_title": {
-    "text": "スマホリモコン",
-    "back": "Phone remote",
-    "why": "Same name as on the computer"
-  },
-  "pin": {
-    "text": "PIN",
-    "back": "PIN",
-    "why": "Same as the computer's label"
-  },
-  "pin_hint": {
-    "text": "パソコンのスマホリモコン画面に出ている数字を入力",
-    "back": "Type the number shown on the computer's phone remote screen",
-    "why": "Short sentence"
-  },
-  "connect": {
-    "text": "接続",
-    "back": "Connect",
-    "why": "One word"
-  },
-  "wrong_pin": {
-    "text": "PINが違います",
-    "back": "The PIN is wrong",
-    "why": "No full stop"
-  },
-  "too_many": {
-    "text": "試した回数が多すぎます。1分お待ちください",
-    "back": "Too many tries. Please wait a minute",
-    "why": "Two statements"
-  },
-  "unreachable": {
-    "text": "パソコンに届きません",
-    "back": "Cannot reach the computer",
-    "why": "No full stop"
-  },
-  "tab_live": {
-    "text": "会場",
-    "back": "Room",
-    "why": "Same name as the pane on the computer"
-  },
-  "tab_plan": {
-    "text": "式次第",
-    "back": "Plan",
-    "why": "Same word"
-  },
-  "tab_search": {
-    "text": "曲と聖書を探す",
-    "back": "Look for songs and Bible",
-    "why": "No middle dot"
-  },
-  "tab_more": {
-    "text": "その他の機能",
-    "back": "More tools",
-    "why": "Screen reader only"
-  },
-  "live": {
-    "text": "会場",
-    "back": "Room",
-    "why": "Same name as the pane on the computer"
-  },
-  "next_btn": {
-    "text": "次へ",
-    "back": "Next",
-    "why": "Same as the computer's Next"
-  },
-  "back": {
-    "text": "前へ",
-    "back": "Back",
-    "why": "Pair of 次へ"
-  },
-  "nothing_open": {
-    "text": "何も開いていません",
-    "back": "Nothing is open",
-    "why": "No full stop"
-  },
-  "nothing_live": {
-    "text": "何も映っていません",
-    "back": "Nothing is showing",
-    "why": "No full stop"
-  },
-  "n_of": {
-    "text": "{0}/{1}",
-    "back": "{0}/{1}",
-    "why": "Two numbers"
-  },
-  "n_slides": {
-    "text": "{0}枚",
-    "back": "{0} slides",
-    "why": "枚"
-  },
-  "clear_text": {
-    "text": "文字なし",
-    "back": "No text",
-    "why": "Same as the computer's tile"
-  },
-  "black": {
-    "text": "黒画面",
-    "back": "Black screen",
-    "why": "Same as the computer's tile"
-  },
-  "logo": {
-    "text": "ロゴ",
-    "back": "Logo",
-    "why": "Same as the computer's tile"
-  },
-  "logo_needs": {
-    "text": "先にパソコンでロゴを設定してください",
-    "back": "Set a logo on the computer first",
-    "why": "One sentence"
-  },
-  "text_cleared": {
-    "text": "文字が消えています",
-    "back": "The text is hidden",
-    "why": "A state"
-  },
-  "screen_black": {
-    "text": "黒画面です",
-    "back": "The screen is black",
-    "why": "A state"
-  },
-  "logo_showing": {
-    "text": "ロゴを映しています",
-    "back": "Showing the logo",
-    "why": "映す"
-  },
-  "jump": {
-    "text": "曲の部分へ移動",
-    "back": "Move to a part of the song",
-    "why": "No パート"
-  },
-  "plan_show": {
-    "text": "{0}を映す",
-    "back": "Show {0}",
-    "why": "Screen reader only"
-  },
-  "plan_live": {
-    "text": "会場",
-    "back": "Room",
-    "why": "Same name as the pane on the computer"
-  },
-  "plan_empty": {
-    "text": "項目がありません",
-    "back": "There are no items",
-    "why": "No full stop"
-  },
-  "cancel": {
-    "text": "やめる",
-    "back": "Never mind",
-    "why": "Light refusal"
-  },
-  "search_ph": {
-    "text": "曲名や聖書箇所を入力",
-    "back": "Type a song title or Bible passage",
-    "why": "Invitation"
-  },
-  "search_hint": {
-    "text": "曲名、歌詞の一行、聖書箇所（例：詩篇 23 1）",
-    "back": "A song title, a line of the words, or a Bible passage (for example Psalms 23 1)",
-    "why": "Example with spaces"
-  },
-  "searching": {
-    "text": "検索中",
-    "back": "Searching",
-    "why": "No full stop"
-  },
-  "no_results": {
-    "text": "見つかりません",
-    "back": "Nothing found",
-    "why": "No full stop"
-  },
-  "show": {
-    "text": "映す",
-    "back": "Show",
-    "why": "Same as the computer's Show tile"
-  },
-  "add": {
-    "text": "追加",
-    "back": "Add",
-    "why": "One word"
-  },
-  "added": {
-    "text": "追加済み",
-    "back": "Added",
-    "why": "One word"
-  },
-  "show_aria": {
-    "text": "{0}を今すぐ映す",
-    "back": "Show {0} right now",
-    "why": "Screen reader only"
-  },
-  "add_aria": {
-    "text": "{0}を式次第に追加",
-    "back": "Add {0} to the plan",
-    "why": "Screen reader only"
-  },
-  "message": {
-    "text": "会場へメッセージ",
-    "back": "Message to the room",
-    "why": "Phrase"
-  },
-  "message_ph": {
-    "text": "メッセージを入力",
-    "back": "Type the message",
-    "why": "Invitation"
-  },
-  "message_show": {
-    "text": "映す",
-    "back": "Show",
-    "why": "One word"
-  },
-  "message_hide": {
-    "text": "消す",
-    "back": "Remove",
-    "why": "Pair"
-  },
-  "message_showing": {
-    "text": "「{0}」を映しています",
-    "back": "\"{0}\" is showing",
-    "why": "Quotes the notice"
-  },
-  "countdown": {
-    "text": "カウントダウン",
-    "back": "Countdown",
-    "why": "Same as the computer"
-  },
-  "minutes": {
-    "text": "分",
-    "back": "min",
-    "why": "One word"
-  },
-  "start": {
-    "text": "開始",
-    "back": "Start",
-    "why": "Pair"
-  },
-  "stop": {
-    "text": "終了",
-    "back": "End",
-    "why": "Pair"
-  },
-  "language": {
-    "text": "言語",
-    "back": "Language",
-    "why": "One word"
-  },
-  "keys_title": {
-    "text": "キー操作",
-    "back": "Key controls",
-    "why": "Same as the window"
-  },
-  "keys_text": {
-    "text": "Spaceと下矢印で次へ、上矢印で前へ進みます。/で検索を開きます。Cでサビ、Vで次の番、Bでブリッジへ飛びます。1～9でその番号の部分へ飛びます。F1で文字を消し、F2で黒画面、F3でロゴを映します。F6でプロジェクターをオン、オフします。",
-    "back": "Same help, with part of that number",
-    "why": "No パート, no middle dot"
-  },
-  "lost": {
-    "text": "接続が切れました",
-    "back": "The connection was lost",
-    "why": "No full stop"
-  },
-  "retrying": {
-    "text": "再接続しています",
-    "back": "Reconnecting",
-    "why": "No full stop"
-  },
-  "label.verse": {
-    "text": "番",
-    "back": "Verse",
-    "why": "Round 23, rewritten from the reader marks"
-  },
-  "label.chorus": {
-    "text": "サビ",
-    "back": "Chorus",
-    "why": "Same as the computer"
-  },
-  "label.pre_chorus": {
-    "text": "サビ前",
-    "back": "Before the chorus",
-    "why": "Same as on the computer"
-  },
-  "label.bridge": {
-    "text": "ブリッジ",
-    "back": "Bridge",
-    "why": "Same as the computer"
-  },
-  "label.intro": {
-    "text": "前奏",
-    "back": "Opening music",
-    "why": "Same as on the computer"
-  },
-  "label.ending": {
-    "text": "結び",
-    "back": "Closing",
-    "why": "Same as on the computer"
-  },
-  "projector_off": {
-    "text": "プロジェクターはオフ",
-    "back": "The projector is off",
-    "why": "Same off word as the window"
-  },
-  "label.numbered": {
-    "text": "{1}{0}",
-    "back": "number then name",
-    "why": "same order as section_numbered"
-  },
-  "pair_second": {
-    "text": "編集用のPINを使う",
-    "back": "Use the PIN for editing",
-    "why": "link label"
-  },
-  "pair_first": {
-    "text": "最初のPINに戻す",
-    "back": "Go back to the first PIN",
-    "why": "the PIN every phone starts with"
-  },
-  "pin_hint_second": {
-    "text": "パソコンのスマホリモコン画面に出ている編集用の数字を入力",
-    "back": "Type the editing number shown on the computer's phone remote screen",
-    "why": "same verb 入力 as the ordinary line"
-  },
-  "edit": {
-    "text": "編集",
-    "back": "Edit",
-    "why": "same as the computer's Edit"
-  },
-  "edit_text": {
-    "text": "文字を編集",
-    "back": "Edit the words",
-    "why": "文字 for slide words"
-  },
-  "sheet_cancel": {
-    "text": "やめる",
-    "back": "Stop",
-    "why": "the phone table's cancel"
-  },
-  "done": {
-    "text": "完了",
-    "back": "Done",
-    "why": "finishing the typing"
-  },
-  "field_title": {
-    "text": "見出し",
-    "back": "Heading",
-    "why": "one word"
-  },
-  "field_body": {
-    "text": "本文",
-    "back": "Body",
-    "why": "same as the computer's body label"
-  },
-  "after_done": {
-    "text": "「完了」を押すまで、会場の画面は変わりません",
-    "back": "Until you press Done, the screen in the hall does not change",
-    "why": "会場 as in the phone table"
-  },
-  "changed": {
-    "text": "パソコンで先に変更されました",
-    "back": "It was changed first on the computer",
-    "why": "a statement"
-  },
-  "use_theirs": {
-    "text": "パソコン側を使う",
-    "back": "Use the computer side",
-    "why": "theirs means the computer"
-  },
-  "keep_mine": {
-    "text": "スマホ側を残す",
-    "back": "Keep the phone side",
-    "why": "pairs with the sibling"
-  },
-  "on_computer": {
-    "text": "パソコンの内容",
-    "back": "What is on the computer",
-    "why": "parallel to the phone label"
-  },
-  "yours": {
-    "text": "スマホで入力した内容",
-    "back": "What was typed on the phone",
-    "why": "parallel to the computer label"
-  },
-  "busy": {
-    "text": "パソコンで編集中のため保存されません。少し待ってもう一度どうぞ",
-    "back": "It is not saved because the computer is editing it. Wait a little and try once more",
-    "why": "what is going on, then what to do"
-  },
-  "gone": {
-    "text": "パソコンから削除されています",
-    "back": "It has been deleted from the computer",
-    "why": "statement, no full stop"
-  },
-  "edit_cards": {
-    "text": "お知らせ",
-    "back": "Announcements",
-    "why": "the computer's word"
-  },
-  "edit_birthdays": {
-    "text": "誕生日",
-    "back": "Birthdays",
-    "why": "word of the birthday announcement"
-  },
-  "edit_week": {
-    "text": "今後7日間の予定",
-    "back": "Events in the next 7 days",
-    "why": "counted from today"
-  },
-  "edit_none": {
-    "text": "まだありません",
-    "back": "Nothing yet",
-    "why": "calm, no apology"
-  },
-  "edit_person": {
-    "text": "誕生日",
-    "back": "Birthday",
-    "why": "one word"
-  },
-  "edit_event": {
-    "text": "予定",
-    "back": "Event",
-    "why": "the calendar's word 予定"
-  },
-  "name": {
-    "text": "名前",
-    "back": "Name",
-    "why": "fits a person and an event"
-  },
-  "day": {
-    "text": "日",
-    "back": "Day",
-    "why": "day of the month"
-  },
-  "month": {
-    "text": "月",
-    "back": "Month",
-    "why": "one character as on a calendar"
-  },
-  "date": {
-    "text": "日付",
-    "back": "Date",
-    "why": "full date"
-  },
-  "starts": {
-    "text": "開始",
-    "back": "Start",
-    "why": "parallel to the end"
-  },
-  "ends": {
-    "text": "終了",
-    "back": "End",
-    "why": "parallel to the start"
-  },
-  "this_date": {
-    "text": "この日だけ変更します。ほかの日はそのまま",
-    "back": "Only this day is changed. The other days stay as they are",
-    "why": "short statement"
-  },
-  "delete": {
-    "text": "削除",
-    "back": "Delete",
-    "why": "same on both buttons"
-  },
-  "ask_delete_person": {
-    "text": "{0}を誕生日の一覧から削除しますか？",
-    "back": "Delete {0} from the birthday list?",
-    "why": "question with the name"
-  },
-  "ask_delete_event": {
-    "text": "この日の「{0}」を削除しますか？ほかの日は残ります",
-    "back": "Delete {0} on this day? The other days remain",
-    "why": "this day only, said plainly"
-  }
+ "pair_title": {
+  "text": "スマホリモコン",
+  "back": "Phone remote",
+  "why": "Same name as on the computer. Unchanged, names no length"
+ },
+ "pin": {
+  "text": "PIN",
+  "back": "PIN",
+  "why": "Same as the computer's label. Unchanged, names no length"
+ },
+ "pin_hint": {
+  "text": "パソコンのスマホリモコン画面に出ている数字を入力",
+  "back": "Type the number shown on the computer's phone remote screen",
+  "why": "Short sentence. Unchanged, names no length"
+ },
+ "connect": {
+  "text": "接続",
+  "back": "Connect",
+  "why": "One word"
+ },
+ "wrong_pin": {
+  "text": "PINが違います",
+  "back": "The PIN is wrong",
+  "why": "No full stop"
+ },
+ "too_many": {
+  "text": "試した回数が多すぎます。1分お待ちください",
+  "back": "Too many tries. Please wait a minute",
+  "why": "Two statements"
+ },
+ "unreachable": {
+  "text": "パソコンに届きません",
+  "back": "Cannot reach the computer",
+  "why": "No full stop"
+ },
+ "tab_live": {
+  "text": "会場",
+  "back": "Room",
+  "why": "Same name as the pane on the computer"
+ },
+ "tab_plan": {
+  "text": "式次第",
+  "back": "Plan",
+  "why": "Same word"
+ },
+ "tab_search": {
+  "text": "曲と聖書を探す",
+  "back": "Look for songs and Bible",
+  "why": "No middle dot"
+ },
+ "tab_more": {
+  "text": "その他の機能",
+  "back": "More tools",
+  "why": "Screen reader only"
+ },
+ "live": {
+  "text": "会場",
+  "back": "Room",
+  "why": "Same name as the pane on the computer"
+ },
+ "next_btn": {
+  "text": "次へ",
+  "back": "Next",
+  "why": "Same as the computer's Next"
+ },
+ "back": {
+  "text": "前へ",
+  "back": "Back",
+  "why": "Pair of 次へ"
+ },
+ "nothing_open": {
+  "text": "何も開いていません",
+  "back": "Nothing is open",
+  "why": "No full stop"
+ },
+ "nothing_live": {
+  "text": "何も映っていません",
+  "back": "Nothing is showing",
+  "why": "No full stop"
+ },
+ "n_of": {
+  "text": "{0}/{1}",
+  "back": "{0}/{1}",
+  "why": "Two numbers"
+ },
+ "n_slides": {
+  "text": "{0}枚",
+  "back": "{0} slides",
+  "why": "枚"
+ },
+ "clear_text": {
+  "text": "文字なし",
+  "back": "No text",
+  "why": "Same as the computer's tile"
+ },
+ "black": {
+  "text": "黒画面",
+  "back": "Black screen",
+  "why": "Same as the computer's tile"
+ },
+ "logo": {
+  "text": "ロゴ",
+  "back": "Logo",
+  "why": "Same as the computer's tile"
+ },
+ "logo_needs": {
+  "text": "先にパソコンでロゴを設定してください",
+  "back": "Set a logo on the computer first",
+  "why": "One sentence"
+ },
+ "text_cleared": {
+  "text": "文字が消えています",
+  "back": "The text is hidden",
+  "why": "A state"
+ },
+ "screen_black": {
+  "text": "黒画面です",
+  "back": "The screen is black",
+  "why": "A state"
+ },
+ "logo_showing": {
+  "text": "ロゴを映しています",
+  "back": "Showing the logo",
+  "why": "映す"
+ },
+ "jump": {
+  "text": "曲の部分へ移動",
+  "back": "Move to a part of the song",
+  "why": "No パート"
+ },
+ "plan_show": {
+  "text": "{0}を映す",
+  "back": "Show {0}",
+  "why": "Screen reader only"
+ },
+ "plan_live": {
+  "text": "会場",
+  "back": "Room",
+  "why": "Same name as the pane on the computer"
+ },
+ "plan_empty": {
+  "text": "項目がありません",
+  "back": "There are no items",
+  "why": "No full stop"
+ },
+ "cancel": {
+  "text": "やめる",
+  "back": "Never mind",
+  "why": "Light refusal"
+ },
+ "search_ph": {
+  "text": "曲名や聖書箇所を入力",
+  "back": "Type a song title or Bible passage",
+  "why": "Invitation"
+ },
+ "search_hint": {
+  "text": "曲名、歌詞の一行、聖書箇所（例：詩篇 23 1）",
+  "back": "A song title, a line of the words, or a Bible passage (for example Psalms 23 1)",
+  "why": "Example with spaces"
+ },
+ "searching": {
+  "text": "検索中",
+  "back": "Searching",
+  "why": "No full stop"
+ },
+ "no_results": {
+  "text": "見つかりません",
+  "back": "Nothing found",
+  "why": "No full stop"
+ },
+ "show": {
+  "text": "映す",
+  "back": "Show",
+  "why": "Same as the computer's Show tile"
+ },
+ "add": {
+  "text": "追加",
+  "back": "Add",
+  "why": "One word"
+ },
+ "added": {
+  "text": "追加済み",
+  "back": "Added",
+  "why": "One word"
+ },
+ "show_aria": {
+  "text": "{0}を今すぐ映す",
+  "back": "Show {0} right now",
+  "why": "Screen reader only"
+ },
+ "add_aria": {
+  "text": "{0}を式次第に追加",
+  "back": "Add {0} to the plan",
+  "why": "Screen reader only"
+ },
+ "message": {
+  "text": "会場へメッセージ",
+  "back": "Message to the room",
+  "why": "Phrase"
+ },
+ "message_ph": {
+  "text": "メッセージを入力",
+  "back": "Type the message",
+  "why": "Invitation"
+ },
+ "message_show": {
+  "text": "映す",
+  "back": "Show",
+  "why": "One word"
+ },
+ "message_hide": {
+  "text": "消す",
+  "back": "Remove",
+  "why": "Pair"
+ },
+ "message_showing": {
+  "text": "「{0}」を映しています",
+  "back": "\"{0}\" is showing",
+  "why": "Quotes the notice"
+ },
+ "countdown": {
+  "text": "カウントダウン",
+  "back": "Countdown",
+  "why": "Same as the computer"
+ },
+ "minutes": {
+  "text": "分",
+  "back": "min",
+  "why": "One word"
+ },
+ "start": {
+  "text": "開始",
+  "back": "Start",
+  "why": "Pair"
+ },
+ "stop": {
+  "text": "終了",
+  "back": "End",
+  "why": "Pair"
+ },
+ "language": {
+  "text": "言語",
+  "back": "Language",
+  "why": "One word"
+ },
+ "keys_title": {
+  "text": "キー操作",
+  "back": "Key controls",
+  "why": "Same as the window"
+ },
+ "keys_text": {
+  "text": "Spaceと下矢印で次へ、上矢印で前へ進みます。/で検索を開きます。Cでサビ、Vで次の番、Bでブリッジへ飛びます。1～9でその番号の部分へ飛びます。F1で文字を消し、F2で黒画面、F3でロゴを映します。F6でプロジェクターをオン、オフします。",
+  "back": "Same help, with part of that number",
+  "why": "No パート, no middle dot"
+ },
+ "lost": {
+  "text": "接続が切れました",
+  "back": "The connection was lost",
+  "why": "No full stop"
+ },
+ "retrying": {
+  "text": "再接続しています",
+  "back": "Reconnecting",
+  "why": "No full stop"
+ },
+ "label.verse": {
+  "text": "番",
+  "back": "Verse",
+  "why": "Round 23, rewritten from the reader marks"
+ },
+ "label.chorus": {
+  "text": "サビ",
+  "back": "Chorus",
+  "why": "Same as the computer"
+ },
+ "label.pre_chorus": {
+  "text": "サビ前",
+  "back": "Before the chorus",
+  "why": "Same as on the computer"
+ },
+ "label.bridge": {
+  "text": "ブリッジ",
+  "back": "Bridge",
+  "why": "Same as the computer"
+ },
+ "label.intro": {
+  "text": "前奏",
+  "back": "Opening music",
+  "why": "Same as on the computer"
+ },
+ "label.ending": {
+  "text": "結び",
+  "back": "Closing",
+  "why": "Same as on the computer"
+ },
+ "projector_off": {
+  "text": "プロジェクターはオフ",
+  "back": "The projector is off",
+  "why": "Same off word as the window"
+ },
+ "label.numbered": {
+  "text": "{1}{0}",
+  "back": "number then name",
+  "why": "same order as section_numbered"
+ },
+ "pair_second": {
+  "text": "編集用のPINを使う",
+  "back": "Use the PIN for editing",
+  "why": "link label"
+ },
+ "pair_first": {
+  "text": "最初のPINに戻す",
+  "back": "Go back to the first PIN",
+  "why": "the PIN every phone starts with"
+ },
+ "pin_hint_second": {
+  "text": "パソコンのスマホリモコン画面に出ている編集用の数字を入力",
+  "back": "Type the editing number shown on the computer's phone remote screen",
+  "why": "same verb 入力 as the ordinary line"
+ },
+ "edit": {
+  "text": "編集",
+  "back": "Edit",
+  "why": "same as the computer's Edit"
+ },
+ "edit_text": {
+  "text": "文字を編集",
+  "back": "Edit the words",
+  "why": "文字 for slide words"
+ },
+ "sheet_cancel": {
+  "text": "やめる",
+  "back": "Stop",
+  "why": "the phone table's cancel"
+ },
+ "done": {
+  "text": "完了",
+  "back": "Done",
+  "why": "finishing the typing"
+ },
+ "field_title": {
+  "text": "見出し",
+  "back": "Heading",
+  "why": "one word"
+ },
+ "field_body": {
+  "text": "本文",
+  "back": "Body",
+  "why": "same as the computer's body label"
+ },
+ "after_done": {
+  "text": "「完了」を押すまで、会場の画面は変わりません",
+  "back": "Until you press Done, the screen in the hall does not change",
+  "why": "会場 as in the phone table"
+ },
+ "changed": {
+  "text": "パソコンで先に変更されました",
+  "back": "It was changed first on the computer",
+  "why": "a statement"
+ },
+ "use_theirs": {
+  "text": "パソコン側を使う",
+  "back": "Use the computer side",
+  "why": "theirs means the computer"
+ },
+ "keep_mine": {
+  "text": "スマホ側を残す",
+  "back": "Keep the phone side",
+  "why": "pairs with the sibling"
+ },
+ "on_computer": {
+  "text": "パソコンの内容",
+  "back": "What is on the computer",
+  "why": "parallel to the phone label"
+ },
+ "yours": {
+  "text": "スマホで入力した内容",
+  "back": "What was typed on the phone",
+  "why": "parallel to the computer label"
+ },
+ "busy": {
+  "text": "パソコンで編集中のため保存されません。少し待ってもう一度どうぞ",
+  "back": "It is not saved because the computer is editing it. Wait a little and try once more",
+  "why": "what is going on, then what to do"
+ },
+ "gone": {
+  "text": "パソコンから削除されています",
+  "back": "It has been deleted from the computer",
+  "why": "statement, no full stop"
+ },
+ "edit_cards": {
+  "text": "お知らせ",
+  "back": "Announcements",
+  "why": "the computer's word"
+ },
+ "edit_birthdays": {
+  "text": "誕生日",
+  "back": "Birthdays",
+  "why": "word of the birthday announcement"
+ },
+ "edit_week": {
+  "text": "今後7日間の予定",
+  "back": "Events in the next 7 days",
+  "why": "counted from today"
+ },
+ "edit_none": {
+  "text": "まだありません",
+  "back": "Nothing yet",
+  "why": "calm, no apology"
+ },
+ "edit_person": {
+  "text": "誕生日",
+  "back": "Birthday",
+  "why": "one word"
+ },
+ "edit_event": {
+  "text": "予定",
+  "back": "Event",
+  "why": "the calendar's word 予定"
+ },
+ "name": {
+  "text": "名前",
+  "back": "Name",
+  "why": "fits a person and an event"
+ },
+ "day": {
+  "text": "日",
+  "back": "Day",
+  "why": "day of the month"
+ },
+ "month": {
+  "text": "月",
+  "back": "Month",
+  "why": "one character as on a calendar"
+ },
+ "date": {
+  "text": "日付",
+  "back": "Date",
+  "why": "full date"
+ },
+ "starts": {
+  "text": "開始",
+  "back": "Start",
+  "why": "parallel to the end"
+ },
+ "ends": {
+  "text": "終了",
+  "back": "End",
+  "why": "parallel to the start"
+ },
+ "this_date": {
+  "text": "この日だけ変更します。ほかの日はそのまま",
+  "back": "Only this day is changed. The other days stay as they are",
+  "why": "short statement"
+ },
+ "delete": {
+  "text": "削除",
+  "back": "Delete",
+  "why": "same on both buttons"
+ },
+ "ask_delete_person": {
+  "text": "{0}を誕生日の一覧から削除しますか？",
+  "back": "Delete {0} from the birthday list?",
+  "why": "question with the name"
+ },
+ "ask_delete_event": {
+  "text": "この日の「{0}」を削除しますか？ほかの日は残ります",
+  "back": "Delete {0} on this day? The other days remain",
+  "why": "this day only, said plainly"
+ },
+ "live_language": {
+  "text": "会場に映す歌詞の言語",
+  "back": "Lyric language shown to the room",
+  "why": "Not the page language"
+ },
+ "all_languages": {
+  "text": "すべて",
+  "back": "All",
+  "why": "Short button"
+ },
+ "kind_song": {
+  "text": "曲",
+  "back": "Song",
+  "why": "The table's word"
+ },
+ "kind_passage": {
+  "text": "聖書",
+  "back": "Bible",
+  "why": "The table's word"
+ },
+ "kind_item": {
+  "text": "その他",
+  "back": "Other",
+  "why": "Fits any other item"
+ },
+ "follow_wait": {
+  "text": "歌詞や聖書の言葉が映ると、ここに自動で表示されます",
+  "back": "When lyrics or Bible words are shown, they appear here automatically",
+  "why": "Calm, nothing to press"
+ },
+ "follow_off": {
+  "text": "このページはただいま閉じています",
+  "back": "This page is closed just now",
+  "why": "Polite notice wording"
+ },
+ "follow_language": {
+  "text": "このスマホで読む言語",
+  "back": "Language to read on this phone",
+  "why": "Only this phone"
+ },
+ "follow_bigger": {
+  "text": "文字を大きくする",
+  "back": "Make the letters bigger",
+  "why": "文字 as in the table"
+ },
+ "follow_smaller": {
+  "text": "文字を小さくする",
+  "back": "Make the letters smaller",
+  "why": "Pair of the above"
+ },
+ "too_long": {
+  "text": "長すぎてスマホでは変更できません。パソコンで編集してください",
+  "back": "Too long to change on a phone. Please edit on the computer",
+  "why": "Table verb 編集"
+ }
 }

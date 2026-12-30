@@ -13,11 +13,14 @@ const MAX_COLUMNS: usize = 256;
 
 // ---------------------------------------------------------------- csv
 
-/// The rows of a csv file. The text is UTF-8 (a byte order mark is dropped), else Latin-1, which is
-/// how a spreadsheet saves an "ANSI" file. The separator is the comma, the semicolon or the tab,
+/// The rows of a csv file. The text is what its byte order mark says, UTF-16 as Excel's "Unicode text"
+/// or UTF-8; with none it is UTF-8, else Latin-1, which is how a spreadsheet saves an "ANSI" file. The separator is the comma, the semicolon or the tab,
 /// whichever the first line uses most.
 pub fn csv_from_bytes(bytes: &[u8]) -> Table {
+    let wide = |of: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].chunks_exact(2).map(|pair| of([pair[0], pair[1]])).collect::<Vec<_>>());
     let text = match std::str::from_utf8(bytes) {
+        _ if bytes.starts_with(&[0xff, 0xfe]) => wide(u16::from_le_bytes),
+        _ if bytes.starts_with(&[0xfe, 0xff]) => wide(u16::from_be_bytes),
         Ok(text) => text.trim_start_matches('\u{feff}').to_string(),
         Err(_) => bytes.iter().map(|byte| char::from(*byte)).collect(),
     };
@@ -81,15 +84,17 @@ pub fn xlsx_from_bytes(bytes: &[u8]) -> Result<Table, Error> {
 }
 
 fn read_xlsx(mut package: Package) -> Result<Table, Error> {
-    let main = package.rels("").into_iter().find(|rel| rel.kind == "officeDocument").map_or("xl/workbook.xml".to_string(), |rel| rel.target);
+    let main = package.main_part("xl/workbook.xml");
     let workbook = package.read_xml(&main)?;
     let rels = package.rels(&main);
     let part_of = |kind: &str| rels.iter().find(|rel| rel.kind == kind).map(|rel: &Rel| rel.target.clone());
     let strings = part_of("sharedStrings").and_then(|part| package.read_xml(&part).ok()).map(|sst| sst.children_named("si").map(rich_text).collect::<Vec<_>>()).unwrap_or_default();
     let dates = part_of("styles").and_then(|part| package.read_xml(&part).ok()).map(|styles| date_styles(&styles)).unwrap_or_default();
+    // Excel for the Mac once counted days from 1904, and such a workbook keeps saying so.
+    let from_1904 = workbook.child("workbookPr").and_then(|properties| properties.attr("date1904")).is_some_and(|on| matches!(on, "1" | "true"));
     let sheets: Vec<String> = workbook.child("sheets").into_iter().flat_map(|sheets| sheets.children_named("sheet")).filter_map(|sheet| rels.iter().find(|rel| Some(rel.id.as_str()) == sheet.prefixed("id")).map(|rel| rel.target.clone())).collect();
     for part in sheets {
-        let table = sheet_table(&package.read_xml(&part)?, &strings, &dates);
+        let table = sheet_table(&package.read_xml(&part)?, &strings, &dates, if from_1904 { 24_107 } else { 25_569 });
         if !table.rows.is_empty() {
             return Ok(table);
         }
@@ -154,7 +159,7 @@ fn column_of(reference: &str) -> Option<usize> {
     (count > 0).then(|| number - 1)
 }
 
-fn sheet_table(sheet: &Element, strings: &[String], dates: &[bool]) -> Table {
+fn sheet_table(sheet: &Element, strings: &[String], dates: &[bool], epoch: i64) -> Table {
     let mut rows = Vec::new();
     for row in sheet.child("sheetData").into_iter().flat_map(|data| data.children_named("row")) {
         let mut cells: Vec<String> = Vec::new();
@@ -162,7 +167,7 @@ fn sheet_table(sheet: &Element, strings: &[String], dates: &[bool]) -> Table {
             let at = cell.attr("r").and_then(column_of).unwrap_or(cells.len());
             if at < MAX_COLUMNS {
                 cells.resize(cells.len().max(at + 1), String::new());
-                cells[at] = cell_text(cell, strings, dates);
+                cells[at] = cell_text(cell, strings, dates, epoch);
             }
         }
         if cells.iter().any(|cell| !cell.trim().is_empty()) {
@@ -172,7 +177,8 @@ fn sheet_table(sheet: &Element, strings: &[String], dates: &[bool]) -> Table {
     Table { rows }
 }
 
-fn cell_text(cell: &Element, strings: &[String], dates: &[bool]) -> String {
+/// A cell's text. `epoch` is the number the workbook gives 1 January 1970.
+fn cell_text(cell: &Element, strings: &[String], dates: &[bool], epoch: i64) -> String {
     let value = cell.child("v").map(Element::text).unwrap_or_default();
     match cell.attr("t").unwrap_or("n") {
         "s" => value.trim().parse::<usize>().ok().and_then(|at| strings.get(at)).cloned().unwrap_or_default(),
@@ -181,7 +187,7 @@ fn cell_text(cell: &Element, strings: &[String], dates: &[bool]) -> String {
             let Ok(number) = value.trim().parse::<f64>() else { return value };
             let dated = cell.attr("s").and_then(|style| style.parse::<usize>().ok()).and_then(|style| dates.get(style)).copied().unwrap_or(false);
             if dated {
-                let (year, month, day) = civil(number.floor() as i64 - 25_569);
+                let (year, month, day) = civil(number.floor() as i64 - epoch);
                 format!("{year:04}-{month:02}-{day:02}")
             } else if number.fract() == 0.0 && number.abs() < 1e15 {
                 (number as i64).to_string()
@@ -226,6 +232,12 @@ mod tests {
     }
 
     #[test]
+    fn csv_saved_as_unicode_text_reads_by_its_byte_order_mark() {
+        let bytes: Vec<u8> = [0xff, 0xfe].into_iter().chain("Nama\tTanggal\nT\u{ea}n\t5 Jan".encode_utf16().flat_map(u16::to_le_bytes)).collect();
+        assert_eq!(text(&csv_from_bytes(&bytes)), [vec!["Nama", "Tanggal"], vec!["T\u{ea}n", "5 Jan"]]);
+    }
+
+    #[test]
     fn csv_saved_as_ansi_reads_as_latin_1() {
         let table = csv_from_bytes(b"Nama;Tanggal\nJos\xe9;5 Jan");
         assert_eq!(table.rows[1][0], "Jos\u{e9}");
@@ -258,7 +270,7 @@ mod tests {
             [vec!["Nama", "", "Tanggal lahir"], vec!["Anna Test", "", "5 Januari"], vec!["Budi Contoh", "", "1990-01-05", "1990"], vec!["Cici Palsu", "", "2000-01-01"]]
         );
         // What comes out is what the birthday reader understands.
-        let found = crate::read(&table.rows, &crate::guess(&table.rows));
+        let found = crate::read(&table.rows, &crate::guess(&table.rows, crate::Order::DayFirst));
         assert_eq!(found.people.iter().map(|p| (p.name.as_str(), p.day, p.month, p.year)).collect::<Vec<_>>(), [("Anna Test", 5, 1, 0), ("Budi Contoh", 5, 1, 1990), ("Cici Palsu", 1, 1, 2000)]);
     }
 

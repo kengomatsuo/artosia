@@ -190,6 +190,7 @@ impl App {
                 Effect::SaveCountry(country) => {
                     self.settings.country = country.clone();
                     self.touch_settings();
+                    self.currency_follows(&country);
                     self.desk.set_country(&country);
                     // The list is arranged again for the country; a person who never picked gets its default.
                     if let (Some(onboard), Catalogue::Ready(list)) = (self.onboard.as_mut(), &self.desk.catalogue) {
@@ -220,7 +221,7 @@ impl App {
                 Effect::ShowTestPicture(screen) => {
                     // The numbers the Screens dialog's Identify button draws, on the screen the projector would take.
                     let mut options = self.output_options();
-                    options.audience = Some(screen);
+                    options.audience = Some(self.link.status().pick(screen));
                     options.off = false;
                     self.link.place(options);
                     self.identify = true;
@@ -233,7 +234,7 @@ impl App {
                 }
                 Effect::UseScreen(screen) => {
                     let mut options = self.output_options();
-                    options.audience = Some(screen);
+                    options.audience = Some(self.link.status().pick(screen));
                     options.off = false;
                     self.settings_screens(options);
                 }
@@ -629,7 +630,11 @@ impl App {
         let at = self.onboard_work.pending.len() - take;
         let mut batch: Vec<Song> = self.onboard_work.pending.split_off(at);
         batch.reverse();
-        let done = self.store.import_songs(&mut batch).unwrap_or_default();
+        // A batch the library refuses is counted with the files that could not be read, never lost unsaid.
+        let done = self.store.import_songs(&mut batch).unwrap_or_else(|_| {
+            self.onboard_work.summary.failed += take;
+            Default::default()
+        });
         let summary = &mut self.onboard_work.summary;
         (summary.added, summary.updated, summary.kept) = (summary.added + done.added, summary.updated + done.updated, summary.kept + done.kept);
         let (left, total, summary) = (self.onboard_work.pending.len(), self.onboard_work.total, self.onboard_work.summary);
@@ -1070,6 +1075,9 @@ fn progress(k: &Kit, page: Page) -> El {
 pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
     let Some(o) = &s.onboard else { return };
     let [window_w, window_h] = cx.layout_size("window").unwrap_or([1366.0, 768.0]);
+    // On Windows the window's own buttons stand at the top right, over this page.
+    let chrome = cx.chrome_insets();
+    let skip_top = if chrome.trailing > 0.0 { chrome.height } else { space::S4 };
     // A window at its smallest keeps the page whole by giving up padding, never by clipping.
     let pad = if window_h < 660.0 { 32.0 } else { 56.0 };
     let buttons = o.buttons();
@@ -1144,7 +1152,7 @@ pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
         // keys, so rows that arrive while others leave would be drawn over each other.
         .child(col().key("onboard-page").instant_changes().grow(1.0).min_w(0.0).h_full().padding(pad).gap(space::S5).max_w(PAGE_W).child(words).child(col().w_full().grow(1.0).min_h(0.0).child(content)).child(foot))
         // Skip setup is quiet and at the top right of every page: it keeps what was answered and closes.
-        .child(row().pin(None, Some(space::S4), Some(space::S4), None).child(btn(t::ONBOARD_SKIP()).ghost().focusable().build(k, |s, tx| {
+        .child(row().pin(None, Some(skip_top), Some(space::S4), None).child(btn(t::ONBOARD_SKIP()).ghost().focusable().build(k, |s, tx| {
             s.onboard_skip();
             s.onboard_land(tx);
         }).key("onboard-skip")))

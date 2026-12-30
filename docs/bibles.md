@@ -8,7 +8,7 @@ The owner's question: the Indonesian Bibles matter most, and could Artosia packa
 
 | Question | Answer | Where |
 |---|---|---|
-| Formats it reads | One: MyBible modules (SQLite with `info`, `books`, `verses`). Files ending `.sqlite3` or `.mybible` in the library's `bibles` folder. | `crates/artosia-core/src/bible.rs` (`Bible::open`, `describe`), `import.rs` (`bible_files`) |
+| Formats it reads | MyBible modules (SQLite with `info`, `books`, `verses`), files ending `.sqlite3` or `.mybible` in the library's `bibles` folder. USFX, USFM, Beblia, Zefania, OSIS and OpenSong files are converted to one when they are added. | `crates/artosia-core/src/bible.rs` (`Bible::open`, `describe`), `bible_file.rs`, `bible_xml.rs` |
 | What ships inside the program | The King James Version only, 31,102 verses as gzipped tab-separated lines, 1.3 MB. | `crates/artosia-core/assets/kjv.tsv.gz`, `import.rs` (`bundled_bible`), `tools/make-bible-asset.py` |
 | Rule for the bundled asset | The script says only public-domain translations may be packed in. | `tools/make-bible-asset.py` |
 | How the list is built | `list_bibles` starts with the packed KJV, then adds every module found in `<library>/bibles` whose code is new. `want_bible` loads one translation on a worker thread and keeps it in memory. | `crates/artosia/src/state.rs` |

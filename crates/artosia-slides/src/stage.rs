@@ -4,7 +4,11 @@
 
 use rune::{Align, Color, El, LocalTime, TextStyle, col, el, oklch, row, spacer, text};
 
+use artosia_core::deck::{Slide, SlideKind};
+use artosia_core::text::keep_words;
+
 use crate::audience::clock_text;
+use crate::fonts;
 use crate::frame::OutputState;
 use crate::look::voice_ink;
 use crate::voices::{self, Face};
@@ -19,6 +23,36 @@ pub fn group_color(group: usize) -> Color {
         3 => oklch(0.76, 0.11, 195.0),
         4 => oklch(0.74, 0.012, 265.0),
         _ => oklch(0.76, 0.14, 152.0),
+    }
+}
+
+/// The words the band reads: a bulletin's rows with their cells apart and its total without its mark.
+fn plain_words(slide: &Slide) -> String {
+    // A slide of a PowerPoint is a picture: what its author wrote for the speaker stands here.
+    if slide.text.is_empty() {
+        return keep_words(&slide.note).into_owned();
+    }
+    if slide.kind != SlideKind::Announcement {
+        return keep_words(&slide.text).into_owned();
+    }
+    let lines: Vec<String> = slide.text.lines().map(|line| line.strip_prefix("== ").unwrap_or(line).trim().replace('\t', "   ")).collect();
+    keep_words(&lines.join("\n")).into_owned()
+}
+
+/// Which chips the strip shows when not all fit `room`: the widest run that holds the `active` one,
+/// as far ahead of it as behind. A song sung long has more slides than a screen has room for.
+fn chips_shown(widths: &[f32], gap: f32, room: f32, active: usize) -> std::ops::Range<usize> {
+    let wide = |from: usize, to: usize| widths[from..to].iter().sum::<f32>() + gap * (to - from).saturating_sub(1) as f32;
+    let at = active.min(widths.len().saturating_sub(1));
+    let (mut from, mut to) = (at, (at + 1).min(widths.len()));
+    loop {
+        let ahead = to < widths.len() && wide(from, to + 1) <= room;
+        to += usize::from(ahead);
+        let behind = from > 0 && wide(from - 1, to) <= room;
+        from -= usize::from(behind);
+        if !ahead && !behind {
+            return from..to;
+        }
     }
 }
 
@@ -60,7 +94,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
     match live {
         Some(slide) => {
             let accent = slide.tag.map(|tag| group_color(artosia_core::deck::tag_group(tag))).unwrap_or(muted);
-            let status = if hidden { format!("{} (hidden from the room)", slide.label) } else { slide.label.clone() };
+            let status = if hidden { info.words.hidden.replace("{label}", &slide.label) } else { slide.label.clone() };
             main = main.child(text(status).key("stage-label").font(label).color(accent).truncate());
             // The largest size at which the live lines fit the room the next lines leave.
             let strips = if info.message.trim().is_empty() { 0.0 } else { px(100.0) } + if info.chips.is_empty() { 0.0 } else { px(104.0) };
@@ -70,27 +104,33 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
                 // Several languages: the blocks of the projector, in its order and colours, on
                 // the stage's white (muted while the room does not see the words).
                 let (items, face) = (voices::of(slide), Face { family: rune::Family::Sans, weight: 700.0, height: 1.2 });
-                let texts: Vec<&str> = items.iter().map(|(_, words)| *words).collect();
-                let size = voices::fit(&texts, face, main_w, room, voices::gap(h), px(104.0), px(voices::HARD_FLOOR));
+                let size = voices::fit(&items, face, main_w, room, voices::gap(h), px(104.0), px(voices::HARD_FLOOR));
                 let ink_of = |place: usize| if hidden { muted } else { voice_ink([255, 255, 255], place) };
-                main = main.child(voices::column(&items, main_w, room, voices::gap(h), &ink_of, &|content, color| text(content.to_string()).font(face.at(size)).color(color).w(main_w).wrap()));
+                main = main.child(voices::column(&items, main_w, room, voices::gap(h), &ink_of, &|voice, color| text(keep_words(voice.words).into_owned()).font(face.of(voice).at(size)).color(color).w(main_w).wrap()));
             } else {
+                // The second Bible stands under the first, smaller, as the room has it.
+                let (words, second) = (plain_words(slide), keep_words(&slide.second));
+                let styles = |size: f32| {
+                    let small = (size * 0.7).round();
+                    (
+                        TextStyle::new(size, 700.0).family(fonts::family_for("", &slide.lang, &words)).lh((size * 1.2).round()),
+                        TextStyle::new(small, 600.0).family(fonts::family_for("", "", &second)).lh((small * 1.2).round()),
+                    )
+                };
+                let tall = |size: f32| {
+                    let (first, small) = styles(size);
+                    let under = if second.is_empty() { 0.0 } else { px(20.0) + rune::text::measure(&second, &[], small, Some(main_w)).1 };
+                    rune::text::measure(&words, &[], first, Some(main_w)).1 + under
+                };
                 let mut size = px(104.0);
-                for _ in 0..24 {
-                    let style = TextStyle::new(size, 700.0).lh((size * 1.2).round());
-                    if rune::text::measure(&slide.text, &[], style, Some(main_w)).1 <= room || size <= px(34.0) {
-                        break;
-                    }
+                while size > px(34.0) && tall(size) > room {
                     size = (size * 0.94).floor();
                 }
-                main = main.child(
-                    text(slide.text.clone())
-                        .key("stage-text")
-                        .font(TextStyle::new(size, 700.0).lh((size * 1.2).round()))
-                        .color(if hidden { muted } else { ink })
-                        .w(main_w)
-                        .wrap(),
-                );
+                let (first, small) = styles(size);
+                main = main.child(text(words.clone()).key("stage-text").font(first).color(if hidden { muted } else { ink }).w(main_w).wrap());
+                if !second.is_empty() {
+                    main = main.child(text(second.into_owned()).key("stage-second").font(small).color(muted).w(main_w).wrap());
+                }
             }
         }
         None => {
@@ -99,7 +139,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
         }
     }
     main = main.child(spacer());
-    let next_text = info.next.as_ref().map(|slide| slide.text.clone());
+    let next_text = info.next.as_ref().map(|slide| (plain_words(slide), fonts::family_for("", &slide.lang, &slide.text)));
     let next_label = match (&info.next, info.next_title.is_empty()) {
         (Some(slide), _) => info.words.next.replace("{label}", &slide.label),
         (None, false) => info.words.next.replace("{label}", &info.next_title),
@@ -109,10 +149,10 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
         main = main.child(el().h(px(2.0).max(1.0)).w_full().fill(Color::WHITE.alpha(0.16)).a11y_hidden());
         main = main.child(text(next_label).key("stage-next-label").font(label).color(muted).truncate());
     }
-    if let Some(next) = next_text {
+    if let Some((next, family)) = next_text {
         let size = px(58.0).max(4.0);
         main = main.child(
-            text(next).key("stage-next").font(TextStyle::new(size, 600.0).lh((size * 1.2).round())).color(muted).w(main_w).wrap().max_lines(2),
+            text(next).key("stage-next").font(TextStyle::new(size, 600.0).family(family).lh((size * 1.2).round())).color(muted).w(main_w).wrap().max_lines(2),
         );
     }
 
@@ -153,7 +193,10 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
 
     if !info.chips.is_empty() {
         let mut strip = row().key("stage-chips").w_full().px(pad).py(px(22.0)).gap(px(12.0)).center_y().fill(Color::WHITE.alpha(0.06));
-        for (i, chip) in info.chips.iter().enumerate().take(24) {
+        let style = TextStyle::new(px(34.0).max(3.0), 700.0);
+        let widths: Vec<f32> = info.chips.iter().map(|chip| rune::text::measure(&chip.text, &[], style, None).0 + 2.0 * px(22.0)).collect();
+        let shown = chips_shown(&widths, px(12.0), w - 2.0 * pad, info.chips.iter().position(|chip| chip.active).unwrap_or(0));
+        for (i, chip) in info.chips.iter().enumerate().skip(shown.start).take(shown.len()) {
             let color = group_color(chip.group);
             strip = strip.child(
                 el().key(format!("chip-{i}"))
@@ -163,7 +206,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
                     .fill(if chip.active { color } else { Color::WHITE.alpha(0.08) })
                     .child(
                         text(chip.text.clone())
-                            .font(TextStyle::new(px(34.0).max(3.0), 700.0))
+                            .font(style)
                             .color(if chip.active { Color::BLACK } else { muted })
                             .align(Align::Center),
                     ),
@@ -172,4 +215,29 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
         root = root.child(strip);
     }
     root
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_strip_always_holds_the_live_chip() {
+        let widths = [100.0; 22];
+        for active in 0..22 {
+            let shown = chips_shown(&widths, 10.0, 545.0, active);
+            assert!(shown.contains(&active) && shown.len() == 5, "{active}: {shown:?}");
+        }
+        assert_eq!(chips_shown(&widths, 10.0, 545.0, 10), 8..13, "the live one in the middle");
+        assert_eq!(chips_shown(&widths[..3], 10.0, 545.0, 1), 0..3, "all of them when they fit");
+        assert_eq!(chips_shown(&widths, 10.0, 20.0, 7), 7..8, "the live one alone on a screen too narrow for two");
+        assert_eq!(chips_shown(&[], 10.0, 545.0, 0), 0..0);
+    }
+
+    #[test]
+    fn a_bulletin_is_read_without_its_marks() {
+        let slide = |kind: SlideKind| Slide { kind, text: "Fund\tRp 1.000\n== Total\tRp 1.000".into(), ..Slide::default() };
+        assert_eq!(plain_words(&slide(SlideKind::Announcement)), "Fund   Rp 1.000\nTotal   Rp 1.000");
+        assert_eq!(plain_words(&slide(SlideKind::Lyrics)), slide(SlideKind::Lyrics).text);
+    }
 }

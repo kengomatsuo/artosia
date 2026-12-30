@@ -3,9 +3,11 @@ name = "artosia-lyrics"
 version = "0.0.1"
 edition.workspace = true
 license.workspace = true
-description = "Finding a song's words on the web when the church's library lacks it."
+description = "Finding a Christian song's words on the web when the church's library lacks it."
 
 [dependencies]
+# The library's own search, so a title on the web is found as forgivingly as one the church has.
+artosia-core = { path = "../artosia-core" }
 # Blocking HTTP client, pure Rust TLS (rustls + ring), no system libraries.
 ureq = "3.5"
 serde = { version = "1", features = ["derive"] }

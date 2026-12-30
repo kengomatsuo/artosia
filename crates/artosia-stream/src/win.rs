@@ -31,6 +31,8 @@ pub struct MonitorInfo {
 pub static INTERRUPTED: AtomicBool = AtomicBool::new(false);
 /// The console event that set it, for the log.
 pub static LAST_EVENT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(u32::MAX);
+/// Set when every file and connection is closed.
+pub static FINISHED: AtomicBool = AtomicBool::new(false);
 
 /// Picks the window whose title is exactly `wanted`, else the first whose title contains it
 /// (ignoring case). Minimised windows come last: they give no frames.
@@ -52,7 +54,7 @@ pub fn pick_window<'a>(
 
 #[cfg(windows)]
 mod imp {
-    use super::{INTERRUPTED, LAST_EVENT, MonitorInfo, WindowInfo};
+    use super::{FINISHED, INTERRUPTED, LAST_EVENT, MonitorInfo, WindowInfo};
     use std::ffi::c_void;
     use std::sync::atomic::Ordering;
 
@@ -195,6 +197,14 @@ mod imp {
         if matches!(kind, 0 | 1 | 2 | 5 | 6) {
             LAST_EVENT.store(kind, Ordering::SeqCst);
             INTERRUPTED.store(true, Ordering::SeqCst);
+            // Windows ends the program as soon as this returns from a close, a logoff or a
+            // shutdown, and after five seconds at most.
+            if kind > 1 {
+                let asked = std::time::Instant::now();
+                while !FINISHED.load(Ordering::SeqCst) && asked.elapsed().as_millis() < 4500 {
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+            }
             return 1;
         }
         0

@@ -1,5 +1,5 @@
-//! A song's words from a web page the person chose: a Gema SABDA song page, or any lyrics page
-//! whose address they pasted. The person presses Import; Artosia reads that one page.
+//! A song's words from a web page the person chose: the page of a song in the results, or any
+//! lyrics page whose address they pasted. Artosia reads that one page.
 //!
 //! Three routes, in order: a per-site selector table, the page's JSON-LD `lyrics.text`, then a
 //! shape finder run on each candidate container. A `<br>` and every block end become a newline
@@ -21,7 +21,7 @@ pub(crate) fn from_page(url: &str) -> Result<Fetched, LyricsError> {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err(LyricsError::BadAnswer("the address does not start with https://".to_string()));
     }
-    let html = http::get(url, &[])?;
+    let html = http::page(url)?;
     words_of(&html, url)
 }
 
@@ -31,7 +31,7 @@ pub(crate) fn words_of(html: &str, url: &str) -> Result<Fetched, LyricsError> {
     let doc = Html::parse_document(html);
     let (title, artist) = page_title(&doc, &site);
     let stanzas = by_site(&doc, &site).or_else(|| by_json_ld(&doc)).or_else(|| by_shape(&doc)).ok_or(LyricsError::NotFound)?;
-    Ok(Fetched { title, artist, text: lines::render(&stanzas), source: site, url: url.to_string() })
+    Ok(Fetched { title, artist, text: lines::render(&stanzas), source: crate::source_name(url), url: url.to_string() })
 }
 
 /// The host without `www.`: the credit line names the site the words came from.
@@ -46,10 +46,18 @@ fn page_title(doc: &Html, site: &str) -> (String, String) {
     site_title(doc, site).filter(|(title, _)| !title.is_empty()).unwrap_or_else(|| (cut_title(doc, site), String::new()))
 }
 
-/// A structured source per site: `og:title`, or the lyric header element on AZLyrics.
+/// A structured source per site: `og:title`, or the page's own heading.
 fn site_title(doc: &Html, site: &str) -> Option<(String, String)> {
     let on = |host: &str| site == host || site.ends_with(&format!(".{host}"));
     let og = select(doc.root_element(), r#"meta[property="og:title"]"#).next().and_then(|m| m.attr("content")).map(clean);
+    let heading = |css: &str, drop: &[Selector]| select(doc.root_element(), css).next().map(|h1| (clean(&Walk::run(h1, drop, false).text), String::new()));
+    if on("liriklagukristen.id") {
+        return heading(".song-hero h1", &[]);
+    }
+    if on("thanhca.httlvn.org") {
+        // The hymn's number stands small over its name.
+        return heading("h1", &Selector::parse("small").into_iter().collect::<Vec<_>>());
+    }
     let (title, artist) = if on("chordtela.com") {
         // "Kunci Gitar Artist - Song Chord Dasar ©ChordTela.com"
         let head = og.as_deref()?.split('©').next()?;
@@ -133,6 +141,9 @@ struct Site {
 }
 
 const SITES: &[Site] = &[
+    Site { host: "liriklagukristen.id", pick: "div.lyrics", take: Take::First, drop: &["h2", ".yt-facade"], stop: None },
+    // Each paragraph is a line, and an empty one parts two stanzas.
+    Site { host: "thanhca.httlvn.org", pick: "#lyric-content p", take: Take::All, drop: &[], stop: None },
     Site { host: "gema.sabda.org", pick: "div.field--name-body", take: Take::First, drop: &[], stop: None },
     Site { host: "lirik.kapanlagi.com", pick: "div.lyric-body", take: Take::First, drop: &[], stop: None },
     Site { host: "chordtela.com", pick: "div.post-body pre", take: Take::First, drop: &["span.custom"], stop: Some("===ORIGINAL CHORD===") },
@@ -349,7 +360,8 @@ pub(crate) fn decode(text: &str) -> String {
     while let Some(amp) = rest.find('&') {
         out.push_str(&rest[..amp]);
         rest = &rest[amp..];
-        let Some(semi) = rest[..rest.len().min(12)].find(';') else {
+        // Bytes, because twelve of them may end inside a letter with an accent.
+        let Some(semi) = rest.bytes().take(12).position(|byte| byte == b';') else {
             out.push('&');
             rest = &rest[1..];
             continue;
@@ -403,11 +415,31 @@ mod tests {
     fn a_gema_page_gives_its_title_and_numbered_stanzas_without_numbers_or_references() {
         let song = words_of(GEMA, "https://gema.sabda.org/kj_004_hai_mari_sembah").unwrap();
         assert_eq!(song.title, "KJ 004. Hai Mari Sembah");
-        assert_eq!(song.source, "gema.sabda.org");
+        assert_eq!(song.source, "Gema SABDA");
         assert_eq!(
             song.text,
             "Baris satu contoh\nBaris dua contoh\nBaris tiga contoh\nBaris empat contoh\n\nBait dua baris satu\nBait dua baris dua\nBait dua baris tiga\nBait dua baris empat\n\nBait tiga baris satu\nBait tiga baris dua"
         );
+    }
+
+    #[test]
+    fn a_liriklagukristen_page_gives_its_heading_and_stanzas_without_the_repeated_title() {
+        let html = r#"<title>Lagu Contoh - Bagian Dua - Lirik Lagu Kristen</title><main><div class="song-hero"><h1>Lagu Contoh - Bagian Dua</h1></div>
+<article class="song-body"><button>Salin lirik</button><div class="lyrics"><h2>Lagu Contoh</h2><p>Baris satu<br>Baris dua</p><p>[Chorus]<br>Reff satu<br>Reff dua</p><p><div class="yt-facade"><a href="https://video.example/x">Tonton</a></div></p></div></article>
+<section class="related"><a href="/lain/"><h3>Lagu lain</h3></a></section></main>"#;
+        let song = words_of(html, "https://liriklagukristen.id/lagu-contoh/").unwrap();
+        assert_eq!((song.title.as_str(), song.source.as_str()), ("Lagu Contoh - Bagian Dua", "LirikLaguKristen.ID"));
+        assert_eq!(song.text, "Baris satu\nBaris dua\n\n[Chorus]\nReff satu\nReff dua");
+    }
+
+    #[test]
+    fn a_vietnamese_hymn_keeps_the_syllables_under_its_chords_and_names_its_parts() {
+        let html = r#"<h1 class="tilte-normal"><small><span></span> Thánh Ca 7</small> Bài Mẫu</h1><div id="lyric-content">
+<p><b>Câu 1</b></p><p>1.Dòng <i class="chord-group">một</i> mẫu <i class="chord-group">đây,</i></p><p><i class="chord-group">Dòng</i> hai mẫu;</p><p></p>
+<p><b>Điệp khúc</b></p><p>Dòng ba mẫu</p><p></p><p><b>Câu 2</b></p><p>2.Dòng bốn mẫu</p><p></p></div>"#;
+        let song = words_of(html, "https://thanhca.httlvn.org/thanh-ca-7/bai-mau").unwrap();
+        assert_eq!((song.title.as_str(), song.source.as_str()), ("Bài Mẫu", "Thánh Ca Tin Lành"));
+        assert_eq!(song.text, "[Verse 1]\nDòng một mẫu đây,\nDòng hai mẫu;\n\n[Chorus]\nDòng ba mẫu\n\n[Verse 2]\nDòng bốn mẫu");
     }
 
     #[test]
@@ -519,6 +551,7 @@ Baris satu<br>Baris dua<br><br>Baris tiga<br>Baris empat<br></div><div class="ly
     #[test]
     fn entities_and_addresses_are_read() {
         assert_eq!(decode("&#039;Ku Tak Dapat &amp; &#x41;&nbsp;b &bogus x"), "'Ku Tak Dapat & A b &bogus x");
+        assert_eq!(decode("A & bốn mẫu đường &amp;"), "A & bốn mẫu đường &", "no letter is cut in two");
         assert_eq!(site_of("https://www.example.org/a?b"), "example.org");
         assert!(from_page("gema.sabda.org/kj").is_err());
         let doc = Html::parse_document("<title>Lagu &amp; Puji | Situs</title>");

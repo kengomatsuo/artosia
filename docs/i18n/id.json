@@ -4976,16 +4976,6 @@
   "back": "Choose one result to see the words as they will go up",
   "why": "tayang is the table's verb"
  },
- "WEB_INDEX_LOADING": {
-  "text": "Daftar lagu Gema SABDA sedang dibaca. Sementara itu hanya LRCLIB yang dicari",
-  "back": "The Gema SABDA song list is being read. Meanwhile only LRCLIB is searched",
-  "why": "Progress statement"
- },
- "WEB_INDEX_FAILED": {
-  "text": "Daftar lagu Gema SABDA gagal dibaca, jadi hanya LRCLIB yang dicari",
-  "back": "The Gema SABDA song list failed to be read, so only LRCLIB is searched",
-  "why": "States what happened"
- },
  "WEB_BROWSER": {
   "text": "Cari di Google",
   "back": "Search on Google",
@@ -5192,9 +5182,9 @@
   "why": "two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Sebuah halaman terbuka di ponsel. Ketik PIN empat angka yang tertulis di sini, lalu ponsel siap dipakai.",
-  "back": "A page opens on the phone. Type the four-digit PIN written here, then the phone is ready to use.",
-  "why": "what follows, in order"
+  "text": "Sebuah halaman terbuka di ponsel. Ketik PIN yang tertulis di sini, lalu ponsel siap dipakai.",
+  "back": "A page opens on the phone. Type the PIN written here, then the phone is ready.",
+  "why": "Number of digits removed"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "Klik tombol ini di bagian bawah jendela",
@@ -5673,11 +5663,6 @@
   "text": "PIN kedua untuk ubah teks",
   "back": "Second PIN for changing text",
   "why": "Label; teks is the table's word for slide words"
- },
- "PHONE_EDIT_PIN_HINT": {
-  "text": "Diketik di ponsel sebagai ganti PIN pertama",
-  "back": "Typed on the phone in place of the first PIN",
-  "why": "Passive, short, no full stop"
  },
  "PHONE_EDIT_RULE": {
   "text": "Ponsel baru bisa ubah teks setelah diizinkan di sini. Remote ponsel mati, izinnya dicabut.",
@@ -6533,5 +6518,364 @@
    "some": "{done} of {total} guides finished"
   },
   "why": "count first, plain"
+ },
+ "STATE_CODE": {
+  "text": "Kode QR sedang tayang",
+  "back": "The QR code is showing",
+  "why": "Same shape as the logo state, with the table's verb tayang"
+ },
+ "PHONE_WATCH": {
+  "text": "Baca saja",
+  "back": "Only read",
+  "why": "Beside Kendali and Ubah it says this phone only reads"
+ },
+ "PHONE_CODE_FOR": {
+  "text": "Izin ponsel yang scan kode",
+  "back": "Permission of the phone that scans the code",
+  "why": "Volunteers say scan; izin is the table's word for what a phone may do"
+ },
+ "PHONE_WATCH_SWITCH": {
+  "text": "Semua jemaat ikut baca di ponsel masing-masing",
+  "back": "The whole congregation reads along on their own phones",
+  "why": "Ikut baca is the everyday phrase for reading along"
+ },
+ "PHONE_WATCH_HINT": {
+  "text": "Ponsel jemaat tidak perlu PIN. Bahasanya dipilih sendiri oleh tiap orang.",
+  "back": "The congregation's phones need no PIN. Each person picks the language.",
+  "why": "Two plain facts, PIN as in the same dialog"
+ },
+ "PHONE_SHOW_CODE": {
+  "text": "Tayangkan kode QR di proyektor",
+  "back": "Show the QR code on the projector",
+  "why": "The table's verb and noun for the projector"
+ },
+ "PHONE_HIDE_CODE": {
+  "text": "Sembunyikan kode QR",
+  "back": "Hide the QR code",
+  "why": "Same verb as hiding a message"
+ },
+ "watchers": {
+  "text": {
+   "zero": "Belum ada yang ikut baca",
+   "other": "{count} ponsel ikut baca"
+  },
+  "back": "Nobody is reading along yet / {count} phones reading along",
+  "why": "Ikut baca keeps it apart from tersambung"
+ },
+ "JOIN_TITLE": {
+  "text": "Mari ikut baca di ponsel",
+  "back": "Come, read along on your phone",
+  "why": "Mari is how a church invites everyone, old and young"
+ },
+ "JOIN_WIFI": {
+  "text": "Sambungkan ke Wi-Fi gereja, lalu scan kode ini",
+  "back": "Connect to the church Wi-Fi, then scan this code",
+  "why": "Two steps in order, as announced aloud in church"
+ },
+ "PHONE_FAR": {
+  "text": "Ponsel bisa tersambung tanpa Wi-Fi gereja",
+  "back": "Phones can connect without the church Wi-Fi",
+  "why": "Names the freedom; tersambung as in the dialog"
+ },
+ "PHONE_FAR_HINT": {
+  "text": "Komputer ini harus tersambung ke internet. Kiriman ke ponsel dikunci, hanya terbuka dengan kode QR ini.",
+  "back": "This computer must be connected to the internet. What is sent to phones is locked and opens only with this QR code.",
+  "why": "Dikunci is plain, no technical word"
+ },
+ "PHONE_FAR_WAITING": {
+  "text": "Menyiapkan sambungan internet",
+  "back": "Preparing the internet connection",
+  "why": "Passing state, no action asked"
+ },
+ "PHONE_FAR_LOST": {
+  "text": "Komputer ini tidak ada internet. Hanya ponsel di Wi-Fi gereja yang bisa. Masih dicoba terus.",
+  "back": "This computer has no internet. Only phones on the church Wi-Fi can. Still being tried.",
+  "why": "Spoken and calm"
+ },
+ "JOIN_FAR": {
+  "text": "Arahkan kamera ponsel ke kode ini",
+  "back": "Point the phone camera at this code",
+  "why": "Arahkan kamera as in the dialog"
+ },
+ "PEOPLE_COL_SURNAME": {
+  "text": "Nama keluarga",
+  "back": "Family name",
+  "why": "Covers marga and any family name"
+ },
+ "PEOPLE_DATE_ORDER": {
+  "text": "3/5 dibaca sebagai",
+  "back": "3/5 is read as",
+  "why": "The buttons finish the line"
+ },
+ "GIVING_CURRENCY": {
+  "text": "Mata uang",
+  "back": "Currency",
+  "why": "Everyday word"
+ },
+ "gift_changed": {
+  "text": "Persembahan {before} diubah menjadi {after}",
+  "back": "Offering {before} changed to {after}",
+  "why": "Same shape as the deleted line"
+ },
+ "SAVE_FAILED": {
+  "text": "Belum tersimpan. Mungkin penyimpanan komputer penuh.",
+  "back": "Not saved yet. Maybe the computer storage is full.",
+  "why": "Plain and calm"
+ },
+ "WHY_FILE_IN_USE": {
+  "text": "berkasnya sudah tidak ada atau masih terbuka di Excel",
+  "back": "the file is no longer there or is still open in Excel",
+  "why": "Lower case clause after a colon; Excel is the usual cause"
+ },
+ "WHY_PLACE_TAKEN": {
+  "text": "terhalang program lain, coba nyalakan ulang komputer",
+  "back": "blocked by another program, try restarting the computer",
+  "why": "Reason, then the way out"
+ },
+ "WHY_NO_NETWORK": {
+  "text": "komputer menolak membuka sambungan jaringan",
+  "back": "the computer refused to open a network connection",
+  "why": "Clause after a colon"
+ },
+ "PLAN_HEADING_RENAME": {
+  "text": "Ganti nama",
+  "back": "Change name",
+  "why": "Usual menu words"
+ },
+ "CMD_MESSAGE": {
+  "text": "Pesan ke jemaat",
+  "back": "Message to the congregation",
+  "why": "Same words as on the phone"
+ },
+ "CMD_STAGE_MESSAGE": {
+  "text": "Pesan ke panggung",
+  "back": "Message to the stage",
+  "why": "Panggung as on the Screens page"
+ },
+ "ORDER_UNSUNG": {
+  "text": "Tidak dinyanyikan",
+  "back": "Not sung",
+  "why": "Reads on into the part names"
+ },
+ "EDITOR_WORDS_CHANGED": {
+  "text": "Lirik lagu diubah",
+  "back": "Song lyrics changed",
+  "why": "Same shape as Bagian dihapus"
+ },
+ "WEB_IMPORT": {
+  "text": "Simpan",
+  "back": "Save",
+  "why": "One word, no file implied"
+ },
+ "STREAM_LOCKED": {
+  "text": "Kualitas dan rekaman hanya bisa diubah saat siaran berhenti",
+  "back": "Quality and recording can only be changed while the stream is stopped",
+  "why": "States the condition"
+ },
+ "BACKUPS": {
+  "text": "Salinan cadangan",
+  "back": "Backup copies",
+  "why": "What people call a safety copy"
+ },
+ "BACKUPS_HINT": {
+  "text": "Dibuat otomatis setiap hari dan disimpan di komputer ini. Yang ada hanya dari 14 hari terakhir.",
+  "back": "Made automatically every day and kept on this computer. Only the last 14 days are there.",
+  "why": "Two facts"
+ },
+ "BACKUP_RESTORE": {
+  "text": "Pulihkan",
+  "back": "Restore",
+  "why": "Same verb as restoring a date"
+ },
+ "backup_waits": {
+  "text": "Data tanggal {day} kembali setelah Artosia ditutup lalu dibuka lagi",
+  "back": "Data of {day} comes back after Artosia is closed and opened again",
+  "why": "Data covers songs, plans and people"
+ },
+ "backup_back": {
+  "text": "Data sudah kembali seperti tanggal {day}. Data sebelumnya juga disimpan sebagai cadangan.",
+  "back": "Data is back as on {day}. The data before it is kept as a backup too.",
+  "why": "Calm fact"
+ },
+ "backup_mended": {
+  "text": "Data Artosia rusak, jadi yang dipakai sekarang cadangan tanggal {day}. Berkas yang rusak tetap disimpan.",
+  "back": "Artosia's data was damaged, so the backup of {day} is used now. The damaged file is kept.",
+  "why": "Says what happened and what is in use"
+ },
+ "BACKUP_EMPTY": {
+  "text": "Belum ada cadangan, yang pertama dibuat hari ini",
+  "back": "No backup yet, the first is made today",
+  "why": "One line"
+ },
+ "SONGS_SAVE_ALL": {
+  "text": "Simpan semua lagu ke berkas",
+  "back": "Save all songs to a file",
+  "why": "Table words simpan and berkas"
+ },
+ "songs_saved_all": {
+  "text": {
+   "other": "{count} lagu disimpan ke berkas"
+  },
+  "back": "{count} songs saved to a file",
+  "why": "Same shape as Lagu disimpan"
+ },
+ "library_unread": {
+  "text": {
+   "other": "{count} data tidak terbaca. Semuanya dibiarkan apa adanya, tidak dihapus."
+  },
+  "back": "{count} entries could not be read. All are left as they are, not deleted.",
+  "why": "Tidak terbaca as for files"
+ },
+ "STREAM_ONLY_RECORDING": {
+  "text": "Hanya merekam, siaran terputus",
+  "back": "Only recording, broadcast cut off",
+  "why": "Short state for the status bar"
+ },
+ "STREAM_DIED": {
+  "text": "Siaran berhenti sendiri. Klik Mulai siaran untuk menyiarkan lagi",
+  "back": "The broadcast stopped by itself. Click Start broadcast to broadcast again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_NO_ENCODER": {
+  "text": "Komputer ini tidak bisa menyiapkan videonya, jadi siaran tidak berjalan",
+  "back": "This computer cannot prepare the video, so the broadcast is not running",
+  "why": "Plain words, no technical term"
+ },
+ "STREAM_ENCODER_FAILED": {
+  "text": "Komputer ini tidak sanggup lagi membuat videonya. Klik Mulai siaran untuk mencoba lagi",
+  "back": "This computer can no longer make the video. Click Start broadcast to try again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_BAD_ADDRESS": {
+  "text": "Alamat siaran tidak bisa dipakai. Periksa lagi ketikannya",
+  "back": "The broadcast address cannot be used. Check the typing again",
+  "why": "The table's word for the address"
+ },
+ "STREAM_UNREACHABLE": {
+  "text": "Situs video tidak menjawab, mencoba tersambung lagi sendiri",
+  "back": "The video site does not answer, trying to reconnect by itself",
+  "why": "Same wording as the reconnecting line"
+ },
+ "STREAM_REFUSED": {
+  "text": "Situs video selalu memutus siaran. Periksa lagi kunci siaran",
+  "back": "The video site always cuts the broadcast. Check the broadcast key again",
+  "why": "The table's word for the key"
+ },
+ "STREAM_SLOW": {
+  "text": "Internet terlalu lambat untuk siaran, sebagian tidak sampai ke penonton",
+  "back": "Internet too slow for the broadcast, parts do not reach viewers",
+  "why": "Cause, then what viewers notice"
+ },
+ "RECORDING_STOPPED": {
+  "text": "Rekaman berhenti. Periksa sisa ruang penyimpanan di komputer ini",
+  "back": "The recording stopped. Check the storage left on this computer",
+  "why": "Fact, then the one thing to check"
+ },
+ "RECORDING_UNCLEAN": {
+  "text": "Detik terakhir rekaman mungkin tidak ikut tersimpan",
+  "back": "The last second of the recording may not have been saved",
+  "why": "States a possibility, asks nothing"
+ },
+ "STREAM_NO_PICTURE": {
+  "text": "Proyektor tidak menayangkan apa pun, penonton di rumah masih melihat gambar terakhir",
+  "back": "The projector shows nothing, viewers at home still see the last picture",
+  "why": "The table's word for the projector"
+ },
+ "STREAM_SCREEN_REFUSED": {
+  "text": "Layar belum dibagikan. Klik Hentikan, lalu Mulai siaran, dan pilih layar proyektor saat ditanya",
+  "back": "The screen is not shared yet. Click Stop, then Start broadcast, and choose the projector screen when asked",
+  "why": "Steps in order, buttons as printed"
+ },
+ "STREAM_SCREEN_FORBIDDEN": {
+  "text": "Mac belum mengizinkan Artosia merekam layar. Izinkan di Pengaturan Sistem, bagian Privasi & Keamanan",
+  "back": "The Mac has not allowed Artosia to record the screen. Allow it in System Settings, Privacy & Security",
+  "why": "Settings names as macOS prints them"
+ },
+ "STREAM_NO_SOUND": {
+  "text": "Mikrofon tidak ditemukan, penonton di rumah tidak mendengar apa pun",
+  "back": "No microphone found, viewers at home hear nothing",
+  "why": "Fact, then what people at home notice"
+ },
+ "STREAM_QUIET": {
+  "text": "Tidak ada suara yang masuk. Periksa mikrofon atau mixer",
+  "back": "No sound comes in. Check the microphone or the mixer",
+  "why": "The word church sound people use for the desk"
+ },
+ "SCREENS_SAME_PICTURE": {
+  "text": "Proyektor menampilkan jendela ini juga? Tekan tombol Windows + P, lalu pilih Perpanjang",
+  "back": "Does the projector show this window too? Press Windows key + P, then choose Extend",
+  "why": "Extend as Windows prints it"
+ },
+ "stage_hidden": {
+  "text": "{label} (jemaat tidak melihat)",
+  "back": "{label} (the congregation does not see)",
+  "why": "Part name first, remark in brackets"
+ },
+ "WEB_LIST_LOADING": {
+  "text": "Daftar lagu sedang dikumpulkan. Cuma sekali ini, sekitar satu dua menit",
+  "back": "The song list is being collected. Just this once, about a minute or two",
+  "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_OTHERS": {
+  "text": "Juga ada di",
+  "back": "Also at",
+  "why": "Reads on into the names on the buttons"
+ },
+ "PPTX_TO": {
+  "text": "Masukkan ke",
+  "back": "Put into",
+  "why": "Label that the two choices finish"
+ },
+ "PPTX_GIVEN": {
+  "text": "Diberikan tanggal",
+  "back": "Given on the date",
+  "why": "Label that the dates finish"
+ },
+ "DECK_PLAY": {
+  "text": "Tayangkan lewat PowerPoint",
+  "back": "Show through PowerPoint",
+  "why": "The table's verb for showing on the projector"
+ },
+ "DECK_PLAY_HELP": {
+  "text": "Nyala: animasi, video, dan suara diputar oleh PowerPoint. Mati: slide tayang sebagai gambar diam.",
+  "back": "On: animations, video and sound are played by PowerPoint. Off: slides show as still pictures.",
+  "why": "On first, then off"
+ },
+ "DECK_PLAY_MISSING": {
+  "text": "PowerPoint tidak ada di komputer ini, jadi slide tayang sebagai gambar diam",
+  "back": "PowerPoint is not on this computer, so the slides show as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "DECK_PLAY_FAILED": {
+  "text": "PowerPoint gagal memutar berkas ini, jadi slide tayang sebagai gambar diam",
+  "back": "PowerPoint failed to play this file, so the slides show as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "pptx_more": {
+  "text": {
+   "other": "dan {count} lagi"
+  },
+  "back": "and {count} more",
+  "why": "Short end of a list"
+ },
+ "pptx_drawings": {
+  "text": "Grafik dan diagram hanya ikut kalau slide dipakai sesuai aslinya. Adanya di slide {slides}",
+  "back": "Charts and diagrams come along only if slides are used as the original. They are on slide {slides}",
+  "why": "Condition, then the slide numbers"
+ },
+ "WHY_LOCKED": {
+  "text": "berkasnya dikunci dengan kata sandi",
+  "back": "the file is locked with a password",
+  "why": "Clause that follows a colon"
+ },
+ "NOTICE_KIND": {
+  "text": "Jenis pengumuman",
+  "back": "Kind of announcement",
+  "why": "Table's word for an announcement; cannot be read as the days it shows"
+ },
+ "only_language_missing": {
+  "text": "Lagu ini tanpa lirik bahasa {language}",
+  "back": "This song has no {language} lyrics",
+  "why": "Plain fact, with the song and lyrics words of the table"
  }
 }

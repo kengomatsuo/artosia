@@ -14,16 +14,14 @@ use artosia_slides::stage::group_color;
 use rune::{Cursor, El, Key, KeyEvent, ScrollSpec, TextEdit, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Kit, ScrollBar, TextArea, TextInput};
 
+use crate::parts::SECTION_KEYS;
 use crate::state::{App, Editor, Suggestion};
 use crate::strings as t;
 use crate::theme::{self, icons, size, space, type_};
-use crate::ui::widgets::{btn, keycap, section_label};
+use crate::ui::widgets::{btn, enter_key, keycap, section_label};
 
 /// The width of a slide inside a part card.
 const THUMB: f32 = 112.0;
-
-/// The sections a button or Ctrl with a digit starts, in that order.
-const SECTION_KEYS: [SectionKind; 5] = [SectionKind::Verse, SectionKind::Chorus, SectionKind::PreChorus, SectionKind::Bridge, SectionKind::Ending];
 
 fn section_name(kind: SectionKind) -> &'static str {
     match kind {
@@ -62,9 +60,13 @@ fn title_keys(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         Key::Down if offered => s.move_suggestion(1),
         Key::Up if offered => s.move_suggestion(-1),
         // Enter takes a song only after an arrow chose it. Tab is the next field, as everywhere:
-        // the offer goes away and the key goes on.
+        // the offer goes away, and the words follow the title.
         Key::Enter if offered && s.editor.as_ref().is_some_and(|editor| editor.suggestion_armed) => {
             s.take_suggestion(None);
+        }
+        Key::Tab if ev.mods == rune::Mods::default() && s.editor.as_ref().is_some_and(|editor| !editor.details_open) => {
+            s.dismiss_suggestions();
+            s.enter_words();
         }
         Key::Tab if offered => {
             s.dismiss_suggestions();
@@ -100,7 +102,7 @@ fn suggestion_row(s: &App, k: &Kit, index: usize, suggestion: &Suggestion, picke
             let found = &s.songs[*song];
             (&icons::SONG, found.title.clone(), t::SUGGEST_LIBRARY().to_string())
         }
-        Suggestion::Web(found) => (&icons::GLOBE, found.title.clone(), t::suggest_web(&found.artist, &found.source)),
+        Suggestion::Web(found) => (&icons::GLOBE, found.title.clone(), super::web_songs::from(found)),
     };
     let mut line = row()
         .key(format!("suggestion-{index}"))
@@ -136,7 +138,7 @@ fn title_block(s: &App, k: &Kit, editor: &Editor) -> El {
         .on_key(title_keys)
         .build(k);
     let mut block = col().key("editor-title").w_full().gap(space::S1).child(section_label(k, t::FIELD_TITLE())).child(input);
-    if editor.fetching {
+    if editor.fetching.is_some() {
         block = block.child(text(t::SUGGEST_FETCHING()).font(type_::SMALL).color(k.c.text_muted));
     }
     // Offered only while the title is being typed: once the focus moves on, the list goes,
@@ -163,8 +165,8 @@ fn title_block(s: &App, k: &Kit, editor: &Editor) -> El {
         }
         block = block.child(list);
     }
-    if let Some((source, _)) = &editor.credit {
-        block = block.child(crate::ui::widgets::wrapped(t::words_from(source)).font(type_::SMALL).color(theme::warn_ink()).wrap());
+    if let Some((source, page)) = &editor.credit {
+        block = block.child(crate::ui::widgets::wrapped(t::words_from(source)).font(type_::SMALL).color(theme::warn_ink()).wrap()).child(text(page.clone()).font(type_::SMALL).color(k.c.text_faint).truncate());
     }
     block
 }
@@ -223,6 +225,8 @@ fn kind_chip(k: &Kit, start: usize, kind: SectionKind, tag: Tag, chosen: bool) -
         .cursor(Cursor::Pointer)
         .child(icon(&icons::HEADING, 12.0).color(ink).a11y_hidden())
         .child(text(name).font(type_::SMALL_STRONG).color(ink).truncate().a11y_hidden())
+        .focusable(true)
+        .on_key(enter_key)
         .on_press(move |s: &mut App| s.mark_stanza(start, kind))
 }
 
@@ -235,8 +239,8 @@ fn marks_strip(s: &App, k: &Kit, editor: &Editor) -> Option<El> {
     for (at, stanza) in proposal.stanzas.iter().enumerate() {
         chips = chips.child(stanza_chip(k, at, stanza));
     }
-    let apply = row().min_w(148.0).child(btn(t::MARKS_APPLY()).icon(&icons::CHECK).small().hint(t::KEY_MARK()).help(t::MARKS_APPLY_HELP()).build(k, |s, _| s.apply_marks()));
-    let hide = btn(t::MARKS_HIDE()).icon(&icons::CLOSE).small().ghost().icon_only().build(k, |s, _| s.hide_marks());
+    let apply = row().min_w(148.0).child(btn(t::MARKS_APPLY()).icon(&icons::CHECK).small().hint(t::KEY_MARK()).help(t::MARKS_APPLY_HELP()).focusable().build(k, |s, _| s.change_words(App::apply_marks)));
+    let hide = btn(t::MARKS_HIDE()).icon(&icons::CLOSE).small().ghost().icon_only().focusable().build(k, |s, _| s.hide_marks());
     let mut strip = col()
         .key("marks-strip")
         .w_full()
@@ -269,8 +273,8 @@ fn part_text(s: &mut App) -> &mut TextEdit {
     }
 }
 
-/// Keys in a card: Ctrl with 1 to 5 picks the part's kind, Ctrl M writes the proposed marks,
-/// Escape closes the card, then the editor.
+/// Keys in a card: Ctrl with 1 to 5 picks the part's kind, Ctrl M writes the proposed marks, Tab goes
+/// on to the words of the next part, Escape closes the card, then the editor.
 fn part_keys(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if crate::ui::widgets::enter_breaks_line(ev, tx) {
         return true;
@@ -283,8 +287,9 @@ fn part_keys(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
             }
             true
         }
+        Key::Tab if ev.mods == rune::Mods::default() => s.enter_next_part(),
         Key::Command('m') if s.marks_offer().is_some() => {
-            s.apply_marks();
+            s.change_words(App::apply_marks);
             true
         }
         Key::Escape if open.is_some() => {
@@ -313,6 +318,8 @@ fn part_kind_chip(k: &Kit, index: usize, tag: Tag) -> El {
         .cursor(Cursor::Pointer)
         .child(text(t::section_label(tag)).font(type_::BODY_STRONG).color(theme::on(color)))
         .child(icon(k.glyph.chevron_down, 12.0).color(theme::on(color)).a11y_hidden())
+        .focusable(true)
+        .on_key(enter_key)
         .on_press(move |s: &mut App| {
             if let Some(editor) = s.editor.as_mut() {
                 editor.part_menu = if editor.part_menu == Some(index) { None } else { Some(index) };
@@ -342,6 +349,8 @@ fn kind_choices(k: &Kit, index: usize, current: Tag) -> El {
                 .cursor(Cursor::Pointer)
                 .child(el().size(10.0, 10.0).fill(color).a11y_hidden())
                 .child(text(kind_name(kind)).font(type_::SMALL_STRONG).color(k.c.text_base))
+                .focusable(true)
+                .on_key(enter_key)
                 .on_press(move |s: &mut App| s.retag_part(index, kind)),
         );
     }
@@ -362,9 +371,9 @@ fn part_card(s: &App, k: &Kit, index: usize, section: &Section, open: Option<&cr
         .child(part_kind_chip(k, index, tag))
         .child(spacer())
         .child(text(t::slides(slides.len().max(section.groups().len()))).font(type_::SMALL).color(k.c.text_muted))
-        .child(btn(t::PLAN_MOVE_UP()).icon(&icons::ARROW_UP).icon_only().ghost().small().disabled(index == 0).build(k, move |s, _| s.move_part(index, -1)))
-        .child(btn(t::PLAN_MOVE_DOWN()).icon(&icons::ARROW_DOWN).icon_only().ghost().small().disabled(index + 1 >= count).build(k, move |s, _| s.move_part(index, 1)))
-        .child(btn(t::BTN_DELETE()).icon(&icons::TRASH).icon_only().ghost().small().build(k, move |s, _| s.delete_part(index)));
+        .child(btn(t::PLAN_MOVE_UP()).icon(&icons::ARROW_UP).icon_only().ghost().small().disabled(index == 0).focusable().build(k, move |s, _| s.move_part(index, -1)))
+        .child(btn(t::PLAN_MOVE_DOWN()).icon(&icons::ARROW_DOWN).icon_only().ghost().small().disabled(index + 1 >= count).focusable().build(k, move |s, _| s.move_part(index, 1)))
+        .child(btn(t::BTN_DELETE()).icon(&icons::TRASH).icon_only().ghost().small().focusable().build(k, move |s, _| s.delete_part(index)));
     let words = match open {
         Some(part) => TextArea::new(&part.text)
             .width(None)
@@ -395,12 +404,12 @@ fn part_card(s: &App, k: &Kit, index: usize, section: &Section, open: Option<&cr
                     if too_long(line) {
                         row_of = row_of
                             .child(text(t::PART_TOO_LONG()).font(type_::SMALL_STRONG).color(theme::warn_ink()))
-                            .child(btn(t::PART_SPLIT()).small().build(k, move |s, _| s.split_line(index, place)).key(format!("split-{index}-{place}")));
+                            .child(btn(t::PART_SPLIT()).small().focusable().build(k, move |s, _| s.split_line(index, place)).key(format!("split-{index}-{place}")));
                     }
                     lines = lines.child(row_of);
                 }
             }
-            lines.key(format!("part-words-{index}")).role("button").label(t::section_label(tag)).cursor(Cursor::Text).on_press(move |s: &mut App| s.open_part(index))
+            lines.key(format!("part-words-{index}")).role("button").label(t::section_label(tag)).cursor(Cursor::Text).focusable(true).on_key(enter_key).on_press(move |s: &mut App| s.open_part(index))
         }
     };
     let mut thumbs = col().w(THUMB).gap(space::S1);
@@ -445,6 +454,8 @@ fn new_part_tile(k: &Kit) -> El {
                 .cursor(Cursor::Pointer)
                 .child(el().size(10.0, 10.0).fill(color).a11y_hidden())
                 .child(text(section_name(kind)).font(type_::SMALL_STRONG).color(k.c.text_base))
+                .focusable(true)
+                .on_key(enter_key)
                 .on_press(move |s: &mut App| s.add_part(kind)),
         );
     }
@@ -505,6 +516,8 @@ fn cards(s: &App, k: &Kit, editor: &Editor) -> El {
                     .role("button")
                     .label(t::START_NEW_DETAIL())
                     .cursor(Cursor::Text)
+                    .focusable(true)
+                    .on_key(enter_key)
                     .on_press(|s: &mut App| s.add_part(SectionKind::Verse))
                     .child(row().gap(space::S2).center_y().child(part_kind_chip(k, 0, first)))
                     .child(text(t::START_NEW_DETAIL()).font(type_::BODY).color(k.c.text_faint).pl(22.0)),
@@ -549,6 +562,8 @@ fn order_strip(s: &App, k: &Kit, editor: &Editor) -> El {
             .hover(k.c.hover)
             .cursor(Cursor::Pointer)
             .child(text(t::section_label(tag)).font(type_::SMALL_STRONG).color(theme::on(color)).truncate().min_w(0.0))
+            .focusable(true)
+            .on_key(enter_key)
             .on_press(move |s: &mut App| s.order_remove(at));
         if times > 1 {
             chip = chip.child(text(format!("\u{00d7}{times}")).font(type_::SMALL_STRONG).color(theme::on(color)));
@@ -605,10 +620,21 @@ fn order_strip(s: &App, k: &Kit, editor: &Editor) -> El {
                     .cursor(Cursor::Pointer)
                     .child(icon(&icons::PLUS, 12.0).color(k.c.text_muted).a11y_hidden())
                     .child(text(t::section_label(tag)).font(type_::SMALL_STRONG).color(k.c.text_base))
+                    .focusable(true)
+                    .on_key(enter_key)
                     .on_press(move |s: &mut App| s.order_add(tag)),
             );
         }
         block = block.child(add);
+    }
+    let unsung = s.unsung_parts();
+    if !unsung.is_empty() {
+        // Words nobody will see are said out loud; a press sings them at the end.
+        let mut line = row().key("order-unsung").w_full().gap(6.0).flex_wrap().center_y().child(text(t::ORDER_UNSUNG()).font(type_::SMALL_STRONG).color(theme::warn_ink()));
+        for (at, tag) in unsung.into_iter().enumerate() {
+            line = line.child(btn(t::section_label(tag)).icon(&icons::PLUS).small().focusable().build(k, move |s, _| s.order_add(tag)).key(format!("order-unsung-{at}")));
+        }
+        block = block.child(line);
     }
     block.child(strip)
 }
@@ -645,7 +671,7 @@ fn form(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
             );
     }
     column = column
-        .child(row().w_full().center_y().gap(space::S2).child(section_label(k, t::FIELD_LYRICS())).child(spacer()).child(btn(t::BTN_TIDY()).small().ghost().help(t::TIDY_HELP()).build(k, |s, _| s.tidy_editor())))
+        .child(row().w_full().center_y().gap(space::S2).child(section_label(k, t::FIELD_LYRICS())).child(spacer()).child(btn(t::BTN_TIDY()).small().ghost().help(t::TIDY_HELP()).focusable().build(k, |s, _| s.change_words(App::tidy_editor))))
         .child(crate::ui::languages::chips(k, editor, layer))
         .children(marks_strip(s, k, editor))
         .child(cards(s, k, editor));

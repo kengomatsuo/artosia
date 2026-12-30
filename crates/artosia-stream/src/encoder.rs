@@ -79,10 +79,14 @@ pub fn gop_frames(fps: u32) -> u32 {
 /// H.264 (support.google.com/youtube/answer/2853702, read 2026-12-30).
 pub const RUNGS: [(u32, u32, u32, u32); 4] = [(1920, 1080, 60, 12_000), (1920, 1080, 30, 10_000), (1280, 720, 60, 6000), (1280, 720, 30, 4000)];
 
-/// Changes the bitrate of an encoder that is running. False when this one cannot.
+/// Changes the bitrate of an encoder that is running. False when this one cannot, as Media
+/// Foundation's cannot: a slow line then costs it frames.
 pub fn set_bitrate(encoder: &gst::Element, kbps: u32) -> bool {
-    let Some(property) = encoder.find_property("bitrate").filter(|property| property.flags().contains(gst::PARAM_FLAG_MUTABLE_PLAYING)) else { return false };
-    let bits = encoder.factory().is_some_and(|factory| factory.name() == Kind::OpenH264.factory());
+    let is = |kind: Kind| encoder.factory().is_some_and(|factory| factory.name() == kind.factory());
+    // Quick Sync takes it while it plays and only lacks the flag that says so
+    // (`gstqsvh264enc.cpp`, `GST_QSV_ENCODER_RECONFIGURE_BITRATE`).
+    let Some(property) = encoder.find_property("bitrate").filter(|property| is(Kind::Qsv) || property.flags().contains(gst::PARAM_FLAG_MUTABLE_PLAYING)) else { return false };
+    let bits = is(Kind::OpenH264);
     encoder.set_property_from_str(property.name(), &(if bits { u64::from(kbps) * 1000 } else { u64::from(kbps) }).to_string());
     true
 }

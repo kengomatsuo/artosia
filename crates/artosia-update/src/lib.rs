@@ -12,11 +12,11 @@ pub mod publish;
 
 pub use apply::{
     Applied, RollbackReason, apply_on_start, apply_on_start_with, confirm_started, finish_on_start,
-    finish_on_start_with, own_files_dir, relaunch, roll_back, staged_version, staged_version_with,
-    staging_dir,
+    finish_on_start_with, own_files_dir, relaunch, roll_back, settle_for_install, staged_version,
+    staged_version_with, staging_dir,
 };
 pub use error::UpdateError;
-pub use fetch::{Release, Staged, check, check_with, download, download_with};
+pub use fetch::{Release, Staged, check, check_with, download, download_with, fetch_one};
 pub use manifest::TrustedKeys;
 
 /// The files of the newest release, wherever it was tagged. The app and the setup read this one.

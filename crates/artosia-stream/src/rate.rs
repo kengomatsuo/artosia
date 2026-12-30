@@ -24,6 +24,13 @@ impl Rate {
         Self { target, current: target, changed: 0, behind: None }
     }
 
+    /// A new connection starts at the full rate, as OBS sets its own back when one ends.
+    pub fn reset(&mut self) -> Option<u32> {
+        let changed = self.current != self.target;
+        *self = Self { changed: self.changed, ..Self::new(self.target) };
+        changed.then_some(self.current)
+    }
+
     /// How long `bytes` of unsent stream take to play, in milliseconds.
     pub fn milliseconds(&self, bytes: u64) -> u64 {
         bytes * 8 / u64::from(self.current.max(1))
@@ -82,6 +89,15 @@ mod tests {
         assert!(rate.current < 1500);
         let mut small = Rate::new(400);
         assert_eq!(small.heard(9000, 10), None, "a stream already under it stays as it is");
+    }
+
+    #[test]
+    fn a_new_connection_starts_at_the_full_rate() {
+        let mut rate = Rate::new(10_000);
+        assert_eq!(rate.reset(), None, "nothing was given up");
+        rate.heard(9000, 10);
+        assert_eq!(rate.reset(), Some(10_000));
+        assert_eq!(rate.heard(9000, 14), Some(7000));
     }
 
     #[test]

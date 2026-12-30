@@ -97,6 +97,8 @@ pub enum Heard {
     Final(String),
     /// Something a person should be told: no model installed, a device unplugged.
     Problem(Problem),
+    /// The input that had stopped (`Problem::Input`) is heard again.
+    Back,
     /// A phrase that ended was written as `phrase-<n>.wav` (five digits) in the folder given to
     /// [`Listener::start_keeping`]; `seconds` is its length.
     Kept { n: u32, seconds: f32 },
@@ -121,7 +123,7 @@ pub enum Problem {
     NoRecogniser,
     /// The model file would not load.
     Model(String),
-    /// The input reported an error while it ran.
+    /// The input stopped while it ran; it is opened again as soon as it is there.
     Input(String),
     /// One phrase could not be read.
     Reading(String),
@@ -174,6 +176,8 @@ type Emit = Arc<dyn Fn(Heard) + Send + Sync>;
 const LEVELS_PER_SECOND: u32 = 4;
 /// Blocks of audio the capture callback may queue before it drops some (about 5 s at 10 ms blocks).
 const QUEUE_BLOCKS: usize = 512;
+/// Between two tries to open an input that stopped, such as a microphone whose cable came out.
+const TRY_AGAIN: Duration = Duration::from_secs(2);
 
 impl Listener {
     /// Opens `device` (`None` is the default input) and starts reporting.
@@ -357,10 +361,11 @@ impl Job {
     /// Runs on the worker thread, which owns the (non-`Send`) capture stream.
     fn run(self, ready: mpsc::SyncSender<Result<(), ListenError>>) {
         let (tx, rx) = mpsc::sync_channel(QUEUE_BLOCKS);
-        let running = match capture::open(self.device.as_deref(), tx) {
+        let (mut running, mut rate) = match capture::open(self.device.as_deref(), tx.clone()) {
             Ok(r) => {
                 let _ = ready.send(Ok(()));
-                r
+                let rate = r.sample_rate;
+                (Some(r), rate)
             }
             Err(e) => {
                 let _ = ready.send(Err(e));
@@ -386,18 +391,30 @@ impl Job {
             let _ = phrase_tx.send(phrase);
         };
 
-        let mut meter = LevelMeter::new(running.sample_rate, LEVELS_PER_SECOND);
-        let mut resampler = Resampler::new(running.sample_rate, RECOGNISER_RATE);
-        let mut tracker = TempoTracker::new(running.sample_rate);
+        let mut meter = LevelMeter::new(rate, LEVELS_PER_SECOND);
+        let mut resampler = Resampler::new(rate, RECOGNISER_RATE);
+        let mut tracker = TempoTracker::new(rate);
         let mut segmenter = Segmenter::new(SegmenterConfig::default());
         let mut resampled = Vec::new();
-        let mut last_error = String::new();
+        let mut tried = std::time::Instant::now();
         let mut silence: Vec<f32> = Vec::new();
         let mut keeper = Keeper { folder: self.keep.clone(), n: 0 };
         // Phrases are cut for the recogniser, and for the folder when there is no recogniser.
         let cutting = phrase_tx.is_some() || keeper.folder.is_some();
 
         while !self.stop.load(Ordering::Relaxed) {
+            if running.is_none() && tried.elapsed() >= TRY_AGAIN {
+                tried = std::time::Instant::now();
+                if let Ok(found) = capture::open(self.device.as_deref(), tx.clone()) {
+                    // Another input may stand in its place, with a rate of its own.
+                    rate = found.sample_rate;
+                    meter = LevelMeter::new(rate, LEVELS_PER_SECOND);
+                    resampler = Resampler::new(rate, RECOGNISER_RATE);
+                    tracker = TempoTracker::new(rate);
+                    running = Some(found);
+                    (self.emit)(Heard::Back);
+                }
+            }
             match rx.recv_timeout(Duration::from_millis(100)) {
                 Ok(capture::Capture::Audio(block)) => {
                     meter.push(&block, |level| (self.emit)(Heard::Level(level)));
@@ -412,17 +429,19 @@ impl Job {
                     }
                 }
                 Ok(capture::Capture::Error(message)) => {
-                    if message != last_error {
-                        (self.emit)(Heard::Problem(Problem::Input(message.clone())));
-                        last_error = message;
+                    if running.take().is_some() {
+                        tried = std::time::Instant::now();
+                        (self.emit)(Heard::Problem(Problem::Input(message)));
+                        (self.emit)(Heard::Level(0.0));
+                        (self.emit)(Heard::Tempo(None));
                     }
                 }
                 Err(RecvTimeoutError::Timeout) => {
                     // The computer's own sound arrives only while something plays: the quiet in
                     // between is silence, or the meter would hold its last loud reading.
-                    if running.loopback {
+                    if running.as_ref().is_some_and(|input| input.loopback) {
                         silence.clear();
-                        silence.resize((running.sample_rate / 10) as usize, 0.0);
+                        silence.resize((rate / 10) as usize, 0.0);
                         meter.push(&silence, |level| (self.emit)(Heard::Level(level)));
                         tracker.push(&silence, |tempo| (self.emit)(Heard::Tempo(tempo)));
                         if cutting {

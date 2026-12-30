@@ -1,36 +1,41 @@
 //! Running a stream: choosing the encoder, starting the parts, printing a line a second, and
 //! stopping cleanly.
 
-use crate::args::{Args, Source};
+use crate::args::{Args, Destination, Source};
 use crate::capture::{Capture, Latest, Target, sleep_unless};
 use crate::dest::{self, Context, DestHandle};
-use crate::encode::{self, Encode};
+use crate::encode::{self, AudioSource, Encode};
 use crate::encoder::{self, Kind};
 use crate::hub::{Hub, Packet};
 use crate::list;
 use crate::redact::Redactor;
 use crate::report::Reporter;
 use crate::status::{self, DestStatus, Snapshot, State};
+use crate::trouble::{Topic, Trouble};
 use crate::win;
 use gstreamer as gst;
 use gstreamer::prelude::*;
 use std::io::BufRead;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-const PICTURE_OK: u8 = 0;
-const PICTURE_WAITING: u8 = 1;
+/// How long an input may be silent before it is said. A prayer is shorter, and a microphone in
+/// a room is never this still.
+const SILENCE: Duration = Duration::from_secs(30);
 
 /// Runs the program for parsed arguments and returns the exit code.
-pub fn run(mut args: Args) -> i32 {
+pub fn run(args: Args) -> i32 {
     win::install_ctrl_handler();
+    let code = run_to_end(args);
+    win::FINISHED.store(true, Ordering::SeqCst);
+    code
+}
+
+fn run_to_end(args: Args) -> i32 {
+    let reporter = Arc::new(Reporter::new(Redactor::new(&args.destinations), args.status_file.clone()));
     if let Err(e) = gst::init() {
-        let r = Reporter::new(Redactor::default());
-        r.problem(
-            "GStreamer would not start. Check that it is installed and on the PATH.",
-            Some(&e.to_string()),
-        );
+        reporter.trouble(Trouble::NoGstreamer, Some(&e.to_string()));
         return 2;
     }
     // GStreamer's own log lines go to stderr and can carry a stream URL. They stay off unless
@@ -39,256 +44,231 @@ pub fn run(mut args: Args) -> i32 {
         gst::log::set_default_threshold(gst::DebugLevel::None);
     }
     if args.list {
-        let r = Reporter::new(Redactor::default());
-        r.emit(&list::list_json());
+        reporter.emit(&list::list_json());
         return 0;
     }
-    let reporter = Arc::new(Reporter::new(Redactor::new(&args.destinations)));
+    // The computer stays on while it sends or records; the screens are the projector's to hold.
+    let _awake = keepawake::Builder::default().idle(true).reason("Sending the service").app_name("Artosia").app_reverse_domain("com.matsuokengo.artosia").create().ok();
 
     // Listing the audio inputs takes seconds, and so does testing the encoder: do both at once.
     let wants_devices = !matches!(args.audio, crate::args::Audio::None);
-    let devices_thread = std::thread::spawn(move || {
+    let mut devices_thread = Some(std::thread::spawn(move || {
         if wants_devices {
             list::audio_devices()
         } else {
             Vec::new()
         }
-    });
+    }));
 
-    // The encoder: the first one that can encode a test picture.
-    let Some((kind, skipped)) = choose_encoder(&mut args) else {
-        // A Linux has no encoder of its own: it is a part of GStreamer the distribution packs.
-        let words = if cfg!(target_os = "linux") {
-            "No video encoder works on this computer. Install GStreamer's x264 or OpenH264 plugin."
-        } else {
-            "No video encoder works on this PC. Try --encoder x264."
-        };
-        reporter.problem(words, None);
-        return 3;
-    };
-    // The sound, with a fall back to silence that is said out loud.
-    let devices = devices_thread.join().unwrap_or_default();
-    let (audio, note) = list::resolve_audio(&args.audio, &devices);
-    if let Some(note) = note {
-        reporter.problem(&note, None);
-    }
-    for (k, why) in skipped {
-        reporter.info(&format!("The encoder {} was skipped.", k.factory()));
-        let _ = why;
-    }
-    reporter.info(&format!(
-        "Encoder: {} ({}), {}x{} at {}, {} kbit/s.",
-        kind.factory(),
-        if kind.is_hardware() {
-            "hardware"
-        } else {
-            "software"
-        },
-        args.width,
-        args.height,
-        args.fps,
-        args.video_kbps
-    ));
-
-    let hub = Hub::new();
-    let encode = match Encode::start(kind, &args, &audio, &hub) {
-        Ok(e) => e,
-        Err(msg) => {
-            reporter.problem("The encoder would not start.", Some(&msg));
-            return 3;
+    let quit = Arc::new(AtomicBool::new(false));
+    spawn_stdin_reader(Arc::clone(&quit), args.stop_on_eof);
+    let mut chosen_audio: Option<AudioSource> = None;
+    let mut broken: Vec<Kind> = Vec::new();
+    let mut lived = Lived::default();
+    loop {
+        let mut now = args.clone();
+        for destination in &mut now.destinations {
+            if let Destination::Record(file) = destination {
+                *file = part(file, broken.len());
+            }
         }
+        // The encoder: the first one that can encode a test picture.
+        let Some((kind, skipped)) = choose_encoder(&mut now, &broken) else {
+            reporter.trouble(if broken.is_empty() { Trouble::NoEncoder } else { Trouble::EncoderFailed }, None);
+            return if broken.is_empty() { 3 } else { 4 };
+        };
+        for (k, _) in skipped {
+            reporter.info(&format!("The encoder {} was skipped.", k.factory()));
+        }
+        reporter.info(&format!(
+            "Encoder: {} ({}), {}x{} at {}, {} kbit/s.",
+            kind.factory(),
+            if kind.is_hardware() { "hardware" } else { "software" },
+            now.width,
+            now.height,
+            now.fps,
+            now.video_kbps
+        ));
+        // The sound, with a fall back to silence that is said out loud.
+        if let Some(thread) = devices_thread.take() {
+            let (source, trouble) = list::resolve_audio(&args.audio, &thread.join().unwrap_or_default());
+            if let Some(trouble) = trouble {
+                reporter.trouble(trouble, None);
+            }
+            chosen_audio = Some(source);
+        }
+        let audio = chosen_audio.clone().unwrap_or(AudioSource::Silence);
+        match session(&now, kind, &audio, &reporter, &quit, &mut lived) {
+            End::Stopped => return 0,
+            // A driver that was reset or a chip that gave up: the next encoder takes over, on
+            // new connections and in a new file, for this one's cannot be gone on with.
+            End::EncoderFailed(why) => {
+                reporter.info(&format!("The encoder {} failed and is replaced: {why}", kind.factory()));
+                broken.push(kind);
+            }
+        }
+    }
+}
+
+/// The name of a recording's next part, after an encoder was replaced.
+fn part(file: &std::path::Path, number: usize) -> std::path::PathBuf {
+    if number == 0 {
+        return file.to_path_buf();
+    }
+    let stem = file.file_stem().map(|stem| stem.to_string_lossy().into_owned()).unwrap_or_default();
+    file.with_file_name(format!("{stem}-{}.mp4", number + 1))
+}
+
+/// What goes on over a replaced encoder.
+#[derive(Default)]
+struct Lived {
+    seconds: u64,
+    was_live: bool,
+}
+
+enum End {
+    Stopped,
+    EncoderFailed(String),
+}
+
+/// One encoder's run, from its start to the stop or to its failure.
+fn session(args: &Args, kind: Kind, audio: &AudioSource, reporter: &Arc<Reporter>, quit: &Arc<AtomicBool>, lived: &mut Lived) -> End {
+    let hub = Hub::new();
+    let encode = match Encode::start(kind, args, audio, &hub) {
+        Ok(e) => e,
+        Err(msg) => return End::EncoderFailed(msg),
     };
 
     // A Mac gives black frames, and no window's title, until the person allows the recording.
     if !win::screen_allowed() {
-        reporter.problem(
-            "macOS has not allowed Artosia to record the screen. Allow it in System Settings, Privacy & Security, Screen & System Audio Recording, then start Artosia again.",
-            None,
-        );
+        reporter.trouble(Trouble::PictureForbidden, None);
     }
 
     let stop_capture = Arc::new(AtomicBool::new(false));
     let abort = Arc::new(AtomicBool::new(false));
     let latest = Arc::new(Latest::default());
-    let picture = Arc::new(AtomicU8::new(PICTURE_WAITING));
 
     let capture_thread = {
-        let (args, latest, picture, stop, reporter) = (
-            args.clone(),
-            Arc::clone(&latest),
-            Arc::clone(&picture),
-            Arc::clone(&stop_capture),
-            Arc::clone(&reporter),
-        );
-        std::thread::spawn(move || capture_loop(kind, args, latest, picture, stop, reporter))
+        let (args, latest, stop, reporter) = (args.clone(), Arc::clone(&latest), Arc::clone(&stop_capture), Arc::clone(reporter));
+        std::thread::spawn(move || capture_loop(kind, args, latest, stop, reporter))
     };
     let bridge_thread = {
-        let (vsrc, latest, hub, stop) = (
-            encode.vsrc.clone(),
-            Arc::clone(&latest),
-            Arc::clone(&hub),
-            Arc::clone(&stop_capture),
-        );
+        let (vsrc, latest, hub, stop) = (encode.vsrc.clone(), Arc::clone(&latest), Arc::clone(&hub), Arc::clone(&stop_capture));
         let fps = args.fps;
         std::thread::spawn(move || encode::bridge_loop(vsrc, latest, hub, fps, stop))
     };
 
     let ctx = Context {
         hub: Arc::clone(&hub),
-        reporter: Arc::clone(&reporter),
+        reporter: Arc::clone(reporter),
         abort: Arc::clone(&abort),
     };
-    let mut dests: Vec<DestHandle> = args
-        .destinations
-        .iter()
-        .cloned()
-        .map(|d| dest::spawn(d, ctx.clone()))
-        .collect();
-
-    let quit = Arc::new(AtomicBool::new(false));
-    spawn_stdin_reader(Arc::clone(&quit), args.stop_on_eof);
+    let mut dests: Vec<DestHandle> = args.destinations.iter().cloned().map(|d| dest::spawn(d, ctx.clone())).collect();
 
     // The status loop.
     let start = Instant::now();
-    let mut live_seconds = 0u64;
-    let mut was_live = false;
     let mut last_bytes = 0u64;
-    let mut exit_code = 0;
+    let mut failed = None;
     let mut tick = 0u64;
+    let has_sound = *audio != AudioSource::Silence;
     loop {
         tick += 1;
         let wake = start + Duration::from_secs(tick);
         while Instant::now() < wake {
             std::thread::sleep(Duration::from_millis(50));
-            if should_stop(&quit, &args) {
+            if should_stop(quit, args) {
                 break;
             }
         }
-        if should_stop(&quit, &args) {
+        if should_stop(quit, args) {
             break;
         }
         if let Some(msg) = encode.bus_error() {
-            reporter.problem(
-                "The video encoder failed, so the stream cannot go on. Start it again.",
-                Some(&msg),
-            );
-            exit_code = 4;
+            failed = Some(msg);
             break;
         }
-        let states: Vec<State> = dests.iter().map(DestHandle::state).collect();
-        let overall = status::overall(&states, was_live);
-        if overall == State::Live {
-            was_live = true;
-            live_seconds += 1;
+        if has_sound {
+            if hub.quiet_for() < SILENCE {
+                reporter.over(Topic::Sound);
+            } else {
+                reporter.stands(Trouble::Quiet, None);
+            }
         }
         let bytes = hub.bytes_out.load(Ordering::Relaxed);
         let kbps = (bytes.saturating_sub(last_bytes)) * 8 / 1000;
         last_bytes = bytes;
-        reporter.emit(
-            &snapshot(
-                overall,
-                live_seconds,
-                &hub,
-                kind,
-                kbps,
-                &picture,
-                &dests,
-                &states,
-            )
-            .to_json(),
-        );
-        if overall == State::Stopped {
+        let mut line = snapshot(&hub, kind, kbps, &dests, lived);
+        if line.state == State::Live {
+            lived.was_live = true;
+            lived.seconds += 1;
+            line.seconds_live = lived.seconds;
+        }
+        reporter.status(&line);
+        if dests.iter().all(|d| d.state() == State::Stopped) {
             // Every destination has given up (for example the only recording failed).
             break;
         }
     }
 
     if win::interrupted() {
-        reporter.info(&format!(
-            "Console event {}.",
-            win::LAST_EVENT.load(Ordering::SeqCst)
-        ));
+        reporter.info(&format!("Console event {}.", win::LAST_EVENT.load(Ordering::SeqCst)));
     }
     // A watchdog: whatever hangs while stopping (a driver, a network call), the program ends.
-    std::thread::spawn(|| {
+    let closed = Arc::new(AtomicBool::new(false));
+    let watched = Arc::clone(&closed);
+    std::thread::spawn(move || {
         std::thread::sleep(Duration::from_secs(45));
-        std::process::exit(5);
+        if !watched.load(Ordering::SeqCst) {
+            std::process::exit(5);
+        }
     });
     // Stop: the picture first, then flush the encoder, then close each destination.
     stop_capture.store(true, Ordering::SeqCst);
     let _ = capture_thread.join();
     let _ = bridge_thread.join();
     // The end of stream goes in on a helper thread: a pipeline that never received a frame
-    // has not finished starting, and sending it an event can block.
-    if hub.frames_encoded.load(Ordering::Relaxed) > 0 {
-        let finish = encode.finisher();
-        std::thread::spawn(finish);
-    }
-    let deadline = Instant::now() + Duration::from_secs(6);
-    while Instant::now() < deadline && !hub.finished.load(Ordering::SeqCst) {
-        std::thread::sleep(Duration::from_millis(50));
+    // has not finished starting, and sending it an event can block. A failed one flushes nothing.
+    if failed.is_none() {
+        if hub.frames_encoded.load(Ordering::Relaxed) > 0 {
+            std::thread::spawn(encode.finisher());
+        }
+        let deadline = Instant::now() + Duration::from_secs(6);
+        while Instant::now() < deadline && !hub.finished.load(Ordering::SeqCst) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
     }
     hub.publish(Packet::End);
     for d in &mut dests {
         if !d.join(Duration::from_secs(15)) {
-            reporter.problem(
-                &format!("{} did not close in time. It was cut off.", d.label),
-                None,
-            );
+            reporter.info(&format!("{} did not close in time. It was cut off.", d.label));
             abort.store(true, Ordering::SeqCst);
             d.join(Duration::from_secs(3));
         }
     }
     encode.stop();
-    let states: Vec<State> = dests.iter().map(DestHandle::state).collect();
-    reporter.emit(
-        &snapshot(
-            State::Stopped,
-            live_seconds,
-            &hub,
-            kind,
-            0,
-            &picture,
-            &dests,
-            &states,
-        )
-        .to_json(),
-    );
-    exit_code
+    closed.store(true, Ordering::SeqCst);
+    if let Some(why) = failed {
+        return End::EncoderFailed(why);
+    }
+    let mut last = snapshot(&hub, kind, 0, &dests, lived);
+    last.state = State::Stopped;
+    reporter.status(&last);
+    End::Stopped
 }
 
-#[allow(clippy::too_many_arguments)]
-fn snapshot(
-    state: State,
-    seconds_live: u64,
-    hub: &Hub,
-    kind: Kind,
-    kbps: u64,
-    picture: &AtomicU8,
-    dests: &[DestHandle],
-    states: &[State],
-) -> Snapshot {
+fn snapshot(hub: &Hub, kind: Kind, kbps: u64, dests: &[DestHandle], lived: &Lived) -> Snapshot {
+    let of = |networked: bool| dests.iter().filter(|d| d.networked == networked).map(DestHandle::state).collect::<Vec<_>>();
+    let (services, files) = (of(true), of(false));
     Snapshot {
-        state,
-        seconds_live,
+        state: status::worst(if services.is_empty() { &files } else { &services }, lived.was_live),
+        recording: (!files.is_empty()).then(|| status::worst(&files, false)),
+        seconds_live: lived.seconds,
         frames_encoded: hub.frames_encoded.load(Ordering::Relaxed),
         frames_dropped: hub.frames_dropped.load(Ordering::Relaxed),
         frames_repeated: hub.frames_repeated.load(Ordering::Relaxed),
         encoder: kind.factory().to_string(),
         bitrate_kbps: kbps,
-        picture: if picture.load(Ordering::SeqCst) == PICTURE_OK {
-            "ok"
-        } else {
-            "waiting for window"
-        },
-        destinations: dests
-            .iter()
-            .zip(states)
-            .map(|(d, s)| DestStatus {
-                name: d.label.clone(),
-                state: *s,
-            })
-            .collect(),
+        destinations: dests.iter().map(|d| DestStatus { name: d.label.clone(), state: d.state() }).collect(),
     }
 }
 
@@ -325,9 +305,10 @@ const ROOM: f64 = 1.5;
 
 /// Tries each encoder with a few test frames. Returns the first that works and the ones skipped.
 /// With `auto` it also settles the size and rate: the best the encoder keeps up with.
-fn choose_encoder(args: &mut Args) -> Option<(Kind, Vec<(Kind, String)>)> {
+/// One in `broken` failed in this run and is not tried again.
+fn choose_encoder(args: &mut Args, broken: &[Kind]) -> Option<(Kind, Vec<(Kind, String)>)> {
     let mut skipped = Vec::new();
-    for kind in encoder::order(args.encoder) {
+    for kind in encoder::order(args.encoder).into_iter().filter(|kind| !broken.contains(kind)) {
         if !args.auto {
             match probe(kind, args) {
                 Ok(_) => return Some((kind, skipped)),
@@ -482,12 +463,10 @@ fn capture_loop(
     kind: Kind,
     args: Args,
     latest: Arc<Latest>,
-    picture: Arc<AtomicU8>,
     stop: Arc<AtomicBool>,
     reporter: Arc<Reporter>,
 ) {
-    let mut announced_waiting = false;
-    let mut announced_refusal = false;
+    let mut asked = false;
     while !stop.load(Ordering::SeqCst) {
         let target = match &args.source {
             Source::Window(title) => {
@@ -506,20 +485,15 @@ fn capture_loop(
             None if shares_screens() => match shared_screen() {
                 Some(Ok(target)) => Some(target),
                 Some(Err(why)) => {
-                    if !announced_refusal {
-                        announced_refusal = true;
-                        reporter.problem("The desktop did not share a screen. Stop the stream and start it again to choose one.", Some(&why));
-                    }
-                    picture.store(PICTURE_WAITING, Ordering::SeqCst);
+                    reporter.stands(Trouble::PictureRefused, Some(&why));
                     sleep_unless(&stop, Duration::from_secs(1));
                     continue;
                 }
                 None => {
-                    if !announced_waiting {
-                        announced_waiting = true;
+                    if !asked {
+                        asked = true;
                         reporter.info("This desktop asks before a screen is shared. Choose the projector's screen in its dialog.");
                     }
-                    picture.store(PICTURE_WAITING, Ordering::SeqCst);
                     sleep_unless(&stop, Duration::from_millis(300));
                     continue;
                 }
@@ -527,41 +501,26 @@ fn capture_loop(
             None => None,
         };
         let Some(target) = target else {
-            picture.store(PICTURE_WAITING, Ordering::SeqCst);
-            if !announced_waiting {
-                announced_waiting = true;
-                let what = match &args.source {
-                    Source::Window(t) => format!("The window \"{t}\" is not open."),
-                    Source::Monitor(n) => format!("Monitor {n} is not connected."),
-                };
-                reporter.problem(
-                    &format!("{what} Waiting for it. The last picture stays on the stream."),
-                    None,
-                );
-            }
+            let what = match &args.source {
+                Source::Window(t) => format!("The window \"{t}\" is not open."),
+                Source::Monitor(n) => format!("Monitor {n} is not connected."),
+            };
+            reporter.stands(Trouble::PictureGone, Some(&what));
             sleep_unless(&stop, Duration::from_secs(1));
             continue;
         };
         let capture = match Capture::start(kind, &args, target, Arc::clone(&latest)) {
             Ok(c) => c,
             Err(msg) => {
-                picture.store(PICTURE_WAITING, Ordering::SeqCst);
-                if !announced_waiting {
-                    announced_waiting = true;
-                    reporter.problem(
-                        "The picture could not be captured. Trying again.",
-                        Some(&msg),
-                    );
-                }
+                reporter.stands(Trouble::PictureGone, Some(&msg));
                 sleep_unless(&stop, Duration::from_secs(2));
                 continue;
             }
         };
-        if announced_waiting {
-            reporter.info("The picture is back.");
+        // A Mac starts a capture it was not allowed to make, and gives black.
+        if win::screen_allowed() {
+            reporter.over(Topic::Picture);
         }
-        announced_waiting = false;
-        picture.store(PICTURE_OK, Ordering::SeqCst);
         // Watch the capture until it ends or its window goes.
         let reason = loop {
             if stop.load(Ordering::SeqCst) {
@@ -585,13 +544,27 @@ fn capture_loop(
         }
         capture.stop();
         if let Some(reason) = reason {
-            picture.store(PICTURE_WAITING, Ordering::SeqCst);
-            announced_waiting = true;
-            reporter.problem(
-                "The picture source went away. Waiting for it. The last picture stays on the stream.",
-                Some(&reason),
-            );
+            reporter.stands(Trouble::PictureGone, Some(&reason));
             sleep_unless(&stop, Duration::from_secs(1));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_replaced_encoder_goes_on_in_a_file_of_its_own() {
+        let file = std::path::Path::new("recordings/service-2026.12.mp4");
+        assert_eq!(part(file, 0), file);
+        assert_eq!(part(file, 1), std::path::Path::new("recordings/service-2026.12-2.mp4"));
+    }
+
+    #[test]
+    fn an_encoder_that_failed_is_not_chosen_again() {
+        gst::init().unwrap();
+        let mut args = Args { width: 320, height: 180, encoder: crate::args::EncoderChoice::X264, ..Args::default() };
+        assert!(choose_encoder(&mut args, &[Kind::X264]).is_none());
     }
 }

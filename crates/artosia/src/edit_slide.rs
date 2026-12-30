@@ -52,10 +52,11 @@ const TITLE_STEP: f32 = 4.0;
 const BODY_STEP: f32 = 2.0;
 
 fn snapshot_of(form: &Notices) -> Snapshot {
-    Snapshot { title: form.title.text.clone(), body: form.body.text.clone(), title_face: form.title_face, body_face: form.body_face, style: form.style, colourway: form.colourway.clone() }
+    Snapshot { fill: form.fill, title: form.title.text.clone(), body: form.body.text.clone(), title_face: form.title_face, body_face: form.body_face, style: form.style, colourway: form.colourway.clone() }
 }
 
 fn put_back(form: &mut Notices, snapshot: &Snapshot) {
+    form.fill = snapshot.fill;
     form.title = TextEdit::new(snapshot.title.clone());
     form.body = TextEdit::new(snapshot.body.clone());
     (form.title_face, form.body_face) = (snapshot.title_face, snapshot.body_face);
@@ -98,6 +99,10 @@ impl App {
     /// that does not fit goes on a second slide first (D4), and a title too long is kept as it is.
     pub fn settle_notice(&mut self) {
         self.notice_end_edit();
+        // A picker left open would put this card's colour on the next one.
+        if self.colour.open == Some(crate::ui::colour::ColourFor::NoticeTitle) {
+            self.finish_colour(true);
+        }
         match self.notice_overflow() {
             Overflow::Body => self.notice_continue(),
             Overflow::Title => self.write_notice(),

@@ -98,6 +98,9 @@ if [ "$finish" = 0 ]; then
     cp target/plain/release/artosia-output.exe "$programs/artosia-output-plain.exe"
     # The part of GStreamer the programs need, so video plays on a computer that has none installed.
     python tools/gstreamer-subset.py --copy "$programs/gstreamer"
+    # On those plugins and no others: releases went out in which no file with sound would play,
+    # because every computer here has a whole GStreamer.
+    tools/check-media.sh "$programs"
     # Our own programs are signed before the feed is built, because the feed records each
     # file's hash. GStreamer's files keep whatever signature they came with.
     sign "$programs/artosia.exe" "$programs/artosia-output.exe" "$programs/artosia-stream.exe" "$programs/artosia-output-plain.exe"

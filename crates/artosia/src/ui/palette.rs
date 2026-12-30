@@ -8,7 +8,7 @@ use rune::{Cursor, El, GrowthSpec, Key, KeyEvent, ScrollSpec, Tx, col, el, icon,
 use rune_kit::{Kit, ScrollBar, SegmentedControl};
 
 use crate::ui::motion::at_once;
-use crate::palette::{Command, Group, Hit, Pick, Reason, Scope};
+use crate::palette::{Command, Group, Hearers, Hit, Pick, Reason, Scope};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, size, space, type_};
@@ -52,12 +52,24 @@ fn command_icon(command: Command) -> &'static rune::Icon {
         Command::Previous => &icons::ARROW_LEFT,
         Command::ClearText | Command::HideMessage => &icons::HIDE,
         Command::StopCountdown => &icons::TIMER,
+        Command::Message | Command::StageMessage => &icons::ANNOUNCE,
+        Command::AddVideo => &icons::CAMERA,
+        Command::AddAudio => &icons::SPEAKER,
+        Command::AddScene => &icons::LAYERS,
         Command::EditSong => &icons::PENCIL,
         Command::Undo => &icons::UNDO,
         Command::CheckUpdate => &icons::IMPORT,
         Command::Listen => &icons::MIC,
         Command::Stream => &icons::STREAM,
     }
+}
+
+/// The command whose words are being typed, while the search is a message's field.
+fn writing(s: &App) -> Option<Command> {
+    s.palette.message.map(|to| match to {
+        Hearers::Room => Command::Message,
+        Hearers::Musicians => Command::StageMessage,
+    })
 }
 
 /// The icon, the two lines and the chips of a result that is not a song or a verse.
@@ -191,7 +203,9 @@ fn list(s: &App, k: &Kit) -> El {
     let hits = &s.palette.hits;
     if hits.is_empty() {
         let query = s.palette.query.text.trim();
-        let words = if s.bible_is_loading() && s.palette.scope != Scope::Songs {
+        let words = if let Some(command) = writing(s) {
+            command.detail().to_string()
+        } else if s.bible_is_loading() && s.palette.scope != Scope::Songs {
             t::BIBLE_LOADING().to_string()
         } else if query.is_empty() {
             match s.palette.scope {
@@ -413,11 +427,12 @@ fn input_row(s: &App, k: &Kit) -> El {
         .color(k.c.text_base)
         .caret(k.c.text_base, k.selection())
         .placeholder(
-            match (inside.is_some(), s.palette.scope) {
-                (true, _) => t::SEARCH_SECTIONS().to_string(),
-                (false, Scope::All) => t::SEARCH_PLACEHOLDER().to_string(),
-                (false, Scope::Songs) => t::SEARCH_SONGS().to_string(),
-                (false, Scope::Bible) => t::search_bible(&s.example_passage("23:1")),
+            match (writing(s), inside.is_some(), s.palette.scope) {
+                (Some(command), ..) => command.label().to_string(),
+                (None, true, _) => t::SEARCH_SECTIONS().to_string(),
+                (None, false, Scope::All) => t::SEARCH_PLACEHOLDER().to_string(),
+                (None, false, Scope::Songs) => t::SEARCH_SONGS().to_string(),
+                (None, false, Scope::Bible) => t::search_bible(&s.example_passage("23:1")),
             },
             k.c.text_faint,
         )
@@ -471,7 +486,8 @@ fn input_row(s: &App, k: &Kit) -> El {
             true
         });
     let mut line = row().key("palette-input").w_full().h(60.0).px(space::S4).gap(space::S3).center_y().child(icon(&rune_kit::glyphs::SEARCH, 16.0).color(k.c.text_muted).a11y_hidden());
-    if s.palette.adding {
+    let does = writing(s).map(|command| (command_icon(command), command.label()));
+    if let Some((glyph, words)) = does.or(s.palette.adding.then(|| (&icons::PLUS, t::ADDING_TO_PLAN()))) {
         // What Enter will do, said where the eye is while typing.
         line = line.child(
             row()
@@ -482,9 +498,12 @@ fn input_row(s: &App, k: &Kit) -> El {
                 .center_y()
                 .radius(k.radius.md)
                 .fill(theme::accent().alpha(0.22))
-                .child(icon(&icons::PLUS, 16.0).color(k.c.text_base).a11y_hidden())
-                .child(text(t::ADDING_TO_PLAN()).font(type_::BODY_STRONG).color(k.c.text_base)),
+                .child(icon(glyph, 16.0).color(k.c.text_base).a11y_hidden())
+                .child(text(words).font(type_::BODY_STRONG).color(k.c.text_base)),
         );
+    }
+    if does.is_some() {
+        return line.child(field).child(close(k));
     }
     if let Some(song) = inside {
         // The song the search is inside. A click on it, or Backspace in an empty field, lets go.
@@ -547,7 +566,7 @@ fn close(k: &Kit) -> El {
 
 fn footer(s: &App, k: &Kit) -> El {
     let count = match s.palette.scope {
-        _ if s.palette.chip.is_some() => String::new(),
+        _ if s.palette.chip.is_some() || writing(s).is_some() => String::new(),
         Scope::Bible => String::new(),
         _ if s.palette.query.text.trim().is_empty() => t::songs(s.songs.len()),
         _ => String::new(),
@@ -555,7 +574,7 @@ fn footer(s: &App, k: &Kit) -> El {
     // Tab says what it will do to the picked row.
     let picked = s.palette.hits.get(s.palette.picked);
     // A row that is chosen, such as a command or a book of the Bible, has one key: Enter.
-    let chosen = matches!(picked, Some(Hit::Command(_) | Hit::OnlyLanguage { .. } | Hit::Look { .. } | Hit::Bible { .. } | Hit::Countdown(_) | Hit::Message(_) | Hit::StageMessage(_) | Hit::Language(_) | Hit::Plan { .. } | Hit::Passage { step: Some(_), .. }));
+    let chosen = writing(s).is_some() || matches!(picked, Some(Hit::Command(_) | Hit::OnlyLanguage { .. } | Hit::Look { .. } | Hit::Bible { .. } | Hit::Countdown(_) | Hit::Message(_) | Hit::StageMessage(_) | Hit::Language(_) | Hit::Plan { .. } | Hit::Passage { step: Some(_), .. }));
     let tab = match picked {
         _ if s.palette.chip.is_some() => None,
         Some(Hit::Song { .. }) => Some(t::HINT_SECTIONS()),

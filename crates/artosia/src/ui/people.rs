@@ -7,12 +7,12 @@ use std::borrow::Cow;
 
 use artosia_core::deck::{Announcement, Fill};
 use artosia_core::people::{Group, month_counts};
-use artosia_office::Column;
+use artosia_office::{Column, Order};
 use artosia_slides::look::rgb;
 use rune::{Align, Cursor, Cx, El, ScrollSpec, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Cell, Dialog, Kit, ScrollBar, SegmentedControl, Select, SelectAppearance, Table, TableColumn, TextInput};
 
-use super::calendar::{field, short, tick};
+use super::calendar::{field, tick};
 use super::widgets::{btn, divider, enter_key, tag_chip};
 use crate::ui::motion::OverWindow;
 use crate::people::{PREVIEW, Part, YEARS};
@@ -25,13 +25,9 @@ const SIDE: f32 = 300.0;
 /// The person dialog's width and what its fields have inside it.
 const DIALOG: f32 = 480.0;
 const FIELD: f32 = DIALOG - 2.0 * space::S4;
-/// The import dialog's width, and the most columns it shows.
+/// The import dialog's width, and the list on a column's row that says what it holds.
 const WIDE: f32 = 680.0;
-const COLUMNS: usize = 6;
-
-fn month_short(month: u8) -> String {
-    short(t::MONTHS()[usize::from(month.clamp(1, 12)) - 1])
-}
+const ROLE: f32 = 170.0;
 
 fn initials(name: &str) -> String {
     name.split_whitespace().filter_map(|word| word.chars().next()).take(2).flat_map(char::to_uppercase).collect()
@@ -72,14 +68,14 @@ fn cell_of(s: &App, at: usize, column: &str) -> Cell {
                 .child(avatar(&person.name))
                 .child(text(person.name.clone()).font(if days == 0 { type_::BODY_STRONG } else { type_::BODY }).color(k.c.text_base).truncate().shrink().min_w(0.0).help_when_truncated(person.name.clone())),
         ),
-        "born" => Cell::text(if person.year == 0 { t::day_month(person.day, &month_short(person.month)) } else { t::date_long(person.day, &month_short(person.month), i32::from(person.year)) }),
+        "born" => Cell::text(if person.year == 0 { t::day_month(person.day, t::month_short(person.month)) } else { t::date_long(person.day, t::month_short(person.month), i32::from(person.year)) }),
         "next" => {
             let words = if days == 0 { t::PEOPLE_TODAY().to_string() } else { t::people_in_days(days) };
             Cell::el(
                 row()
                     .gap(space::S2)
                     .center_y()
-                    .child(text(t::date_long(next.day, &month_short(next.month), next.year)).font(type_::SMALL).color(k.c.text_base))
+                    .child(text(t::date_long(next.day, t::month_short(next.month), next.year)).font(type_::SMALL).color(k.c.text_base))
                     .child(text(words).font(if days == 0 { type_::SMALL_STRONG } else { type_::SMALL }).color(if days == 0 { theme::accent() } else { k.c.text_muted })),
             )
         }
@@ -160,7 +156,7 @@ fn strip(s: &App, k: &Kit) -> El {
             .cursor(Cursor::Pointer);
         let tile = if on { tile.fill(theme::accent()) } else { tile.border(1.0, k.c.border_base).fill(k.c.layer_02).hover(k.c.hover) };
         strip = strip.child(
-            tile.child(text(month_short(month)).font(type_::BODY_STRONG).color(head).a11y_hidden())
+            tile.child(text(t::month_short(month)).font(type_::BODY_STRONG).color(head).a11y_hidden())
                 .child(text(count.to_string()).font(type_::TINY.features("'tnum' 1")).color(small).a11y_hidden())
                 .on_press(move |s: &mut App| s.members_month(month)),
         );
@@ -225,7 +221,7 @@ fn main_column(s: &App, k: &Kit) -> El {
 /// The birthday slide as the announcement reads it, the card it belongs to, and the way to bring a list in.
 fn side(s: &App, k: &Kit) -> El {
     let sf = theme::surf();
-    let card = s.birthday_card().cloned().unwrap_or(Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[5].0.to_string(), fill: Fill::Birthdays, window: artosia_core::window::Window { range: artosia_core::window::Range::Month(0), highlight: None }, seconds: 10, ..Announcement::default() });
+    let card = s.birthday_card().cloned().unwrap_or(Announcement { title: crate::templates::name(artosia_core::deck::Template::Birthdays).to_string(), fill: Fill::Birthdays, window: artosia_core::window::Window { range: artosia_core::window::Range::Month(0), highlight: None }, seconds: 10, ..Announcement::default() });
     let width = SIDE - 2.0 * space::S4;
     let frame = el().key("people-slide").size(width, s.slide_height(width)).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base);
     let picture = match s.card_slides(&card).into_iter().next() {
@@ -350,6 +346,7 @@ fn person_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
 fn role_name(role: Column) -> &'static str {
     match role {
         Column::Name => t::PEOPLE_COL_NAME(),
+        Column::Surname => t::PEOPLE_COL_SURNAME(),
         Column::Date => t::PEOPLE_COL_BORN(),
         Column::Day => t::PEOPLE_DAY(),
         Column::Month => t::PEOPLE_MONTH(),
@@ -358,20 +355,19 @@ fn role_name(role: Column) -> &'static str {
     }
 }
 
-/// The first rows of the file, each column under the list that says what it holds.
+/// Every column of the file on a row of its own, however many there are: the list that says what it
+/// holds, its heading, and what its first rows hold.
 fn columns(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
     let Some(import) = s.members.import.as_ref() else { return el() };
     let Some((rows, mapping)) = import.table.as_ref() else { return text(t::PEOPLE_READ_AS_IS()).font(type_::SMALL).color(k.c.text_muted) };
-    let shown = mapping.columns.len().min(COLUMNS);
-    let width = ((WIDE - 2.0 * space::S4 - (shown as f32 - 1.0) * space::S2) / shown as f32).floor();
     let names: Vec<&str> = Column::ALL.iter().map(|role| role_name(*role)).collect();
-    let mut grid = row().key("import-columns").w_full().gap(space::S2).items_start();
-    for (at, role) in mapping.columns.iter().copied().enumerate().take(shown) {
-        let ignored = role == Column::Ignore;
+    let words_of = |row: &Vec<String>, at: usize| row.get(at).map(|cell| cell.split_whitespace().collect::<Vec<_>>().join(" ")).unwrap_or_default();
+    let mut list = col().key("import-columns").w_full();
+    for (at, role) in mapping.columns.iter().copied().enumerate() {
         let choose = Select::new(format!("import-col-{at}"), &names)
             .label(role_name(role))
             .appearance(SelectAppearance::Field)
-            .width(width)
+            .width(ROLE)
             .current(Some(role_name(role)))
             .open(import.open == Some(at))
             .on_toggle(move |s: &mut App| s.import_open(at))
@@ -382,23 +378,43 @@ fn columns(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
                 }
             })
             .build(k, popups);
-        let mut cells = col().w(width).gap(0.0).child(choose).child(el().h(space::S2));
-        for (n, cells_row) in rows.iter().take(PREVIEW + usize::from(mapping.header)).enumerate() {
-            let heading = mapping.header && n == 0;
-            let words = cells_row.get(at).map(|cell| cell.split_whitespace().collect::<Vec<_>>().join(" ")).unwrap_or_default();
-            let ink = if ignored { k.c.text_faint } else if heading { k.c.text_muted } else { k.c.text_base };
-            cells = cells.child(
-                row()
-                    .w_full()
-                    .h(26.0)
-                    .center_y()
-                    .border_sides([0.0, 0.0, 1.0, 0.0], theme::surf().edge)
-                    .child(text(words).font(if heading { type_::SMALL_STRONG } else { type_::SMALL }).color(ink).truncate().min_w(0.0)),
-            );
+        let heading = if mapping.header { rows.first().map(|row| words_of(row, at)).unwrap_or_default() } else { String::new() };
+        let sample = rows.iter().skip(usize::from(mapping.header)).map(|row| words_of(row, at)).filter(|words| !words.is_empty()).take(PREVIEW).collect::<Vec<_>>().join(", ");
+        let ink = if role == Column::Ignore { k.c.text_faint } else { k.c.text_base };
+        let mut line = row().w_full().h(40.0).gap(space::S3).center_y().border_sides([0.0, 0.0, 1.0, 0.0], theme::surf().edge).child(choose);
+        if mapping.header {
+            line = line.child(text(heading).font(type_::SMALL_STRONG).color(ink).w(ROLE).truncate());
         }
-        grid = grid.child(cells);
+        list = list.child(line.child(text(sample).font(type_::SMALL).color(ink).truncate().grow(1.0).min_w(0.0)));
     }
-    col().w_full().gap(space::S2).child(text(t::PEOPLE_COLUMNS_HINT()).font(type_::SMALL).color(k.c.text_muted)).child(grid).child(header_toggle(k, mapping.header))
+    col().w_full().gap(space::S2).child(text(t::PEOPLE_COLUMNS_HINT()).font(type_::SMALL).color(k.c.text_muted)).child(list).child(header_toggle(k, mapping.header))
+}
+
+/// Which number of `3/5` is the month: asked only when nothing in the file says, with the way the
+/// church's country writes it already picked.
+fn date_order(s: &App, k: &Kit) -> Option<El> {
+    let (rows, mapping) = s.members.import.as_ref()?.table.as_ref()?;
+    if !mapping.order_open(rows) {
+        return None;
+    }
+    let words = [t::day_month(3, t::MONTHS()[4]), t::day_month(5, t::MONTHS()[2])];
+    let pick = SegmentedControl::new(&[words[0].as_str(), words[1].as_str()], Some(usize::from(mapping.order == Order::MonthFirst)))
+        .label(t::PEOPLE_DATE_ORDER())
+        .fit()
+        .on_pick(|s: &mut App, picked, _: &mut Tx| s.import_order(if picked == 0 { Order::DayFirst } else { Order::MonthFirst }))
+        .build(k);
+    Some(row().key("import-order").gap(space::S3).center_y().child(text(t::PEOPLE_DATE_ORDER()).font(type_::BODY).color(k.c.text_base)).child(pick))
+}
+
+/// The first people as they would be listed, so a wrong column shows before anything is written.
+fn found_list(s: &App, k: &Kit) -> Option<El> {
+    let people = &s.members.import.as_ref()?.found.people;
+    let mut list = col().key("import-people").w_full().gap(2.0);
+    for person in people.iter().take(PREVIEW) {
+        let born = if person.year == 0 { t::day_month(person.day, t::month_short(person.month)) } else { t::date_long(person.day, t::month_short(person.month), i32::from(person.year)) };
+        list = list.child(row().w_full().h(20.0).gap(space::S3).center_y().child(text(person.name.clone()).font(type_::SMALL).color(k.c.text_base).truncate().w(2.0 * ROLE)).child(text(born).font(type_::SMALL).color(k.c.text_muted)));
+    }
+    (!people.is_empty()).then_some(list)
 }
 
 fn header_toggle(k: &Kit, on: bool) -> El {
@@ -436,7 +452,9 @@ fn import_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .gap(space::S3)
         .child(text(import.file.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate().min_w(0.0))
         .child(columns(s, k, &mut popups))
+        .children(date_order(s, k))
         .child(text(t::people_found(import.found.people.len(), import.found.unread)).key("import-found").font(type_::BODY_STRONG).color(k.c.text_base))
+        .children(found_list(s, k))
         .child(field(k, t::PEOPLE_IMPORT(), mode));
     let scrolling = col().w_full().max_h((tall - 84.0 - 60.0).max(240.0)).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(body).scroll_bar(k);
     let ready = !import.found.people.is_empty();

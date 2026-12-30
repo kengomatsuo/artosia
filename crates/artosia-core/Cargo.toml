@@ -8,8 +8,10 @@ description = "Artosia's library, search, Bible and service plan. No UI."
 [dependencies]
 artosia-locale = { path = "../artosia-locale" }
 flate2 = "1.1.11"
+# Unicode's own tables for accents and full-width letters; the window's text engine already links it.
+icu_normalizer = { version = "2.4", default-features = false, features = ["compiled_data"] }
 quick-xml = "0.42.0"
-rusqlite = { version = "0.41.1", features = ["bundled"] }
+rusqlite = { version = "0.41.1", features = ["bundled", "backup"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 zip = { version = "9.5.0", default-features = false, features = ["deflate"] }

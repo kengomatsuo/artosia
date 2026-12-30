@@ -7,7 +7,7 @@
 
 use std::path::PathBuf;
 
-use artosia_office::{Docx, Pptx, dedup, from_docx, from_pptx, in_month, to_announcements};
+use artosia_office::{Docx, Order, Pptx, dedup, from_docx, from_pptx, in_month, to_announcements};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -47,7 +47,7 @@ fn main() {
                     d.dropped_pictures
                 );
             }
-            let found = from_pptx(&deck);
+            let found = from_pptx(&deck, Order::DayFirst);
             println!("  birthdays in the bulletin's tables: {} people, {} unread rows, {} header rows", found.people.len(), found.unread, found.headers);
             if let Some(out) = rest.first() {
                 let out = PathBuf::from(out);
@@ -74,7 +74,7 @@ fn main() {
             let tables: Vec<_> = doc.tables().collect();
             let rows: usize = tables.iter().map(|t| t.rows.len()).sum();
             println!("docx: {} paragraphs, {} tables, {} rows", doc.paragraphs().count(), tables.len(), rows);
-            let found = from_docx(&doc);
+            let found = from_docx(&doc, Order::DayFirst);
             println!("  {} people, {} unread rows, {} header rows", found.people.len(), found.unread, found.headers);
             for month in 1..=12u8 {
                 println!("  month {month:2}: {}", in_month(&found.people, month).len());

@@ -1,16 +1,24 @@
 //! Phone remote for Artosia: a small HTTP server on the local network.
 //!
 //! A phone opens the served page, pairs with a PIN and then follows the live slide over a
-//! long-poll (`GET /api/state?since=<version>`). Taps arrive as `POST /api/command`.
+//! long-poll (`GET /api/state?since=<version>`). Taps arrive as `POST /api/command`. A phone in the
+//! pews opens the same page as `/follow`, with no PIN, and is sent the words of the moment alone
+//! (`follow.rs`).
 
 mod edit;
+mod follow;
 mod languages;
 mod net;
+mod relay;
 mod server;
 
 pub use edit::{Level, MAX_BODY_CHARS, MAX_NAME_CHARS, MAX_TITLE_CHARS, RemoteCard, RemoteEdit, RemoteEvent, RemotePerson, card_key, event_key, person_key, revision};
-use server::{Guard, MAX_CONNECTIONS, Shared};
-use std::collections::HashMap;
+pub use follow::{FollowState, FollowVoice};
+pub use languages::{page, relay_page};
+pub use relay::{Reach, Relay, Room, grouped};
+pub use server::{FONT_STRONG, FONT_WORDS};
+use server::{Conn, Guards, MAX_CONNECTIONS, Shared};
+use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::sync::{Arc, Condvar, Mutex};
@@ -24,6 +32,14 @@ pub struct RemoteSlide {
     /// The same lines in each further language the slide shows, in the order they are drawn
     /// under `text`; empty for a slide of one language.
     pub more: Vec<String>,
+}
+
+/// A language the live song has its words in.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RemoteLanguage {
+    pub code: String,
+    /// Its name in the computer's language.
+    pub name: String,
 }
 
 /// One line of today's plan.
@@ -60,6 +76,14 @@ pub struct RemoteHit {
     pub kind: String,
 }
 
+/// The answer to one phone's last `Search`, and the query it answers.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RemoteAnswer {
+    pub phone: u32,
+    pub query: String,
+    pub hits: Vec<RemoteHit>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RemoteState {
     pub item_title: String,
@@ -76,9 +100,11 @@ pub struct RemoteState {
     pub logo_ready: bool,
     pub plan: Vec<RemotePlanItem>,
     pub sections: Vec<RemoteSection>,
-    /// The answer to the phone's last `Search`, and the query it answers.
-    pub hits: Vec<RemoteHit>,
-    pub hits_for: String,
+    /// The live song's languages when it shows more than one, and the one shown alone, if any.
+    pub languages: Vec<RemoteLanguage>,
+    pub only_language: Option<String>,
+    /// One for each phone that searched; a phone is sent its own alone.
+    pub answers: Vec<RemoteAnswer>,
     /// The message showing to the room; empty when none is.
     pub message: String,
     /// When the countdown ends, in seconds since the Unix epoch; None when none runs.
@@ -95,20 +121,28 @@ pub struct RemoteState {
     pub locked: Vec<String>,
 }
 
+impl RemoteState {
+    pub fn answer_of(&self, phone: u32) -> Option<&RemoteAnswer> {
+        self.answers.iter().find(|answer| answer.phone == phone)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RemoteCommand {
     Next,
     Previous,
     GoTo(usize),
-    ToggleText,
-    ToggleBlack,
+    HideText(bool),
+    Black(bool),
     /// The Live switch: the projector on or off.
-    ToggleLive,
-    ToggleLogo,
+    Live(bool),
+    Logo(bool),
+    /// Show this language of the live song alone; None shows them all again.
+    Language(Option<String>),
     /// Show the first slide of a plan item.
     ShowPlanItem(u64),
-    /// Ask for songs and passages matching this text; the answer arrives in `RemoteState::hits`.
-    Search(String),
+    /// Ask for songs and passages matching this text; the answer arrives in `RemoteState::answers`.
+    Search { phone: u32, text: String },
     /// Show a search result now, by its `RemoteHit::id`.
     ShowHit(String),
     /// Add a search result to the plan.
@@ -164,9 +198,10 @@ impl RemoteServer {
                 state: RemoteState::default(),
                 version: 1,
                 tokens: HashMap::new(),
-                guard: Guard::default(),
-                edit_guard: Guard::default(),
+                guards: Guards::default(),
+                adds: VecDeque::new(),
                 edit_pin: None,
+                follow: follow::Follow::default(),
                 next_phone: 0,
                 shutdown: false,
                 conns: HashMap::new(),
@@ -189,6 +224,18 @@ impl RemoteServer {
         g.version += 1;
         drop(g);
         self.shared.changed.notify_all();
+    }
+
+    /// What the pews read; None closes their page.
+    pub fn set_follow(&self, state: Option<FollowState>) {
+        if self.shared.lock().follow.set(state) {
+            self.shared.changed.notify_all();
+        }
+    }
+
+    /// The phones reading along now.
+    pub fn reading(&self) -> usize {
+        self.shared.lock().follow.reading()
     }
 
     /// The phones paired in the last 45 seconds, oldest first, with their levels.
@@ -236,8 +283,8 @@ impl Drop for RemoteServer {
         {
             let mut g = self.shared.lock();
             g.shutdown = true;
-            for s in g.conns.values() {
-                let _ = s.shutdown(std::net::Shutdown::Both);
+            for conn in g.conns.values() {
+                let _ = conn.stream.shutdown(std::net::Shutdown::Both);
             }
         }
         self.shared.changed.notify_all();
@@ -260,17 +307,20 @@ fn accept_loop(listener: TcpListener, shared: Arc<Shared>) {
                 break;
             }
             if g.conns.len() >= MAX_CONNECTIONS {
-                continue; // dropped: the phone retries
+                // Someone who opens connections and asks nothing gives way to one who may ask.
+                let idle = g.conns.iter().filter(|(_, conn)| !conn.asked).map(|(id, _)| *id).min();
+                let Some(idle) = idle.and_then(|id| g.conns.remove(&id)) else { continue }; // dropped: the phone retries
+                let _ = idle.stream.shutdown(std::net::Shutdown::Both);
             }
             let Ok(clone) = stream.try_clone() else { continue };
             g.next_conn += 1;
             let id = g.next_conn;
-            g.conns.insert(id, clone);
+            g.conns.insert(id, Conn { stream: clone, asked: false });
             id
         };
         let s = shared.clone();
         let spawned = std::thread::Builder::new().name("remote-conn".into()).spawn(move || {
-            server::handle(&s, stream);
+            server::handle(&s, stream, id);
             s.lock().conns.remove(&id);
         });
         match spawned {
@@ -285,16 +335,16 @@ fn accept_loop(listener: TcpListener, shared: Arc<Shared>) {
     }
 }
 
-/// Four random digits.
+/// Six random digits.
 pub fn new_pin() -> String {
     let mut b = [0u8; 4];
     if getrandom::fill(&mut b).is_err() {
-        // Clock fallback: still four digits, only used if the OS RNG is unavailable.
+        // Clock fallback: still six digits, only used if the OS RNG is unavailable.
         let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
-        return format!("{:04}", t % 10_000);
+        return format!("{:06}", t % 1_000_000);
     }
-    let n = u32::from_le_bytes(b) % 10_000;
-    format!("{n:04}")
+    let n = u32::from_le_bytes(b) % 1_000_000;
+    format!("{n:06}")
 }
 
 /// The QR code for `text` as a square matrix, `true` = dark. No quiet zone is included.

@@ -79,6 +79,13 @@ fn cldr_name(code: &str, window: &str) -> String {
     code.to_string()
 }
 
+/// The name in `window` of a language known only by its English name, as the Bible catalogues give
+/// it; a name CLDR does not have stays as it is.
+pub fn translated(english: &str, window: &str) -> String {
+    let code = asset().names.get("en").and_then(|names| names.iter().find(|(_, name)| name.eq_ignore_ascii_case(english)).map(|(code, _)| code.as_str()));
+    code.map_or_else(|| english.to_string(), |code| name(code, window))
+}
+
 /// Every language CLDR lists as spoken somewhere, as (code, name in `window`), sorted by name.
 #[cfg(test)]
 fn all(window: &str) -> Vec<(String, String)> {
@@ -215,6 +222,13 @@ pub fn restore_text(texts: &mut Texts, at: usize, entry: (String, String)) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_language_known_by_its_english_name_is_named_in_the_windows_language() {
+        assert_eq!(translated("Indonesian", "ko"), name("id", "ko"));
+        assert_eq!(translated("Spanish", "es"), "Espa\u{f1}ol");
+        assert_eq!(translated("Zedish", "es"), "Zedish");
+    }
 
     #[test]
     fn a_language_is_named_in_the_window_s_language_and_an_unknown_code_is_itself() {

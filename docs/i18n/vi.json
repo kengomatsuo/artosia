@@ -5024,16 +5024,6 @@
   "back": "Choose a result to see the words as when shown",
   "why": "chiếu is the table's verb"
  },
- "WEB_INDEX_LOADING": {
-  "text": "Đang đọc danh sách bài hát của Gema SABDA, tạm thời chỉ tìm trên LRCLIB",
-  "back": "Reading Gema SABDA's song list, for now only searching LRCLIB",
-  "why": "Progress"
- },
- "WEB_INDEX_FAILED": {
-  "text": "Không đọc được danh sách của Gema SABDA, nên chỉ tìm trên LRCLIB",
-  "back": "Could not read Gema SABDA's list, so only searching LRCLIB",
-  "why": "States what happened"
- },
  "WEB_BROWSER": {
   "text": "Tìm trong trình duyệt",
   "back": "Search in the browser",
@@ -5240,9 +5230,9 @@
   "why": "two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Một trang web mở ra trên điện thoại. Gõ mã PIN bốn số đang hiện trên máy tính này là dùng được.",
-  "back": "A web page opens on the phone. Type the four-digit PIN showing on this computer and it works.",
-  "why": "what follows, in order"
+  "text": "Một trang web mở ra trên điện thoại. Gõ mã PIN đang hiện trên máy tính này là dùng được.",
+  "back": "A web page opens on the phone. Type the PIN showing on this computer and it works.",
+  "why": "Number of digits removed"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "Bấm nút Micro ở mép dưới cửa sổ",
@@ -5721,11 +5711,6 @@
   "text": "Mã PIN thứ hai để sửa chữ",
   "back": "Second PIN to edit words",
   "why": "Label; chữ is the table's word for text on screen"
- },
- "PHONE_EDIT_PIN_HINT": {
-  "text": "Điện thoại gõ mã này thay mã PIN đầu",
-  "back": "The phone types this in place of the first PIN",
-  "why": "Short, no full stop"
  },
  "PHONE_EDIT_RULE": {
   "text": "Phải cho phép ở đây thì điện thoại mới sửa được chữ. Tắt điều khiển là thu hết quyền.",
@@ -6578,5 +6563,364 @@
   },
   "back": "none: {total} lessons. some: Learned {done} of {total} lessons",
   "why": "same word for the lessons as the list's name"
+ },
+ "STATE_CODE": {
+  "text": "Đang chiếu mã QR",
+  "back": "Projecting the QR code",
+  "why": "Same form as the logo state"
+ },
+ "PHONE_WATCH": {
+  "text": "Chỉ đọc",
+  "back": "Only read",
+  "why": "Contrasts with Điều khiển and Sửa"
+ },
+ "PHONE_CODE_FOR": {
+  "text": "Quyền của điện thoại quét mã",
+  "back": "Rights of the phone that scans the code",
+  "why": "Quyền is the table's word"
+ },
+ "PHONE_WATCH_SWITCH": {
+  "text": "Mọi người cùng đọc trên điện thoại của mình",
+  "back": "Everyone reads together on their own phone",
+  "why": "Says it is for all"
+ },
+ "PHONE_WATCH_HINT": {
+  "text": "Không cần mã PIN. Mỗi người tự chọn ngôn ngữ để đọc.",
+  "back": "No PIN needed. Each person chooses the language to read.",
+  "why": "Two short facts"
+ },
+ "PHONE_SHOW_CODE": {
+  "text": "Chiếu mã QR lên màn lớn",
+  "back": "Project the QR code on the big screen",
+  "why": "Table words chiếu and màn lớn"
+ },
+ "PHONE_HIDE_CODE": {
+  "text": "Ẩn mã QR trên màn lớn",
+  "back": "Hide the QR code on the big screen",
+  "why": "Ẩn as for messages"
+ },
+ "watchers": {
+  "text": {
+   "zero": "Chưa có điện thoại nào đọc",
+   "other": "{count} điện thoại đang đọc"
+  },
+  "back": "No phone is reading yet / {count} phones reading",
+  "why": "Đọc keeps it apart from connected"
+ },
+ "JOIN_TITLE": {
+  "text": "Mời cùng đọc trên điện thoại",
+  "back": "Please read together on the phone",
+  "why": "Mời is a warm church invitation"
+ },
+ "JOIN_WIFI": {
+  "text": "Vào Wi-Fi nhà thờ, rồi đưa camera quét mã này",
+  "back": "Join the church Wi-Fi, then use the camera to scan this code",
+  "why": "Nhà thờ as in the table"
+ },
+ "PHONE_FAR": {
+  "text": "Kết nối được cả khi không có Wi-Fi nhà thờ",
+  "back": "Can connect even without the church Wi-Fi",
+  "why": "Names the freedom"
+ },
+ "PHONE_FAR_HINT": {
+  "text": "Máy tính này cần có mạng. Nội dung gửi đi được khóa lại, chỉ điện thoại có mã QR mới mở được.",
+  "back": "This computer needs internet. What is sent is locked, only a phone with the QR code can open it.",
+  "why": "Khóa is an everyday word"
+ },
+ "PHONE_FAR_WAITING": {
+  "text": "Đang mở kết nối qua mạng",
+  "back": "Opening the connection over the internet",
+  "why": "Mạng as in the table"
+ },
+ "PHONE_FAR_LOST": {
+  "text": "Máy tính chưa có mạng. Chỉ điện thoại dùng Wi-Fi nhà thờ còn kết nối được. Vẫn đang thử lại.",
+  "back": "The computer has no internet. Only phones using the church Wi-Fi can still connect. Still retrying.",
+  "why": "Calm, says what still works"
+ },
+ "JOIN_FAR": {
+  "text": "Đưa camera điện thoại quét mã này",
+  "back": "Use the phone camera to scan this code",
+  "why": "Same phrase as the first round"
+ },
+ "PEOPLE_COL_SURNAME": {
+  "text": "Họ",
+  "back": "Family name",
+  "why": "The Vietnamese word for it"
+ },
+ "PEOPLE_DATE_ORDER": {
+  "text": "3/5 nghĩa là",
+  "back": "3/5 means",
+  "why": "The buttons finish the line"
+ },
+ "GIVING_CURRENCY": {
+  "text": "Loại tiền",
+  "back": "Kind of money",
+  "why": "Everyday word"
+ },
+ "gift_changed": {
+  "text": "Đã đổi khoản dâng từ {before} thành {after}",
+  "back": "Changed the offering from {before} to {after}",
+  "why": "Matches the deleted line"
+ },
+ "SAVE_FAILED": {
+  "text": "Chưa lưu được gì. Có thể ổ đĩa đã đầy.",
+  "back": "Nothing could be saved yet. The disk may be full.",
+  "why": "Plain and calm"
+ },
+ "WHY_FILE_IN_USE": {
+  "text": "tệp không còn nữa hoặc đang mở trong chương trình khác, như Excel",
+  "back": "the file is gone or is open in another program, such as Excel",
+  "why": "Clause after a colon"
+ },
+ "WHY_PLACE_TAKEN": {
+  "text": "chương trình khác đang cản, hãy khởi động lại máy tính",
+  "back": "another program is in the way, restart the computer",
+  "why": "Reason, then the way out"
+ },
+ "WHY_NO_NETWORK": {
+  "text": "máy tính không cho mở kết nối mạng",
+  "back": "the computer does not allow opening a network connection",
+  "why": "Clause after a colon"
+ },
+ "PLAN_HEADING_RENAME": {
+  "text": "Đổi tên",
+  "back": "Rename",
+  "why": "Usual menu words"
+ },
+ "CMD_MESSAGE": {
+  "text": "Lời nhắn cho mọi người",
+  "back": "Message for everyone",
+  "why": "Same words as on the phone"
+ },
+ "CMD_STAGE_MESSAGE": {
+  "text": "Lời nhắn cho ban nhạc",
+  "back": "Message for the band",
+  "why": "Ban nhạc as on the Screens page"
+ },
+ "ORDER_UNSUNG": {
+  "text": "Không được hát",
+  "back": "Not sung",
+  "why": "Reads on into the part names"
+ },
+ "EDITOR_WORDS_CHANGED": {
+  "text": "Đã đổi lời bài hát",
+  "back": "Changed the song lyrics",
+  "why": "Same shape as Đã xóa phần này"
+ },
+ "WEB_IMPORT": {
+  "text": "Lưu",
+  "back": "Save",
+  "why": "One word, no file implied"
+ },
+ "STREAM_LOCKED": {
+  "text": "Muốn đổi chất lượng hoặc ghi hình, hãy dừng phát trước",
+  "back": "To change quality or recording, stop the stream first",
+  "why": "Says the way out"
+ },
+ "BACKUPS": {
+  "text": "Bản sao lưu",
+  "back": "Backup copies",
+  "why": "Usual term"
+ },
+ "BACKUPS_HINT": {
+  "text": "Mỗi ngày Artosia tự sao lưu một lần. Các bản của 14 ngày gần nhất nằm trên máy này.",
+  "back": "Each day Artosia backs up once by itself. Those of the last 14 days are on this computer.",
+  "why": "Two facts"
+ },
+ "BACKUP_RESTORE": {
+  "text": "Khôi phục",
+  "back": "Restore",
+  "why": "Same verb as restoring a date"
+ },
+ "backup_waits": {
+  "text": "Thư viện ngày {day} sẽ trở lại sau khi đóng rồi mở lại Artosia",
+  "back": "The library of {day} will return after closing and reopening Artosia",
+  "why": "Thư viện is the table's word"
+ },
+ "backup_back": {
+  "text": "Thư viện đã trở lại như ngày {day}. Thư viện trước đó cũng được giữ thành một bản sao lưu.",
+  "back": "The library is back as on {day}. The previous library is kept as a backup too.",
+  "why": "Calm fact"
+ },
+ "backup_mended": {
+  "text": "Thư viện bị hỏng nên đang dùng bản sao lưu ngày {day}. Tệp hỏng vẫn được giữ lại.",
+  "back": "The library was damaged so the backup of {day} is in use. The damaged file is kept.",
+  "why": "Says what is in use"
+ },
+ "BACKUP_EMPTY": {
+  "text": "Chưa có bản sao lưu, bản đầu tiên được tạo hôm nay",
+  "back": "No backup yet, the first is made today",
+  "why": "One line"
+ },
+ "SONGS_SAVE_ALL": {
+  "text": "Lưu mọi bài hát vào một tệp",
+  "back": "Save every song into one file",
+  "why": "Table words lưu and tệp"
+ },
+ "songs_saved_all": {
+  "text": {
+   "other": "Đã lưu {count} bài hát vào tệp"
+  },
+  "back": "Saved {count} songs into the file",
+  "why": "Same shape as Đã lưu bài hát"
+ },
+ "library_unread": {
+  "text": {
+   "other": "{count} mục trong thư viện không đọc được. Các mục đó vẫn giữ nguyên, không bị xóa."
+  },
+  "back": "{count} entries in the library could not be read. They stay as they are, not deleted.",
+  "why": "Same shape as unread files"
+ },
+ "STREAM_ONLY_RECORDING": {
+  "text": "Chỉ ghi hình, không còn phát",
+  "back": "Only recording, no longer broadcasting",
+  "why": "Short state for the status bar"
+ },
+ "STREAM_DIED": {
+  "text": "Phát trực tiếp đã tự dừng. Bấm Bắt đầu phát để phát lại",
+  "back": "The live broadcast stopped by itself. Press Start broadcast to broadcast again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_NO_ENCODER": {
+  "text": "Máy tính này không chuẩn bị được video nên chưa phát được",
+  "back": "This computer could not prepare the video so it is not broadcasting",
+  "why": "Plain words, no technical term"
+ },
+ "STREAM_ENCODER_FAILED": {
+  "text": "Máy tính không tạo được video nữa. Bấm Bắt đầu phát để thử lại",
+  "back": "The computer can no longer make the video. Press Start broadcast to retry",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_BAD_ADDRESS": {
+  "text": "Địa chỉ phát không dùng được. Hãy xem lại cách gõ",
+  "back": "The broadcast address cannot be used. Check the typing",
+  "why": "The table's word for the address"
+ },
+ "STREAM_UNREACHABLE": {
+  "text": "Trang video không trả lời, đang tự nối lại",
+  "back": "The video site does not answer, reconnecting by itself",
+  "why": "Same wording as the reconnecting line"
+ },
+ "STREAM_REFUSED": {
+  "text": "Trang video lần nào cũng ngắt. Hãy xem lại mã khóa phát",
+  "back": "The video site cuts off every time. Check the broadcast key",
+  "why": "The table's word for the key"
+ },
+ "STREAM_SLOW": {
+  "text": "Mạng chậm hơn mức cần để phát, người xem bị mất từng đoạn",
+  "back": "The internet is slower than broadcasting needs, viewers miss pieces",
+  "why": "Cause, then what viewers notice"
+ },
+ "RECORDING_STOPPED": {
+  "text": "Đã ngừng ghi hình. Hãy xem máy tính còn bao nhiêu chỗ trống",
+  "back": "Recording has stopped. Check how much room the computer has left",
+  "why": "Fact, then the one thing to check"
+ },
+ "RECORDING_UNCLEAN": {
+  "text": "Giây cuối của bản ghi hình có thể không được lưu",
+  "back": "The last second of the recording may not have been saved",
+  "why": "States a possibility, asks nothing"
+ },
+ "STREAM_NO_PICTURE": {
+  "text": "Máy chiếu không chiếu gì, người xem ở nhà vẫn thấy hình cuối cùng",
+  "back": "The projector shows nothing, viewers at home still see the last picture",
+  "why": "The table's word for the projector"
+ },
+ "STREAM_SCREEN_REFUSED": {
+  "text": "Màn hình chưa được chia sẻ. Bấm Dừng phát, rồi Bắt đầu phát, và chọn màn hình máy chiếu khi được hỏi",
+  "back": "The screen is not shared. Press Stop, then Start broadcast, and choose the projector screen when asked",
+  "why": "Steps in order, buttons as printed"
+ },
+ "STREAM_SCREEN_FORBIDDEN": {
+  "text": "Máy Mac chưa cho ghi màn hình. Hãy cho phép Artosia trong Cài đặt hệ thống, mục Quyền riêng tư & Bảo mật",
+  "back": "The Mac has not allowed screen recording. Allow Artosia in System Settings, Privacy & Security",
+  "why": "Settings names as macOS prints them"
+ },
+ "STREAM_NO_SOUND": {
+  "text": "Không tìm thấy micro, người xem ở nhà không nghe được gì",
+  "back": "No microphone found, viewers at home hear nothing",
+  "why": "Fact, then what people at home notice"
+ },
+ "STREAM_QUIET": {
+  "text": "Không nghe thấy gì. Hãy xem lại micro hoặc bàn mixer",
+  "back": "Nothing is heard. Check the microphone or the mixer",
+  "why": "The word church sound people use for the desk"
+ },
+ "SCREENS_SAME_PICTURE": {
+  "text": "Máy chiếu cũng hiện cửa sổ này? Bấm phím Windows + P rồi chọn Mở rộng",
+  "back": "Does the projector show this window too? Press Windows key + P then choose Extend",
+  "why": "Extend as Windows prints it"
+ },
+ "stage_hidden": {
+  "text": "{label} (đang ẩn trên màn lớn)",
+  "back": "{label} (hidden on the big screen)",
+  "why": "Part name first, remark in brackets"
+ },
+ "WEB_LIST_LOADING": {
+  "text": "Đang gom danh sách bài hát. Chỉ lần đầu mới mất một hai phút",
+  "back": "Gathering the list of songs. Only the first time takes a minute or two",
+  "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_OTHERS": {
+  "text": "Cũng có ở",
+  "back": "Also at",
+  "why": "Reads on into the names on the buttons"
+ },
+ "PPTX_TO": {
+  "text": "Đưa vào",
+  "back": "Put into",
+  "why": "Label that the two choices finish"
+ },
+ "PPTX_GIVEN": {
+  "text": "Dâng vào ngày",
+  "back": "Given on the day",
+  "why": "Label that the dates finish"
+ },
+ "DECK_PLAY": {
+  "text": "Chiếu bằng PowerPoint",
+  "back": "Project with PowerPoint",
+  "why": "The table's verb for showing on the projector"
+ },
+ "DECK_PLAY_HELP": {
+  "text": "Bật: PowerPoint chiếu cả hiệu ứng, video và âm thanh. Tắt: các trang chiếu thành ảnh tĩnh.",
+  "back": "On: PowerPoint shows effects, video and sound. Off: the slides show as still pictures.",
+  "why": "On first, then off"
+ },
+ "DECK_PLAY_MISSING": {
+  "text": "Máy này không có PowerPoint nên các trang được chiếu thành ảnh tĩnh",
+  "back": "This computer has no PowerPoint so the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "DECK_PLAY_FAILED": {
+  "text": "PowerPoint không mở được tệp này nên các trang được chiếu thành ảnh tĩnh",
+  "back": "PowerPoint could not open this file so the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "pptx_more": {
+  "text": {
+   "other": "và {count} dòng nữa"
+  },
+  "back": "and {count} more rows",
+  "why": "Short end of a list"
+ },
+ "pptx_drawings": {
+  "text": "Biểu đồ và sơ đồ chỉ có khi giữ các trang như bản gốc. Các trang đó là {slides}",
+  "back": "Charts and diagrams are there only when slides are kept as the original. Those slides are {slides}",
+  "why": "Condition, then the slide numbers"
+ },
+ "WHY_LOCKED": {
+  "text": "tệp được khóa bằng mật khẩu",
+  "back": "the file is locked with a password",
+  "why": "Clause that follows a colon"
+ },
+ "NOTICE_KIND": {
+  "text": "Loại thông báo",
+  "back": "Kind of announcement",
+  "why": "Table's word for an announcement; cannot be read as the days it shows"
+ },
+ "only_language_missing": {
+  "text": "Bài này không có lời {language}",
+  "back": "This song has no {language} lyrics",
+  "why": "Plain fact, with the song and lyrics words of the table"
  }
 }

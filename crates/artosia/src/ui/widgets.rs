@@ -199,8 +199,9 @@ impl Btn {
                 e = e.child(caps(dark_fill.then_some(ink)));
             } else if in_reach(hint) {
                 // Laid over the button, so nothing in the window moves as Ctrl goes down: over all of a
-                // button with a word, from the right edge of an icon alone.
-                let over = if self.icon_only { el().pin(None, Some(2.0), None, Some(2.0)).radius(k.radius.sm) } else { el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).center().radius(k.radius.md) };
+                // button with a word, and back from the right edge of an icon alone, which stands at
+                // the end of its line.
+                let over = if self.icon_only { el().pin(None, Some(2.0), Some(0.0), Some(2.0)).radius(k.radius.sm) } else { el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).center().radius(k.radius.md) };
                 e = e.child(over.fill(theme::accent()).child(caps(Some(theme::on_accent()))));
             }
         }
@@ -386,10 +387,12 @@ pub struct Tile {
     help: Option<String>,
     /// How many of a plain tile's widths it takes of its row.
     share: f32,
+    /// A plain tile of its row is too thin for a key in the corner: the key stands beside the icon.
+    thin: bool,
 }
 
 pub fn tile(label: impl Into<String>) -> Tile {
-    Tile { label: label.into(), icon: None, key_face: false, keys: None, tone: Tone::Plain, height: 64.0, disabled: false, help: None, share: 1.0 }
+    Tile { label: label.into(), icon: None, key_face: false, keys: None, tone: Tone::Plain, height: 64.0, disabled: false, help: None, share: 1.0, thin: false }
 }
 
 impl Tile {
@@ -422,6 +425,11 @@ impl Tile {
         self.height = height;
         self
     }
+    /// Says how wide a plain tile of the row is, in points.
+    pub fn fits(mut self, width: f32) -> Self {
+        self.thin = width < 60.0;
+        self
+    }
     pub fn share(mut self, share: f32) -> Self {
         self.share = share;
         self
@@ -446,25 +454,30 @@ impl Tile {
         let (hover, pressed) = if filled { (Color::BLACK.alpha(0.08), Color::BLACK.alpha(0.16)) } else { (c.hover, c.pressed) };
         let name = self.help.clone().unwrap_or_else(|| self.label.clone());
         let mut e = rune::col().role("button").label(name).h(self.height).grow(self.share).min_w(0.0).px(3.0).gap(4.0).center().radius(k.radius.md).fill(fill);
+        let mut caps = self.keys.filter(|keys| in_reach(keys)).map(|keys| keycaps(k, keys, filled.then_some(ink)));
         if let Some(glyph) = self.icon {
-            e = e.child(if self.key_face {
+            let face = if self.key_face {
                 el().size(28.0, 24.0).center().radius(5.0).fill(ink.alpha(0.14)).child(icon(glyph, 16.0).color(ink)).a11y_hidden()
             } else {
-                icon(glyph, 20.0).color(ink).a11y_hidden()
-            });
+                icon(glyph, if self.thin { 16.0 } else { 20.0 }).color(ink).a11y_hidden()
+            };
+            let beside = if self.thin { caps.take() } else { None };
+            e = e.child(row().h(if self.key_face { 24.0 } else { 20.0 }).gap(3.0).center().child(face).children(beside));
         }
-        // One word on one line. Two short words that do not fit side by side take two lines,
-        // a size smaller: the tile's width is the strip's, never the word's.
-        let long = self.label.chars().count() > 8;
-        let label = match (long, self.label.contains(' ')) {
-            (true, true) => crate::ui::widgets::wrapped(self.label.clone()).font(type_::TINY).color(ink).align(rune::Align::Center).wrap().max_lines(2),
+        // One word on one line. Words that do not fit side by side take two lines, a size
+        // smaller: the tile's width is the strip's, never the word's. Chinese and Japanese break
+        // between any two signs, so there a word too wide for a thin tile goes on below.
+        let breaks = self.label.contains(' ') || (self.thin && self.label.chars().any(|c| ('\u{3040}'..='\u{9fff}').contains(&c)));
+        let small = self.thin || self.label.chars().count() > 8;
+        let label = match (small, breaks) {
+            (true, true) => crate::ui::widgets::wrapped(self.label.clone()).font(type_::TINY).color(ink).w_full().align(rune::Align::Center).wrap().max_lines(2),
             (true, false) => text(self.label.clone()).font(type_::TINY).color(ink).truncate(),
             _ => text(self.label.clone()).font(type_::SMALL_STRONG).color(ink).truncate(),
         };
         e = e.child(el().w_full().center().child(label.a11y_hidden()));
-        if let Some(keys) = self.keys.filter(|keys| in_reach(keys)) {
+        if let Some(caps) = caps {
             // The key sits in the corner, where it never changes the tile's size.
-            e = e.child(el().pin(None, Some(5.0), Some(5.0), None).child(keycaps(k, keys, filled.then_some(ink))));
+            e = e.child(el().pin(None, Some(5.0), Some(5.0), None).child(caps));
         }
         if let Some(tip) = self.help {
             e = e.help(tip);
@@ -589,7 +602,7 @@ pub fn splitter(k: &Kit, which: crate::state::Divider, label: &'static str, now:
         .cursor(rune::Cursor::ResizeColumn)
         .hover(k.c.hover)
         .child(el().w(1.0).h_full().mx(2.0).fill(line).a11y_hidden())
-        .on_drag(move |s: &mut App, drag: &mut rune::Drag, _: &mut rune::Tx| match drag.phase {
+        .on_drag(move |s: &mut App, drag: &mut rune::Drag, tx: &mut rune::Tx| match drag.phase {
             rune::Phase::Down => s.resizing = Some((which, now)),
             rune::Phase::Move => {
                 let start = s.resizing.map(|(_, start)| start).unwrap_or(now);
@@ -599,6 +612,8 @@ pub fn splitter(k: &Kit, which: crate::state::Divider, label: &'static str, now:
             rune::Phase::Up => {
                 let start = s.resizing.map(|(_, start)| start).unwrap_or(now);
                 s.resize(which, if drag.cancelled() { start } else { start + drag.dx * per_point }, true);
+                // The press gave the line the keyboard; the keys are the projector's again.
+                tx.blur();
             }
         })
         .on_double_press(move |s: &mut App| s.reset_divider(which))

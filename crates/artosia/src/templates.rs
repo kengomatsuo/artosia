@@ -26,6 +26,13 @@ pub fn name(template: Template) -> &'static str {
     }
 }
 
+/// Whether a card's title is one Artosia wrote, for any kind: the names kinds have now, and the ready-made
+/// titles cards started with before.
+pub fn is_ready_title(title: &str) -> bool {
+    let title = title.trim();
+    Template::ALL.into_iter().any(|template| name(template) == title) || t::ANNOUNCEMENT_TEMPLATES().iter().any(|(ready, _)| *ready == title)
+}
+
 impl App {
     /// The style and colours a new card starts in: the church's own when its cards agree on one, else
     /// the style every new card has had (owner's pick).
@@ -108,6 +115,47 @@ mod tests {
         app.add_card(Template::Plain);
         assert_eq!(app.announcements.len(), before + 1);
         assert!(app.notices.as_ref().is_some_and(|form| form.id == 0 && form.slide.editing));
+    }
+
+    #[test]
+    fn a_card_that_said_this_week_no_longer_does_once_it_reads_other_days() {
+        use artosia_core::window::Range;
+        let mut app = App::practice();
+        let mut open = |title: &str| {
+            let id = app.apply_card(Announcement { title: title.into(), fill: Template::Schedule.fill(), seconds: 12, ..Announcement::default() }).unwrap_or_default();
+            app.pick_notice(id);
+            app.set_notice_range(Range::Week(1));
+            app.announcements.iter().find(|card| card.id == id).map(|card| card.title.clone()).unwrap_or_default()
+        };
+        assert_eq!(open("This week"), name(Template::Schedule));
+        assert_eq!(open("Our gatherings"), "Our gatherings", "a person's own title is theirs");
+        assert_eq!(open(""), "");
+    }
+
+    #[test]
+    fn what_a_card_reads_is_changed_on_the_card_and_taken_back() {
+        use artosia_core::deck::Fill;
+        let mut app = App::practice();
+        let id = app.apply_card(Announcement { title: "Picnic".into(), body: "Bring a plate".into(), seconds: 10, ..Announcement::new() }).unwrap_or_default();
+        app.pick_notice(id);
+        let card = |app: &App| app.announcements.iter().find(|card| card.id == id).cloned().unwrap_or_default();
+        app.set_notice_kind(Template::Schedule);
+        assert_eq!((card(&app).fill, card(&app).title.as_str()), (Fill::Schedule, "Picnic"));
+        assert!(app.card_slides(&card(&app)).iter().all(|slide| !slide.text.contains("plate")), "it reads the calendar and nothing typed");
+        app.set_notice_kind(Template::Plain);
+        assert_eq!((card(&app).fill, card(&app).body.as_str()), (Fill::Nothing, "Bring a plate"), "the typed words waited");
+        app.notice_undo();
+        assert_eq!(card(&app).fill, Fill::Schedule);
+        // A title Artosia wrote names the new kind, for each kind there is.
+        app.add_card(Template::Offerings);
+        let id = app.notices.as_ref().map(|form| form.id).unwrap_or_default();
+        for template in Template::ALL {
+            app.set_notice_kind(template);
+            let card = app.announcements.iter().find(|card| card.id == id).cloned().unwrap_or_default();
+            // Typed words keep the title there was: a kind's name is no title for them.
+            let title = if template == Template::Plain { name(Template::Passage) } else { name(template) };
+            assert_eq!((card.fill, card.title.as_str()), (template.fill(), title));
+        }
     }
 
     #[test]

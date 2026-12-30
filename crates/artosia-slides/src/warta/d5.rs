@@ -4,7 +4,7 @@ use artosia_core::deck::NoticeKind;
 
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, Pic, Pos, R, Sheet, Split, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_name_size, largest_step, name_in, paragraph, paragraphs, put_lines, verse};
+use super::{Fits, H, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_name_size, largest_step, name_in, paragraph, paragraphs, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -35,10 +35,10 @@ fn page(sl: &mut Sheet, d: &Data, right: Option<(&str, &str)>) {
 
 fn masthead(sl: &mut Sheet, title: &str, sub: Option<&str>) {
     let (mx, x2, base) = (sl.g("mx"), sl.g("x2"), sl.g("title_base"));
-    let t = sl.text("title", title, Tx::l(mx, base).maxw(x2 - mx));
-    let at = t.x + t.w + 34.0;
-    if let Some(sub) = sub.filter(|sub| at + sl.measure("subtitle", sub, Some(32.0), None) <= x2) {
-        sl.text("subtitle", sub, Tx::l(at, base).maxw(x2 - at));
+    let kept = sl.beside("subtitle", sub.unwrap_or(""), 34.0, x2 - mx, 0.4);
+    let t = sl.text("title", title, Tx::l(mx, base).maxw(x2 - mx - kept));
+    if let Some(sub) = sub {
+        sl.text("subtitle", sub, Tx::l(t.x + t.w + 34.0, base).maxw(kept - 34.0));
     }
 }
 
@@ -61,13 +61,13 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let n = rows.len().max(1);
     page(sl, d, Some((d.week_short.as_str(), "mute")));
     masthead(sl, &d.title, None);
-    let firsts: Vec<bool> = (0..rows.len()).map(|i| i == 0 || rows[i].day != rows[i - 1].day).collect();
+    let firsts: Vec<bool> = rows.iter().map(|row| row.first).collect();
     let avail = bottom - top;
     let (event_x, day_x, date_x, time_x, ratio) = (k("event_x"), k("day_x"), k("date_x"), k("time_x"), k("ratio"));
     let ev_w = x2 - event_x;
     let hi = if n as f32 <= k("sparse_rows") { k("sparse_size_max") } else { k("size_max") };
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| n as f32 * (ratio * z + e) <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| n as f32 * (ratio * z + e) <= avail)?;
     let pitch = (k("ratio_max") * size + extra).min(avail / n as f32);
     let cap = sl.cap(&sl.face_of("event"), size);
     let band_pad = sl.g("band_pad");
@@ -80,7 +80,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
         if firsts[i] {
             sl.text("day_name", &r.day, Tx::l(day_x, by).maxw(date_x - day_x - 14.0));
             if r.date > 0 {
-                sl.text("date_small", &format!("{} {}", r.date, r.month.chars().take(3).collect::<String>()), Tx::l(date_x, by).maxw(time_x - 20.0 - date_x));
+                sl.text("date_small", &r.when, Tx::l(date_x, by).maxw(time_x - 20.0 - date_x));
             }
         }
         sl.text("time", &r.time, Tx::l(time_x, by).maxw(event_x - time_x - 20.0));
@@ -99,7 +99,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let n = names.len().max(1);
     page(sl, d, d.highlighted().then_some((d.week_label.as_str(), "accent")));
     masthead(sl, &d.title, Some(&d.month));
-    let cols = sl.list("s02", "cols").into_iter().find(|row| n as f32 <= row[0]).map(|row| row[1] as usize).ok_or(Split)?;
+    let cols = sl.columns(n)?;
     let per = n.div_ceil(cols);
     let colw = ((x2 - mx) - k("col_gap") * (cols as f32 - 1.0)) / cols as f32;
     let avail = bottom - top;
@@ -107,7 +107,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let name_w = colw - day_w - k("name_gap") - k("name_pad");
     let list: Vec<&str> = names.iter().map(|x| x.name.as_str()).collect();
     let hi = grown_size(k("size_max"), k("sparse_size_max"), avail, per, k("ratio"));
-    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, k("size_floor")).ok_or(Split)?;
+    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, k("size_floor"))?;
     let pitch = (avail / per as f32).min(1.9 * size);
     // The highlight goes first so the names sit on it.
     for c in 0..cols {
@@ -143,11 +143,11 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     page(sl, d, d.date_long.as_deref().map(|date| (date, "mute")));
     masthead(sl, &d.title, None);
     let avail = bottom - top - k("total_h") - k("total_gap");
-    let rp_w = sl.measure("rp", "Rp", None, None);
+    let rp_w = sl.measure("rp", &d.symbol, None, None);
     let labels: Vec<&str> = funds.iter().map(|f| f.label.as_str()).collect();
-    let digits_at = |sl: &Sheet, z: f32| funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), Some(z), None)).fold(0.0, f32::max);
+    let digits_at = |sl: &Sheet, z: f32| funds.iter().map(|f| sl.measure("amount", &f.figure, Some(z), None)).fold(0.0, f32::max);
     let lab_at = |z: f32| x2 - mx - (rp_w + k("rp_gap") + digits_at(sl, z)) - 40.0;
-    let (size, cells, extra) = fit_cells(sl, "fund", &labels, lab_at, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "fund", &labels, lab_at, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail)?;
     let amount_col = rp_w + k("rp_gap") + digits_at(sl, size);
     let label_w = x2 - mx - amount_col - 40.0;
     let pitch = (k("ratio_max") * size + extra).min(avail / n as f32);
@@ -155,8 +155,8 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     for (i, f) in funds.iter().enumerate() {
         let by = top + i as f32 * pitch + pitch / 2.0 + cap / 2.0;
         put_lines(sl, "fund", &cells[i], mx, by - cap / 2.0, size, label_w);
-        sl.text("amount", &fit::digits(f.rupiah), Tx::r(x2, by).size(size));
-        sl.text("rp", "Rp", Tx::l(x2 - amount_col, by));
+        sl.text("amount", &f.figure, Tx::r(x2, by).size(size));
+        sl.text("rp", &d.symbol, Tx::l(x2 - amount_col, by));
         if i + 1 < funds.len() {
             rule(sl, mx, top + (i + 1) as f32 * pitch, x2 - mx);
         }
@@ -165,7 +165,7 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     sl.push(R::new(mx, ty, x2 - mx, 3.0).fill("ink"));
     let tb = ty + k("total_h") / 2.0 + sl.cap(&sl.face_of("total"), sl.ty_size("total")) / 2.0;
     sl.text("total_label", &d.w.total_gifts, Tx::l(mx, tb));
-    sl.text("total", &fit::rupiah(d.total()), Tx::r(x2, tb).maxw(x2 - mx - 520.0));
+    sl.text("total", &format!("{} {}", d.symbol, d.total_figure()), Tx::r(x2, tb).maxw(x2 - mx - 520.0));
     Ok(())
 }
 

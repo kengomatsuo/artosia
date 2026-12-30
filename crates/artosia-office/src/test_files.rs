@@ -109,6 +109,25 @@ pub(crate) fn pptx_bytes() -> Vec<u8> {
         .finish()
 }
 
+/// Two slides: one the author hid, and one that holds only a diagram, with a note for the speaker.
+pub(crate) fn noted_bytes() -> Vec<u8> {
+    let hidden = slide(&text_shape("t", 0, 0, &["Not for the room"])).replacen("<p:sld ", r#"<p:sld show="0" "#, 1);
+    let diagram = slide(r#"<p:graphicFrame><p:xfrm><a:off x="0" y="0"/><a:ext cx="8000000" cy="1500000"/></p:xfrm><a:graphic><a:graphicData uri="diagram"/></a:graphic></p:graphicFrame>"#);
+    let body = |kind: &str, text: &str| format!(r#"<p:sp><p:nvSpPr><p:cNvPr id="2" name="n"/><p:cNvSpPr/><p:nvPr><p:ph type="{kind}" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody>{text}</p:txBody></p:sp>"#);
+    let line = |text: &str| format!("<a:p><a:r><a:t>{text}</a:t></a:r></a:p>");
+    let notes = format!(r#"<p:notes xmlns:a="a" xmlns:p="p"><p:cSld><p:spTree>{}{}</p:spTree></p:cSld></p:notes>"#, body("sldNum", &line("2")), body("body", &(line("Hold up a seed") + &line("Then wait"))));
+    let presentation = r#"<p:presentation xmlns:p="p" xmlns:r="r"><p:sldIdLst><p:sldId id="256" r:id="rId1"/><p:sldId id="257" r:id="rId2"/></p:sldIdLst></p:presentation>"#;
+    Zip::new()
+        .add("_rels/.rels", rels(&[rel("rId1", "officeDocument", "ppt/presentation.xml")]).as_bytes())
+        .add("ppt/presentation.xml", presentation.as_bytes())
+        .add("ppt/_rels/presentation.xml.rels", rels(&[rel("rId1", "slide", "slides/slide1.xml"), rel("rId2", "slide", "slides/slide2.xml")]).as_bytes())
+        .add("ppt/slides/slide1.xml", hidden.as_bytes())
+        .add("ppt/slides/slide2.xml", diagram.as_bytes())
+        .add("ppt/slides/_rels/slide2.xml.rels", rels(&[rel("rId1", "notesSlide", "../notesSlides/notesSlide1.xml")]).as_bytes())
+        .add("ppt/notesSlides/notesSlide1.xml", notes.as_bytes())
+        .finish()
+}
+
 fn w_cell(text: &str) -> String {
     format!("<w:tc><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:tc>")
 }

@@ -1,28 +1,38 @@
-//! The "Songs from the internet" dialog (WEBDLG1): one field, the results of Gema SABDA's title
-//! index and LRCLIB, and the picked song's words parsed into Artosia's own preview. A song comes
-//! in only when the person presses Import; the page is never shown, only what was parsed from it.
-//! The network work is two lanes: the Gema index in the background, and one call at a time
-//! (a search or one pick's words) for the dialog, started after a pause in typing.
+//! The "Songs from the internet" dialog (WEBDLG1): one field, the results of one index of titles
+//! from sources that hold only Christian songs, and the picked song's words parsed into Artosia's
+//! own preview. A song comes in only when the person presses Import; the page is never shown, only
+//! what was parsed from it. The index is kept on disk and read again weekly in the background, so
+//! a search asks nobody; the song editor's title offers songs from the same index.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use artosia_core::song::{Section, Song, song_from_paste};
-use artosia_lyrics::{Browse, Fetched, Found, GemaIndex, PASTED};
+use artosia_lyrics::{Fetched, Found, Index, PASTED, Reading};
 use rune::TextEdit;
 
 use crate::state::{App, Arrived, Tab};
 use crate::strings as t;
 
-/// The pause after the last key before the web is asked: the song editor's.
+/// The pause after the last key before the search: the song editor's. A search that finds one song
+/// opens its page, which half a word must not do.
 const PAUSE: f64 = 0.4;
-/// Where the Gema index is kept, in the library folder.
-const INDEX_FILE: &str = "gema-index.json";
+/// Where the titles are kept, in the library folder.
+const TITLES_FOLDER: &str = "web-songs";
+/// Seconds until the titles are looked at again: the sources that are a week old by then are read.
+const LOOK_AGAIN: f64 = 86_400.0;
+/// The same after a reading that went wrong.
+const TRY_AGAIN: f64 = 60.0;
 /// Longest word list sent to the person's browser, in characters.
 const MOST_BROWSER_CHARS: usize = 200;
 
 /// The number of the latest call, so an answer for a dialog or a pick that has gone is known.
 static ROUNDS: AtomicU64 = AtomicU64::new(0);
+
+pub(crate) fn next_round() -> u64 {
+    ROUNDS.fetch_add(1, Ordering::Relaxed) + 1
+}
 
 /// The picked song's words.
 pub enum Words {
@@ -51,13 +61,11 @@ impl Ready {
 pub struct WebSongs {
     pub query: TextEdit,
     pub found: Vec<Found>,
-    /// Why LRCLIB gave nothing, in the window's language.
-    pub problem: Option<String>,
     pub picked: Option<usize>,
     pub words: Words,
     /// Typed words are waiting for their answer.
     pub searching: bool,
-    /// When the pause ends and the web is asked.
+    /// When the pause ends and the search starts.
     pub ask_at: Option<f64>,
     /// The pick whose words wait for the lane to be free.
     want: Option<Found>,
@@ -68,20 +76,24 @@ pub struct WebSongs {
     made_up: Vec<Fetched>,
 }
 
-/// The Gema SABDA index of titles, shared by every opening of the dialog.
+/// The index of titles, shared by every opening of the dialog and by the song editor.
 #[derive(Default)]
-pub struct Gema {
-    pub index: Option<Arc<GemaIndex>>,
+pub struct Titles {
+    pub index: Option<Arc<Index>>,
     pub reading: bool,
-    pub failed: bool,
-    started: bool,
+    /// What went wrong in the last reading, in the window's language.
+    pub problem: Option<String>,
+    /// The languages it was last read for; none before the first reading.
+    languages: Option<Vec<String>>,
+    /// The app clock then.
+    asked: f64,
 }
 
 impl WebSongs {
     pub fn new() -> WebSongs {
         let mut query = TextEdit::new("");
         query.focused = true;
-        WebSongs { query, found: Vec::new(), problem: None, picked: None, words: Words::Nothing, searching: false, ask_at: None, want: None, inflight: None, made_up: Vec::new() }
+        WebSongs { query, found: Vec::new(), picked: None, words: Words::Nothing, searching: false, ask_at: None, want: None, inflight: None, made_up: Vec::new() }
     }
 
     /// The text typed, trimmed.
@@ -107,6 +119,8 @@ pub fn song_of(fetched: &Fetched) -> Song {
     let text = if title.is_empty() { fetched.text.clone() } else { format!("{title}\n\n{}", fetched.text) };
     let mut song = song_from_paste(&text);
     song.author = fetched.artist.trim().to_string();
+    // The page it came from is what the song is known by, and what its credit is read from.
+    song.source = fetched.url.clone();
     song
 }
 
@@ -124,9 +138,9 @@ pub fn browser_search(words: &str) -> String {
     format!("https://www.google.com/search?q={encoded}")
 }
 
-/// A day as the index keeps it, `YYYY-MM-DD`.
-fn day_string(date: artosia_core::calendar::Date) -> String {
-    format!("{:04}-{:02}-{:02}", date.year, date.month, date.day)
+/// Where a song of the library came from, when that is a web page: the source's name and the page.
+pub fn credit_of(song: &Song) -> Option<(String, String)> {
+    is_address(&song.source).then(|| (artosia_lyrics::source_name(&song.source), song.source.clone()))
 }
 
 fn is_address(text: &str) -> bool {
@@ -144,10 +158,16 @@ impl App {
         }
     }
 
-    /// Where the Gema index is kept, beside the library's media.
-    fn index_path(&self) -> std::path::PathBuf {
+    /// Where the titles are kept, beside the library's media.
+    pub(crate) fn web_folder(&self) -> PathBuf {
         let base = self.folder.clone().unwrap_or_else(|| std::env::temp_dir().join("artosia-practice"));
-        base.join(INDEX_FILE)
+        base.join(TITLES_FOLDER)
+    }
+
+    /// The window's language, then those the church sings in: the order of results, and what is
+    /// read of a source that answers with whole songs.
+    pub(crate) fn web_languages(&self) -> Vec<String> {
+        std::iter::once(t::language_code().to_string()).chain(self.song_languages().shown).collect()
     }
 
     /// Opens the dialog from the Add menu, the Start screen, the search or the song editor.
@@ -155,46 +175,46 @@ impl App {
         self.close_palette();
         self.sheet = crate::state::Sheet::None;
         self.web = Some(WebSongs::new());
-        if !self.gema.started || self.gema.failed {
-            self.start_gema_index();
+        if self.titles.problem.is_some() && !self.titles.reading {
+            // The person may have come back because the internet did.
+            self.titles.languages = None;
         }
+        self.web_titles();
     }
 
     pub fn close_web_songs(&mut self) {
         self.web = None;
     }
 
-    /// Reads the kept index and, when it is missing or a week old, the lists again, on a worker.
-    fn start_gema_index(&mut self) {
-        self.gema.started = true;
-        self.gema.reading = true;
-        self.gema.failed = false;
-        let (inbox, waker, path, today) = (self.inbox.clone(), self.waker.clone(), self.index_path(), day_string(self.civil_today()));
-        std::thread::spawn(move || {
-            let kept = GemaIndex::load(&path);
-            let stale = kept.as_ref().is_none_or(|kept| kept.is_stale(&today));
-            if let Some(kept) = kept {
-                App::wake_app(&inbox, &waker, Arrived::WebIndex { index: Some(kept), done: !stale });
-            }
-            if stale {
-                let fresh = GemaIndex::read(&today).ok();
-                if let Some(fresh) = &fresh {
-                    // A copy that cannot be kept is read again next time.
-                    let _ = fresh.save(&path);
-                }
-                App::wake_app(&inbox, &waker, Arrived::WebIndex { index: fresh, done: true });
-            }
-        });
+    /// Whether the titles were never read, are not of these languages, or were last looked at long ago.
+    fn titles_due(&self) -> bool {
+        let wait = if self.titles.problem.is_some() { TRY_AGAIN } else { LOOK_AGAIN };
+        !self.titles.reading && (self.titles.languages.as_ref() != Some(&self.web_languages()) || self.clock - self.titles.asked >= wait)
     }
 
-    pub fn web_index_arrived(&mut self, index: Option<GemaIndex>, done: bool) {
-        let fresh = index.is_some();
-        if let Some(index) = index {
-            self.gema.index = Some(Arc::new(index));
+    /// The titles there are, reading them on a worker first when that is due.
+    pub(crate) fn web_titles(&mut self) -> Option<Arc<Index>> {
+        if self.titles_due() {
+            let languages = self.web_languages();
+            (self.titles.reading, self.titles.asked, self.titles.languages) = (true, self.clock, Some(languages.clone()));
+            let (inbox, waker, folder) = (self.inbox.clone(), self.waker.clone(), self.web_folder());
+            std::thread::spawn(move || {
+                // The list an older Artosia kept, which nothing reads any more.
+                let _ = std::fs::remove_file(folder.with_file_name("gema-index.json"));
+                artosia_lyrics::read_titles(&folder, &languages, &mut |reading| App::wake_app(&inbox, &waker, Arrived::WebTitles(reading)));
+            });
         }
-        if done {
-            self.gema.reading = false;
-            self.gema.failed = !fresh && self.gema.index.is_none();
+        self.titles.index.clone()
+    }
+
+    pub fn web_titles_arrived(&mut self, reading: Reading) {
+        let (first, fresh) = (self.titles.index.is_none(), reading.index.is_some());
+        if let Some(index) = reading.index {
+            self.titles.index = Some(Arc::new(index));
+        }
+        if reading.done {
+            self.titles.reading = false;
+            self.titles.problem = reading.problem.as_ref().map(crate::why::lyrics);
         }
         // Titles that were not there when the person typed may match now.
         let clock = self.clock;
@@ -202,9 +222,12 @@ impl App {
             web.searching = true;
             web.ask_at = Some(clock);
         }
+        if let Some(editor) = self.editor.as_mut().filter(|editor| first && fresh && editor.id == 0 && !editor.asked.is_empty() && editor.asked == editor.title.text.trim() && editor.lyrics.text.trim().is_empty() && editor.fetching.is_none()) {
+            editor.ask_at = Some(clock);
+        }
     }
 
-    /// The field changed: the web is asked after a pause in typing, and at once for an empty field.
+    /// The field changed: the search runs after a pause in typing, and at once for an empty field.
     pub fn web_typed(&mut self) {
         let clock = self.clock;
         let Some(web) = self.web.as_mut() else { return };
@@ -224,14 +247,17 @@ impl App {
     /// Starts the next call when none is out: the words of a pick first, then the search.
     /// Lowers `wake` to the time the pause ends.
     pub fn pump_web(&mut self, wake: &mut f64) {
-        let clock = self.clock;
-        let Some(web) = self.web.as_mut().filter(|web| web.inflight.is_none()) else { return };
+        if self.web.as_ref().is_none_or(|web| web.inflight.is_some()) {
+            return;
+        }
+        let (clock, folder, languages) = (self.clock, self.web_folder(), self.web_languages());
+        let Some(web) = self.web.as_mut() else { return };
         if let Some(found) = web.want.take() {
-            let round = ROUNDS.fetch_add(1, Ordering::Relaxed) + 1;
+            let round = next_round();
             web.inflight = Some(round);
             let (inbox, waker) = (self.inbox.clone(), self.waker.clone());
             std::thread::spawn(move || {
-                let fetched = artosia_lyrics::words(&found).map_err(|error| crate::why::lyrics(&error));
+                let fetched = artosia_lyrics::words(&folder, &found).map_err(|error| crate::why::lyrics(&error));
                 App::wake_app(&inbox, &waker, Arrived::WebWords(round, found.url, fetched));
             });
             return;
@@ -244,30 +270,36 @@ impl App {
         web.ask_at = None;
         let query = web.typed().to_string();
         if query.is_empty() {
-            (web.found, web.problem, web.picked, web.words, web.searching, web.want) = (Vec::new(), None, None, Words::Nothing, false, None);
+            (web.found, web.picked, web.words, web.searching, web.want) = (Vec::new(), None, Words::Nothing, false, None);
             return;
         }
-        let round = ROUNDS.fetch_add(1, Ordering::Relaxed) + 1;
+        let round = next_round();
         web.inflight = Some(round);
-        let (inbox, waker, index) = (self.inbox.clone(), self.waker.clone(), self.gema.index.clone());
+        let (inbox, waker, index) = (self.inbox.clone(), self.waker.clone(), self.titles.index.clone());
         std::thread::spawn(move || {
-            let browse = artosia_lyrics::browse(&query, index.as_deref());
-            App::wake_app(&inbox, &waker, Arrived::WebFound(round, query, browse));
+            let found = artosia_lyrics::browse(&query, index.as_deref(), &languages);
+            App::wake_app(&inbox, &waker, Arrived::WebFound(round, query, found));
         });
     }
 
     /// The results for what was typed. An answer for words that have since changed is dropped.
-    pub fn web_found_arrived(&mut self, round: u64, query: String, browse: Browse) {
+    pub fn web_found_arrived(&mut self, round: u64, query: String, found: Vec<Found>) {
         let Some(web) = self.web.as_mut().filter(|web| web.inflight == Some(round)) else { return };
         web.inflight = None;
         if web.typed() != query {
             return;
         }
         web.searching = web.ask_at.is_some();
-        web.problem = browse.lrclib_problem.as_ref().map(crate::why::lyrics);
         let kept = web.pick().map(|found| found.url.clone());
-        web.found = browse.found;
-        web.picked = kept.and_then(|url| web.found.iter().position(|found| found.url == url));
+        web.found = found;
+        web.picked = kept.and_then(|url| {
+            // The copy the person turned to stays in front.
+            let turned = web.found.iter().enumerate().find_map(|(at, found)| found.others.iter().position(|other| other.url == url).map(|copy| (at, copy)));
+            if let Some((at, copy)) = turned {
+                web.found[at] = web.found[at].clone().turned_to(copy);
+            }
+            web.found.iter().position(|found| found.url == url)
+        });
         if web.picked.is_none() {
             web.words = Words::Nothing;
             // A pasted address, or the one song there is, is read at once: nothing else could be meant.
@@ -304,6 +336,14 @@ impl App {
             return;
         }
         web.want = Some(found);
+    }
+
+    /// Shows another source's copy of the picked song in place of this one.
+    pub fn web_turn(&mut self, copy: usize) {
+        let Some(web) = self.web.as_mut() else { return };
+        let Some(at) = web.picked.take() else { return };
+        web.found[at] = web.found[at].clone().turned_to(copy);
+        self.web_choose(at);
     }
 
     /// Down and Up in the field walk the results.
@@ -343,56 +383,56 @@ impl App {
         self.say(t::SONG_SAVED(), None);
     }
 
-    /// Fills the dialog for a headless render, with no network: "results" (Gema titles and one
-    /// parsed song), "pasted" (an address that was parsed) or "offline" (LRCLIB failing, Gema's
-    /// results still shown). The index, titles and words are all made up.
+    /// Fills the dialog for a headless render, with no network: "results" (titles of several sources
+    /// and one parsed song), "pasted" (an address that was parsed) or "offline" (no titles were ever
+    /// read and there is no internet). The titles and words are all made up.
     pub fn demo_web_songs(&mut self, kind: &str) {
-        let song = |id: &str, title: &str, artist: &str, source: &str, url: &str| Found { id: id.into(), title: title.into(), artist: artist.into(), source: source.into(), url: url.into() };
-        let gema = "Gema SABDA";
+        let song = |title: &str, source: &str, url: &str| Found { title: title.into(), source: source.into(), url: url.into(), lang: String::new(), others: Vec::new() };
+        let (lirik, gema, songbase) = ("LirikLaguKristen.ID", "Gema SABDA", "Songbase");
         let sample = Fetched {
             title: "Lantern Song".into(),
             artist: "Sample Author".into(),
             text: "Carry the lantern through the night\nKeep the small flame burning bright\n\nShine, shine on the road ahead\nShine till the morning comes\n\nWalk beside me down the hill\nHold my hand and hold me still\n\nShine, shine on the road ahead\nShine till the morning comes\n".into(),
-            source: gema.into(),
-            url: "https://gema.example.test/lantern_song".into(),
+            source: lirik.into(),
+            url: "https://lirik.example.test/lantern-song/".into(),
         };
         let mut web = WebSongs::new();
+        let mut titles = Titles { index: Some(Arc::new(Index::default())), languages: Some(self.web_languages()), asked: self.clock, ..Titles::default() };
         let ready = |fetched: Fetched| Words::Ready(Ready::of(fetched));
         match kind {
             "pasted" => {
                 web.query.replace_text("https://lyrics.example.test/lantern-song");
-                web.found = vec![song("p", "https://lyrics.example.test/lantern-song", "", PASTED, "https://lyrics.example.test/lantern-song")];
+                web.found = vec![song("https://lyrics.example.test/lantern-song", PASTED, "https://lyrics.example.test/lantern-song")];
                 web.picked = Some(0);
                 web.words = ready(Fetched { source: "Lyrics Example".into(), url: "https://lyrics.example.test/lantern-song".into(), ..sample });
             }
             "offline" => {
                 web.query.replace_text("lantern");
-                web.found = vec![song("1", "Lantern Song", "", gema, "https://gema.example.test/lantern_song"), song("2", "Lantern in the Valley", "", gema, "https://gema.example.test/lantern_valley")];
-                web.problem = Some(crate::why::lyrics(&artosia_lyrics::LyricsError::Network("down".into())));
-                web.picked = Some(0);
-                web.words = ready(sample);
+                titles.index = None;
+                titles.problem = Some(crate::why::lyrics(&artosia_lyrics::LyricsError::Network("down".into())));
             }
             _ => {
                 web.query.replace_text("lantern");
+                let copy = song("Lantern Song", gema, "https://gema.example.test/lantern_song");
                 web.found = vec![
-                    song("1", "Lantern Song", "", gema, "https://gema.example.test/lantern_song"),
-                    song("2", "Lantern in the Valley", "", gema, "https://gema.example.test/lantern_valley"),
-                    song("3", "Lantern Song", "Sample Band", "LRCLIB", "https://lrclib.example.test/api/get/3"),
-                    song("4", "Hold the Lantern High", "Sample Choir", "LRCLIB", "https://lrclib.example.test/api/get/4"),
+                    Found { others: vec![copy.clone()], ..song("Lantern Song", lirik, &sample.url) },
+                    song("Lantern in the Valley", gema, "https://gema.example.test/lantern_valley"),
+                    Found { lang: "en".into(), ..song("Lantern Road", songbase, "https://songbase.example.test/3") },
+                    Found { lang: "en".into(), ..song("Hold the Lantern High", songbase, "https://songbase.example.test/4") },
                 ];
                 web.picked = Some(0);
-                let page = |at: usize, text: &str| Fetched { title: web.found[at].title.clone(), artist: web.found[at].artist.clone(), text: text.into(), source: web.found[at].source.clone(), url: web.found[at].url.clone() };
+                let page = |found: &Found, text: &str| Fetched { title: found.title.clone(), artist: String::new(), text: text.into(), source: found.source.clone(), url: found.url.clone() };
                 web.made_up = vec![
-                    page(1, "Down in the valley a light is burning\nSomeone is waiting for our returning\n\nLift up the lantern, lead us along\nFill up the evening with a new song\n"),
-                    page(2, "Hang the lantern on the gate\nWe are walking and it is late\n\nOne more hill and then the door\nOne more friend to sing one more\n"),
-                    page(3, "Hold the lantern high tonight\nLet the smallest have the light\n\nHand to hand and near to near\nNo one walks in darkness here\n"),
+                    page(&copy, "Carry the lantern through the night\nKeep the little flame alight\n\nShine, shine on the road ahead\nShine till the morning comes\n"),
+                    page(&web.found[1], "Down in the valley a light is burning\nSomeone is waiting for our returning\n\nLift up the lantern, lead us along\nFill up the evening with a new song\n"),
+                    page(&web.found[2], "Hang the lantern on the gate\nWe are walking and it is late\n\nOne more hill and then the door\nOne more friend to sing one more\n"),
+                    page(&web.found[3], "Hold the lantern high tonight\nLet the smallest have the light\n\nHand to hand and near to near\nNo one walks in darkness here\n"),
                     sample.clone(),
                 ];
                 web.words = ready(sample);
             }
         }
-        self.gema.index = Some(Arc::new(GemaIndex::default()));
-        self.gema.started = true;
+        self.titles = titles;
         self.web = Some(web);
     }
 }
@@ -430,8 +470,45 @@ mod tests {
     }
 
     #[test]
-    fn a_day_is_written_as_the_index_reads_it() {
-        assert_eq!(day_string(artosia_core::calendar::Date { year: 2026, month: 3, day: 9 }), "2026-03-09");
+    fn an_imported_song_keeps_its_source_s_name_and_link_through_the_editor() {
+        let mut app = App::practice();
+        app.demo_web_songs("results");
+        app.web_import();
+        let song = app.songs.iter().find(|song| song.title == "Lantern Song").cloned().unwrap_or_default();
+        assert_eq!(credit_of(&song), Some(("lirik.example.test".to_string(), "https://lirik.example.test/lantern-song/".to_string())));
+        assert!(artosia_core::openlyrics::file_name(&song).starts_with("Lantern-Song"), "an exported song is named by its title");
+        app.edit_open_song();
+        assert_eq!(app.editor.as_ref().and_then(|editor| editor.credit.clone()), credit_of(&song));
+        assert_eq!(app.editor_song().map(|edited| edited.source), Some(song.source));
+        // A song from an EasiSlides folder has an id there, which is no web page.
+        assert_eq!(credit_of(&Song { source: "s0001-old".into(), ..Song::default() }), None);
+    }
+
+    #[test]
+    fn the_other_copy_of_a_song_comes_to_the_front_with_its_own_words() {
+        let mut app = App::practice();
+        app.demo_web_songs("results");
+        let words = |app: &App| app.web.as_ref().and_then(|web| if let Words::Ready(ready) = &web.words { Some(ready.fetched.source.clone()) } else { None });
+        assert_eq!(words(&app).as_deref(), Some("LirikLaguKristen.ID"));
+        app.web_turn(0);
+        assert_eq!(words(&app).as_deref(), Some("Gema SABDA"));
+        assert_eq!(app.web.as_ref().and_then(|web| web.pick()).map(|found| found.others.len()), Some(1));
+        app.web_turn(0);
+        assert_eq!(words(&app).as_deref(), Some("LirikLaguKristen.ID"));
+    }
+
+    #[test]
+    fn a_first_reading_that_fails_says_why_and_the_next_opening_tries_again() {
+        let mut app = App::practice();
+        app.demo_web_songs("offline");
+        app.titles.problem = None;
+        app.titles.reading = true;
+        app.web_titles_arrived(Reading { index: None, problem: Some(artosia_lyrics::LyricsError::Network("dns error".into())), done: true });
+        assert!(!app.titles.reading);
+        assert_eq!(app.titles.problem.as_deref(), Some(t::LYRICS_OFFLINE()));
+        assert!(!app.titles_due(), "not at every key");
+        app.clock += TRY_AGAIN;
+        assert!(app.titles_due());
     }
 
     #[test]

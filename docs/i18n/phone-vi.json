@@ -2,17 +2,17 @@
  "pair_title": {
   "text": "Điều khiển Artosia",
   "back": "Remote control of Artosia",
-  "why": "Names the program as a remote control"
+  "why": "Names the program as a remote control. Unchanged, names no length"
  },
  "pin": {
   "text": "Mã PIN",
   "back": "PIN code",
-  "why": "Same word as the computer's label"
+  "why": "Same word as the computer's label. Unchanged, names no length"
  },
  "pin_hint": {
   "text": "Gõ mã PIN hiện ở Điện thoại điều khiển trên máy tính",
   "back": "Type the PIN shown on the computer, under Remote control",
-  "why": "Says where the number comes from"
+  "why": "Says where the number comes from. Unchanged, names no length"
  },
  "connect": {
   "text": "Kết nối",
@@ -468,5 +468,60 @@
   "text": "Xóa {0} chỉ ở ngày này?",
   "back": "Delete {0} on this day only?",
   "why": "This day only"
+ },
+ "live_language": {
+  "text": "Ngôn ngữ hát trên màn lớn",
+  "back": "Singing language on the big screen",
+  "why": "Table term for a lyric language"
+ },
+ "all_languages": {
+  "text": "Tất cả",
+  "back": "All",
+  "why": "Short button"
+ },
+ "kind_song": {
+  "text": "Bài hát",
+  "back": "Song",
+  "why": "The table's word"
+ },
+ "kind_passage": {
+  "text": "Kinh Thánh",
+  "back": "Bible",
+  "why": "The table's word"
+ },
+ "kind_item": {
+  "text": "Mục khác",
+  "back": "Other item",
+  "why": "Fits any other item"
+ },
+ "follow_wait": {
+  "text": "Lời hát và Kinh Thánh sẽ tự hiện ở đây khi được chiếu",
+  "back": "Lyrics and Bible texts will appear here by themselves when projected",
+  "why": "Tự hiện says nothing need be pressed"
+ },
+ "follow_off": {
+  "text": "Trang này hiện đang đóng",
+  "back": "This page is currently closed",
+  "why": "Neutral"
+ },
+ "follow_language": {
+  "text": "Ngôn ngữ đọc trên điện thoại này",
+  "back": "Reading language on this phone",
+  "why": "Only this phone"
+ },
+ "follow_bigger": {
+  "text": "Phóng to chữ",
+  "back": "Enlarge the words",
+  "why": "Usual command"
+ },
+ "follow_smaller": {
+  "text": "Thu nhỏ chữ",
+  "back": "Shrink the words",
+  "why": "Usual command"
+ },
+ "too_long": {
+  "text": "Chữ quá dài để sửa trên điện thoại. Hãy sửa trên máy tính.",
+  "back": "The words are too long to edit on the phone. Edit on the computer.",
+  "why": "Table word chữ"
  }
 }

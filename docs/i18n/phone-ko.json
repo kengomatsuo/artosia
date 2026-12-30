@@ -2,17 +2,17 @@
  "pair_title": {
   "text": "휴대폰 리모컨",
   "back": "Phone remote",
-  "why": "same name as the computer's dialog"
+  "why": "same name as the computer's dialog. Unchanged, names no length"
  },
  "pin": {
   "text": "PIN",
   "back": "PIN",
-  "why": "same as the computer's label"
+  "why": "same as the computer's label. Unchanged, names no length"
  },
  "pin_hint": {
   "text": "컴퓨터의 휴대폰 리모컨 창에 나온 번호를 입력하세요",
   "back": "Type the number shown in the phone remote window on the computer",
-  "why": ""
+  "why": "Unchanged, names no length"
  },
  "connect": {
   "text": "연결",
@@ -468,5 +468,60 @@
   "text": "이 날짜의 “{0}”만 삭제할까요? 다른 날짜는 그대로예요",
   "back": "Delete only \"{0}\" on this date? The other dates stay",
   "why": "this date only, said plainly"
+ },
+ "live_language": {
+  "text": "프로젝터에 나오는 가사 언어",
+  "back": "Lyric language on the projector",
+  "why": "Not the page language"
+ },
+ "all_languages": {
+  "text": "모두",
+  "back": "All",
+  "why": "Short button"
+ },
+ "kind_song": {
+  "text": "곡",
+  "back": "Song",
+  "why": "The table's word"
+ },
+ "kind_passage": {
+  "text": "성경 구절",
+  "back": "Bible passage",
+  "why": "As in the search box"
+ },
+ "kind_item": {
+  "text": "그 밖의 항목",
+  "back": "Other item",
+  "why": "기타 would also read as guitar"
+ },
+ "follow_wait": {
+  "text": "프로젝터에 가사나 말씀이 나오면 여기에 저절로 보여요",
+  "back": "When lyrics or scripture come up on the projector they show here by themselves",
+  "why": "Calm, nothing to press"
+ },
+ "follow_off": {
+  "text": "지금은 이 페이지가 닫혀 있어요",
+  "back": "This page is closed right now",
+  "why": "Friendly 해요 style"
+ },
+ "follow_language": {
+  "text": "이 휴대폰에서 읽을 언어",
+  "back": "Language to read on this phone",
+  "why": "Only this phone"
+ },
+ "follow_bigger": {
+  "text": "글자 크게",
+  "back": "Letters bigger",
+  "why": "Usual phone wording"
+ },
+ "follow_smaller": {
+  "text": "글자 작게",
+  "back": "Letters smaller",
+  "why": "Pair of the above"
+ },
+ "too_long": {
+  "text": "글자가 너무 많아 휴대폰에서는 못 바꿔요. 컴퓨터에서 편집하세요",
+  "back": "Too many letters to change on the phone. Edit on the computer",
+  "why": "Table word 글자"
  }
 }

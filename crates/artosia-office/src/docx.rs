@@ -107,7 +107,7 @@ fn body(container: &Element, out: &mut Vec<Block>) {
 }
 
 fn read(mut package: Package) -> Result<Docx, Error> {
-    let main = package.rels("").into_iter().find(|r| r.kind == "officeDocument").map_or("word/document.xml".to_string(), |r| r.target);
+    let main = package.main_part("word/document.xml");
     let doc = package.read_xml(&main)?;
     let mut blocks = Vec::new();
     if let Some(b) = doc.child("body") {

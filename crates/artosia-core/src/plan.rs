@@ -47,6 +47,19 @@ impl Clears {
     }
 }
 
+/// A slide of a PowerPoint, as it was drawn when the file was brought in.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeckSlide {
+    /// Its place in the file from 1, hidden slides counted: the number PowerPoint knows it by.
+    pub number: usize,
+    /// The picture's name in the entry's folder.
+    pub picture: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub note: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PlanEntry {
     /// `title` is kept so a deleted song still reads as itself in the plan. `start` is the
@@ -95,6 +108,17 @@ pub enum PlanEntry {
         logo: bool,
         #[serde(default)]
         clears: Clears,
+    },
+    /// A PowerPoint: its slides as pictures in `folder`, and the file itself, which PowerPoint plays
+    /// with its animations when `play` is on.
+    Slides {
+        title: String,
+        folder: String,
+        slides: Vec<DeckSlide>,
+        #[serde(default)]
+        file: String,
+        #[serde(default)]
+        play: bool,
     },
 }
 
@@ -165,7 +189,8 @@ impl PlanEntry {
             | PlanEntry::Heading { title }
             | PlanEntry::Video { title, .. }
             | PlanEntry::Audio { title, .. }
-            | PlanEntry::Scene { title, .. } => title,
+            | PlanEntry::Scene { title, .. }
+            | PlanEntry::Slides { title, .. } => title,
             PlanEntry::Announcements => "Announcements",
         }
     }
@@ -410,6 +435,18 @@ mod tests {
         assert_eq!(bare, PlanEntry::Video { path: "v.mp4".into(), title: "T".into(), end: RunEnd::Stop, volume: 100 });
         let bare: PlanEntry = serde_json::from_str(r#"{"Scene":{"title":"S"}}"#).expect("a bare scene loads");
         assert!(matches!(bare, PlanEntry::Scene { ref background, video: None, music: None, logo: false, clears, .. } if background.is_empty() && clears.none()));
+    }
+
+    #[test]
+    fn a_plan_with_a_powerpoint_round_trips_and_its_file_and_switch_are_optional() {
+        let mut plan = Plan::named("Sunday");
+        let deck = PlanEntry::Slides { title: "Lesson".into(), folder: "media/Lesson-1".into(), slides: vec![DeckSlide { number: 2, picture: "slide-002.png".into(), title: "Seeds".into(), note: "Hold one up".into() }], file: "Lesson.pptx".into(), play: true };
+        plan.push(deck.clone());
+        let back: Plan = serde_json::from_str(&serde_json::to_string(&plan).expect("written")).expect("read back");
+        assert_eq!(back.items[0].entry, deck);
+        assert_eq!((deck.title(), deck.media_key()), ("Lesson", None));
+        let bare: PlanEntry = serde_json::from_str(r#"{"Slides":{"title":"T","folder":"f","slides":[{"number":1,"picture":"a.png"}]}}"#).expect("a bare one loads");
+        assert!(matches!(bare, PlanEntry::Slides { play: false, ref slides, .. } if slides[0].note.is_empty()));
     }
 
     #[test]

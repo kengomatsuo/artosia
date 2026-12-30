@@ -516,10 +516,10 @@ mod tests {
     #[test]
     fn switching_phone_off_forgets_the_second_pin() {
         let mut app = App::practice();
-        app.remote_pin = "1234".into();
+        app.remote_pin = "123456".into();
         app.set_remote_edit_pin(true);
         let pin = app.remote_edit_pin.clone().expect("on");
-        assert_eq!(pin.len(), 4);
+        assert_eq!(pin.len(), 6);
         assert_ne!(pin, app.remote_pin);
         app.set_remote(false);
         assert_eq!(app.remote_edit_pin, None);

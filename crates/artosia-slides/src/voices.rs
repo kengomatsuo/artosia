@@ -34,6 +34,11 @@ pub struct Face {
 }
 
 impl Face {
+    /// The face for one block: Japanese and Chinese draw the characters they share each their own way.
+    pub fn of(self, block: &Block) -> Face {
+        Face { family: fonts::with_han(self.family, fonts::Han::of(block.lang, block.words)), ..self }
+    }
+
     pub fn at(&self, size: f32) -> TextStyle {
         TextStyle::new(size, self.weight).family(self.family).lh((size * self.height).round())
     }
@@ -44,9 +49,20 @@ pub fn face(look: &Look) -> Face {
     Face { family: fonts::family(&look.font), weight: look.weight, height: 1.24 }
 }
 
-/// A slide's languages as (place in the list, words), in the order they are drawn.
-pub fn of(slide: &Slide) -> Vec<(usize, &str)> {
-    std::iter::once((usize::from(slide.slot), slide.text.as_str())).chain(slide.more.iter().map(|voice| (usize::from(voice.slot), voice.text.as_str()))).collect()
+/// One language of a slide: its place in the list of languages, its code (empty when nobody named it)
+/// and its words.
+#[derive(Clone, Copy, Debug)]
+pub struct Block<'a> {
+    pub slot: usize,
+    pub lang: &'a str,
+    pub words: &'a str,
+}
+
+/// A slide's languages, in the order they are drawn.
+pub fn of(slide: &Slide) -> Vec<Block<'_>> {
+    std::iter::once(Block { slot: usize::from(slide.slot), lang: &slide.lang, words: &slide.text })
+        .chain(slide.more.iter().map(|voice| Block { slot: usize::from(voice.slot), lang: &voice.lang, words: &voice.text }))
+        .collect()
 }
 
 /// The gap between blocks on a screen `height` high.
@@ -57,13 +73,13 @@ pub fn gap(height: f32) -> f32 {
 /// The largest size, from `base` down, at which every block fits one line to a row and its
 /// share of the height; `hard_floor` when none does. Each block is measured once per size, as
 /// one text: its width is its widest line and its height its lines together.
-pub fn fit(texts: &[&str], face: Face, width: f32, height: f32, gap: f32, base: f32, hard_floor: f32) -> f32 {
-    let share = (height - gap * (texts.len().saturating_sub(1)) as f32) / texts.len().max(1) as f32;
+pub fn fit(blocks: &[Block], face: Face, width: f32, height: f32, gap: f32, base: f32, hard_floor: f32) -> f32 {
+    let share = (height - gap * (blocks.len().saturating_sub(1)) as f32) / blocks.len().max(1) as f32;
+    let faces: Vec<Face> = blocks.iter().map(|block| face.of(block)).collect();
     let mut size = base;
     loop {
-        let style = face.at(size);
-        let fits = texts.iter().all(|text| {
-            let (wide, tall) = rune::text::measure(text, &[], style, None);
+        let fits = blocks.iter().zip(&faces).all(|(block, face)| {
+            let (wide, tall) = rune::text::measure(block.words, &[], face.at(size), None);
             wide <= width && tall <= share
         });
         if fits || size <= hard_floor {
@@ -75,11 +91,11 @@ pub fn fit(texts: &[&str], face: Face, width: f32, height: f32, gap: f32, base: 
 
 /// The blocks, top to bottom, each in an equal share of `height` with its lines centred in it.
 /// `line` makes the text of one block in a colour; `ink_of` is the colour of a place in the list.
-pub fn column(items: &[(usize, &str)], width: f32, height: f32, gap: f32, ink_of: &dyn Fn(usize) -> Color, line: &dyn Fn(&str, Color) -> El) -> El {
+pub fn column(items: &[Block], width: f32, height: f32, gap: f32, ink_of: &dyn Fn(usize) -> Color, line: &dyn Fn(&Block, Color) -> El) -> El {
     let share = (height - gap * (items.len().saturating_sub(1)) as f32) / items.len().max(1) as f32;
     let mut blocks = col().key("voices").size(width, height).gap(gap);
-    for (at, (place, words)) in items.iter().enumerate() {
-        blocks = blocks.child(col().key(format!("voice-{at}")).w(width).h(share).justify_center().child(line(words, ink_of(*place))));
+    for (at, block) in items.iter().enumerate() {
+        blocks = blocks.child(col().key(format!("voice-{at}")).w(width).h(share).justify_center().child(line(block, ink_of(block.slot))));
     }
     blocks
 }
@@ -106,8 +122,8 @@ pub fn fits(look: &Look, size: (f32, f32)) -> impl Fn(&[&[String]]) -> bool + us
     let base = (96.0 * look.size).round();
     move |blocks: &[&[String]]| {
         let texts: Vec<String> = blocks.iter().map(|lines| lines.join("\n")).collect();
-        let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
-        fit(&texts, face, width, height, gap(1080.0), base, HARD_FLOOR) >= FLOOR
+        let blocks: Vec<Block> = texts.iter().map(|words| Block { slot: 0, lang: "", words }).collect();
+        fit(&blocks, face, width, height, gap(1080.0), base, HARD_FLOOR) >= FLOOR
     }
 }
 
@@ -117,7 +133,7 @@ pub fn too_long(look: &Look, size: (f32, f32)) -> impl Fn(&str) -> bool + use<> 
     let (width, height) = room(size);
     let face = face(look);
     let base = (96.0 * look.size).round();
-    move |line: &str| fit(&[line], face, width, height, gap(1080.0), base, HARD_FLOOR) < FLOOR
+    move |line: &str| fit(&[Block { slot: 0, lang: "", words: line }], face, width, height, gap(1080.0), base, HARD_FLOOR) < FLOOR
 }
 
 /// A song's slides in the languages `languages` picks, split where the blocks would not be
@@ -167,6 +183,16 @@ mod tests {
     }
 
     #[test]
+    fn japanese_and_chinese_on_one_slide_are_each_in_their_own_font() {
+        let voice = |lang: &str, words: &str| artosia_core::deck::Voice { lang: lang.into(), slot: 1, text: words.into() };
+        let slide = Slide { lang: "ja".into(), text: "直す".into(), more: vec![voice("zh-Hans", "直"), voice("zh-Hant", "直"), voice("vi", "đường")], ..Slide::default() };
+        let families: Vec<Family> = of(&slide).iter().map(|block| face(&Look::default()).of(block).family).collect();
+        assert!(families[..3].iter().all(|family| matches!(family, Family::Named(list) if list.starts_with("Inter, "))), "{families:?}");
+        assert!(families[0] != families[1] && families[1] != families[2] && families[0] != families[2], "{families:?}");
+        assert_eq!(families[3], Family::Sans);
+    }
+
+    #[test]
     fn the_split_follows_the_shape_of_the_real_projector() {
         let look = Look::default();
         let song = three_languages();
@@ -185,10 +211,8 @@ mod tests {
         assert_eq!(deck.slides.iter().map(|slide| slide.part).collect::<Vec<_>>(), [Some((1, 2)), Some((2, 2))]);
         // Every slide of the split is drawn at or above the floor, in the size the screen will use.
         for slide in &deck.slides {
-            let items = of(slide);
-            let texts: Vec<&str> = items.iter().map(|(_, words)| *words).collect();
             let (w, h) = room(WIDESCREEN);
-            let size = fit(&texts, face(&look), w, h, gap(1080.0), (96.0f32 * look.size).round(), HARD_FLOOR);
+            let size = fit(&of(slide), face(&look), w, h, gap(1080.0), (96.0f32 * look.size).round(), HARD_FLOOR);
             assert!(size >= FLOOR, "{size}");
         }
         // The same song in one language is one slide, however long.

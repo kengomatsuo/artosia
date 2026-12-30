@@ -170,6 +170,20 @@ impl Encode {
             )
             .build()
             .map_err(|e| e.to_string())?;
+        // An unplugged input gives silence and no error, and a mixer that is off the same: the
+        // sound itself is the one thing that tells.
+        if let Some(out) = afilter.static_pad("src") {
+            let hub = Arc::clone(hub);
+            out.add_probe(gst::PadProbeType::BUFFER, move |pad, info| {
+                let format = pad.current_caps().and_then(|caps| caps.structure(0)?.get::<String>("format").ok()).unwrap_or_default();
+                if let Some(data) = info.buffer().and_then(|buffer| buffer.map_readable().ok())
+                    && peak(&format, &data) > QUIET
+                {
+                    hub.sound();
+                }
+                gst::PadProbeReturn::Ok
+            });
+        }
         let aqueue = make("queue")?;
         let aenc = aac_encoder()?;
         if aenc.find_property("bitrate").is_some() {
@@ -253,6 +267,18 @@ impl Encode {
     }
 }
 
+/// Below this, -60 dB, an input carries nothing: a room with people in it is well above.
+const QUIET: f32 = 0.001;
+
+/// The loudest sample, 0 to 1. A layout this does not read counts as loud, so it never cries wolf.
+fn peak(format: &str, data: &[u8]) -> f32 {
+    match format {
+        "S16LE" => data.as_chunks::<2>().0.iter().map(|b| f32::from(i16::from_le_bytes(*b)).abs() / 32768.0).fold(0.0, f32::max),
+        "F32LE" => data.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b).abs()).fold(0.0, f32::max),
+        _ => 1.0,
+    }
+}
+
 /// GstVideoEncoder adds 1000 hours to the timestamps it outputs, so a decoder never sees a
 /// negative DTS. The audio branch has no such shift, and a muxer needs both on one clock, so
 /// the shift is taken off again here.
@@ -329,5 +355,20 @@ pub fn bridge_loop(
         if vsrc.push_buffer(buffer).is_err() {
             hub.frames_dropped.fetch_add(1, Ordering::Relaxed);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dead_input_is_told_from_a_quiet_room() {
+        let s16 = |samples: &[i16]| samples.iter().flat_map(|s| s.to_le_bytes()).collect::<Vec<u8>>();
+        assert!(peak("S16LE", &s16(&[0, 1, -2, 0])) < QUIET, "a cable with nothing on it");
+        assert!(peak("S16LE", &s16(&[0, -300, 120])) > QUIET, "a room before the service");
+        assert_eq!(peak("S16LE", &s16(&[i16::MIN])), 1.0);
+        assert!(peak("F32LE", &0.5f32.to_le_bytes()) > QUIET);
+        assert!(peak("S24LE", &[0, 0, 0]) > QUIET, "a layout it cannot read never cries wolf");
     }
 }

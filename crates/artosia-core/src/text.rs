@@ -1,5 +1,10 @@
 //! Text normalisation and typo-tolerant word matching shared by every search.
 
+use std::borrow::Cow;
+
+use icu_normalizer::properties::CanonicalCombiningClassMapBorrowed;
+use icu_normalizer::{ComposingNormalizerBorrowed, DecomposingNormalizerBorrowed};
+
 /// One word of a text: where it sits in the original and its folded form.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Word {
@@ -15,24 +20,45 @@ fn is_cjk(c: char) -> bool {
         0x3040..=0x30FF | 0x3400..=0x4DBF | 0x4E00..=0x9FFF | 0xAC00..=0xD7AF | 0xF900..=0xFAFF)
 }
 
-/// Folds a character to what people type: lowercase ASCII where a Latin letter has an accent.
-fn fold(c: char) -> Option<char> {
-    let c = match c {
-        'À'..='Å' | 'à'..='å' | 'Ā' | 'ā' | 'Ă' | 'ă' | 'Ą' | 'ą' => 'a',
-        'Ç' | 'ç' | 'Ć' | 'ć' | 'Č' | 'č' => 'c',
-        'È'..='Ë' | 'è'..='ë' | 'Ē' | 'ē' | 'Ę' | 'ę' | 'Ě' | 'ě' => 'e',
-        'Ì'..='Ï' | 'ì'..='ï' | 'Ī' | 'ī' => 'i',
-        'Ñ' | 'ñ' | 'Ń' | 'ń' => 'n',
-        'Ò'..='Ö' | 'ò'..='ö' | 'Ø' | 'ø' | 'Ō' | 'ō' => 'o',
-        'Ù'..='Ü' | 'ù'..='ü' | 'Ū' | 'ū' => 'u',
-        'Ý' | 'ý' | 'ÿ' => 'y',
-        'Š' | 'š' | 'Ś' | 'ś' => 's',
-        'Ž' | 'ž' | 'Ź' | 'ź' | 'Ż' | 'ż' => 'z',
+const COMPOSE: ComposingNormalizerBorrowed<'static> = ComposingNormalizerBorrowed::new_nfkc();
+const DECOMPOSE: DecomposingNormalizerBorrowed<'static> = DecomposingNormalizerBorrowed::new_nfkd();
+const MARKS: CanonicalCombiningClassMapBorrowed<'static> = CanonicalCombiningClassMapBorrowed::new();
+
+fn is_mark(c: char) -> bool {
+    !c.is_ascii() && MARKS.get_u8(c) != 0
+}
+
+/// A character that belongs to the one before it: an accent written apart, or the later parts of
+/// a Korean syllable. A Mac's file names and many web pages write both that way.
+fn continues(c: char) -> bool {
+    matches!(c, '\u{1160}'..='\u{11ff}' | '\u{ff9e}' | '\u{ff9f}') || is_mark(c)
+}
+
+/// The text with every full-width letter, digit and mark in its plain form, as an East Asian
+/// keyboard may type either.
+pub fn half_width(text: &str) -> Cow<'_, str> {
+    if text.is_ascii() {
+        return Cow::Borrowed(text);
+    }
+    let plain = COMPOSE.normalize(text);
+    if !plain.contains(['【', '】', '〔', '〕']) {
+        return plain;
+    }
+    Cow::Owned(plain.chars().map(|c| match c {
+        '【' | '〔' => '[',
+        '】' | '〕' => ']',
+        c => c,
+    }).collect())
+}
+
+/// The letters Unicode does not take apart into a plain letter and an accent.
+fn plain_letter(c: char) -> char {
+    match c {
+        'Đ' | 'đ' => 'd',
         'Ł' | 'ł' => 'l',
-        'Đ' | 'đ' | 'Ď' | 'ď' => 'd',
-        _ => c,
-    };
-    if c.is_alphanumeric() { c.to_lowercase().next() } else { None }
+        'Ø' | 'ø' => 'o',
+        c => c,
+    }
 }
 
 fn joins_word(c: char) -> bool {
@@ -73,12 +99,12 @@ pub fn words(text: &str) -> Vec<Word> {
         }
         elisions.clear();
     };
-    for (at, c) in text.char_indices() {
-        let end = at + c.len_utf8();
+    // One character as it is typed: a letter's plain lower-case form, or what stands between words.
+    let mut read = |c: char, at: usize, end: usize| {
         if is_cjk(c) {
             close(current.take(), &mut elisions, &mut out);
             out.push(Word { start: at, end, norm: c.to_string(), full: None });
-        } else if let Some(folded) = fold(c) {
+        } else if let Some(folded) = Some(plain_letter(c)).filter(|c| c.is_alphanumeric()).and_then(|c| c.to_lowercase().next()) {
             match current.as_mut() {
                 Some(word) => {
                     word.norm.push(folded);
@@ -94,12 +120,29 @@ pub fn words(text: &str) -> Vec<Word> {
         } else {
             close(current.take(), &mut elisions, &mut out);
         }
+    };
+    let mut chars = text.char_indices().peekable();
+    while let Some((at, c)) = chars.next() {
+        let mut end = at + c.len_utf8();
+        while let Some((_, next)) = chars.next_if(|(_, next)| continues(*next)) {
+            end += next.len_utf8();
+        }
+        if end == at + 1 {
+            read(c, at, end);
+            continue;
+        }
+        for c in COMPOSE.normalize(&text[at..end]).chars() {
+            if is_cjk(c) || joins_word(c) {
+                read(c, at, end);
+            } else {
+                DECOMPOSE.normalize_iter(std::iter::once(c)).filter(|c| !is_mark(*c)).for_each(|c| read(c, at, end));
+            }
+        }
     }
     close(current.take(), &mut elisions, &mut out);
     out
 }
 
-/// The folded words of a text joined by single spaces.
 /// Korean text for a box that wraps: a word joiner between the syllables of each word, so a
 /// line breaks at a space and never inside a word. Korean readers take a word cut in two as
 /// a mistake, and the text engine has no setting for it. Text with no Korean in it comes
@@ -132,6 +175,7 @@ pub fn last_words_together(text: &str) -> String {
     }
 }
 
+/// The folded words of a text joined by single spaces.
 pub fn normalize(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for word in words(text) {
@@ -303,6 +347,21 @@ mod tests {
     fn words_fold_case_accents_and_apostrophes() {
         let found: Vec<String> = words("Don't  STOP, Señor!").into_iter().map(|w| w.norm).collect();
         assert_eq!(found, ["dont", "stop", "senor"]);
+    }
+
+    #[test]
+    fn every_accent_folds_whether_written_with_its_letter_or_apart() {
+        assert_eq!(normalize("Đường Tình Yêu, Ơn Phước"), "duong tinh yeu on phuoc");
+        // The same words as a Mac's file names write them, each accent a character of its own.
+        let apart: String = DECOMPOSE.normalize("Đường Tình Yêu, Ơn Phước").into_owned();
+        assert_ne!(apart, "Đường Tình Yêu, Ơn Phước");
+        assert_eq!(normalize(&apart), "duong tinh yeu on phuoc");
+        let found = words(&apart);
+        assert_eq!(COMPOSE.normalize(&apart[found[0].start..found[0].end]), "Đường", "the place is the original's");
+        // Korean in parts, half-width katakana and full-width digits read as their usual forms.
+        assert_eq!(normalize(&DECOMPOSE.normalize("순서")), "순 서");
+        assert_eq!((normalize("ｶﾞ"), normalize("２３ Ａ")), ("ガ".to_string(), "23 a".to_string()));
+        assert_eq!(half_width("【副歌】：１"), "[副歌]:1");
     }
 
     #[test]

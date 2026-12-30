@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 use artosia_slides::frame::{FromOutput, trace};
 use artosia_video::{CameraLoop, Cameras, VideoError, VideoLoop, VideoOptions};
 
+use crate::media::{Fault, Next, after};
 use crate::quality::Governor;
 use crate::shared;
 
@@ -41,6 +42,8 @@ static CAMERAS: OnceLock<Arc<Cameras>> = OnceLock::new();
 
 /// A stalled picture older than this stops being shown.
 const STALL: Duration = Duration::from_millis(2000);
+/// A file whose next frame is this late is stuck.
+pub const STUCK: Duration = Duration::from_secs(3);
 const CAMERA_RETRY: Duration = Duration::from_secs(2);
 const FILE_RETRY: Duration = Duration::from_secs(10);
 
@@ -167,7 +170,7 @@ pub fn cover(on: bool) {
 }
 
 enum Playing {
-    File { video: VideoLoop, software: bool },
+    File { video: VideoLoop, software: bool, since: Instant },
     Camera { camera: CameraLoop },
 }
 
@@ -272,7 +275,7 @@ impl Worker {
                     _ => {}
                 }
                 options.discard_frames = std::env::var_os("ARTOSIA_VIDEO_DISCARD").is_some();
-                VideoLoop::start(Path::new(path), shared.feeds.background.clone(), options).map(|video| Playing::File { video, software })
+                VideoLoop::start(Path::new(path), shared.feeds.background.clone(), options).map(|video| Playing::File { video, software, since: Instant::now() })
             }
             Want::Camera(name) => match gstreamer_cameras() {
                 Some(cameras) => cameras.open(name, &shared.feeds.background).map(|camera| Playing::Camera { camera }),
@@ -319,35 +322,31 @@ impl Worker {
     fn check(&mut self) {
         let problem = match &self.playing {
             None => None,
-            Some(Playing::File { video, software }) => {
-                let stuck = video.since_frame() > Duration::from_secs(3);
-                match (video.error(), stuck) {
-                    (Some(error), _) => Some((format!("video error: {error}"), *software)),
-                    (None, true) => Some(("video stopped sending frames".to_string(), *software)),
-                    _ => None,
-                }
-            }
+            Some(Playing::File { video, software, since }) => match video.error() {
+                Some(error) => Some((format!("video error: {error}"), after(Fault::Broke, *software, since.elapsed()))),
+                None if video.since_frame() > STUCK => Some(("video stopped sending frames".to_string(), after(Fault::Stalled, *software, since.elapsed()))),
+                None => None,
+            },
             Some(Playing::Camera { camera }) => {
                 let removed = CAMERAS.get().is_some_and(|cameras| !cameras.has(camera.name()));
                 match (camera.error(), camera.since_frame() > STALL, removed) {
-                    (Some(error), _, _) => Some((format!("camera error: {error}"), true)),
-                    (None, _, true) => Some(("camera was unplugged".to_string(), true)),
-                    (None, true, _) => Some(("camera stopped sending frames".to_string(), true)),
+                    (Some(error), _, _) => Some((format!("camera error: {error}"), Next::GiveUp)),
+                    (None, _, true) => Some(("camera was unplugged".to_string(), Next::GiveUp)),
+                    (None, true, _) => Some(("camera stopped sending frames".to_string(), Next::GiveUp)),
                     _ => None,
                 }
             }
         };
-        let Some((what, software_already)) = problem else { return };
+        let Some((what, next)) = problem else { return };
         trace(|| what.clone());
         let was_camera = matches!(self.playing, Some(Playing::Camera { .. }));
         self.go_dark();
         if was_camera {
             self.tell("camera-stopped".to_string());
             self.retry_at = Some(Instant::now() + CAMERA_RETRY);
-        } else if !software_already {
-            // The hardware decoder gave up in the middle of the file: the processor tries next.
-            trace(|| "retrying in software".to_string());
-            self.try_start(true);
+        } else if let Next::Again { software } = next {
+            trace(|| format!("starting it again{}", if software { " in software" } else { "" }));
+            self.try_start(software);
         } else {
             let words = match &self.wanted {
                 Want::File(path) => format!("video-stopped\t{}", file_name(path)),
@@ -399,6 +398,7 @@ pub fn start() {
     }
     std::thread::spawn(move || {
         let mut worker = Worker { wanted: Want::Nothing, playing: None, retry_at: None, told: String::new(), last_trace: Instant::now(), covered: false };
+        let mut looked = Instant::now();
         loop {
             match rx.recv_timeout(Duration::from_millis(500)) {
                 Ok(first) => {
@@ -425,6 +425,13 @@ pub fn start() {
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => return,
             }
+            // After a sleep every clock has run on and no frame has: that is no fault of the video.
+            if looked.elapsed() > STUCK
+                && let Some(Playing::File { video, .. }) = &worker.playing
+            {
+                video.forgive_pause();
+            }
+            looked = Instant::now();
             worker.check();
             if worker.playing.is_none() && worker.wanted != Want::Nothing && worker.retry_at.is_some_and(|at| Instant::now() >= at) {
                 worker.try_start(false);

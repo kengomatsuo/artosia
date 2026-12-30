@@ -2,6 +2,7 @@
 //! under a video, and how fast it moves there. `items.rs` plays; this file only decides.
 
 use artosia_slides::frame::{MediaEnd, MediaItem, MediaKind};
+use std::time::Duration;
 
 /// What the output does when an item reaches its end.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,6 +39,37 @@ pub fn ducks(front: Option<&MediaItem>, playing: bool) -> bool {
     playing && front.is_some_and(|item| item.kind == MediaKind::Video && item.volume > 0)
 }
 
+/// What went wrong with something that was playing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fault {
+    /// The player reported an error.
+    Broke,
+    /// Nothing was reported and no frame comes.
+    Stalled,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Next {
+    /// Start it again now, with the software decoder or as it was.
+    Again { software: bool },
+    /// It cannot be played now.
+    GiveUp,
+}
+
+/// A stall this soon after a start is no passing hitch.
+const STEADY: Duration = Duration::from_secs(20);
+
+/// The one rule for a background and for a video in the plan. Only an error from the decoder
+/// is a reason for the software one: a disk that was busy for three seconds put an old
+/// computer's video on its processor for the rest of the service.
+pub fn after(fault: Fault, software: bool, played: Duration) -> Next {
+    match fault {
+        Fault::Broke if !software => Next::Again { software: true },
+        Fault::Stalled if played >= STEADY => Next::Again { software },
+        _ => Next::GiveUp,
+    }
+}
+
 /// How long the music takes to reach its new level.
 pub const RAMP_MS: u64 = 500;
 
@@ -60,6 +92,15 @@ mod tests {
         assert_eq!(at_end(MediaEnd::Loop), AtEnd::Again);
         assert_eq!(at_end(MediaEnd::Stop), AtEnd::Black);
         assert_eq!(at_end(MediaEnd::Next), AtEnd::Hold);
+    }
+
+    #[test]
+    fn a_hitch_keeps_the_decoder_and_an_error_changes_it() {
+        let (long, short) = (Duration::from_secs(600), Duration::from_secs(4));
+        assert_eq!(after(Fault::Stalled, false, long), Next::Again { software: false });
+        assert_eq!(after(Fault::Stalled, false, short), Next::GiveUp, "it stalls every time");
+        assert_eq!(after(Fault::Broke, false, short), Next::Again { software: true });
+        assert_eq!(after(Fault::Broke, true, long), Next::GiveUp);
     }
 
     #[test]

@@ -2,17 +2,17 @@
  "pair_title": {
   "text": "Controle pelo celular",
   "back": "Control by phone",
-  "why": "-"
+  "why": "-. Unchanged, names no length"
  },
  "pin": {
   "text": "PIN",
   "back": "PIN",
-  "why": "-"
+  "why": "-. Unchanged, names no length"
  },
  "pin_hint": {
   "text": "Digite o PIN mostrado no computador",
   "back": "Type the PIN shown on the computer",
-  "why": "-"
+  "why": "-. Unchanged, names no length"
  },
  "connect": {
   "text": "Conectar",
@@ -468,5 +468,60 @@
   "text": "Apagar “{0}” só deste dia?",
   "back": "Delete “{0}” from this day only?",
   "why": "Says this date only."
+ },
+ "live_language": {
+  "text": "Idioma da letra no projetor",
+  "back": "Language of the lyrics on the projector",
+  "why": "Not the page language"
+ },
+ "all_languages": {
+  "text": "Todos",
+  "back": "All",
+  "why": "Agrees with idiomas"
+ },
+ "kind_song": {
+  "text": "Música",
+  "back": "Song",
+  "why": "The table's word"
+ },
+ "kind_passage": {
+  "text": "Texto bíblico",
+  "back": "Bible text",
+  "why": "Usual in churches"
+ },
+ "kind_item": {
+  "text": "Outro",
+  "back": "Other",
+  "why": "Fits any other item"
+ },
+ "follow_wait": {
+  "text": "Os textos vão aparecer aqui assim que forem exibidos",
+  "back": "The texts will appear here as soon as they are shown",
+  "why": "Spoken future, calm"
+ },
+ "follow_off": {
+  "text": "Esta página está fechada no momento",
+  "back": "This page is closed at the moment",
+  "why": "Blames nobody"
+ },
+ "follow_language": {
+  "text": "Idioma da sua leitura",
+  "back": "Language of your reading",
+  "why": "Only this reader's choice"
+ },
+ "follow_bigger": {
+  "text": "Aumentar o texto",
+  "back": "Enlarge the text",
+  "why": "Usual command"
+ },
+ "follow_smaller": {
+  "text": "Diminuir o texto",
+  "back": "Make the text smaller",
+  "why": "Usual command"
+ },
+ "too_long": {
+  "text": "Texto longo demais para o celular. Edite no computador",
+  "back": "Text too long for the phone. Edit on the computer",
+  "why": "Table verb editar"
  }
 }

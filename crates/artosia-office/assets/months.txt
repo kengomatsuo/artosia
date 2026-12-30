@@ -1,0 +1,12 @@
+ene enero jan janeiro januari january janv janvier 一月
+feb febrero februari february fev fevereiro févr février 二月
+mar march maret mars marzo março 三月
+abr abril apr april avr avril 四月
+mai maio may mayo mei 五月
+juin jun june junho juni junio 六月
+juil juillet jul julho juli julio july 七月
+ago agosto agu agustus août aug august 八月
+sep sept september septembre septiembre set setembro 九月
+oct october octobre octubre okt oktober out outubro 十月
+nov november novembre novembro noviembre 十一月
+dec december des desember dez dezembro dic diciembre déc décembre 十二月

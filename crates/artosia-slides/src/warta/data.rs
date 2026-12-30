@@ -49,6 +49,10 @@ pub struct Words {
     pub col_sum: String,
     months: Vec<String>,
     weekdays: Vec<String>,
+    months_short: Vec<String>,
+    weekdays_short: Vec<String>,
+    day_month: String,
+    date_long: String,
 }
 
 impl Words {
@@ -56,6 +60,10 @@ impl Words {
         let or = |given: &str, design: &str| if given.trim().is_empty() { design.to_string() } else { given.to_string() };
         let kind = |at: usize, design: &str| or(words.kinds.get(at).map_or("", String::as_str), design);
         let list = |given: &[String], design: &[&str]| if given.len() == design.len() { given.to_vec() } else { design.iter().map(|word| word.to_string()).collect() };
+        // An operator from before the short names sends the full ones alone, which stand in whole:
+        // cut to three letters, a Vietnamese month is every month.
+        let short = |given: &[String], full: &[String], design: &[String]| [given, full].into_iter().find(|names| names.len() == design.len()).unwrap_or(design).to_vec();
+        let design = artosia_core::cldr::short("id");
         Words {
             warta: or(&words.church_news, WARTA),
             wib: or(&words.local_time, WIB),
@@ -78,6 +86,10 @@ impl Words {
             col_sum: or(&words.col_sum, "Jumlah"),
             months: list(&words.months, &MONTHS),
             weekdays: list(&words.weekdays, &DAYS),
+            months_short: short(&words.months_short, &words.months, &design.months),
+            weekdays_short: short(&words.weekdays_short, &words.weekdays, &design.days),
+            day_month: or(&words.day_month, "{day} {month}"),
+            date_long: or(&words.date_long, "{day} {month} {year}"),
         }
     }
 
@@ -87,26 +99,75 @@ impl Words {
 
     /// A month's short name, as a day beside it writes it: "Okt".
     pub fn month_short(&self, month: u8) -> String {
-        self.month(month).chars().take(3).collect()
+        self.months_short[usize::from(month.clamp(1, 12)) - 1].clone()
+    }
+
+    /// A day, or days written "8\u{2013}14", of a month as the language writes one.
+    fn in_month(&self, days: &str, month: &str) -> String {
+        self.day_month.replace("{day}", days).replace("{month}", month)
+    }
+
+    fn in_year(&self, days: &str, month: u8, year: i32) -> String {
+        self.date_long.replace("{day}", days).replace("{month}", self.month(month)).replace("{year}", &year.to_string())
+    }
+
+    /// Whether the language writes the year before the day, as Chinese, Japanese and Korean do.
+    fn year_first(&self) -> bool {
+        self.date_long.starts_with("{year}")
+    }
+
+    /// A day with its month's short name: "15 Nov".
+    pub fn day_short(&self, date: Date) -> String {
+        self.in_month(&date.day.to_string(), &self.month_short(date.month))
+    }
+
+    /// A whole date with its weekday: "Minggu, 15 November 2026", "2026年11月15日 日曜日".
+    pub fn whole_date(&self, date: Date) -> String {
+        let written = self.in_year(&date.day.to_string(), date.month, date.year);
+        if self.year_first() { format!("{written} {}", self.day_name(date)) } else { format!("{}, {written}", self.day_name(date)) }
+    }
+
+    /// The short name of a month known by its full one, as a row carries it.
+    pub fn shortened(&self, month: &str) -> String {
+        (1..=12).find(|at| self.month(*at) == month).map_or_else(|| month.to_string(), |at| self.month_short(at))
     }
 
     pub fn day_name(&self, date: Date) -> &str {
         &self.weekdays[usize::from(date.weekday() % 7)]
     }
 
-    /// A weekday's first letters, as a week's strip heads its days.
+    /// A weekday's short name, as a week's strip heads its days.
     pub fn dow(&self, date: Date) -> String {
-        self.day_name(date).chars().take(3).collect()
+        self.weekdays_short[usize::from(date.weekday() % 7)].clone()
     }
 
     /// Two days as a range in words: "8\u{2013}14 November" in one month, "29 Nov \u{2013} 5 Des" across two.
     pub fn range(&self, from: Date, to: Date) -> String {
         if from.year == to.year && from.month == to.month {
-            if from.day == to.day { format!("{} {}", from.day, self.month(from.month)) } else { format!("{}\u{2013}{} {}", from.day, to.day, self.month(to.month)) }
+            self.in_month(&days_of(from, to), self.month(to.month))
         } else {
-            format!("{} {} \u{2013} {} {}", from.day, self.month_short(from.month), to.day, self.month_short(to.month))
+            format!("{} \u{2013} {}", self.day_short(from), self.day_short(to))
         }
     }
+
+    /// The same range with its year: "15\u{2013}21 November 2026", "2026年11月29日 \u{2013} 12月5日".
+    pub fn range_year(&self, from: Date, to: Date) -> String {
+        let (first, last) = (from.day.to_string(), to.day.to_string());
+        if from.year == to.year && from.month == to.month {
+            self.in_year(&days_of(from, to), to.month, to.year)
+        } else if from.year != to.year {
+            format!("{} \u{2013} {}", self.in_year(&first, from.month, from.year), self.in_year(&last, to.month, to.year))
+        } else if self.year_first() {
+            format!("{} \u{2013} {}", self.in_year(&first, from.month, from.year), self.in_month(&last, self.month(to.month)))
+        } else {
+            format!("{} \u{2013} {}", self.in_month(&first, self.month(from.month)), self.in_year(&last, to.month, to.year))
+        }
+    }
+}
+
+/// Two days of one month: "8\u{2013}14", or "8" when they are the same.
+fn days_of(from: Date, to: Date) -> String {
+    if from.day == to.day { from.day.to_string() } else { format!("{}\u{2013}{}", from.day, to.day) }
 }
 
 /// Which pictures the slide has to draw.
@@ -123,6 +184,12 @@ pub struct Row {
     /// 0 when the slide has no date for the row.
     pub date: u8,
     pub month: String,
+    /// The date beside the weekday, "15 Nov"; empty when the slide has none for the row.
+    pub when: String,
+    /// The day on one line, "Min 15 Nov", or its name alone when the slide has no date for the row.
+    pub label: String,
+    /// Whether it opens its day: the row before it is on another date, whatever its weekday is called.
+    pub first: bool,
     pub time: String,
     pub event: String,
     pub special: bool,
@@ -144,7 +211,10 @@ pub enum Slot {
 
 pub struct Fund {
     pub label: String,
-    pub rupiah: i64,
+    /// In the smallest unit of the currency, for a share of the total.
+    pub amount: i64,
+    /// The figure as the card writes it, without the symbol, which a style draws apart.
+    pub figure: String,
 }
 
 #[derive(Default)]
@@ -168,6 +238,10 @@ pub struct Data {
     pub funds: Vec<Fund>,
     /// The card's whole total, which a part of a long card keeps; None sums the funds shown.
     pub whole: Option<i64>,
+    /// That total's figure as the card writes it.
+    whole_figure: Option<String>,
+    /// The currency's symbol, "Rp" on a card that names none.
+    pub symbol: String,
     pub account: Account,
     pub verses: Vec<(u32, String)>,
     pub reference: String,
@@ -182,7 +256,7 @@ pub struct Data {
     pub week_label: String,
     /// Whether every name of this page falls inside those days.
     pub covers: bool,
-    /// "15 - 21 November 2026".
+    /// "15\u{2013}21 November 2026".
     pub week_short: String,
     /// "Minggu, 15 November 2026", when the slide has a date.
     pub date_long: Option<String>,
@@ -210,10 +284,14 @@ impl Data {
                 for (at, cells) in body.rows.iter().enumerate() {
                     let cell = |n: usize| cells.get(n).cloned().unwrap_or_default();
                     let date = slide.dates.get(at).copied();
-                    let day = if !cell(0).is_empty() { cell(0) } else { date.map_or(before.clone(), |date| words.day_name(date).to_string()) };
+                    // The cell of a window longer than a week carries its date too, which the style draws from `dates`.
+                    let day = date.map_or_else(|| if cell(0).is_empty() { before.clone() } else { cell(0) }, |date| words.day_name(date).to_string());
+                    let first = at == 0 || day != before || date != slide.dates.get(at - 1).copied();
                     before = day.clone();
-                    let dow = date.map_or_else(|| day.chars().take(3).collect(), |date| words.dow(date));
-                    rows.push(Row { day, dow, date: date.map_or(0, |date| date.day), month: month_of(date), time: cell(1), event: cell(2), special: slide.marked.contains(&at) });
+                    let dow = date.map_or_else(|| words.weekdays.iter().position(|name| *name == day).map_or_else(|| day.clone(), |at| words.weekdays_short[at].clone()), |date| words.dow(date));
+                    let when = date.map_or_else(String::new, |date| words.day_short(date));
+                    let label = if when.is_empty() { day.clone() } else { format!("{dow} {when}") };
+                    rows.push(Row { day, dow, label, date: date.map_or(0, |date| date.day), month: month_of(date), when, first, time: cell(1), event: cell(2), special: slide.marked.contains(&at) });
                 }
             }
             NoticeKind::Birthdays => {
@@ -231,13 +309,13 @@ impl Data {
             }
             NoticeKind::Money => {
                 for cells in &body.rows {
-                    funds.push(Fund { label: cells.first().cloned().unwrap_or_default(), rupiah: cells.get(1).map_or(0, |cell| fit::amount(cell)) });
+                    funds.push(Fund { label: cells.first().cloned().unwrap_or_default(), amount: cells.get(1).map_or(0, |cell| fit::amount(cell)), figure: cells.get(1).map_or_else(String::new, |cell| fit::figure(cell)) });
                 }
             }
             _ => {}
         }
         if let Some((from, to)) = slide.week {
-            week_short = if from.month == to.month { format!("{} \u{2013} {} {} {}", from.day, to.day, words.month(to.month), to.year) } else { format!("{} {} \u{2013} {} {} {}", from.day, words.month(from.month), to.day, words.month(to.month), to.year) };
+            week_short = words.range_year(from, to);
             if month.is_empty() {
                 month = words.month(from.month).to_string();
             }
@@ -249,7 +327,7 @@ impl Data {
         let week_label = slide.week.map_or_else(String::new, |(from, to)| words.range(from, to));
         let covers = slide.week.is_some_and(|(from, to)| slide.dates.iter().all(|date| *date >= from && *date <= to));
         // A birthday slide's dates are the members' birthdays, never the day the slide is about.
-        let date_long = first.filter(|_| slide.notice != NoticeKind::Birthdays).map(|date| format!("{}, {} {} {}", words.day_name(date), date.day, words.month(date.month), date.year));
+        let date_long = first.filter(|_| slide.notice != NoticeKind::Birthdays).map(|date| words.whole_date(date));
         let date_card = first.filter(|_| slide.notice == NoticeKind::Plain).map(|date| (words.day_name(date).to_string(), date.day.to_string(), words.month(date.month).to_string()));
         let account = |at: usize| body.rows.get(at).map(|cells| cells.join(" ")).unwrap_or_default();
         let paragraphs = body.rows.iter().map(|cells| cells.join(" ")).collect();
@@ -262,6 +340,8 @@ impl Data {
             weeks,
             names,
             funds,
+            symbol: body.total.iter().chain(&body.rows).filter_map(|cells| cells.get(1)).map(|cell| fit::symbol(cell)).find(|symbol| !symbol.is_empty()).unwrap_or("Rp").to_string(),
+            whole_figure: body.total.as_ref().and_then(|cells| cells.get(1)).map(|cell| fit::figure(cell)),
             whole: body.total.as_ref().and_then(|cells| cells.get(1)).map(|cell| fit::amount(cell)),
             account: Account { bank: account(0), number: account(1), holder: account(2), note: body.rows.iter().skip(3).map(|cells| cells.join(" ")).collect::<Vec<_>>().join("\n") },
             verses: slide.verses.clone(),
@@ -300,7 +380,7 @@ impl Data {
 
     /// A name's day as its row writes it: "08", or "08 Okt" on a page that crosses a month.
     pub fn day_of(&self, name: &Name) -> String {
-        if self.spans && !name.month.is_empty() { format!("{:02} {}", name.day, name.month) } else { format!("{:02}", name.day) }
+        if self.spans && !name.month.is_empty() { self.w.in_month(&format!("{:02}", name.day), &name.month) } else { format!("{:02}", name.day) }
     }
 
     /// The week of `date` counted from the Sunday on or before `first`: 0 for that week, 1 for the next.
@@ -330,7 +410,12 @@ impl Data {
     }
 
     pub fn total(&self) -> i64 {
-        self.whole.unwrap_or_else(|| self.funds.iter().map(|fund| fund.rupiah).sum())
+        self.whole.unwrap_or_else(|| self.funds.iter().map(|fund| fund.amount).sum())
+    }
+
+    /// The total as the card writes it, without the symbol.
+    pub fn total_figure(&self) -> String {
+        self.whole_figure.clone().unwrap_or_else(|| fit::sum_like(self.funds.first().map_or("", |fund| fund.figure.as_str()), self.total()))
     }
 
     /// How many rows of the schedule fall on each of the week's days, by day number.
@@ -368,10 +453,43 @@ mod tests {
         assert_eq!(design.range(day(11, 29), day(12, 5)), "29 Nov \u{2013} 5 Des");
         assert_eq!(design.range(day(11, 15), day(11, 15)), "15 November");
         // A window in English writes English months and the church news line in English.
-        let english = Words::of(&NoticeWords { months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map(String::from).to_vec(), church_news: "Church news".into(), ..NoticeWords::default() });
+        let english = Words::of(&NoticeWords { months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map(String::from).to_vec(), months_short: artosia_core::cldr::short("en").months.to_vec(), church_news: "Church news".into(), ..NoticeWords::default() });
         assert_eq!(english.range(day(11, 29), day(12, 5)), "29 Nov \u{2013} 5 Dec");
         assert_eq!(english.warta, "Church news");
         assert_eq!(english.holder, HOLDER_LABEL, "an empty word keeps the design's");
+    }
+
+    #[test]
+    fn a_date_is_written_as_the_window_s_language_writes_one() {
+        let day = |month: u8, day: u8| Date { year: 2026, month, day };
+        let japanese = Words::of(&NoticeWords {
+            months: (1..=12).map(|month| format!("{month}月")).collect(),
+            months_short: (1..=12).map(|month| format!("{month}月")).collect(),
+            weekdays: ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"].map(String::from).to_vec(),
+            day_month: "{month}{day}日".into(),
+            date_long: "{year}年{month}{day}日".into(),
+            ..NoticeWords::default()
+        });
+        assert_eq!(japanese.range(day(11, 15), day(11, 21)), "11月15\u{2013}21日");
+        assert_eq!(japanese.range_year(day(11, 15), day(11, 21)), "2026年11月15\u{2013}21日");
+        assert_eq!(japanese.range_year(day(11, 29), day(12, 5)), "2026年11月29日 \u{2013} 12月5日");
+        assert_eq!((japanese.whole_date(day(11, 15)), japanese.day_short(day(11, 15))), ("2026年11月15日 日曜日".to_string(), "11月15日".to_string()));
+        let design = Words::of(&NoticeWords::default());
+        assert_eq!(design.range_year(day(11, 15), day(11, 21)), "15\u{2013}21 November 2026");
+        assert_eq!(design.range_year(day(11, 29), day(12, 5)), "29 November \u{2013} 5 Desember 2026");
+        assert_eq!(design.range_year(day(12, 27), Date { year: 2027, month: 1, day: 2 }), "27 Desember 2026 \u{2013} 2 Januari 2027");
+        assert_eq!(design.whole_date(day(11, 15)), "Minggu, 15 November 2026");
+    }
+
+    #[test]
+    fn the_same_weekday_a_week_later_is_another_day() {
+        let day = |day: u8| Date { year: 2026, month: 11, day };
+        let slide = Slide { notice: NoticeKind::Schedule, text: "Minggu\t07.00\tA\n\t09.00\tB\nMinggu\t07.00\tC".into(), dates: vec![day(8), day(8), day(15)], ..Slide::default() };
+        let rows = Data::of(&slide).rows;
+        assert_eq!(rows.iter().map(|row| (row.first, row.when.as_str())).collect::<Vec<_>>(), [(true, "8 Nov"), (false, "8 Nov"), (true, "15 Nov")]);
+        // With no dates the weekday's name is all there is to go by.
+        let undated = Data::of(&Slide { dates: Vec::new(), ..slide }).rows;
+        assert_eq!(undated.iter().map(|row| row.first).collect::<Vec<_>>(), [true, false, false]);
     }
 
     #[test]

@@ -2,17 +2,17 @@
  "pair_title": {
   "text": "Control remoto",
   "back": "Remote control",
-  "why": "Artosia control remoto does not fit 24; the name is the feature name."
+  "why": "Artosia control remoto does not fit 24; the name is the feature name.. Unchanged, names no length"
  },
  "pin": {
   "text": "PIN",
   "back": "PIN",
-  "why": "Same word as the computer's label."
+  "why": "Same word as the computer's label.. Unchanged, names no length"
  },
  "pin_hint": {
   "text": "Escribe el PIN que muestra Artosia en la computadora",
   "back": "Type the PIN that Artosia shows on the computer",
-  "why": "Equipo reads in Spain and Latin America."
+  "why": "Equipo reads in Spain and Latin America.. Unchanged, names no length"
  },
  "connect": {
   "text": "Conectar",
@@ -468,5 +468,60 @@
   "text": "¿Eliminar «{0}» solo de este día?",
   "back": "Delete «{0}» from this day only?",
   "why": "Says this date only."
+ },
+ "live_language": {
+  "text": "Idioma que se muestra en el proyector",
+  "back": "Language shown on the projector",
+  "why": "Cannot be taken for the page language"
+ },
+ "all_languages": {
+  "text": "Todos",
+  "back": "All",
+  "why": "Agrees with idiomas"
+ },
+ "kind_song": {
+  "text": "Canción",
+  "back": "Song",
+  "why": "The table's word"
+ },
+ "kind_passage": {
+  "text": "Pasaje bíblico",
+  "back": "Bible passage",
+  "why": "As in the phone's search box"
+ },
+ "kind_item": {
+  "text": "Otro",
+  "back": "Other",
+  "why": "Fits any other item"
+ },
+ "follow_wait": {
+  "text": "La letra y los pasajes aparecerán aquí en cuanto se muestren",
+  "back": "The lyrics and passages will appear here as soon as they are shown",
+  "why": "Calm and names what comes"
+ },
+ "follow_off": {
+  "text": "Esta página está cerrada por ahora",
+  "back": "This page is closed for now",
+  "why": "Blames nobody"
+ },
+ "follow_language": {
+  "text": "Idioma en que lees",
+  "back": "Language you read in",
+  "why": "Personal, tú"
+ },
+ "follow_bigger": {
+  "text": "Agrandar el texto",
+  "back": "Enlarge the text",
+  "why": "Plain command"
+ },
+ "follow_smaller": {
+  "text": "Reducir el texto",
+  "back": "Reduce the text",
+  "why": "Plain command"
+ },
+ "too_long": {
+  "text": "Texto demasiado largo para el teléfono. Edítalo en la computadora",
+  "back": "Text too long for the phone. Edit it on the computer",
+  "why": "Table words editar and computadora"
  }
 }

@@ -5022,16 +5022,6 @@
   "back": "Pick one and its words show here in the form they will be shown",
   "why": "映す is the table's word for showing"
  },
- "WEB_INDEX_LOADING": {
-  "text": "Gema SABDAの曲の一覧を読み込み中です。終わるまではLRCLIBだけを検索します",
-  "back": "Reading the song list of Gema SABDA. Until it ends only LRCLIB is searched",
-  "why": "site names stay"
- },
- "WEB_INDEX_FAILED": {
-  "text": "Gema SABDAの一覧を読み込めません。LRCLIBだけを検索します",
-  "back": "Cannot load the list of Gema SABDA. Only LRCLIB is searched",
-  "why": "fact then consequence"
- },
  "WEB_BROWSER": {
   "text": "自分でネット検索する",
   "back": "Search the net yourself",
@@ -5238,9 +5228,9 @@
   "why": "QR code is everyday Japanese"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "スマホにページが開いたら、この画面に出ている4けたの数字を入れます。すぐにスライドを動かせます。",
-  "back": "When the page opens on the phone, enter the four-digit number shown here. You can move slides at once.",
-  "why": "Steps in order"
+  "text": "スマホにページが開いたら、この画面に出ている数字を入れます。すぐにスライドを動かせます。",
+  "back": "When the page opens on the phone, enter the number on this screen. You can move slides at once.",
+  "why": "Number of digits removed"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "画面の下にある「曲の認識」を押しましょう",
@@ -5471,9 +5461,9 @@
   "why": "Way round in order"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "最後に「取り込む」を押しましょう",
-  "back": "Finally, press Bring in",
-  "why": "Finishing button"
+  "text": "最後に「保存」を押しましょう",
+  "back": "Finally press Save",
+  "why": "Named the old button label"
  },
  "GUIDE_WEB_IMPORT_MORE": {
   "text": "曲は教会の曲集に入ります。次からは、インターネットにつながっていなくても検索で見つかります。",
@@ -5711,11 +5701,6 @@
   "text": "編集用の別のPIN",
   "back": "Another PIN for editing",
   "why": "PIN is the existing label"
- },
- "PHONE_EDIT_PIN_HINT": {
-  "text": "接続のとき、最初のPINの代わりに入力します",
-  "back": "Type this when connecting, in place of the first PIN",
-  "why": "says where it is used"
  },
  "PHONE_EDIT_RULE": {
   "text": "許可するまで、文字は変えられません。スマホリモコンをオフにすると、許可はすべて外れます。",
@@ -6565,5 +6550,364 @@
   },
   "back": "none: {total} how-tos in all. some: you have finished {done} of {total}",
   "why": "Uses the list's word"
+ },
+ "STATE_CODE": {
+  "text": "QRコードを映しています",
+  "back": "Showing the QR code",
+  "why": "Same form as the logo state"
+ },
+ "PHONE_WATCH": {
+  "text": "閲覧のみ",
+  "back": "Viewing only",
+  "why": "Parallel to 操作のみ and 編集可"
+ },
+ "PHONE_CODE_FOR": {
+  "text": "読み取ったスマホにできること",
+  "back": "What a phone that scanned can do",
+  "why": "Plain heading over the choices"
+ },
+ "PHONE_WATCH_SWITCH": {
+  "text": "会場の全員が自分のスマホで読めるようにする",
+  "back": "Let everyone in the room read on their own phone",
+  "why": "A setting label that says for all"
+ },
+ "PHONE_WATCH_HINT": {
+  "text": "PINはいりません。読む言語は一人ひとりが選べます。",
+  "back": "No PIN needed. Each person can choose the reading language.",
+  "why": "Two short polite sentences"
+ },
+ "PHONE_SHOW_CODE": {
+  "text": "QRコードを会場に映す",
+  "back": "Show the QR code to the room",
+  "why": "The table's verb 映す"
+ },
+ "PHONE_HIDE_CODE": {
+  "text": "QRコードを消す",
+  "back": "Clear the QR code",
+  "why": "消す as for messages"
+ },
+ "watchers": {
+  "text": {
+   "zero": "まだ誰も読んでいません",
+   "other": "{count}台で読んでいます"
+  },
+  "back": "Nobody is reading yet / Reading on {count} phones",
+  "why": "Counter 台 as in phones"
+ },
+ "JOIN_TITLE": {
+  "text": "スマホで一緒に読みましょう",
+  "back": "Let's read together on our phones",
+  "why": "Warm invitation to all ages"
+ },
+ "JOIN_WIFI": {
+  "text": "教会のWi-Fiにつなぎ、カメラをQRコードに向けてください",
+  "back": "Connect to the church Wi-Fi and point the camera at the QR code",
+  "why": "Two steps in order"
+ },
+ "PHONE_FAR": {
+  "text": "教会のWi-Fiがなくてもつながるようにする",
+  "back": "Let phones connect even without the church Wi-Fi",
+  "why": "A setting label naming the freedom"
+ },
+ "PHONE_FAR_HINT": {
+  "text": "このパソコンにネット接続が必要です。送る内容には鍵がかかり、QRコードを読んだスマホだけが開けます。",
+  "back": "This computer needs an internet connection. What is sent is locked, only a phone that read the QR code can open it.",
+  "why": "鍵がかかる instead of a technical word"
+ },
+ "PHONE_FAR_WAITING": {
+  "text": "インターネット接続を準備中",
+  "back": "Preparing the internet connection",
+  "why": "Passing state"
+ },
+ "PHONE_FAR_LOST": {
+  "text": "インターネットに未接続です。今は教会のWi-Fiのスマホだけ使えます。再接続を試しています。",
+  "back": "Not connected to the internet. For now only phones on the church Wi-Fi work. Trying to reconnect.",
+  "why": "Table phrases"
+ },
+ "JOIN_FAR": {
+  "text": "スマホのカメラをQRコードに向けてください",
+  "back": "Please point the phone camera at the QR code",
+  "why": "Same phrase as the first round"
+ },
+ "PEOPLE_COL_SURNAME": {
+  "text": "姓",
+  "back": "Family name",
+  "why": "Usual column word"
+ },
+ "PEOPLE_DATE_ORDER": {
+  "text": "3/5の読み方",
+  "back": "How to read 3/5",
+  "why": "Label before the two dates"
+ },
+ "GIVING_CURRENCY": {
+  "text": "通貨",
+  "back": "Currency",
+  "why": "Usual word beside amounts"
+ },
+ "gift_changed": {
+  "text": "献金を{before}から{after}に変更しました",
+  "back": "Changed the offering from {before} to {after}",
+  "why": "Matches the deleted line"
+ },
+ "SAVE_FAILED": {
+  "text": "保存できませんでした。空き容量が足りない可能性があります。",
+  "back": "Could not save. There may not be enough free space.",
+  "why": "Usual PC wording"
+ },
+ "WHY_FILE_IN_USE": {
+  "text": "ファイルがないか、Excelなど別のソフトで開いたままです",
+  "back": "the file is missing or still open in another program such as Excel",
+  "why": "Reads on after the colon"
+ },
+ "WHY_PLACE_TAKEN": {
+  "text": "別のソフトが使用中です。パソコンを再起動してください",
+  "back": "another program is using it. Please restart the computer",
+  "why": "Reason, then the way out"
+ },
+ "WHY_NO_NETWORK": {
+  "text": "パソコンが接続を許可しませんでした",
+  "back": "the computer did not permit a connection",
+  "why": "Reads on after the colon"
+ },
+ "PLAN_HEADING_RENAME": {
+  "text": "名前を変更",
+  "back": "Change name",
+  "why": "Usual menu words"
+ },
+ "CMD_MESSAGE": {
+  "text": "メッセージを会場へ",
+  "back": "Message to the room",
+  "why": "Starts with the word people type"
+ },
+ "CMD_STAGE_MESSAGE": {
+  "text": "メッセージをステージへ",
+  "back": "Message to the stage",
+  "why": "ステージ as on the Screens page"
+ },
+ "ORDER_UNSUNG": {
+  "text": "順番にない部分",
+  "back": "Parts not in the order",
+  "why": "順番 as in the empty line"
+ },
+ "EDITOR_WORDS_CHANGED": {
+  "text": "歌詞を変更しました",
+  "back": "Changed the lyrics",
+  "why": "Same shape as the deleted part"
+ },
+ "WEB_IMPORT": {
+  "text": "保存",
+  "back": "Save",
+  "why": "One word, no file implied"
+ },
+ "STREAM_LOCKED": {
+  "text": "画質と録画は、配信を止めている間だけ変更できます",
+  "back": "Quality and recording can be changed only while the stream is stopped",
+  "why": "States the condition"
+ },
+ "BACKUPS": {
+  "text": "バックアップ",
+  "back": "Backup",
+  "why": "Everyday PC word"
+ },
+ "BACKUPS_HINT": {
+  "text": "毎日自動で作られ、このパソコンに保存されます。残るのは直近14日分です。",
+  "back": "Made automatically every day and saved on this computer. The latest 14 days remain.",
+  "why": "Two facts"
+ },
+ "BACKUP_RESTORE": {
+  "text": "この日に戻す",
+  "back": "Return to this day",
+  "why": "Says what the button does to that day's row"
+ },
+ "backup_waits": {
+  "text": "Artosiaを一度閉じて開き直すと、{day}のデータに戻ります",
+  "back": "When you close and reopen Artosia, it returns to the data of {day}",
+  "why": "データ covers songs, plans and people"
+ },
+ "backup_back": {
+  "text": "{day}のデータに戻しました。戻す前のデータもバックアップに残っています。",
+  "back": "Returned to the data of {day}. The data from before is also kept in the backups.",
+  "why": "Calm fact"
+ },
+ "backup_mended": {
+  "text": "データが壊れていたため、{day}のバックアップを使っています。壊れたファイルも残してあります。",
+  "back": "The data was damaged, so the backup of {day} is in use. The damaged file is kept too.",
+  "why": "Says what is in use"
+ },
+ "BACKUP_EMPTY": {
+  "text": "まだありません。最初のバックアップは今日作られます",
+  "back": "None yet. The first backup is made today",
+  "why": "One line"
+ },
+ "SONGS_SAVE_ALL": {
+  "text": "すべての曲をファイルに保存",
+  "back": "Save all songs to a file",
+  "why": "Table words 曲 and 保存"
+ },
+ "songs_saved_all": {
+  "text": {
+   "other": "{count}曲をファイルに保存しました"
+  },
+  "back": "Saved {count} songs to the file",
+  "why": "Same shape as the saved song"
+ },
+ "library_unread": {
+  "text": {
+   "other": "{count}件のデータを読めませんでした。削除はせず、そのまま残しています。"
+  },
+  "back": "Could not read {count} entries. Not deleted, left as they are.",
+  "why": "Same shape as unread files"
+ },
+ "STREAM_ONLY_RECORDING": {
+  "text": "配信は停止、録画は継続中",
+  "back": "Broadcast stopped, recording continues",
+  "why": "Short state for the status bar"
+ },
+ "STREAM_DIED": {
+  "text": "配信が途中で切れました。「配信を開始」で再開できます",
+  "back": "The broadcast cut off midway. Start broadcast resumes it",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_NO_ENCODER": {
+  "text": "このパソコンで映像を準備できず、配信できていません",
+  "back": "This computer could not prepare the video, so it is not broadcasting",
+  "why": "Plain words, no technical term"
+ },
+ "STREAM_ENCODER_FAILED": {
+  "text": "パソコンが映像を作れなくなりました。「配信を開始」でもう一度試せます",
+  "back": "The computer can no longer make the video. Start broadcast tries again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_BAD_ADDRESS": {
+  "text": "配信先のアドレスが使えません。入力を確認してください",
+  "back": "The broadcast address cannot be used. Please check what was typed",
+  "why": "The table's word for the address"
+ },
+ "STREAM_UNREACHABLE": {
+  "text": "動画サイトが応答しません。自動で再接続しています",
+  "back": "The video site does not respond. Reconnecting automatically",
+  "why": "Same wording as the reconnecting line"
+ },
+ "STREAM_REFUSED": {
+  "text": "動画サイトが毎回配信を切断します。配信キーを確認してください",
+  "back": "The video site cuts the broadcast every time. Please check the broadcast key",
+  "why": "The table's word for the key"
+ },
+ "STREAM_SLOW": {
+  "text": "ネットの速さが配信には足りず、視聴者の映像が途切れます",
+  "back": "The internet speed is not enough for the broadcast, viewers' video breaks up",
+  "why": "Cause, then what viewers notice"
+ },
+ "RECORDING_STOPPED": {
+  "text": "録画が止まりました。パソコンの空き容量を確認してください",
+  "back": "The recording stopped. Please check the free space on the computer",
+  "why": "Fact, then the one thing to check"
+ },
+ "RECORDING_UNCLEAN": {
+  "text": "録画の最後の1秒ほどは保存されていないかもしれません",
+  "back": "About the last second of the recording may not have been saved",
+  "why": "States a possibility, asks nothing"
+ },
+ "STREAM_NO_PICTURE": {
+  "text": "プロジェクターに何も映っていないため、配信には最後の映像が出たままです",
+  "back": "Nothing is on the projector, so the broadcast keeps showing the last picture",
+  "why": "The table's word for the projector"
+ },
+ "STREAM_SCREEN_REFUSED": {
+  "text": "画面が共有されていません。「配信を終了」、「配信を開始」の順に押し、聞かれたらプロジェクターの画面を選んでください",
+  "back": "The screen is not shared. Press End broadcast then Start broadcast, and choose the projector screen when asked",
+  "why": "Steps in order, buttons as printed"
+ },
+ "STREAM_SCREEN_FORBIDDEN": {
+  "text": "Macが画面収録を許可していません。「システム設定」の「プライバシーとセキュリティ」でArtosiaを許可してください",
+  "back": "The Mac has not allowed screen recording. Allow Artosia under Privacy & Security in System Settings",
+  "why": "Settings names as macOS prints them"
+ },
+ "STREAM_NO_SOUND": {
+  "text": "マイクが見つからず、配信に音が入っていません",
+  "back": "No microphone was found, and the broadcast has no sound",
+  "why": "Fact, then what people at home notice"
+ },
+ "STREAM_QUIET": {
+  "text": "音が入ってきません。マイクかミキサーを確認してください",
+  "back": "No sound comes in. Please check the microphone or the mixer",
+  "why": "The word church sound people use for the desk"
+ },
+ "SCREENS_SAME_PICTURE": {
+  "text": "プロジェクターにもこの画面が映るときは、Windowsキー + Pを押して「拡張」を選びます",
+  "back": "When the projector shows this screen too, press Windows key + P and choose Extend",
+  "why": "Extend as Windows prints it"
+ },
+ "stage_hidden": {
+  "text": "{label}（会場には非表示）",
+  "back": "{label} (not shown to the room)",
+  "why": "Part name first, remark in brackets"
+ },
+ "WEB_LIST_LOADING": {
+  "text": "曲の一覧を集めています。初回だけ1、2分ほどかかります",
+  "back": "Collecting the list of songs. Only the first time takes a minute or two",
+  "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_OTHERS": {
+  "text": "他のサイト",
+  "back": "Other sites",
+  "why": "Reads on into the names on the buttons"
+ },
+ "PPTX_TO": {
+  "text": "入れる場所",
+  "back": "Place to put them",
+  "why": "Label that the two choices finish"
+ },
+ "PPTX_GIVEN": {
+  "text": "献金の日",
+  "back": "Day of the offering",
+  "why": "Label that the dates finish"
+ },
+ "DECK_PLAY": {
+  "text": "PowerPointで映す",
+  "back": "Show with PowerPoint",
+  "why": "The table's verb for showing on the projector"
+ },
+ "DECK_PLAY_HELP": {
+  "text": "オンにすると、動きや動画、音もPowerPointで流れます。オフのときは静止画で映します。",
+  "back": "When on, movement, video and sound play in PowerPoint. When off, still pictures are shown.",
+  "why": "On first, then off"
+ },
+ "DECK_PLAY_MISSING": {
+  "text": "PowerPointが入っていないため、スライドを静止画で映しています",
+  "back": "PowerPoint is not installed, so the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "DECK_PLAY_FAILED": {
+  "text": "PowerPointでこのファイルを開けず、スライドを静止画で映しています",
+  "back": "PowerPoint could not open this file, so the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "pptx_more": {
+  "text": {
+   "other": "ほか{count}件"
+  },
+  "back": "{count} others",
+  "why": "Short end of a list"
+ },
+ "pptx_drawings": {
+  "text": "グラフや図は、スライドを元のまま使うときだけ入ります。該当するスライドは{slides}です",
+  "back": "Charts and diagrams come only when slides are used as they are. The slides concerned are {slides}",
+  "why": "Condition, then the slide numbers"
+ },
+ "WHY_LOCKED": {
+  "text": "パスワードで保護されています",
+  "back": "it is protected by a password",
+  "why": "Clause that follows a colon"
+ },
+ "NOTICE_KIND": {
+  "text": "お知らせの種類",
+  "back": "Kind of announcement",
+  "why": "Table's word for an announcement; cannot be read as the days it shows"
+ },
+ "only_language_missing": {
+  "text": "この曲に{language}の歌詞はありません",
+  "back": "This song has no {language} lyrics",
+  "why": "Plain fact, with the song and lyrics words of the table"
  }
 }

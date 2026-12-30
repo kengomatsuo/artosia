@@ -31,8 +31,8 @@ const SERVICE_STEPS: [Step<Action>; 8] = [
     go("service-next", Action::Press("next-key"), "slide-moved"),
     go("service-black", Action::Press("black-key"), "screen-black"),
     go("service-back", Action::Press("black-key"), "screen-back"),
-    point("service-colours", "live-pane", "slide-live", "service-show"),
-    point("service-after", "preview-pane", "slide-live", "service-show"),
+    point("service-colours", "live-slide", "slide-live", "service-show"),
+    point("service-after", "slide", "slide-live", "service-show"),
 ];
 const SCREENS_STEPS: [Step<Action>; 3] = [
     go("screens-open", Action::Run(Command::Screens), "screens-open"),

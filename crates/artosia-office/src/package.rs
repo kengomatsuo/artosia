@@ -1,7 +1,8 @@
 //! The zip container and its relationship files (`_rels/*.rels`), which say which part is
 //! which. Slide order and media names come from here, never from file names.
 
-use std::io::{Cursor, Read};
+use std::fs::File;
+use std::io::{BufReader, Cursor, Read, Seek};
 use std::path::Path;
 
 use zip::ZipArchive;
@@ -12,8 +13,15 @@ use crate::xml::{self, Element};
 /// A part is read whole; a bomb that unpacks past this is refused.
 const MAX_PART: u64 = 256 * 1024 * 1024;
 
+const OLD_CONTAINER: [u8; 8] = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+
+/// Where a package is read from: a file is never held whole, since a deck with a film in it is bigger
+/// than an old computer's free memory.
+pub(crate) trait Source: Read + Seek {}
+impl<T: Read + Seek> Source for T {}
+
 pub(crate) struct Package {
-    archive: ZipArchive<Cursor<Vec<u8>>>,
+    archive: ZipArchive<Box<dyn Source>>,
 }
 
 #[derive(Clone, Debug)]
@@ -28,12 +36,32 @@ pub(crate) struct Rel {
 
 impl Package {
     pub fn from_bytes(bytes: Vec<u8>) -> Result<Self, Error> {
-        let archive = ZipArchive::new(Cursor::new(bytes)).map_err(|e| Error::Zip(e.to_string()))?;
+        Self::from_source(Box::new(Cursor::new(bytes)))
+    }
+
+    fn from_source(source: Box<dyn Source>) -> Result<Self, Error> {
+        let archive = ZipArchive::new(source).map_err(|e| Error::Zip(e.to_string()))?;
         Ok(Package { archive })
     }
 
     pub fn open(path: &Path) -> Result<Self, Error> {
-        Self::from_bytes(std::fs::read(path)?)
+        let mut file = File::open(path)?;
+        let mut head = [0u8; 8];
+        // Office keeps an encrypted document in the container of its old formats, whatever the name says.
+        if file.read(&mut head)? == 8 && head == OLD_CONTAINER {
+            return Err(Error::Locked);
+        }
+        file.rewind()?;
+        Self::from_source(Box::new(BufReader::new(file)))
+    }
+
+    /// The part the package is about, or `usual` when its relationships do not say.
+    pub fn main_part(&mut self, usual: &str) -> String {
+        self.rels("").into_iter().find(|rel| rel.kind == "officeDocument").map_or_else(|| usual.to_string(), |rel| rel.target)
+    }
+
+    pub fn names(&self) -> Vec<String> {
+        self.archive.file_names().flatten().map(|name| name.into_owned()).collect()
     }
 
     pub fn read(&mut self, name: &str) -> Option<Vec<u8>> {

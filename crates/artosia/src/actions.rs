@@ -4,12 +4,12 @@ use std::sync::Arc;
 
 use artosia_core::bible::Reference;
 use artosia_core::calendar::Date;
-use artosia_core::deck::{Announcement, DeckSource, Fill, NoticeStyle, Person};
+use artosia_core::deck::{Announcement, DeckSource, Fill, NoticeStyle, Person, Template};
 use artosia_core::window::{Range, Window};
 use artosia_core::plan::PlanEntry;
 use artosia_core::marks;
 use artosia_core::song::{SectionKind, Song, Tag, parse_order, song_from_paste, tidy_lyrics, write_order};
-use artosia_remote::{RemoteCommand, RemoteConfig, RemoteHit, RemotePlanItem, RemoteSection, RemoteServer, RemoteSlide, RemoteState};
+use artosia_remote::{RemoteAnswer, RemoteCommand, RemoteConfig, RemoteHit, RemotePlanItem, RemoteSection, RemoteServer, RemoteSlide, RemoteState};
 use artosia_slides::frame::ToOutput;
 use artosia_slides::look::{Background, Look};
 use rune::{TextEdit, Tx};
@@ -18,6 +18,7 @@ use crate::link::OutputOptions;
 use crate::firewall::{self, Standing};
 use crate::state::{App, Arrived, Edge, Editor, HeardHit, Notices, OpenDeck, Sheet, Suggestion, Tab, TempoCount, Undo, entry_matches, section_starts, unix_now};
 use crate::strings as t;
+use crate::templates;
 
 /// The phone remote's port, for the server and for its firewall rule.
 const REMOTE_PORT: u16 = 4780;
@@ -30,7 +31,7 @@ const TEMPO_STALE: f64 = 2.5;
 const TEMPO_SAME: f32 = 0.06;
 
 /// A QR code as a picture, eight pixels to a module, black on white.
-fn qr_picture(text: &str) -> Option<rune::Pixels> {
+pub(crate) fn qr_picture(text: &str) -> Option<rune::Pixels> {
     let modules = artosia_remote::qr_modules(text)?;
     let (count, unit) = (modules.len(), 8usize);
     let side = count * unit;
@@ -94,7 +95,7 @@ impl App {
             }
             DeckSource::Announcements | DeckSource::Announcement(_) => PlanEntry::Announcements,
             // A rundown item is opened from the plan and is already in it.
-            DeckSource::Media(_) => return,
+            DeckSource::Media(_) | DeckSource::Slides(_) => return,
         };
         let was_live = self.open_is_live();
         let title = open.deck.title.clone();
@@ -128,10 +129,9 @@ impl App {
         self.plan_dropped = true;
         // Let go over a pane: Preview opens the item, Live shows it (GESTURES1).
         if let (false, Some(pane)) = (cancelled, held.over) {
-            self.open_plan_item(held.id);
-            if pane == crate::state::DropPane::Live {
-                let at = self.open.as_ref().map(|open| open.cursor).unwrap_or(0);
-                self.show(at);
+            match pane {
+                crate::state::DropPane::Preview => self.open_plan_item(held.id),
+                crate::state::DropPane::Live => self.show_plan_item(held.id),
             }
             return;
         }
@@ -143,27 +143,68 @@ impl App {
     }
 
     pub fn add_heading(&mut self) {
-        self.plan.push(PlanEntry::Heading { title: t::PLAN_HEADING_NEW().to_string() });
+        let id = self.plan.push(PlanEntry::Heading { title: t::PLAN_HEADING_NEW().to_string() });
         self.touch_plan();
+        self.name_heading(id);
     }
 
     pub fn remove_plan_item(&mut self, id: u64) {
-        if let Some((at, item)) = self.plan.remove(id) {
-            let title = self.entry_title(&item.entry);
-            for holder in [self.open.as_mut().map(|open| &mut open.item), self.live.as_mut().map(|live| &mut live.item)].into_iter().flatten() {
-                if *holder == Some(id) {
-                    *holder = None;
+        let Some((at, item)) = self.plan.remove(id) else { return };
+        let live = self.live.as_ref().is_some_and(|live| live.item == Some(id));
+        if live || self.resume == Some(id) {
+            // Next goes on from the item before it, or from the top.
+            self.resume = at.checked_sub(1).map(|before| self.plan.items[before].id);
+            self.switcher.fresh |= self.resume.is_none();
+        }
+        if let Some(live) = self.live.as_mut().filter(|_| live) {
+            live.item = None;
+        }
+        if self.open.as_ref().is_some_and(|open| open.item == Some(id)) {
+            // Preview lets go of it, or Next would still show it. With nothing live the item that
+            // took its place comes in, so Delete can be pressed again.
+            let beside = self.plan.items[at..].iter().chain(self.plan.items[..at].iter().rev()).filter(|_| self.live.is_none());
+            let next = beside.into_iter().find_map(|item| self.deck_for(&item.entry).map(|deck| (item.id, deck)));
+            self.open = next.map(|(id, deck)| {
+                let cursor = self.start_cursor(id, &deck);
+                OpenDeck::new(deck, Some(id), cursor)
+            });
+        }
+        self.requeue();
+        self.plan_menu = None;
+        // Saved now, so a new plan has the number the Undo needs.
+        self.save_plan_now();
+        let title = self.entry_title(&item.entry);
+        self.say(t::removed_from_plan(&title), Some(Undo::PlanItem { plan: self.plan.id, at, item, live }));
+    }
+
+    /// Puts back what `remove_plan_item` took, into the plan it was in.
+    fn restore_plan_item(&mut self, plan: i64, at: usize, item: artosia_core::plan::PlanItem, live: bool) {
+        if plan != self.plan.id {
+            if let Some(mut other) = self.stored_plan(plan) {
+                other.items.insert(at.min(other.items.len()), item);
+                match self.store.save_plan(&mut other) {
+                    Ok(()) => self.refresh_plan_rows(),
+                    Err(error) => self.say(t::could_not_save(&error.to_string()), None),
                 }
             }
-            self.plan_menu = None;
-            self.touch_plan();
-            self.say(t::removed_from_plan(&title), Some(Undo::PlanItem { at, item }));
+            return;
         }
+        if let Some(now) = self.live.as_mut().filter(|now| live && now.item.is_none() && entry_matches(&item.entry, &now.deck.source)) {
+            now.item = Some(item.id);
+        }
+        self.plan.items.insert(at.min(self.plan.items.len()), item);
+        self.touch_plan();
+        self.want_plan_bibles();
+        self.requeue();
     }
 
     pub fn shift_plan_item(&mut self, id: u64, by: isize) {
         if self.plan.shift(id, by) {
             self.touch_plan();
+            // The item in hand stays in Preview, or the next press would move the one queued after it.
+            if let Some(open) = self.open.as_mut().filter(|open| open.item == Some(id)) {
+                open.queued = false;
+            }
             self.requeue();
         }
     }
@@ -173,29 +214,47 @@ impl App {
         self.begin_new_plan();
     }
 
-    pub(crate) fn save_plan_now(&mut self) {
-        if self.store.save_plan(&mut self.plan).is_ok() && self.settings.plan != self.plan.id {
+    /// Writes the open plan. False when the library could not be written: it stays waiting.
+    pub(crate) fn save_plan_now(&mut self) -> bool {
+        let written = self.store.save_plan(&mut self.plan);
+        let kept = self.was_kept(written);
+        self.plan_dirty = !kept;
+        // Its row in the list of plans follows the number the library just gave it.
+        if kept && self.switcher.rows.iter().all(|row| row.id != self.plan.id) {
+            self.refresh_plan_rows();
+        }
+        if kept && self.settings.plan != self.plan.id {
             self.settings.plan = self.plan.id;
             self.settings_dirty = true;
         }
-        self.plan_dirty = false;
+        kept
+    }
+
+    /// Whether a write went through. The first that does not is said; the rest are tried again quietly.
+    fn was_kept(&mut self, written: Result<(), artosia_core::store::StoreError>) -> bool {
+        let said = std::mem::replace(&mut self.save_failing, written.is_err());
+        if let Err(error) = &written
+            && !said
+        {
+            self.say(t::could_not_save(&error.to_string()), None);
+        }
+        written.is_ok()
     }
 
     pub fn undo(&mut self) {
         let Some(toast) = self.toast.take() else { return };
         match toast.undo {
-            Some(Undo::PlanItem { at, item }) => {
-                self.plan.items.insert(at.min(self.plan.items.len()), item);
-                self.touch_plan();
-            }
+            Some(Undo::PlanItem { plan, at, item, live }) => self.restore_plan_item(plan, at, item, live),
             Some(Undo::Song(song)) => {
                 if self.store.restore_song(&song).is_ok() {
                     self.reload_songs();
                 }
             }
             Some(Undo::Editor(editor)) => {
+                self.close_editor();
                 let mut editor = *editor;
                 editor.lyrics.focused = true;
+                self.tab = Tab::Plan;
                 self.editor = Some(editor);
             }
             Some(Undo::History(history)) => {
@@ -222,7 +281,9 @@ impl App {
             Some(Undo::Person(person)) => self.restore_person(person),
             Some(Undo::People(people)) => self.restore_people(people),
             Some(Undo::Gift(gift)) => self.restore_gift(gift),
+            Some(Undo::GiftBack(gift)) => self.put_back_gift(gift),
             Some(Undo::Fund(fund, gifts)) => self.restore_fund(fund, gifts),
+            Some(Undo::Imported(added)) => self.take_out_import(added),
             None => {}
         }
     }
@@ -239,6 +300,7 @@ impl App {
             key: TextEdit::new(song.key.clone()),
             order: TextEdit::new(song.order.clone()),
             lyrics: TextEdit::new(song.lyrics.clone()),
+            credit: crate::web_songs::credit_of(song),
             ..Editor::default()
         };
         (editor.codes, editor.parked) = Editor::languages_of(song.owned_texts());
@@ -251,6 +313,7 @@ impl App {
     }
 
     pub fn edit_new_song(&mut self, song: Song) {
+        self.close_editor();
         self.editor = Some(App::editor_for(&song));
         self.notices = None;
         self.tab = Tab::Plan;
@@ -277,7 +340,12 @@ impl App {
 
     pub fn edit_open_song(&mut self) {
         let Some(DeckSource::Song(id)) = self.open.as_ref().map(|open| open.deck.source.clone()) else { return };
+        if self.editor.as_ref().is_some_and(|editor| editor.id == id) {
+            self.tab = Tab::Plan;
+            return;
+        }
         if let Some(at) = self.song_position(id) {
+            self.close_editor();
             self.editor = Some(App::editor_for(&self.songs[at]));
             self.notices = None;
             self.tab = Tab::Plan;
@@ -314,15 +382,21 @@ impl App {
         editor.ask_at = (title.chars().count() >= 4 && editor.asked != title).then_some(clock + 0.4);
     }
 
-    /// Asks the web for songs with the title as typed, on a worker.
+    /// Looks in the web's index for songs with the title as typed, on a worker. Titles still on
+    /// their way ask again when they arrive.
     fn ask_web(&mut self) {
+        if self.editor.is_none() {
+            return;
+        }
+        let (index, languages) = (self.web_titles(), self.web_languages());
         let Some(editor) = self.editor.as_mut() else { return };
         editor.ask_at = None;
         let title = editor.title.text.trim().to_string();
         editor.asked = title.clone();
+        let Some(index) = index else { return };
         let (inbox, waker) = (self.inbox.clone(), self.waker.clone());
         std::thread::spawn(move || {
-            let found = artosia_lyrics::search(&title).map_err(|error| crate::why::lyrics(&error));
+            let found = artosia_lyrics::browse(&title, Some(&index), &languages);
             if let Ok(mut inbox) = inbox.lock() {
                 inbox.push(Arrived::Lyrics(title, found));
             }
@@ -349,6 +423,7 @@ impl App {
     /// Takes the picked suggestion: opens the library's song, or fills the editor from the web.
     /// False when there was nothing to take.
     pub fn take_suggestion(&mut self, at: Option<usize>) -> bool {
+        let folder = self.web_folder();
         let Some(editor) = self.editor.as_mut() else { return false };
         let Some(picked) = editor.suggestions.get(at.unwrap_or(editor.suggestion)).cloned() else { return false };
         match picked {
@@ -357,14 +432,15 @@ impl App {
                 self.open_song(song, None);
             }
             Suggestion::Web(found) => {
-                editor.fetching = true;
+                let round = crate::web_songs::next_round();
+                editor.fetching = Some(round);
                 editor.suggestions.clear();
                 editor.ask_at = None;
                 let (inbox, waker) = (self.inbox.clone(), self.waker.clone());
                 std::thread::spawn(move || {
-                    let fetched = artosia_lyrics::fetch(&found).map_err(|error| crate::why::lyrics(&error));
+                    let fetched = artosia_lyrics::words(&folder, &found).map_err(|error| crate::why::lyrics(&error));
                     if let Ok(mut inbox) = inbox.lock() {
-                        inbox.push(Arrived::LyricsText(fetched));
+                        inbox.push(Arrived::LyricsText(round, fetched));
                     }
                     if let Some(wake) = waker {
                         wake();
@@ -389,10 +465,16 @@ impl App {
         }
     }
 
-    /// Puts fetched words into the editor as a whole song.
-    fn fill_editor(&mut self, fetched: artosia_lyrics::Fetched) {
-        let Some(editor) = self.editor.as_mut() else { return };
-        editor.fetching = false;
+    /// Puts fetched words into the editor that asked for them, as a whole song. Another song's
+    /// editor, or one with words typed meanwhile, is left as it is.
+    fn fill_editor(&mut self, round: u64, fetched: Result<artosia_lyrics::Fetched, String>) {
+        let Some(editor) = self.editor.as_mut().filter(|editor| editor.fetching == Some(round)) else { return };
+        editor.fetching = None;
+        let fetched = match fetched {
+            Ok(fetched) if editor.lyrics.text.trim().is_empty() => fetched,
+            Ok(_) => return,
+            Err(problem) => return self.say(problem, None),
+        };
         editor.title.replace_text(fetched.title.clone());
         editor.asked = fetched.title;
         editor.author.replace_text(fetched.artist);
@@ -425,6 +507,9 @@ impl App {
             order: editor.order.text.trim().to_string(),
             ..existing
         };
+        if let Some((_, page)) = &editor.credit {
+            song.source = page.clone();
+        }
         // Every language, the one in the field as it is typed now; nothing is ever written for one that was not typed.
         song.set_texts(&editor.texts());
         Some(song)
@@ -464,17 +549,21 @@ impl App {
         }
     }
 
-    /// Closes the editor. Unsaved changes are kept in a toast for eight seconds, so a stray
-    /// Escape never costs a volunteer the words they typed.
-    pub fn close_editor(&mut self) {
-        let changed = match (self.editor_song(), self.editor.as_ref()) {
+    /// Whether the editor holds words the library does not.
+    pub(crate) fn editor_changed(&self) -> bool {
+        match (self.editor_song(), self.editor.as_ref()) {
             (Some(song), Some(editor)) => match self.song_position(editor.id) {
                 Some(at) => self.songs[at] != song,
                 None => !song.title.is_empty() || !song.lyrics.trim().is_empty(),
             },
             _ => false,
-        };
-        if let (true, Some(editor)) = (changed, self.editor.take()) {
+        }
+    }
+
+    /// Closes the editor. Unsaved changes are kept in a toast for eight seconds, so a stray
+    /// Escape never costs a volunteer the words they typed.
+    pub fn close_editor(&mut self) {
+        if let (true, Some(editor)) = (self.editor_changed(), self.editor.take()) {
             self.say(t::EDITOR_CLOSED(), Some(Undo::Editor(Box::new(editor))));
         }
         self.editor = None;
@@ -616,6 +705,7 @@ impl App {
                 Err(_) => failed += 1,
             }
         }
+        self.back_up(artosia_core::backup::Why::BeforeImport);
         let added = self.store.import_songs(&mut songs).unwrap_or_default().added;
         let mut bibles = 0usize;
         if let Some(own) = self.folder.clone() {
@@ -662,6 +752,7 @@ impl App {
     /// Adds songs read from files, skipping songs the library already has, and says what came
     /// in and how many files could not be read.
     pub fn add_read_songs(&mut self, mut songs: Vec<Song>, failed: usize) {
+        self.back_up(artosia_core::backup::Why::BeforeImport);
         let done = self.store.import_songs(&mut songs).unwrap_or_default();
         self.reload_songs();
         self.settings.welcomed = true;
@@ -933,6 +1024,10 @@ impl App {
     pub fn set_notice_range(&mut self, range: Range) {
         let today = self.today();
         if let Some(form) = self.notices.as_mut() {
+            // A card from before kinds had names of their own says "This week", which other days make untrue.
+            if templates::is_ready_title(&form.title.text) {
+                form.title.replace_text(templates::name(form.fill.template()));
+            }
             form.window.range = match range {
                 Range::Custom(..) => {
                     let shown = today.shown(&form.window);
@@ -943,6 +1038,28 @@ impl App {
             form.pick = None;
         }
         self.save_notice();
+    }
+
+    /// What the card in the form reads: its words come from there, and the ones typed on it wait for the
+    /// day it holds typed words again. A title Artosia wrote follows to what fills itself; a person's own
+    /// stays.
+    pub fn set_notice_kind(&mut self, template: Template) {
+        self.notice_end_edit();
+        if self.notices.as_ref().is_none_or(|form| form.fill == template.fill()) {
+            return;
+        }
+        let example = if template == Template::Passage { self.example_passage("23:1") } else { String::new() };
+        self.notice_change(|form| {
+            form.fill = template.fill();
+            if template != Template::Plain && templates::is_ready_title(&form.title.text) {
+                form.title.replace_text(templates::name(template));
+            }
+            if form.passage.text.trim().is_empty() {
+                form.passage = TextEdit::new(example);
+            }
+            form.slide.selected = None;
+            form.pick = None;
+        });
     }
 
     /// The part of the days that stands out; Custom starts on the first week of the days read.
@@ -1061,24 +1178,25 @@ impl App {
     /// Brings a PowerPoint in as announcements at once, as a start from a script wants.
     pub fn import_pptx(&mut self, path: &std::path::Path) {
         if let Some((added, lost)) = self.redraw_cards(path, Announcement::new().style.unwrap_or(artosia_core::deck::NoticeStyle::SerifItalic)) {
-            self.say(t::pptx_imported(added, lost), None);
+            self.say(t::pptx_imported(added.len(), lost), None);
         }
     }
 
     /// Redraws a PowerPoint as announcements in `style`: one per slide, tables as columns, pictures kept.
     /// The cards made and the pictures that did not come across; None when the file would not read.
-    pub(crate) fn redraw_cards(&mut self, path: &std::path::Path, style: artosia_core::deck::NoticeStyle) -> Option<(usize, usize)> {
+    pub(crate) fn redraw_cards(&mut self, path: &std::path::Path, style: artosia_core::deck::NoticeStyle) -> Option<(Vec<i64>, usize)> {
         let deck = match artosia_office::Pptx::open(path) {
             Ok(deck) => deck,
-            Err(_) => {
-                self.say(t::could_not_read(t::WHY_UNREADABLE()), None);
+            Err(error) => {
+                self.say(t::could_not_read(&crate::why::office(&error)), None);
                 return None;
             }
         };
         self.save_notice();
-        let folder = self.media_folder();
-        let stem = path.file_stem().map(|stem| stem.to_string_lossy().to_string()).unwrap_or_else(|| "slides".to_string());
-        let (mut added, mut lost) = (0usize, 0usize);
+        let (folder, name) = (self.media_folder(), App::import_name(path));
+        // A chart or a diagram cannot be redrawn, and counts as a picture that did not come across.
+        let mut lost: usize = deck.slides.iter().filter(|slide| !slide.hidden).map(|slide| slide.drawings).sum();
+        let mut added = Vec::new();
         for draft in artosia_office::to_announcements(&deck) {
             let mut image = String::new();
             if let Some(picture) = &draft.picture {
@@ -1086,7 +1204,7 @@ impl App {
                 match picture.drawable(1920) {
                     Ok((format, bytes)) => {
                         let extension = if matches!(format, artosia_office::ImageFormat::Jpeg) { "jpg" } else { "png" };
-                        let file = folder.join(format!("{stem}-{}.{extension}", draft.slide));
+                        let file = folder.join(format!("{name}-{}.{extension}", draft.slide));
                         if std::fs::create_dir_all(&folder).is_ok() && std::fs::write(&file, bytes).is_ok() {
                             image = file.to_string_lossy().to_string();
                         } else {
@@ -1099,7 +1217,7 @@ impl App {
             lost += draft.dropped_pictures;
             let Some(mut item) = crate::pptx_import::card_of(&draft, image, style) else { continue };
             if self.store.save_announcement(&mut item).is_ok() {
-                added += 1;
+                added.push(item.id);
             }
         }
         self.show_new_cards();
@@ -1186,18 +1304,19 @@ impl App {
         self.people = vec![person("Sample Alpha", 0), person("Sample Beta", 2), person("Sample Gamma", 3)];
         let mut cards = vec![
             // The cards take their titles from the templates, so a render reads in the window's language.
-            Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[3].0.into(), fill: Fill::Passage, passage: "Psalm 23:1-3".into(), seconds: 12, ..Announcement::default() },
-            Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[5].0.into(), fill: Fill::Birthdays, seconds: 12, ..Announcement::default() },
+            Announcement { title: templates::name(Template::Passage).into(), fill: Fill::Passage, passage: "Psalm 23:1-3".into(), seconds: 12, ..Announcement::default() },
+            Announcement { title: templates::name(Template::Birthdays).into(), fill: Fill::Birthdays, seconds: 12, ..Announcement::default() },
         ];
         if kind == "birthdays" {
             cards.reverse();
         }
         if kind == "offerings" || kind == "transfer" {
             // The offering card first, so a render shows one of these cards.
-            cards.push(Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[4].0.into(), fill: if kind == "offerings" { Fill::Offerings } else { Fill::Transfer }, seconds: 12, ..Announcement::default() });
+            let template = if kind == "offerings" { Template::Offerings } else { Template::Transfer };
+            cards.push(Announcement { title: templates::name(template).into(), fill: template.fill(), seconds: 12, ..Announcement::default() });
         }
         if kind == "schedule" {
-            cards.push(Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[crate::calendar::SCHEDULE_TEMPLATE].0.into(), fill: Fill::Schedule, seconds: 12, ..Announcement::default() });
+            cards.push(Announcement { title: templates::name(Template::Schedule).into(), fill: Fill::Schedule, seconds: 12, ..Announcement::default() });
         }
         for card in &mut cards {
             let _ = self.store.save_announcement(card);
@@ -1235,7 +1354,7 @@ impl App {
             })
             .collect();
         let mut card = Announcement {
-            title: t::ANNOUNCEMENT_TEMPLATES()[5].0.into(),
+            title: templates::name(Template::Birthdays).into(),
             fill: Fill::Birthdays,
             seconds: 12,
             style,
@@ -1299,7 +1418,9 @@ impl App {
             let folder = crate::data::folder().map(|folder| folder.join("recordings")).unwrap_or_else(std::env::temp_dir);
             let _ = std::fs::create_dir_all(&folder);
             let time = rune::LocalTime::at((self.now * 1000.0) as i64);
-            folder.join(format!("service-{:04}-{:02}-{:02}-{:02}{:02}.mp4", time.year, time.month, time.day, time.hour, time.minute))
+            // A second start within the minute must not write over the first recording.
+            let name = |more: String| folder.join(format!("service-{:04}-{:02}-{:02}-{:02}{:02}{more}.mp4", time.year, time.month, time.day, time.hour, time.minute));
+            (1..).map(|take| name(if take == 1 { String::new() } else { format!("-take{take}") })).find(|file| !file.exists()).unwrap_or_else(|| name(String::new()))
         });
         if target.is_empty() && record.is_none() {
             self.stream_problem = Some(t::STREAM_NOTHING().to_string());
@@ -1507,7 +1628,7 @@ impl App {
     pub fn open_heard(&mut self, hit: &HeardHit) {
         match hit {
             HeardHit::Song(song) => self.open_song(*song, None),
-            HeardHit::Passage(reference, _) => self.open_passage(reference),
+            HeardHit::Passage(reference, _) => drop(self.open_passage(reference)),
         }
         self.sheet = Sheet::None;
     }
@@ -1543,7 +1664,6 @@ impl App {
         };
         let mut look = self.look();
         look.background = background;
-        look.shadow = true;
         look.name = t::LOOK_CUSTOM_ID.to_string();
         self.set_look(look);
     }
@@ -1578,12 +1698,13 @@ impl App {
             self.remote = None;
             // Every phone's Edit level went with the server; the second PIN goes too.
             self.remote_edit_pin = None;
+            self.join = None;
             return;
         }
         if self.remote.is_some() || self.firewall.waiting() {
             return;
         }
-        self.remote_pin = artosia_remote::new_pin();
+        self.remote_pin = crate::phone_code::first_pin();
         self.remote_problem = None;
         self.remote_round += 1;
         if self.firewall_applies() {
@@ -1644,21 +1765,23 @@ impl App {
         match started {
             Ok(server) => {
                 server.set_edit_pin(self.remote_edit_pin.clone());
+                // A new server counts its phones from one again.
+                self.remote_answers.clear();
                 self.remote = Some(server);
                 self.remote_problem = None;
-                self.remote_qr = self.remote_url().and_then(|url| qr_picture(&url));
             }
-            Err(error) => self.remote_problem = Some(error.to_string()),
+            Err(error) => self.remote_problem = Some(crate::why::remote(&error)),
         }
     }
 
-    pub fn remote_url(&self) -> Option<String> {
+    /// The address phones reach this computer at.
+    pub fn remote_address(&self) -> Option<String> {
         let server = self.remote.as_ref()?;
         if rune::is_headless() {
             // An address kept for examples (RFC 5737): the pictures of this page go to everyone.
-            return Some(format!("http://192.0.2.2:{REMOTE_PORT}/?pin={}", self.remote_pin));
+            return Some(format!("http://192.0.2.2:{REMOTE_PORT}/"));
         }
-        server.urls().first().map(|url| format!("{url}?pin={}", self.remote_pin))
+        server.urls().first().cloned()
     }
 
     fn remote_state(&self) -> RemoteState {
@@ -1678,6 +1801,7 @@ impl App {
                     PlanEntry::Video { .. } => "video",
                     PlanEntry::Audio { .. } => "audio",
                     PlanEntry::Scene { .. } => "scene",
+                    PlanEntry::Slides { .. } => "slides",
                 }
                 .to_string(),
                 live: live_item == Some(item.id),
@@ -1690,8 +1814,7 @@ impl App {
             logo_on: self.logo_on,
             logo_ready: !self.settings.logo.is_empty(),
             plan,
-            hits_for: self.remote_hits.0.clone(),
-            hits: self.remote_hits.1.clone(),
+            answers: self.remote_answers.clone(),
             message: if self.message_on { self.message.text.clone() } else { String::new() },
             countdown_ends_at: self.countdown.as_ref().map(|timer| timer.ends_at),
             ..RemoteState::default()
@@ -1701,9 +1824,11 @@ impl App {
         }
         if let Some(live) = &self.live {
             state.item_title = live.deck.title.clone();
-            state.slides = live.deck.slides.iter().map(|slide| RemoteSlide { label: slide.label.clone(), text: slide.text.clone(), more: slide.more.iter().map(|voice| voice.text.clone()).collect() }).collect();
+            state.slides = live.deck.slides.iter().map(|slide| RemoteSlide { label: slide.label.clone(), text: slide.text.clone(), more: slide.more.iter().map(|voice| voice.text.clone()).chain(Some(slide.second.clone()).filter(|second| !second.is_empty())).collect() }).collect();
             state.live_index = Some(live.index);
             state.next_title = self.next_item_title().unwrap_or_default();
+            state.languages = self.live_languages().into_iter().filter(|(code, ..)| !code.is_empty()).map(|(code, name, _)| artosia_remote::RemoteLanguage { code, name }).collect();
+            state.only_language = self.only_language.clone().filter(|only| state.languages.iter().any(|language| language.code == *only));
             // One entry each time a section is sung, so a repeated chorus appears twice.
             for index in section_starts(&live.deck) {
                 let slide = &live.deck.slides[index];
@@ -1715,8 +1840,8 @@ impl App {
         state
     }
 
-    /// Answers a search typed on a phone with a few songs and passages.
-    fn remote_search(&mut self, query: &str) {
+    /// Answers a search typed on a phone with a few songs and passages, for that phone alone.
+    fn remote_search(&mut self, phone: u32, query: &str) {
         let mut hits: Vec<RemoteHit> = Vec::new();
         if let Some(bible) = self.bible() {
             for guess in bible.guess(query).iter().take(2) {
@@ -1748,22 +1873,21 @@ impl App {
                 kind: "song".to_string(),
             });
         }
-        self.remote_hits = (query.to_string(), hits);
+        self.remote_answers.retain(|answer| answer.phone != phone);
+        self.remote_answers.push(RemoteAnswer { phone, query: query.to_string(), hits });
+        // The phones that searched longest ago have long read theirs.
+        let over = self.remote_answers.len().saturating_sub(16);
+        self.remote_answers.drain(..over);
     }
 
-    /// Opens what a phone's search result stands for. False when it no longer exists.
-    fn open_remote_hit(&mut self, id: &str) -> bool {
+    /// What a phone's search result stands for; None when it no longer exists.
+    fn remote_hit(&self, id: &str) -> Option<HeardHit> {
         if let Some(song) = id.strip_prefix("song:").and_then(|id| id.parse::<i64>().ok()) {
-            let Some(at) = self.song_position(song) else { return false };
-            self.open_song(at, None);
-            return true;
+            return self.song_position(song).map(HeardHit::Song);
         }
-        let Some(numbers) = id.strip_prefix("ref:") else { return false };
-        let parts: Vec<u16> = numbers.split(':').filter_map(|part| part.parse().ok()).collect();
-        let [book, chapter, verse, end_chapter, end_verse] = parts[..] else { return false };
-        let reference = Reference { book: book as u8, chapter, verse, end_chapter, end_verse };
-        self.open_passage(&reference);
-        self.open.as_ref().is_some_and(|open| matches!(&open.deck.source, DeckSource::Passage { reference: shown, .. } if *shown == reference))
+        let parts: Vec<u16> = id.strip_prefix("ref:")?.split(':').filter_map(|part| part.parse().ok()).collect();
+        let [book, chapter, verse, end_chapter, end_verse] = parts[..] else { return None };
+        Some(HeardHit::Passage(Reference { book: book as u8, chapter, verse, end_chapter, end_verse }, String::new()))
     }
 
     // ---- Screens ----
@@ -1771,8 +1895,7 @@ impl App {
     /// Saves where the projector and the stage view go and tells the output, which moves
     /// its windows without restarting.
     pub fn settings_screens(&mut self, options: OutputOptions) {
-        self.settings.audience_screen = options.audience;
-        self.settings.stage_screen = options.stage;
+        self.keep_screens(&options);
         self.settings.stage_window = options.stage_window;
         self.settings.projector_here = options.here;
         // The Live switch is for this sitting only; it is never saved as the screen's setting.
@@ -1781,6 +1904,39 @@ impl App {
         }
         self.touch_settings();
         self.identify = false;
+        self.link.place(options);
+    }
+
+    /// Saves the chosen screens by monitor, and by number while the monitor is plugged in.
+    fn keep_screens(&mut self, options: &OutputOptions) {
+        use artosia_slides::frame::ScreenPick;
+        let status = self.link.status();
+        let kept = |pick: &Option<ScreenPick>, before: Option<usize>| match pick {
+            None => (None, None),
+            Some(ScreenPick::Id(id)) => (Some(id.clone()), status.number_of(&ScreenPick::Id(id.clone())).or(before)),
+            Some(ScreenPick::Number(number)) => (None, Some(*number)),
+        };
+        (self.settings.audience_monitor, self.settings.audience_screen) = kept(&options.audience, self.settings.audience_screen);
+        (self.settings.stage_monitor, self.settings.stage_screen) = kept(&options.stage, self.settings.stage_screen);
+    }
+
+    /// Screens saved as numbers become the monitors they stand for, once, on a day when every
+    /// one of them is plugged in: with one missing, a number is another monitor's.
+    fn name_screens(&mut self) {
+        use artosia_slides::frame::ScreenPick;
+        let mut options = self.output_options();
+        let status = self.link.status();
+        let numbers: Vec<usize> = [&options.audience, &options.stage].into_iter().flatten().filter_map(|pick| if let ScreenPick::Number(number) = pick { Some(*number) } else { None }).collect();
+        if numbers.is_empty() || !numbers.iter().all(|number| status.displays.get(*number).is_some_and(|display| !display.id.is_empty())) {
+            return;
+        }
+        for pick in [&mut options.audience, &mut options.stage].into_iter().flatten() {
+            if let ScreenPick::Number(number) = pick {
+                *pick = status.pick(*number);
+            }
+        }
+        self.keep_screens(&options);
+        self.touch_settings();
         self.link.place(options);
     }
 
@@ -1863,7 +2019,6 @@ impl App {
     pub fn set_camera(&mut self, name: &str) {
         let mut look = self.look();
         look.background = Background::Camera(name.to_string());
-        look.shadow = true;
         look.name = t::LOOK_CUSTOM_ID.to_string();
         self.set_look(look);
     }
@@ -1873,10 +2028,10 @@ impl App {
     /// Adds the verse after a passage to it, as a speaker reading on does.
     pub fn extend_passage(&mut self) {
         let Some(open) = self.open.as_ref() else { return };
-        let DeckSource::Passage { reference, .. } = &open.deck.source else { return };
-        let Some(longer) = self.bible().and_then(|bible| bible.extended(reference)) else { return };
+        let DeckSource::Passage { reference, bible, second } = &open.deck.source else { return };
+        let Some(longer) = self.bibles.get(bible).or(self.bible()).and_then(|bible| bible.extended(reference)) else { return };
         let (item, old) = (open.item, open.deck.source.clone());
-        let Some(deck) = self.deck_of_passage(&longer) else { return };
+        let Some(deck) = self.deck_of_passage_in(&longer, bible, second.as_deref()) else { return };
         if let Some(live) = self.live.as_mut()
             && live.deck.source == old && live.item == item {
                 live.deck = deck.clone();
@@ -1940,6 +2095,8 @@ impl App {
                     self.bibles_loading.retain(|c| *c != code);
                     self.bibles.insert(code, Arc::new(bible));
                     self.refresh_decks();
+                    // A passage that waited for this Bible may be what comes next.
+                    self.requeue();
                     if self.palette.open {
                         self.search();
                     }
@@ -1949,10 +2106,10 @@ impl App {
                     self.say(t::bible_failed(&code, &problem), None);
                 }
                 Arrived::Lyrics(title, found) => {
-                    // An answer for words that have since changed is dropped; being offline is not news.
+                    // An answer for words that have since changed is dropped.
                     if let Some(editor) = self.editor.as_mut().filter(|editor| editor.id == 0 && editor.asked == title && editor.title.text.trim() == title) {
                         editor.suggestions.retain(|suggestion| matches!(suggestion, Suggestion::Library(_)));
-                        editor.suggestions.extend(found.unwrap_or_default().into_iter().take(5).map(Suggestion::Web));
+                        editor.suggestions.extend(found.into_iter().take(5).map(Suggestion::Web));
                         editor.suggestion = editor.suggestion.min(editor.suggestions.len().saturating_sub(1));
                     }
                 }
@@ -1961,6 +2118,11 @@ impl App {
                 Arrived::Heard(artosia_listen::Heard::Read { n, text }) => self.recording_read(n, text),
                 Arrived::Heard(artosia_listen::Heard::Speed { sound, took }) => self.note_reading(sound, took),
                 Arrived::Heard(artosia_listen::Heard::Behind) => self.readings_behind(),
+                Arrived::Heard(artosia_listen::Heard::Back) => {
+                    if self.listen_problem.as_deref() == Some(t::LISTEN_INPUT_STOPPED()) {
+                        self.listen_problem = None;
+                    }
+                }
                 Arrived::Heard(artosia_listen::Heard::Problem(artosia_listen::Problem::Keep(_))) => {
                     self.recordings.failed = true;
                     self.end_sitting();
@@ -1977,12 +2139,13 @@ impl App {
                 Arrived::Heard(_) => {}
                 Arrived::Pptx(round, made) => self.pptx_arrived(round, made),
                 Arrived::PptxFamilies(round, families) => self.pptx_families_arrived(round, families),
-                Arrived::WebIndex { index, done } => self.web_index_arrived(index, done),
-                Arrived::WebFound(round, query, browse) => self.web_found_arrived(round, query, browse),
+                Arrived::WebTitles(reading) => self.web_titles_arrived(reading),
+                Arrived::WebFound(round, query, found) => self.web_found_arrived(round, query, found),
                 Arrived::WebWords(round, url, fetched) => self.web_words_arrived(round, url, fetched),
                 Arrived::Model(result) => self.model_arrived(result),
                 Arrived::BetterModel(result) => self.better_arrived(result),
                 Arrived::RecordingsSaved(saved) => self.recordings_saved(saved),
+                Arrived::RecordingsMoved(moved) => self.recordings_moved(moved),
                 Arrived::Firewall(round, progress) => self.firewall_answered(round, progress),
                 Arrived::Update(Ok(Some(version))) => {
                     // Offered at once when nothing is on the projector; during a service only
@@ -1992,17 +2155,22 @@ impl App {
                 }
                 Arrived::Update(Ok(None)) => self.say(t::update_none(crate::update::VERSION), None),
                 Arrived::Update(Err(problem)) => self.say(problem, None),
-                Arrived::LyricsText(Ok(fetched)) => self.fill_editor(fetched),
-                Arrived::LyricsText(Err(problem)) => {
-                    if let Some(editor) = self.editor.as_mut() {
-                        editor.fetching = false;
-                    }
-                    self.say(problem, None);
-                }
+                Arrived::LyricsText(round, fetched) => self.fill_editor(round, fetched),
             }
         }
         changed |= self.poll_media();
-        changed |= self.link.changed() | self.stream.as_mut().is_some_and(crate::stream::Stream::changed);
+        changed |= self.poll_show();
+        if self.link.changed() {
+            self.name_screens();
+            changed = true;
+        }
+        if let Some((said, trouble)) = self.stream.as_mut().map(crate::stream::Stream::changed) {
+            changed |= said;
+            // The dialog is closed during a service, so a stream that goes is said here too.
+            if let Some(trouble) = trouble {
+                self.say(trouble, None);
+            }
+        }
         if self.link.take_hidden_here() {
             // Someone pressed Escape on the projector shown on this screen.
             self.settings.projector_here = false;
@@ -2021,14 +2189,22 @@ impl App {
             self.toast = None;
             changed = true;
         }
+        if self.toast.is_none()
+            && let Some(text) = self.said_next.take()
+        {
+            self.say(text, None);
+            changed = true;
+        }
         if self.members.on != self.civil_today() {
             self.refresh_members();
             changed = true;
         }
         if self.stream.as_mut().is_some_and(|stream| stream.finished()) {
             // The helper has gone: by Stop, or by itself, in which case its last words stay up.
-            let last = self.stream.take().and_then(|stream| stream.status().problem);
-            self.stream_problem = last;
+            self.stream_problem = self.stream.take().and_then(|stream| stream.last_words());
+            if let Some(problem) = self.stream_problem.clone() {
+                self.say(problem, None);
+            }
             changed = true;
         }
         if !self.confirmed && clock > 3.0 {
@@ -2053,7 +2229,7 @@ impl App {
         }
         if self.want_pptx {
             self.want_pptx = false;
-            let options = rune::FileDialogOptions { title: t::CMD_IMPORT_PPTX().to_string(), ..Default::default() }.filter(t::CMD_IMPORT_PPTX(), &["pptx"]);
+            let options = rune::FileDialogOptions { title: t::CMD_IMPORT_PPTX().to_string(), ..Default::default() }.filter(t::CMD_IMPORT_PPTX(), &[artosia_office::DECK_FILES, artosia_office::FOREIGN_FILES].concat());
             tx.open_file(options, |s: &mut App, result, _| match result {
                 Ok(Some(path)) => s.open_pptx_import(&path),
                 Ok(None) => {}
@@ -2126,6 +2302,7 @@ impl App {
         changed |= self.poll_desk(tx);
         changed |= self.poll_backdrops();
         changed |= self.poll_onboard(tx);
+        changed |= self.leave_amount();
         changed |= self.track_projector_shape();
 
         let state = self.output_state();
@@ -2135,12 +2312,26 @@ impl App {
         }
         if let Some(remote) = &self.remote {
             remote.set_state(self.remote_state());
+            let words = self.settings.follow_on.then(|| self.follow_words());
+            if let (Some(relay), Some(words)) = (&self.relays[0], &words) {
+                relay.say(words);
+            }
+            remote.set_follow(words);
+            let reading = self.reading_along();
+            if self.sheet == Sheet::Remote && reading != self.remote_reading {
+                self.remote_reading = reading;
+                changed = true;
+            }
             if self.sheet == Sheet::Remote && remote.phones() != self.remote_phones {
                 self.remote_phones = remote.phones();
                 changed = true;
             }
         }
+        changed |= self.keep_relays();
+        changed |= self.refresh_code();
         self.save_pending();
+        self.keep_for_a_crash(&mut wake, false);
+        tx.wake_after(std::time::Duration::from_secs_f64(wake));
         self.load_pictures();
         changed
     }
@@ -2169,35 +2360,64 @@ impl App {
             self.save_fund_colours();
         }
         if self.settings_dirty {
-            self.settings_dirty = false;
-            let _ = self.store.set_setting("settings", &self.settings);
+            let written = self.store.set_setting("settings", &self.settings);
+            self.settings_dirty = !self.was_kept(written);
         }
     }
 
-    fn remote_command(&mut self, command: RemoteCommand) {
+    pub(crate) fn remote_command(&mut self, command: RemoteCommand) {
         match command {
             RemoteCommand::Next => self.next(),
             RemoteCommand::Previous => self.previous(),
             RemoteCommand::GoTo(index) => self.go_to(index),
-            RemoteCommand::ToggleText => self.toggle_text(),
-            RemoteCommand::ToggleBlack => self.toggle_black(),
-            RemoteCommand::ToggleLive => self.toggle_live(),
-            RemoteCommand::ToggleLogo => self.toggle_logo(),
+            // The phone says what it wants, so two phones pressing at once never undo each other.
+            RemoteCommand::HideText(on) => {
+                if self.text_hidden != on {
+                    self.toggle_text();
+                }
+            }
+            RemoteCommand::Black(on) => {
+                if self.black != on {
+                    self.toggle_black();
+                }
+            }
+            RemoteCommand::Live(on) => {
+                if self.on_air() != on {
+                    self.toggle_live();
+                }
+            }
+            RemoteCommand::Logo(on) => {
+                if self.logo_on != on {
+                    self.toggle_logo();
+                }
+            }
+            RemoteCommand::Language(code) => {
+                self.only_language = code;
+                self.refresh_decks();
+            }
             RemoteCommand::ShowPlanItem(id) => {
-                self.open_plan_item(id);
-                self.show_start_of(id);
+                let deck = self.plan.items.iter().find(|item| item.id == id).and_then(|item| self.deck_for(&item.entry));
+                if let Some(deck) = deck {
+                    let cursor = self.start_cursor(id, &deck);
+                    self.show_from_afar(deck, Some(id), cursor);
+                }
             }
-            RemoteCommand::Search(query) => self.remote_search(&query),
+            RemoteCommand::Search { phone, text } => self.remote_search(phone, &text),
             RemoteCommand::ShowHit(id) => {
-                if self.open_remote_hit(&id) {
-                    self.show(0);
+                let deck = match self.remote_hit(&id) {
+                    Some(HeardHit::Song(at)) => Some(self.deck_of_song(&self.songs[at])),
+                    Some(HeardHit::Passage(reference, _)) => self.deck_of_passage(&reference),
+                    None => None,
+                };
+                if let Some(deck) = deck {
+                    self.show_from_afar(deck, None, 0);
                 }
             }
-            RemoteCommand::AddHit(id) => {
-                if self.open_remote_hit(&id) {
-                    self.add_open_to_plan();
-                }
-            }
+            RemoteCommand::AddHit(id) => match self.remote_hit(&id) {
+                Some(HeardHit::Song(at)) => self.add_song_to_plan(at),
+                Some(HeardHit::Passage(reference, _)) => self.add_passage_to_plan(&reference),
+                None => {}
+            },
             RemoteCommand::Message(text) => {
                 self.message_on = !text.trim().is_empty();
                 self.message.replace_text(text);
@@ -2237,6 +2457,9 @@ impl App {
         wanted.extend(self.notices.as_ref().map(|form| form.image.clone()).filter(|path| !path.is_empty()));
         wanted.extend(self.notices.as_ref().map(|form| form.qris.clone()).filter(|path| !path.is_empty()));
         wanted.extend(self.notices.as_ref().map(|form| form.image2.clone()).filter(|path| !path.is_empty()));
+        // A PowerPoint may have a hundred slides: only those beside the ones on view are held.
+        let decks = self.open.iter().map(|open| (&open.deck, open.cursor)).chain(self.live.iter().map(|live| (&live.deck, live.index)));
+        wanted.extend(decks.filter(|(deck, _)| matches!(deck.source, DeckSource::Slides(_))).flat_map(|(deck, at)| deck.slides.iter().skip(at.saturating_sub(1)).take(3)).map(|slide| slide.image.clone()));
         self.slide_pictures.retain(|path, _| wanted.contains(path));
         for path in wanted {
             let image = || images.file(&path, 960.0, 1.0);
@@ -2430,6 +2653,31 @@ mod notice_tests {
 mod mark_tests {
     use super::*;
 
+    #[test]
+    fn words_from_the_web_go_to_the_editor_that_asked_and_to_no_other() {
+        let page = || Ok(artosia_lyrics::Fetched { title: "From the web".into(), artist: String::new(), text: "One\nTwo\n".into(), source: "Test".into(), url: "https://example.test/a".into() });
+        let mut app = App::practice();
+        app.edit_new_song(Song { title: "Lantern".into(), ..Song::default() });
+        if let Some(editor) = app.editor.as_mut() {
+            editor.fetching = Some(7);
+        }
+        // Another song is open by the time the words arrive.
+        app.open_song(0, None);
+        app.edit_open_song();
+        let before = app.editor_song();
+        app.fill_editor(7, page());
+        assert_eq!(app.editor_song(), before);
+        // The one that asked gets them, unless words were typed meanwhile.
+        app.edit_new_song(Song { title: "Lantern".into(), ..Song::default() });
+        if let Some(editor) = app.editor.as_mut() {
+            editor.fetching = Some(8);
+        }
+        app.fill_editor(7, page());
+        assert_eq!(app.editor_song().map(|song| song.title), Some("Lantern".to_string()));
+        app.fill_editor(8, page());
+        assert_eq!(app.editor_song().map(|song| song.title), Some("From the web".to_string()));
+    }
+
     const PASTED: &str = "Test Song\n\nAlpha line one\nAlpha line two\n\nBeta line one\nBeta line two\n\nAlpha line one\nAlpha line two\n\nGamma line one\nGamma line two\n";
     const WORDS: &str = "Alpha line one\nAlpha line two\n\nBeta line one\nBeta line two\n\nAlpha line one\nAlpha line two\n\nGamma line one\nGamma line two\n";
 
@@ -2597,7 +2845,7 @@ impl App {
         if !self.demo_screens {
             return status;
         }
-        let screen = |width, height, primary, scale| artosia_slides::frame::DisplayInfo { name: String::new(), width, height, primary, scale, rate: 60 };
+        let screen = |width, height, primary, scale| artosia_slides::frame::DisplayInfo { name: String::new(), id: String::new(), width, height, primary, scale, rate: 60 };
         crate::link::LinkStatus { connected: true, video: true, video_now: Some((1280, 720, 60, false)), displays: vec![screen(1920, 1080, true, 1.25), screen(1280, 720, false, 1.0)], audience: Some(1), ..status }
     }
 

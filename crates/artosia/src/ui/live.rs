@@ -18,13 +18,18 @@ pub const BAR: f32 = 84.0;
 /// How many of another key's widths Next takes.
 const NEXT: f32 = 2.0;
 
-/// The six keys in one line, `high` points high. `can_step` is false where a step would start the
-/// service from a page that does not show it.
-pub(crate) fn transport(s: &App, k: &Kit, high: f32, can_step: bool) -> El {
+/// The width the keys have in the bar.
+const KEYS: f32 = 520.0;
+
+/// The six keys in one line, `high` points high in a strip `wide` points wide. `can_step` is false
+/// where a step would start the service from a page that does not show it.
+pub(crate) fn transport(s: &App, k: &Kit, wide: f32, high: f32, can_step: bool) -> El {
+    // Prev, the four states, and Next at its own share, with a gap between each two.
+    let each = (wide - 5.0 * space::S1) / (5.0 + NEXT);
     let has_logo = !s.settings.logo.is_empty();
     let mac = cfg!(target_os = "macos");
-    let state = |label: &'static str, glyph: &'static rune::Icon, on: bool, key: &'static str| tile(label).icon(glyph).on(on, theme::warn(), Color::BLACK).keys(switch_key(key, mac)).height(high);
-    let step = |tile: Tile| tile.height(high).disabled(!can_step);
+    let state = |label: &'static str, glyph: &'static rune::Icon, on: bool, key: &'static str| tile(label).icon(glyph).on(on, theme::warn(), Color::BLACK).keys(switch_key(key, mac)).height(high).fits(each);
+    let step = |tile: Tile| tile.height(high).fits(each).disabled(!can_step);
     // On the last slide Next goes to another song, so it carries that song's name, as the keys beside Show do.
     let leaves = s.next_leaves_for();
     let help = if leaves.is_some() { t::BTN_NEXT_ITEM() } else { t::TIP_NEXT() };
@@ -56,7 +61,7 @@ pub(crate) fn transport(s: &App, k: &Kit, high: f32, can_step: bool) -> El {
             tx.blur();
         }))
         // Lit red while the room sees the Live list; off, the projector shows none of it.
-        .child(tile(t::LIVE()).icon(if s.on_air() { &icons::ON_AIR } else { &icons::OFF_AIR }).on(s.on_air(), theme::live(), theme::on_live()).keys(switch_key("F6", mac)).height(high).help(t::TIP_LIVE()).build(k, |s, tx| {
+        .child(tile(t::LIVE()).icon(if s.on_air() { &icons::ON_AIR } else { &icons::OFF_AIR }).on(s.on_air(), theme::live(), theme::on_live()).keys(switch_key("F6", mac)).height(high).fits(each).help(t::TIP_LIVE()).build(k, |s, tx| {
             s.toggle_live();
             tx.blur();
         }))
@@ -67,7 +72,7 @@ pub(crate) fn transport(s: &App, k: &Kit, high: f32, can_step: bool) -> El {
 pub(crate) fn tally(s: &App) -> Option<(Color, Color)> {
     if s.live.is_none() || !s.on_air() {
         None
-    } else if s.black || s.logo_on || s.text_hidden {
+    } else if s.black || s.logo_on || s.text_hidden || s.join.is_some() {
         Some((theme::warn(), Color::BLACK))
     } else {
         Some((theme::live(), theme::on_live()))
@@ -111,5 +116,5 @@ pub(crate) fn bar(s: &App, k: &Kit) -> El {
         .fill(theme::surf().chrome)
         .child(super::shell::picture(s, &s.output_state(), (high * s.slide_shape().0 / s.slide_shape().1).round(), !s.on_air()))
         .child(words)
-        .child(el().w(520.0).child(transport(s, k, high, live.is_some())))
+        .child(el().w(KEYS).child(transport(s, k, KEYS, high, live.is_some())))
 }

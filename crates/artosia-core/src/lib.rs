@@ -1,11 +1,14 @@
 //! Artosia core: library, search, Bible and service plan. No UI.
 
 pub mod backdrops;
+pub mod backup;
 pub mod bible;
 pub mod beblia;
 pub mod bible_file;
+mod bible_xml;
 pub mod calendar;
 pub mod church_year;
+pub mod cldr;
 pub mod countries;
 pub mod deck;
 pub mod ebible;

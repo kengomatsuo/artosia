@@ -8,7 +8,7 @@ use std::path::Path;
 use artosia_core::calendar::Date;
 use artosia_core::deck::Person;
 use artosia_core::people::Group;
-use artosia_office::{Column, Found, Mapping};
+use artosia_office::{Column, Found, Mapping, Order};
 use rune::TextEdit;
 use rune_kit::{SortDir, TableState};
 
@@ -240,7 +240,8 @@ impl App {
 
     pub fn save_person(&mut self) {
         let Some(mut person) = self.members.form.as_ref().filter(|form| form.ready()).map(PersonForm::person) else { return };
-        if self.store.save_person(&mut person).is_ok() {
+        let written = self.store.save_person(&mut person);
+        if self.written(written).is_some() {
             self.members.form = None;
             self.reload_people();
             self.members.table.select(person.id.to_string());
@@ -276,13 +277,15 @@ impl App {
     fn read_people(&mut self, path: &Path) -> Option<Import> {
         let extension = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
         let file = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+        // How the church's country writes a date that its file leaves open.
+        let likely = if artosia_core::cldr::month_first(&self.settings.country) { Order::MonthFirst } else { Order::DayFirst };
         let rows = match extension.as_str() {
             "xlsx" => artosia_office::xlsx_table(path).map(|table| table.rows),
             "csv" | "txt" => std::fs::read(path).map(|bytes| artosia_office::csv_from_bytes(&bytes).rows).map_err(artosia_office::Error::from),
             _ => {
                 let found = match extension.as_str() {
-                    "pptx" => artosia_office::Pptx::open(path).map(|deck| artosia_office::from_pptx(&deck)),
-                    _ => artosia_office::Docx::open(path).map(|doc| artosia_office::from_docx(&doc)),
+                    "pptx" => artosia_office::Pptx::open(path).map(|deck| artosia_office::from_pptx(&deck, likely)),
+                    _ => artosia_office::Docx::open(path).map(|doc| artosia_office::from_docx(&doc, likely)),
                 };
                 return match found {
                     Ok(found) if !found.people.is_empty() => Some(Import { file, table: None, found, replace: false, open: None }),
@@ -291,7 +294,7 @@ impl App {
                         None
                     }
                     Err(error) => {
-                        self.say(t::could_not_read(&error.to_string()), None);
+                        self.say(t::could_not_read(&crate::why::office(&error)), None);
                         None
                     }
                 };
@@ -299,7 +302,7 @@ impl App {
         };
         match rows {
             Ok(rows) if !rows.is_empty() => {
-                let mapping = artosia_office::guess(&rows);
+                let mapping = artosia_office::guess(&rows, likely);
                 let found = artosia_office::read(&rows, &mapping);
                 Some(Import { file, table: Some((rows, mapping)), found, replace: false, open: None })
             }
@@ -308,7 +311,7 @@ impl App {
                 None
             }
             Err(error) => {
-                self.say(t::could_not_read(&error.to_string()), None);
+                self.say(t::could_not_read(&crate::why::office(&error)), None);
                 None
             }
         }
@@ -368,6 +371,15 @@ impl App {
         App::reread(import);
     }
 
+    /// Which number of `3/5` is the month, for a file that does not show it.
+    pub fn import_order(&mut self, order: Order) {
+        let Some(import) = self.members.import.as_mut() else { return };
+        if let Some((_, mapping)) = import.table.as_mut() {
+            mapping.order = order;
+        }
+        App::reread(import);
+    }
+
     pub fn import_header(&mut self, header: bool) {
         let Some(import) = self.members.import.as_mut() else { return };
         if let Some((_, mapping)) = import.table.as_mut() {
@@ -382,7 +394,7 @@ impl App {
         }
     }
 
-    /// Writes what the dialog found: replaces the list (Undo brings the old one back) or adds to it.
+    /// Writes what the dialog found: replaces the list or adds to it. Undo brings the old one back.
     pub fn apply_import(&mut self) {
         let Some(import) = self.members.import.take() else { return };
         let found: Vec<Person> = artosia_office::dedup(import.found.people.clone()).into_iter().map(|person| Person { id: 0, name: person.name, day: person.day, month: person.month, year: person.year }).collect();
@@ -390,17 +402,17 @@ impl App {
             self.members.import = Some(import);
             return;
         }
+        let before = self.people.clone();
         let written = if import.replace {
-            let before = self.people.clone();
-            self.store.replace_people(&found).map(|()| Some(Undo::People(before)))
+            self.store.replace_people(&found)
         } else {
             let fresh: Vec<Person> = found.into_iter().filter(|person| !self.people.iter().any(|known| same(known, person))).collect();
-            self.store.add_people(&fresh).map(|()| None)
+            self.store.add_people(&fresh)
         };
-        if let Ok(undo) = written {
+        if self.written(written).is_some() {
             self.members.table.clear_selection();
             self.reload_people();
-            self.say(t::birthdays_imported(self.people.len(), import.found.unread), undo);
+            self.say(t::birthdays_imported(self.people.len(), import.found.unread), Some(Undo::People(before)));
         } else {
             self.members.import = Some(import);
         }
@@ -545,6 +557,43 @@ mod tests {
         app.open_import(&path);
         app.apply_import();
         assert_eq!(app.people.len(), before + 2);
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn an_added_list_goes_out_again_with_one_undo() {
+        let mut app = App::practice();
+        let before = app.people.len();
+        let path = csv("undo.csv", "Nama,Tanggal Lahir\nImport Satu,5 Januari 1991\nImport Dua,17 Mei 1980\n");
+        app.open_import(&path);
+        app.apply_import();
+        assert_eq!(app.people.len(), before + 2);
+        app.undo();
+        assert_eq!(app.people.len(), before);
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn a_date_that_goes_either_way_is_read_as_the_country_writes_it_until_a_person_says() {
+        let mut app = App::practice();
+        app.settings.country = "US".into();
+        let path = csv("order.csv", "First Name,Last Name,Birthdate\nJohn,Sample,3/5/1990\nMary,Test,4/6/1985\n");
+        app.open_import(&path);
+        let shown = |app: &App| app.members.import.as_ref().map(|import| (import.found.people[0].name.clone(), import.found.people[0].day, import.found.people[0].month));
+        assert_eq!(shown(&app), Some(("John Sample".to_string(), 5, 3)));
+        app.import_order(Order::DayFirst);
+        assert_eq!(shown(&app), Some(("John Sample".to_string(), 3, 5)));
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_opened_says_so_in_the_windows_language() {
+        let mut app = App::practice();
+        assert!(t::set_language("id"));
+        let path = csv("broken.xlsx", "not a workbook");
+        app.open_import(&path);
+        assert_eq!(app.toast.as_ref().map(|toast| toast.text.clone()), Some(t::could_not_read(t::WHY_DAMAGED())));
+        assert!(t::set_language("en"));
         let _ = std::fs::remove_file(path);
     }
 

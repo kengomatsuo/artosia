@@ -224,12 +224,15 @@ impl App {
         groups
     }
 
-    /// The service of today that is about to start or has just begun, when the program opens:
-    /// the first of today's plans that started less than an hour and a half ago, else the last.
+    /// The service of today at hand when the program opens: the next one from an hour before it starts,
+    /// else the one that is running, however long it runs, else the first to come. A program started
+    /// again in the middle of a long service opens on that service.
     pub fn plan_for_now(&self) -> Option<i64> {
         let (today, minutes) = self.weekday_now();
         let todays: Vec<&PlanRow> = self.switcher.rows.iter().filter(|row| row.day == Some(today)).collect();
-        todays.iter().find(|row| row.time.is_none_or(|time| time + 90 >= minutes)).or(todays.last()).map(|row| row.id)
+        let next = todays.iter().find(|row| row.time.is_none_or(|time| time >= minutes));
+        let running = todays.iter().rfind(|row| row.time.is_some_and(|time| time < minutes));
+        next.filter(|row| row.time.is_none_or(|time| time - minutes <= 60)).or(running).or(next).map(|row| row.id)
     }
 
     /// At the start of the program the plan of the service at hand is the open one.
@@ -241,7 +244,7 @@ impl App {
         }
     }
 
-    fn stored_plan(&self, id: i64) -> Option<Plan> {
+    pub(crate) fn stored_plan(&self, id: i64) -> Option<Plan> {
         self.store.plans().ok()?.into_iter().find(|plan| plan.id == id)
     }
 
@@ -255,12 +258,18 @@ impl App {
     /// that the new plan also holds takes its place there, so Next goes on after it.
     fn enter_plan(&mut self, mut plan: Plan, keep_old: bool) {
         if keep_old && (self.plan.id != 0 || !self.plan.items.is_empty()) {
-            self.save_plan_now();
+            // Leaving a plan the library cannot take would lose it, so it stays open.
+            self.save_failing = false;
+            if !self.save_plan_now() {
+                return;
+            }
         }
         plan.used = self.now as i64;
-        let lines = self.look().max_lines;
+        let cut = self.cut();
         self.plan = plan;
         self.save_plan_now();
+        self.want_plan_bibles();
+        let changed = self.cut() != cut;
         self.plan_drag = None;
         self.plan_menu = None;
         self.more_menu = false;
@@ -271,6 +280,9 @@ impl App {
             let item = place_of(self, &source);
             if let Some(live) = self.live.as_mut() {
                 live.item = item;
+                if changed && live.cut.is_none() {
+                    live.cut = Some(cut);
+                }
             }
         }
         match self.open.as_ref().map(|open| (open.queued, open.deck.source.clone())) {
@@ -288,12 +300,10 @@ impl App {
             },
             None => {}
         }
-        // Another plan may split lyrics into other line counts. The live deck keeps the words it
-        // has on the projector; the one in Preview and what is queued follow the new plan.
-        if self.look().max_lines != lines {
-            let live = self.live.take();
+        // Another plan may show other languages or lines. The live deck keeps the words it has on
+        // the projector (`LiveDeck::cut`); the one in Preview and what is queued follow the new plan.
+        if changed {
             self.refresh_decks();
-            self.live = live;
         }
         self.requeue();
         // With nothing live, Preview opens the plan's first item, as it does at the start.
@@ -465,7 +475,8 @@ impl App {
             Editing::Existing(id) => {
                 if let Some(mut plan) = self.stored_plan(id) {
                     (plan.name, plan.day, plan.time) = (name, day, time);
-                    let _ = self.store.save_plan(&mut plan);
+                    let written = self.store.save_plan(&mut plan);
+                    self.written(written);
                 }
             }
         }
@@ -682,6 +693,22 @@ mod tests {
     }
 
     #[test]
+    fn a_new_church_s_first_plan_is_ticked_and_its_menu_acts_once_it_is_saved() {
+        let mut app = App::practice();
+        app.plan = Plan::named(String::new());
+        app.refresh_plan_rows();
+        app.add_song_to_plan(0);
+        app.save_plan_now();
+        let listed: Vec<i64> = app.switcher.rows.iter().map(|row| row.id).collect();
+        assert!(app.plan.id != 0 && listed.contains(&app.plan.id) && !listed.contains(&0), "{listed:?}");
+        let id = app.plan.id;
+        app.begin_copy(id);
+        assert!(app.switcher.editing.take().is_some(), "the row's Duplicate opens the box");
+        app.delete_plan_id(id);
+        assert!(matches!(app.toast.as_ref().and_then(|toast| toast.undo.as_ref()), Some(Undo::Plan(gone)) if gone.id == id && gone.items.len() == 1));
+    }
+
+    #[test]
     fn a_plan_is_changed_and_deleted_from_its_row_with_undo() {
         let mut app = App::practice();
         app.save_plan_now();
@@ -727,6 +754,19 @@ mod tests {
         }
         // A plan saved before days were picked reads by its name and sits in the group with no day.
         assert!(app.plan_groups().iter().any(|(day, rows)| day.is_none() && !rows.is_empty()));
+    }
+
+    #[test]
+    fn a_restart_in_a_long_service_opens_that_service_until_the_next_is_near() {
+        let mut app = App::practice();
+        let today = app.weekday_now().0;
+        app.switcher.rows = [(1, 7 * 60), (2, 10 * 60)].map(|(id, time)| PlanRow { id, name: String::new(), date: String::new(), day: Some(today), time: Some(time), items: 0, own_look: false }).into();
+        // Noon today on this computer's clock, then the minute asked for.
+        let midnight = app.now - f64::from(app.weekday_now().1) * 60.0;
+        for (hour, minute, plan) in [(5, 0, 1), (6, 30, 1), (8, 31, 1), (8, 59, 1), (9, 1, 2), (11, 45, 2), (20, 0, 2)] {
+            app.now = midnight + f64::from(hour * 60 + minute) * 60.0 + 1.0;
+            assert_eq!(app.plan_for_now(), Some(plan), "{hour}:{minute:02}");
+        }
     }
 
     #[test]
@@ -796,6 +836,51 @@ mod tests {
         assert!(at.is_some_and(|id| app.plan.position(id).is_some()));
         assert_eq!(live_source(&app), Some(DeckSource::Song(songs[0].0)));
         assert!(app.next_item_title().is_some());
+    }
+
+    #[test]
+    fn an_undo_goes_back_to_the_plan_it_came_from_and_earlier_finds_its_row_there() {
+        let mut app = App::practice();
+        app.save_plan_now();
+        let first = app.plan.id;
+        let songs: Vec<u64> = app.plan.items.iter().filter(|item| matches!(item.entry, PlanEntry::Song { .. })).map(|item| item.id).collect();
+        app.show_plan_item(songs[0]);
+        app.show_plan_item(songs[1]);
+        let count = app.plan.items.len();
+        app.remove_plan_item(songs[2]);
+        another_plan(&mut app, 6, 10);
+        app.undo();
+        assert!(app.plan.items.is_empty(), "the new plan got nothing");
+        // Item numbers belong to one plan: what was shown before has no row in this one.
+        assert!(app.open_earlier());
+        assert_eq!(app.open.as_ref().and_then(|open| open.item), None);
+        app.switch_plan(first);
+        assert_eq!(app.plan.items.len(), count);
+        assert_eq!(app.plan.position(songs[2]), Some(count - 3), "where it was");
+    }
+
+    #[test]
+    fn the_live_song_keeps_its_languages_when_another_plan_is_opened() {
+        let mut app = App::practice();
+        let at = app.songs.iter().position(|song| song.translations.len() == 2).expect("the practice library has it");
+        app.open_song(at, None);
+        app.show(0);
+        let words = |app: &App| app.live.as_ref().map(|live| live.deck.clone());
+        let before = words(&app);
+        another_plan(&mut app, 6, 10);
+        app.use_own_languages();
+        app.set_languages(vec!["en".into()]);
+        let own = app.plan.id;
+        // Back under the first plan and over again: a rebuild for any reason keeps the words.
+        let first = app.switcher.rows.iter().find(|row| row.id != own).map(|row| row.id).expect("the first plan");
+        app.switch_plan(first);
+        app.show(0);
+        app.open_song(at, None);
+        app.show(0);
+        assert_eq!(words(&app), before);
+        app.switch_plan(own);
+        app.refresh_decks();
+        assert_eq!(words(&app), before);
     }
 
     #[test]

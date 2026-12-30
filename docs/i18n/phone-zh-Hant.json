@@ -2,17 +2,17 @@
  "pair_title": {
   "text": "Artosia 手機遙控",
   "back": "Artosia phone remote",
-  "why": "one feature, one name"
+  "why": "one feature, one name. Unchanged, names no length"
  },
  "pin": {
   "text": "PIN 碼",
   "back": "PIN",
-  "why": "與電腦上的標籤同詞"
+  "why": "與電腦上的標籤同詞. Unchanged, names no length"
  },
  "pin_hint": {
   "text": "輸入電腦上手機遙控視窗顯示的數字",
   "back": "Type the number shown in the phone remote window on the computer",
-  "why": "指出數字從哪來"
+  "why": "指出數字從哪來. Unchanged, names no length"
  },
  "connect": {
   "text": "連線",
@@ -468,5 +468,60 @@
   "text": "要刪除這一天的{0}嗎？其他日期保留",
   "back": "Delete {0} on this day? Its other dates stay",
   "why": "this day only, said plainly"
+ },
+ "live_language": {
+  "text": "投影機上的歌詞語言",
+  "back": "Lyric language on the projector",
+  "why": "Not the page language"
+ },
+ "all_languages": {
+  "text": "全部",
+  "back": "All",
+  "why": "Short button"
+ },
+ "kind_song": {
+  "text": "詩歌",
+  "back": "Song",
+  "why": "The table's word"
+ },
+ "kind_passage": {
+  "text": "經文",
+  "back": "Scripture",
+  "why": "The table's word"
+ },
+ "kind_item": {
+  "text": "其他",
+  "back": "Other",
+  "why": "Fits any other item"
+ },
+ "follow_wait": {
+  "text": "投影機播出歌詞或經文時，這裡會自動顯示",
+  "back": "When the projector shows lyrics or scripture, it appears here automatically",
+  "why": "Calm, nothing to press"
+ },
+ "follow_off": {
+  "text": "這個頁面暫時關閉了",
+  "back": "This page is closed for now",
+  "why": "Neutral and short"
+ },
+ "follow_language": {
+  "text": "這支手機上的閱讀語言",
+  "back": "Reading language on this phone",
+  "why": "Only this phone"
+ },
+ "follow_bigger": {
+  "text": "放大文字",
+  "back": "Enlarge the words",
+  "why": "文字 as in the table"
+ },
+ "follow_smaller": {
+  "text": "縮小文字",
+  "back": "Shrink the words",
+  "why": "Pair of the above"
+ },
+ "too_long": {
+  "text": "文字太長，不能在手機上修改。請在電腦上編輯。",
+  "back": "The text is too long to change on the phone. Please edit on the computer.",
+  "why": "Table verb 編輯"
  }
 }

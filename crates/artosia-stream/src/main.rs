@@ -9,10 +9,18 @@ fn main() {
     if std::env::args().any(|arg| arg == "--probe") {
         return;
     }
-    let parsed = match args::parse(std::env::args().skip(1)) {
+    let parsed = args::parse(std::env::args().skip(1)).and_then(|mut parsed| {
+        if parsed.address_on_stdin {
+            let mut line = String::new();
+            std::io::stdin().read_line(&mut line).map_err(|_| "No address came in on stdin.".to_string())?;
+            parsed.destinations.insert(0, args::address(&line)?);
+        }
+        Ok(parsed)
+    });
+    let parsed = match parsed {
         Ok(a) => a,
         Err(message) => {
-            let line = artosia_stream::status::problem(&message, None);
+            let line = artosia_stream::status::problem(artosia_stream::trouble::Trouble::Address.kind(), &message, None);
             println!("{line}");
             eprintln!("{message}");
             std::process::exit(2);

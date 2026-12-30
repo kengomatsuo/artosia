@@ -1,43 +1,51 @@
-//! Finding a song's words on the web when the church's library lacks it.
+//! Finding a Christian song's words on the web when the church's library lacks it.
 //!
-//! One keyless source today, LRCLIB (see `README.md` for why). Both calls block for a few
-//! seconds at most and never panic; run them on a worker thread.
-//!
-//! ```no_run
-//! let found = artosia_lyrics::search("how great is our god")?;
-//! if let Some(first) = found.first() {
-//!     let song = artosia_lyrics::fetch(first)?;
-//!     println!("{} stanzas from {}", song.text.split("\n\n").count(), song.source);
-//! }
-//! # Ok::<(), artosia_lyrics::LyricsError>(())
-//! ```
+//! Four sources that hold only Christian songs (see `README.md` for why these). Their titles are
+//! read into one index kept on disk ([`read_titles`]), so a search ([`browse`]) asks nobody and
+//! sends nothing; only the page of the song a person picks is read ([`words`]). The two that use
+//! the network block, so run them on a worker thread.
 
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 
-mod browse;
-mod gema;
 mod http;
+mod index;
 mod lines;
-mod lrclib;
+mod lists;
 mod page;
+mod songbase;
 mod text;
+mod titles;
 
-pub use browse::{Browse, PASTED, browse, words};
-pub use gema::{GemaIndex, GemaSong};
+use std::path::Path;
 
-use std::fmt;
+pub use index::{Index, PASTED, browse};
+pub use titles::{Reading, read_titles};
 
-/// One suggestion in the list under the title field.
+/// One song in the list of results.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Found {
-    /// Identifies the song inside its source; only `fetch` reads it.
-    pub id: String,
     pub title: String,
-    pub artist: String,
-    /// Human name of the service, for the credit line ("LRCLIB").
+    /// Human name of the source, for the credit line ("Gema SABDA").
     pub source: String,
-    /// A page or endpoint where the song can be checked.
+    /// The song's page, where it can be checked.
     pub url: String,
+    /// The song's language code when the source names it, else empty.
+    pub lang: String,
+    /// The same title at other sources, or again at this one, best first.
+    pub others: Vec<Found>,
+}
+
+impl Found {
+    /// The same song with the copy at `at` of `others` in front, and this one among the others.
+    pub fn turned_to(mut self, at: usize) -> Found {
+        if at >= self.others.len() {
+            return self;
+        }
+        let mut front = self.others.remove(at);
+        let others = std::mem::take(&mut self.others);
+        front.others = std::iter::once(self).chain(others).collect();
+        front
+    }
 }
 
 /// A song's words, ready for `song_from_paste`.
@@ -45,72 +53,44 @@ pub struct Found {
 pub struct Fetched {
     pub title: String,
     pub artist: String,
-    /// Stanzas separated by blank lines, as the source gave them. Timestamps are removed.
+    /// Stanzas separated by blank lines, as the source gave them.
     pub text: String,
     pub source: String,
     pub url: String,
 }
 
-/// Why a lookup failed, in words a volunteer can read.
+/// Why a lookup failed. The window words it; the text inside is for a log.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LyricsError {
     /// No connection, a refused connection or a call that took longer than the limit.
     Network(String),
-    /// The service has no such song.
+    /// The page is gone, or holds nothing shaped like a song.
     NotFound,
-    /// The service asked us to slow down; the number is the wait it named, in seconds.
+    /// The site asked us to slow down; the number is the wait it named, in seconds.
     RateLimited(Option<u64>),
-    /// The service answered with something unreadable or unexpected.
+    /// The site answered with something unreadable or unexpected.
     BadAnswer(String),
 }
 
-impl fmt::Display for LyricsError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Network(why) => {
-                write!(f, "Could not reach the lyrics service. Check the internet connection ({why}).")
-            }
-            Self::NotFound => write!(f, "The lyrics service does not have this song."),
-            Self::RateLimited(Some(secs)) => {
-                write!(f, "The lyrics service is busy. Try again in {secs} seconds.")
-            }
-            Self::RateLimited(None) => write!(f, "The lyrics service is busy. Try again in a minute."),
-            Self::BadAnswer(why) => write!(f, "The lyrics service sent an answer Artosia cannot read ({why})."),
-        }
+/// The words of one pick. Songbase's come from its file in `dir`, where [`read_titles`] keeps it;
+/// any other song's page is read, five seconds at most.
+pub fn words(dir: &Path, found: &Found) -> Result<Fetched, LyricsError> {
+    if page::site_of(&found.url) == songbase::HOST {
+        return songbase::words(dir, &found.url);
     }
+    let mut fetched = page::from_page(&found.url)?;
+    if found.source != PASTED {
+        // The list names the song alone; a page's heading may add the book or the site.
+        fetched.title = found.title.clone();
+    }
+    Ok(fetched)
 }
 
-impl std::error::Error for LyricsError {}
-
-/// Longest query sent, in characters; a pasted paragraph is cut rather than refused.
-const MAX_QUERY_CHARS: usize = 120;
-
-/// Suggests songs for a title or a first line, best first. Empty when nothing matches.
-///
-/// Blocking, five seconds at most. Callers should wait for a pause in typing before calling:
-/// the service allows about 90 calls a minute per address.
-pub fn search(query: &str) -> Result<Vec<Found>, LyricsError> {
-    let query = text::clean_query(query, MAX_QUERY_CHARS);
-    if query.is_empty() {
-        return Ok(Vec::new());
+/// The name of the source a song's address belongs to, else the address's site.
+pub fn source_name(url: &str) -> String {
+    let site = page::site_of(url);
+    if site == songbase::HOST {
+        return songbase::NAME.to_string();
     }
-    lrclib::search(&query)
-}
-
-/// Fetches the words of a song suggested by `search`.
-///
-/// Blocking, five seconds at most.
-pub fn fetch(found: &Found) -> Result<Fetched, LyricsError> {
-    if found.source == gema::SOURCE {
-        return page::from_page(&found.url);
-    }
-    lrclib::fetch(found)
-}
-
-/// Reads the words of one web page the person chose and pressed Import on: a Gema SABDA song
-/// page, or any lyrics page whose address they pasted after searching in their own browser.
-///
-/// Blocking, five seconds at most. `NotFound` when the page holds nothing shaped like a song.
-pub fn from_page(url: &str) -> Result<Fetched, LyricsError> {
-    page::from_page(url)
+    lists::LISTS.iter().find(|list| page::site_of(list.base) == site).map(|list| list.name.to_string()).unwrap_or(site)
 }

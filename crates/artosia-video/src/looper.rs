@@ -39,11 +39,13 @@ pub struct VideoOptions {
     /// Play again from the start at the end (default true). Off, the end is reported by
     /// [`VideoLoop::ended`] and the last frame stays on the surface.
     pub looping: bool,
+    /// Where in the file to begin (default its start), for one taken up again after a fault.
+    pub from: Duration,
 }
 
 impl Default for VideoOptions {
     fn default() -> Self {
-        Self { muted: true, prefer_hardware: true, only_decoder: None, discard_frames: false, volume: 1.0, looping: true }
+        Self { muted: true, prefer_hardware: true, only_decoder: None, discard_frames: false, volume: 1.0, looping: true, from: Duration::ZERO }
     }
 }
 
@@ -57,7 +59,8 @@ pub(crate) struct Shared {
     /// Frames pushed so far.
     pub(crate) frames: AtomicU64,
     started: Instant,
-    /// Milliseconds after `started` of the newest frame, plus one; 0 before the first.
+    /// Milliseconds after `started` until which the newest frame is to be seen, plus one; 0
+    /// before the first. A recording of a still page holds one frame for many seconds.
     last_frame: AtomicU64,
 }
 
@@ -76,15 +79,18 @@ impl Shared {
 
     /// Restarts the stall clock, for a pipeline that has just begun to play.
     pub(crate) fn began_playing(&self) {
-        self.last_frame.store(self.started.elapsed().as_millis() as u64 + 1, Ordering::Relaxed);
+        self.last_frame.fetch_max(self.started.elapsed().as_millis() as u64 + 1, Ordering::Relaxed);
     }
 
-    pub(crate) fn frame_pushed(&self) {
+    /// A frame that is shown for `length` came.
+    pub(crate) fn frame_pushed(&self, length: Option<gst::ClockTime>) {
         self.frames.fetch_add(1, Ordering::Relaxed);
-        self.last_frame.store(self.started.elapsed().as_millis() as u64 + 1, Ordering::Relaxed);
+        // A file may name any length; a minute without a new frame is long enough to look.
+        let length = length.map_or(0, |length| length.mseconds().min(60_000));
+        self.last_frame.store(self.started.elapsed().as_millis() as u64 + length + 1, Ordering::Relaxed);
     }
 
-    /// How long since a frame arrived, or since the pipeline started when none has.
+    /// How long a new frame has been due, or since the pipeline started when none has come.
     pub(crate) fn since_frame(&self) -> Duration {
         let last = self.last_frame.load(Ordering::Relaxed);
         let now = self.started.elapsed();
@@ -115,10 +121,11 @@ pub(crate) fn make_sink(feed: &Feed, shared: &Arc<Shared>, sync: bool, discard: 
         let (shared, frames_to) = (shared.clone(), feed.clone());
         move |sink: &gst_app::AppSink| {
             let sample = sink.pull_sample().map_err(|_| gst::FlowError::Eos)?;
+            let length = sample.buffer().and_then(|buffer| buffer.duration());
             // A frame over the limit is still a sign of life.
             let wanted = pace.lock().map_or(true, |mut pace| pace.lets(sample.buffer().and_then(|buffer| buffer.pts())));
             if discard || !wanted {
-                shared.frame_pushed();
+                shared.frame_pushed(length);
                 return Ok(gst::FlowSuccess::Ok);
             }
             let turns = sink.static_pad("sink").map_or(0, |pad| frames::orientation(&pad));
@@ -133,7 +140,7 @@ pub(crate) fn make_sink(feed: &Feed, shared: &Arc<Shared>, sync: bool, discard: 
                 frames_to.push(frame, due.unwrap_or_else(Instant::now)).map_err(VideoError::Frame)
             });
             match pushed {
-                Ok(()) => shared.frame_pushed(),
+                Ok(()) => shared.frame_pushed(length),
                 Err(e) => shared.set_error(e.to_string()),
             }
             Ok(gst::FlowSuccess::Ok)
@@ -185,6 +192,25 @@ pub(crate) fn playbin3(uri: &str) -> Result<gst::Element, VideoError> {
     gst::ElementFactory::make("playbin3").property("uri", uri).build().map_err(|e| VideoError::Pipeline(e.to_string()))
 }
 
+/// Where the sound goes. `playbin3` left alone asks for `autoaudiosink`, a plugin no release
+/// carried, and refused every file with sound in it. An output that goes away in the middle,
+/// such as the projector's own over HDMI, must not take the picture with it.
+fn sound_sink() -> Result<Option<gst::Element>, VideoError> {
+    let factory = if cfg!(windows) {
+        "wasapi2sink"
+    } else if cfg!(target_os = "macos") {
+        "osxaudiosink"
+    } else {
+        // A Linux desktop has a GStreamer of its own, which knows its sound server.
+        return Ok(None);
+    };
+    let sink = gst::ElementFactory::make(factory).build().map_err(|_| VideoError::MissingElement(factory))?;
+    if sink.find_property("continue-on-error").is_some() {
+        sink.set_property("continue-on-error", true);
+    }
+    Ok(Some(sink))
+}
+
 /// The first error on the bus, if the pipeline posted one.
 pub(crate) fn bus_error(pipeline: &gst::Element) -> Option<String> {
     let bus = pipeline.bus()?;
@@ -215,9 +241,9 @@ pub(crate) fn preroll(pipeline: &gst::Element) -> Result<(), VideoError> {
     }
 }
 
-/// A seek to the start. `SEGMENT` makes the pipeline post `SEGMENT_DONE` instead of ending, which
+/// A seek to `to`. `SEGMENT` makes the pipeline post `SEGMENT_DONE` instead of ending, which
 /// is what a seamless loop needs; without it the end is a plain end of stream.
-fn segment_seek(pipeline: &gst::Element, flush: bool, segment: bool) -> Result<(), gst::glib::BoolError> {
+fn segment_seek(pipeline: &gst::Element, to: gst::ClockTime, flush: bool, segment: bool) -> Result<(), gst::glib::BoolError> {
     let mut flags = gst::SeekFlags::empty();
     if segment {
         flags |= gst::SeekFlags::SEGMENT;
@@ -225,7 +251,7 @@ fn segment_seek(pipeline: &gst::Element, flush: bool, segment: bool) -> Result<(
     if flush {
         flags |= gst::SeekFlags::FLUSH;
     }
-    pipeline.seek(1.0, flags, gst::SeekType::Set, gst::ClockTime::ZERO, gst::SeekType::None, gst::ClockTime::NONE)
+    pipeline.seek(1.0, flags, gst::SeekType::Set, to, gst::SeekType::None, gst::ClockTime::NONE)
 }
 
 impl VideoLoop {
@@ -292,8 +318,13 @@ impl VideoLoop {
             playbin.set_property("video-sink", make_sink(surface, &shared, true, options.discard_frames)?);
         }
 
+        if !muted && let Some(sink) = sound_sink()? {
+            playbin.set_property("audio-sink", &sink);
+        }
+
         preroll(&playbin)?;
-        let started = segment_seek(&playbin, true, options.looping).and_then(|()| {
+        let from = gst::ClockTime::from_mseconds(options.from.as_millis() as u64);
+        let started = segment_seek(&playbin, from, true, options.looping).and_then(|()| {
             playbin.set_state(gst::State::Playing).map(|_| ()).map_err(|e| gst::glib::bool_error!("{e}"))
         });
         if let Err(e) = started {
@@ -323,6 +354,19 @@ impl VideoLoop {
     /// time or two; a long gap means the pipeline is stuck.
     pub fn since_frame(&self) -> Duration {
         self.shared.since_frame()
+    }
+
+    /// Restarts the stall clock, after a time in which nothing on this computer ran, such as sleep.
+    pub fn forgive_pause(&self) {
+        self.shared.began_playing();
+    }
+
+    /// Whether any sound has reached the speakers' end of the pipeline, however quiet it is set.
+    /// None where the system's own player chose the output.
+    pub fn sounded(&self) -> Option<bool> {
+        let sink = self.pipeline.property::<Option<gst::Element>>("audio-sink")?;
+        let stats = sink.property::<Option<gst::Structure>>("stats")?;
+        stats.get::<u64>("rendered").ok().map(|rendered| rendered > 0)
     }
 
     /// Frames pushed so far.
@@ -379,7 +423,7 @@ fn watch_bus(bus: &gst::Bus, pipeline: &gst::Element, shared: &Shared, looping: 
             M::SegmentDone(_) | M::Eos(_) => {
                 let eos = matches!(msg.view(), M::Eos(_));
                 shared.loops.fetch_add(1, Ordering::Relaxed);
-                if let Err(e) = segment_seek(pipeline, eos, true) {
+                if let Err(e) = segment_seek(pipeline, gst::ClockTime::ZERO, eos, true) {
                     shared.set_error(format!("loop seek failed: {e}"));
                 }
             }
@@ -399,5 +443,23 @@ impl Drop for VideoLoop {
             let _ = t.join();
         }
         let _ = self.pipeline.set_state(gst::State::Null);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_held_for_a_minute_is_not_a_stall() {
+        let shared = Shared::default();
+        shared.frame_pushed(Some(gst::ClockTime::from_seconds(8)));
+        assert_eq!(shared.since_frame(), Duration::ZERO);
+        let until = shared.last_frame.load(Ordering::Relaxed);
+        assert!((8000..9000).contains(&until), "{until}");
+        shared.began_playing();
+        assert_eq!(shared.last_frame.load(Ordering::Relaxed), until, "a pause that is forgiven never shortens it");
+        shared.frame_pushed(Some(gst::ClockTime::from_seconds(1_000_000)));
+        assert!(shared.last_frame.load(Ordering::Relaxed) < 62_000, "a file that names a silly length is still looked at");
     }
 }

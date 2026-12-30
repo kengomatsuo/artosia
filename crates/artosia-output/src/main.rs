@@ -132,7 +132,11 @@ impl Shared {
     fn tell_with(&self, message: &FromOutput, bytes: &[u8]) {
         if let Ok(mut client) = self.client.lock()
             && let Some(stream) = client.as_mut() {
-                let _ = stream.write_all(encode(message).as_bytes()).and_then(|()| stream.write_all(bytes));
+                // Half a message leaves nothing after it readable, so the operator connects again.
+                if stream.write_all(encode(message).as_bytes()).and_then(|()| stream.write_all(bytes)).is_err() {
+                    let _ = stream.shutdown(std::net::Shutdown::Both);
+                    *client = None;
+                }
             }
     }
 }
@@ -149,6 +153,8 @@ pub(crate) struct Screen {
     logo: Option<(String, Image)>,
     /// The picture of the slide on screen, when it has one.
     slide_picture: Option<(String, Image)>,
+    /// The next slide's picture, ready before it is asked for.
+    next_picture: Option<(String, Image)>,
     slide_qris: Option<(String, Image)>,
     slide_image2: Option<(String, Image)>,
     /// How many pixels wide the pictures above were decoded for.
@@ -157,7 +163,7 @@ pub(crate) struct Screen {
 
 impl Screen {
     fn new(role: Role, number: usize) -> Screen {
-        Screen { role, number, seen: 0, tick: 0, now: unix_now(), images: None, picture: None, logo: None, slide_picture: None, slide_qris: None, slide_image2: None, wide: 0.0 }
+        Screen { role, number, seen: 0, tick: 0, now: unix_now(), images: None, picture: None, logo: None, slide_picture: None, next_picture: None, slide_qris: None, slide_image2: None, wide: 0.0 }
     }
 }
 
@@ -210,6 +216,7 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
     }
     let version = shared.version.load(Ordering::Acquire);
     let state = shared.state();
+    rune::text::set_language(Some(state.language.as_str()).filter(|code| !code.is_empty()));
     let now = unix_now();
     // The stage clock shows minutes; a countdown shows seconds.
     let ticking = state.countdown.is_some();
@@ -221,7 +228,7 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
     let wide = shared.layout.lock().ok().and_then(|layout| layout.1.and_then(|at| layout.0.get(at)).map(|disp| disp.size.0 as f32)).unwrap_or(1920.0).max(1920.0);
     if wide != s.wide {
         s.wide = wide;
-        (s.picture, s.logo, s.slide_picture, s.slide_qris, s.slide_image2) = (None, None, None, None, None);
+        (s.picture, s.logo, s.slide_picture, s.next_picture, s.slide_qris, s.slide_image2) = (None, None, None, None, None, None);
     }
     if let Some(images) = &s.images {
         let wanted = match &state.look.background {
@@ -259,9 +266,19 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
         }
         let slide = state.slide.as_ref().map(|slide| slide.image.clone()).filter(|path| !path.is_empty());
         if s.slide_picture.as_ref().map(|(path, _)| path) != slide.as_ref() {
-            s.slide_picture = slide.map(|path| {
+            let ready = s.next_picture.take().filter(|(path, _)| Some(path) == slide.as_ref());
+            s.slide_picture = ready.or_else(|| {
+                slide.map(|path| {
+                    let image = images.file(&path, wide, 1.0);
+                    waited(&image);
+                    (path, image)
+                })
+            });
+        }
+        let next = state.stage.next.as_ref().map(|slide| slide.image.clone()).filter(|path| !path.is_empty());
+        if s.next_picture.as_ref().map(|(path, _)| path) != next.as_ref() {
+            s.next_picture = next.map(|path| {
                 let image = images.file(&path, wide, 1.0);
-                waited(&image);
                 (path, image)
             });
         }
@@ -399,11 +416,10 @@ fn apply(message: ToOutput) {
             shared.touch();
         }
         ToOutput::Place { audience, stage, stage_window, here, off } => {
-            // The operator numbers screens as the last Hello listed them.
             let list = shared.layout.lock().map(|layout| layout.0.clone()).unwrap_or_default();
-            let named = |index: Option<usize>| index.and_then(|index| list.get(index)).map(|disp| disp.name.clone());
             trace(|| format!("place: projector {audience:?}, stage {stage:?}, stage window {stage_window}, here {here}, off {off}"));
-            let pins = displays::Pins { audience: named(audience), stage: named(stage), stage_window, here, off };
+            let (audience, stage) = displays::named(&list, audience, stage);
+            let pins = displays::Pins { audience, stage, stage_window, here, off };
             displays::set_pins(pins, wake_all);
         }
         ToOutput::Quit => {
@@ -415,28 +431,37 @@ fn apply(message: ToOutput) {
 
 /// Serves one operator at a time. The newest connection wins; when it drops, the screens
 /// keep their last state and wait for the next one.
+///
+/// An operator's first line is always a message. Whatever begins otherwise is dropped before
+/// it is heard: a web page can make a browser send any text to a port of this computer, but
+/// only under a request line of its own.
 fn listen(listener: TcpListener) {
     for stream in listener.incoming() {
         let Ok(stream) = stream else { continue };
         let _ = stream.set_nodelay(true);
-        let shared = shared();
-        let Ok(reader) = stream.try_clone() else { continue };
-        if let Ok(mut client) = shared.client.lock() {
-            *client = Some(stream);
-        }
-        trace(|| "an operator connected".to_string());
-        let hello = shared.hello.lock().map(|hello| hello.clone()).ok();
-        if let Some(hello) = hello {
-            shared.tell(&hello);
-        }
-        #[cfg(feature = "video")]
-        video::operator_connected(true);
+        // An operator that hangs must not hold the video or a window that waits to tell it something.
+        let _ = stream.set_write_timeout(Some(std::time::Duration::from_secs(1)));
         std::thread::spawn(move || {
-            for line in BufReader::new(reader).lines() {
-                let Ok(line) = line else { break };
-                if let Some(message) = decode::<ToOutput>(&line) {
-                    apply(message);
-                }
+            let shared = shared();
+            let Ok(reader) = stream.try_clone() else { return };
+            let mut lines = BufReader::new(reader).lines().map_while(Result::ok);
+            let Some(first) = lines.next().and_then(|line| decode::<ToOutput>(&line)) else {
+                trace(|| "a connection that is no operator was dropped".to_string());
+                return;
+            };
+            if let Ok(mut client) = shared.client.lock() {
+                *client = Some(stream);
+            }
+            trace(|| "an operator connected".to_string());
+            let hello = shared.hello.lock().map(|hello| hello.clone()).ok();
+            if let Some(hello) = hello {
+                shared.tell(&hello);
+            }
+            #[cfg(feature = "video")]
+            video::operator_connected(true);
+            apply(first);
+            for message in lines.filter_map(|line| decode::<ToOutput>(&line)) {
+                apply(message);
             }
             #[cfg(feature = "video")]
             video::operator_connected(false);
@@ -806,7 +831,7 @@ pub(crate) fn send_hello() {
         return;
     }
     let hello = FromOutput::Hello {
-        displays: list.iter().map(|disp| DisplayInfo { name: disp.name.clone(), width: disp.size.0, height: disp.size.1, primary: disp.primary, scale: disp.scale, rate: disp.rate }).collect(),
+        displays: list.iter().map(|disp| DisplayInfo { name: disp.name.clone(), id: disp.id.clone(), width: disp.size.0, height: disp.size.1, primary: disp.primary, scale: disp.scale, rate: disp.rate }).collect(),
         audience,
         stage,
         video: cfg!(feature = "video"),
@@ -877,7 +902,7 @@ fn install_panic_restart() {
 fn from_rune(displays: &[rune::windows::Display]) -> Vec<displays::Disp> {
     displays
         .iter()
-        .map(|display| displays::Disp { name: display.name.clone().unwrap_or_default(), position: display.position, size: display.size, primary: display.primary, scale: display.scale as f32, rate: 0 })
+        .map(|display| displays::Disp { name: display.name.clone().unwrap_or_default(), id: display.name.clone().unwrap_or_default(), position: display.position, size: display.size, primary: display.primary, scale: display.scale as f32, rate: 0 })
         .collect()
 }
 
@@ -911,11 +936,53 @@ fn prefer_x11() {
     }
 }
 
+/// Plays each file to its end as a rundown item is, with its sound at no volume and no window,
+/// and says which could not be: `tools/check-media.sh` runs it on the plugins a release carries.
+/// Returns the exit code.
+#[cfg(feature = "video")]
+fn check_media(files: impl Iterator<Item = String>) -> i32 {
+    use artosia_video::{VideoLoop, VideoOptions};
+    let mut failed = 0;
+    for file in files {
+        let path = std::path::Path::new(&file);
+        let sound_only = path.extension().and_then(|ext| ext.to_str()).is_some_and(|ext| artosia_core::import::AUDIO_FILES.contains(&ext));
+        let options = VideoOptions { muted: false, volume: 0.0, looping: false, ..VideoOptions::default() };
+        let started = if sound_only { VideoLoop::start_audio(path, options) } else { VideoLoop::start(path, artosia_slides::feed::Feed::new(), options) };
+        let problem = match started {
+            Err(error) => Some(error.to_string()),
+            Ok(video) => {
+                let began = std::time::Instant::now();
+                while !video.ended() && video.error().is_none() && began.elapsed().as_secs() < 20 {
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                }
+                if let Some(error) = video.error() {
+                    Some(error)
+                } else if !video.ended() {
+                    Some("it never ended".to_string())
+                } else if !sound_only && video.frames() == 0 {
+                    Some("no picture came".to_string())
+                } else if video.sounded() == Some(false) {
+                    Some("no sound came".to_string())
+                } else {
+                    None
+                }
+            }
+        };
+        failed += i32::from(problem.is_some());
+        println!("{} {file}{}", if problem.is_some() { "FAILED" } else { "plays " }, problem.map(|why| format!(": {why}")).unwrap_or_default());
+    }
+    i32::from(failed > 0)
+}
+
 fn main() {
     // The operator asks whether this program can start at all: off Windows it links the
     // system's GStreamer, and without those libraries the loader ends it before this line.
     if std::env::args().any(|arg| arg == "--probe") {
         return;
+    }
+    #[cfg(feature = "video")]
+    if let Some(at) = std::env::args().position(|arg| arg == "--check-media") {
+        std::process::exit(check_media(std::env::args().skip(at + 1)));
     }
     let headless = rune::is_headless();
     #[cfg(target_os = "linux")]
@@ -979,7 +1046,6 @@ fn main() {
         let mut state = demo::lyrics();
         state.look.background = Background::Video(path);
         state.look.enhance = has_flag("--demo-enhance");
-        state.look.shadow = !has_flag("--demo-no-shadow");
         if has_flag("--demo-no-text") {
             state.slide = None;
         }
@@ -989,7 +1055,6 @@ fn main() {
     if has_flag("--demo-camera") {
         let mut state = demo::lyrics();
         state.look.background = Background::Camera(flag_value("--demo-camera-name").unwrap_or_default());
-        state.look.shadow = !has_flag("--demo-no-shadow");
         apply(ToOutput::State(Box::new(state)));
     }
     // On Windows the screens can be listed now, before Rune starts, so the operator's Hello goes

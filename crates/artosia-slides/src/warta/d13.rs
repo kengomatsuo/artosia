@@ -4,7 +4,7 @@ use artosia_core::deck::{NoticeKind, Slide};
 
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, LINE, Pic, Pos, R, Sheet, Split, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_name_size, name_in, paragraph, paragraphs, put_lines, verse};
+use super::{Fits, H, LINE, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_name_size, name_in, paragraph, paragraphs, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -80,11 +80,11 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let band = sl.g("band_h");
     let bx = page(sl, d, band, sl.g("blue_x"), &d.title, Some(&d.week_short));
     on_blue(sl, bx, band, Some(&d.w.wib), None);
-    let firsts: Vec<bool> = (0..rows.len()).map(|i| i == 0 || rows[i].day != rows[i - 1].day).collect();
+    let firsts: Vec<bool> = rows.iter().map(|row| row.first).collect();
     let gaps = firsts.iter().filter(|first| **first).count().saturating_sub(1) as f32 * k("gap");
     let avail = k("bot") - k("top");
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| k("event_w"), k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) + gaps <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| k("event_w"), k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) + gaps <= avail)?;
     let pitch = (k("ratio_max") * size + extra).min((avail - gaps) / n as f32);
     let mut ys = Vec::with_capacity(rows.len());
     let mut y = k("top");
@@ -99,7 +99,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     for (i, r) in rows.iter().enumerate().filter(|(i, _)| firsts[*i]) {
         let last = (i..rows.len()).take_while(|at| *at == i || !firsts[*at]).last().unwrap_or(i);
         sl.push(R::new(mx, ys[i], k("day_w"), ys[last] + pitch - ys[i]).fill("signal"));
-        sl.text("day", &r.day, Tx::l(mx + 20.0, ys[i] + pitch / 2.0).cy().fill("deep").maxw(k("day_w") - 40.0));
+        sl.text("day", &r.label, Tx::l(mx + 20.0, ys[i] + pitch / 2.0).cy().fill("deep").maxw(k("day_w") - 40.0));
     }
     let (time_x, event_x) = (k("time_x"), k("event_x"));
     for (i, r) in rows.iter().enumerate() {
@@ -126,7 +126,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     // The blue block always says which days: the highlight's beside highlighted names, else the page's own.
     let days = if d.highlighted() || d.covers { d.week_label.as_str() } else { d.month.as_str() };
     on_blue(sl, bx, band, None, (!days.is_empty()).then_some(days));
-    let cols = sl.list("s02", "cols").into_iter().find(|row| n as f32 <= row[0]).map(|row| row[1] as usize).ok_or(Split)?;
+    let cols = sl.columns(n)?;
     let per = n.div_ceil(cols);
     let colw = (W - 2.0 * mx - 2.0 * gutter) / 3.0;
     let avail = bottom - top;
@@ -135,7 +135,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let name_w = colw - day_w - day_gap - 2.0 * pad;
     let list: Vec<&str> = names.iter().map(|x| x.name.as_str()).collect();
     let hi = grown_size(k("size_max"), k("size_max") * k("grow"), avail, per, k("ratio"));
-    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, sl.g("name_floor")).ok_or(Split)?;
+    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, sl.g("name_floor"))?;
     let pitch = (avail / per as f32).min(k("pitch_max") * size);
     let x_of = |c: usize| mx + c as f32 * (colw + gutter);
     // The highlight is poured first, one block per run of highlighted names in a column.
@@ -179,17 +179,17 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     let (day, date) = date_parts(d);
     on_blue(sl, bx, band, day, date);
     let avail = bottom - top;
-    let rp_w = sl.measure("rp", "Rp", None, None);
-    let digits_w = funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), None, None)).fold(0.0, f32::max);
+    let rp_w = sl.measure("rp", &d.symbol, None, None);
+    let digits_w = funds.iter().map(|f| sl.measure("amount", &f.figure, None, None)).fold(0.0, f32::max);
     let room = x2 - mx - digits_w - k("rp_gap") - rp_w - k("lab_gap");
     let labels: Vec<&str> = funds.iter().map(|f| f.label.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "fund", &labels, |_| room, k("size_max"), sl.g("label_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "fund", &labels, |_| room, k("size_max"), sl.g("label_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail)?;
     let pitch = (k("ratio_max") * size + extra).min(avail / n as f32);
     for (i, f) in funds.iter().enumerate() {
         let cy = top + (i as f32 + 0.5) * pitch;
         put_lines(sl, "fund", &cells[i], mx, cy, size, room);
-        let amount = sl.text("amount", &fit::digits(f.rupiah), Tx::r(x2, cy).cy());
-        sl.text("rp", "Rp", Tx::r(amount.x - k("rp_gap"), cy).cy());
+        let amount = sl.text("amount", &f.figure, Tx::r(x2, cy).cy());
+        sl.text("rp", &d.symbol, Tx::r(amount.x - k("rp_gap"), cy).cy());
         if i + 1 < funds.len() {
             rule(sl, mx, cy + pitch / 2.0, x2 - mx);
         }
@@ -199,11 +199,11 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     sl.push(R::new(0.0, foot_top, W, H - foot_top).fill("signal"));
     let cy = (foot_top + H) / 2.0;
     let label = sl.text("total_label", &d.w.total_gifts, Tx::l(mx, cy).cy());
-    let (total, rp) = (fit::digits(d.total()), sl.measure("total_rp", "Rp", None, None));
+    let (total, rp) = (d.total_figure(), sl.measure("total_rp", &d.symbol, None, None));
     let space = x2 - mx - label.w - sl.g("tot_gap") - rp - k("fig_gap");
     let z = sl.must(largest(sl.g("total_max"), sl.g("total_min"), |z| sl.measure("total", &total, Some(z), None) <= space), sl.g("total_min"))?;
     let figure = sl.text("total", &total, Tx::r(x2, cy).cy().size(z));
-    sl.text("total_rp", "Rp", Tx::r(figure.x - k("fig_gap"), cy).cy());
+    sl.text("total_rp", &d.symbol, Tx::r(figure.x - k("fig_gap"), cy).cy());
     Ok(())
 }
 
@@ -215,7 +215,7 @@ fn s04(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let wide = if have.qris { k("w_qr") } else { k("w") };
     let a = &d.account;
     let held = fit_cells(sl, "number", &[a.number.as_str()], |_| wide, k("number_max"), k("number_floor"), |_, _| true);
-    let (nsz, lines, _) = sl.must(held, (k("number_floor"), vec![vec![a.number.clone()]], 0.0))?;
+    let (nsz, lines, _) = sl.must(held.ok(), (k("number_floor"), vec![vec![a.number.clone()]], 0.0))?;
     let (bank_face, number_face, caption_face, holder_face, note_face) = (sl.face_of("bank"), sl.face_of("number"), sl.face_of("caption"), sl.face_of("holder"), sl.face_of("note"));
     let (bcap, ncap) = (sl.cap(&bank_face, sl.ty_size("bank")), sl.cap(&number_face, nsz));
     let (ccap, hcap) = (sl.cap(&caption_face, sl.ty_size("caption")), sl.cap(&holder_face, sl.ty_size("holder")));

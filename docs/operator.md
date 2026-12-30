@@ -66,7 +66,7 @@ The release is heard as a key (`Key::Modifier`, switched on with `App::modifier_
 
 ### What left the window
 
-The two message fields and the countdown sat in a strip under both panes until 2026-11-10. The owner had them taken out for the room they cost: "That space can be used to enlargen the preview and live view". They are started from the search (`countdown 5`, `message the car park is full`, `stage one more chorus`) or the phone, and while one shows, a yellow pill in the Live title strip says so; pressing the pill takes it off. The stage message has no field on the phone page.
+The two message fields and the countdown sat in a strip under both panes until 2026-11-10. The owner had them taken out for the room they cost: "That space can be used to enlargen the preview and live view". They are started from the search (`countdown 5`, the commands Message to the room and Message to the musicians, whose words are typed in the same field, or in one go `message the car park is full`, `stage one more chorus`) or the phone, and while one shows, a yellow pill in the Live title strip says so; pressing the pill takes it off. The stage message has no field on the phone page.
 
 While a song or the announcements are being edited, the editor takes the Preview pane, and Live stays as a thin column. Next is one click away while a typo is being fixed.
 
@@ -88,7 +88,7 @@ A church holds more than one service a week (Sunday morning and evening, youth o
 
 Why it was cut on the right, and what holds it now. The plan column is 256 points wide, and the drop-down measured itself against a second constant of 272: its box was 256 wide from 8 points in, so its last 8 points lay outside the column and were cut, and its list ended exactly on the column's edge with no border to see. There is now one number, `theme::size::PLAN`, and the box is that less 8 points on each side. The list is as wide as the box and grows for a long name, measured with `rune::text::measure`, up to 440 points; it is then drawn over Preview with its edge and shadow whole, because the kit mounts it at the window's root (Rune's `El::anchored`: "Attach it at the root ... so it draws above later siblings and escapes clipping ancestors"). The kit's menu takes the width it is given and no more, so a row's words end in an ellipsis unless that width is measured for them. It is at most three fifths of the window high and scrolls, fading where more waits, and it opens with the open plan in view (`drop_max`, `switcher_entry`). Checked by `tools/check-overlays.py`, which reads the rectangles `--tree` prints for the box and the list in the scenes `plans-drop`, `plans-drop-long` and `plans-drop-many` at two sizes in both languages (on 0.1.7 the same measure puts the box's right end at 264 in a column that ends at 256), by a script that presses the box and turns the wheel, by a real press in a window at 125%, by the real wheel in a window of the released 0.1.10 at 150% on the second screen, and by real keys on the primary screen: Down moves through the plans, Enter opens the one lit, Esc closes the list. On a real start the plan of today's service that is about to begin or began less than an hour and a half ago is the open one (`plan_for_now`). EasiSlides shows its worship list's box at the list (`easislides/01-easislides-main-window.jpg` in the research folder); ProPresenter and FreeShow keep their lists of playlists and projects in view beside the items, as the paragraph above records.
 
-**A divider of the plan reads as a heading (2026-11-11, owner: "I can't differentiate well enough the categories like firman and pujian, with the contents of them").** A divider was a row like any other, with the same grip and the same dots and grey words. It is now the name of the part with a rule drawn on to the column's edge and room above it; its grip and its menu come under the pointer only; and every item after it, until the next divider, is set in by ten points (`ui/plan.rs` `heading_row`, `INSET`).
+**A divider of the plan reads as a heading (2026-11-11, owner: "I can't differentiate well enough the categories like firman and pujian, with the contents of them").** A divider was a row like any other, with the same grip and the same dots and grey words. It is now the name of the part with a rule drawn on to the column's edge and room above it; its grip and its menu come under the pointer only; and every item after it, until the next divider, is set in by ten points (`ui/plan.rs` `heading_row`, `INSET`). A box asks for its name as it is added, and Rename in its menu opens the box again.
 
 **What a switch does to the projector: nothing.** Item numbers belong to one plan and two plans both count from 1, so a switch cannot keep `live.item` as it is. `plans.rs` `enter_plan` therefore:
 
@@ -130,8 +130,9 @@ What a typed search shows, top to bottom:
 | 2 | A Bible reference | `joh 3 16-18`, `1 pet 3:3` |
 | 3 | Songs in today's plan that hold every typed word | marked "Plan" |
 | 4 | Commands, announcements and looks found by the start of their name, four at most | `black`, `start`, `youth` |
-| 5 | Songs and verses as two sections: the first four of the one that leads, the first four of the other, then the rest of each. Within songs, the title before the lyrics, whole words before word starts, a word inside a longer word last | `berkat` finds `diberkati` after `Berkat` |
-| 6 | What another word found | `hitam` finds Black, `mulai ibadah` finds Start the service |
+| 5 | What owns the typed word: a command or another thing one of whose other words is typed in full, or a command with it in its name, four at most. After the first four songs when a song has the word in its title | `hitam` finds Black, `help` finds the tour and the lessons |
+| 6 | Songs and verses as two sections: the first four of the one that leads, the first four of the other, then the rest of each. Within songs, the title before the lyrics, whole words before word starts, a word inside a longer word last | `berkat` finds `diberkati` after `Berkat` |
+| 7 | What part of another word found | `hita` finds Black |
 
 Verses lead the sections when the best verse holds the typed words as one phrase, or holds them all, and no song holds them all in one line or its title (`verses_lead` in `crates/artosia-core/src/search.rs`). A volunteer who types a line of a verse is after the verse, and one who types a line of a song is after the song. Until 2026-11-14 every verse came after every song, so a verse typed word for word sat under fifty songs that shared one of its words (owner-reported). Each source as its own section follows Algolia's federated search, where results from different indices are shown apart rather than blended into one ranking.
 
@@ -176,8 +177,8 @@ The arrows are the ones EasiSlides taught the volunteers (owner, 2026-11-10: "Ea
 | Ctrl Tab, Ctrl Shift Tab | The plan after or before the open one in the list of plans, going round, as the same keys move between tabs in Windows (Microsoft, Keyboard shortcuts in Windows: "Ctrl+Tab: Move to the next tab"). The projector is not touched. Ctrl Tab is drawn on the row of the plan it opens: beside the heading of the list it ran past the column's edge in Indonesian (2026-11-11) |
 | Alt Down, Alt Up | Move the Preview item in the plan |
 | Ctrl M | Start the Preview song at the ring's section, or clear it |
-| Delete | Take the Preview item out of the plan (Undo in the toast) |
-| F1, F2, F3 | No text, Black, Logo |
+| Delete | Take the Preview item out of the plan (Undo in the toast, into the plan it came from). Preview goes on with the plan, so Next never shows what was taken out |
+| F1, F2, F3 | No text, Black, Logo. A full stop is Black too, the black button of a presenter's clicker. A key held down acts once; only the arrows that move a ring go on |
 | F6 | The Live switch: the projector on or off |
 | Ctrl comma | Settings |
 | F4 | Put the first suggestion in Preview: what the listener heard, else what usually follows the live song. It never goes to the projector by itself, because a misheard word must not reach the room |
@@ -189,7 +190,7 @@ The arrows are the ones EasiSlides taught the volunteers (owner, 2026-11-10: "Ea
 
 In the search: Enter puts the result in Preview, Ctrl Enter shows it at once, and Shift Enter adds it to the plan right after the live item, so it is the next one (`actions.rs`, `queue_entry`). With nothing from the plan live it goes to the end.
 
-A song is edited without the mouse: Ctrl E opens the Preview song, Tab moves through the fields, Ctrl 1 to 5 start a verse, chorus, pre-chorus, bridge or ending at the caret, Ctrl S saves and Esc leaves.
+A song is edited without the mouse: Ctrl E opens the Preview song, Tab goes from the title to the words of the first part and on to those of the next, Ctrl 1 to 5 start a verse, chorus, pre-chorus, bridge or ending (in a part's own words they make it one), Ctrl S saves and Esc leaves.
 
 A digit starts a search when the live or open item has fewer than two sections, so a hymn number can still be typed straight in. While a song is live, Ctrl K comes first.
 
@@ -278,24 +279,24 @@ Started again from the keys sheet (button at the bottom), from the search ("tour
 Since 2026-11-14 the words are part cards (LYRICSEDIT1, the owner's pick A of three directions drawn from `~/Shared/inspo/artosia-lyrics-editor`, plan `docs/plans/artosia/lyrics-editor.md`). The song is still plain text with marker lines, because that is what pastes in from anywhere and what EasiSlides wrote; the cards are drawn from it (`parts.rs`, `ui/editor.rs`):
 
 - Each part is a card in its colour: its kind as a chip, how many slides it makes, its words with a dashed rule where a slide starts, and its slides. Up, down and the bin move or remove it; a removal offers Undo.
-- A press on a card's words opens it for writing; its words are that part's body (`Section::body`), written back through `write_lyrics` on every change, so saving, search, decks and the projector read the song as before. An empty line starts a slide. Anything else that rewrites the words (Mark, Tidy, a language switch, Undo) closes the card instead of letting it write back a stale part (`PartEdit::current`).
+- A press on a card's words opens it for writing; its words are that part's body (`Section::body`), written back through `write_lyrics` on every change, so saving, search, decks and the projector read the song as before. An empty line starts a slide. A line in brackets (`[bridge]`) starts a part, and so does a bare "Chorus" in a song pasted into the card; typed, it is a lyric (`parts_of`). Anything else that rewrites the words (Mark, Tidy, a language switch, Undo) closes the card instead of letting it write back a stale part (`PartEdit::current`).
 - The kind chip offers the six kinds; Ctrl 1 to 5 picks one in an open card. The New part tile under the cards starts a part of a kind, written on its first word, numbered by the next free number.
-- The sung order is a strip of the parts' colours at the foot, each as wide as the slides it shows, repeats as ×2: a press takes a part out, + offers the parts to sing again. There is no typed order field.
+- The sung order is a strip of the parts' colours at the foot, each as wide as the slides it shows, repeats as ×2: a press takes a part out, + offers the parts to sing again. A part keeps its places when its kind changes, a new part joins an order of its own, and a part the order leaves out is named in yellow over the strip. There is no typed order field.
 - Author, key, copyright and the CCLI number sit behind Song details.
 - Tidy turns headings such as "Verse 1" or "Reff:" into markers and drops chord lines (`song::tidy_lyrics`).
-- A quiet strip over the words proposes marks while any stanza has none (`artosia-core/src/marks.rs`, `ui/editor.rs` `marks_strip`). It shows the sections the song would get as a row of chips, tinted where the words already say it and outlined where Mark would write it; the chip's tooltip says why (read from a written name, sung again word for word, short and late, next verse). Mark (Ctrl M) writes the marker lines as one edit that Ctrl Z undoes, and the caret stays before the same letter; the cross hides the strip for this song. Nothing is marked without a press. Pasting a song, filling one from the web and pressing Tidy leave words with no heading unmarked on purpose, so the strip is what offers the marks.
+- A quiet strip over the words proposes marks while any stanza has none (`artosia-core/src/marks.rs`, `ui/editor.rs` `marks_strip`). It shows the sections the song would get as a row of chips, tinted where the words already say it and outlined where Mark would write it; the chip's tooltip says why (read from a written name, sung again word for word, short and late, next verse). Mark (Ctrl M in an open card) writes the marker lines, with Undo in the toast, as Tidy has; the cross hides the strip for this song. Nothing is marked without a press. Pasting a song, filling one from the web and pressing Tidy leave words with no heading unmarked on purpose, so the strip is what offers the marks.
 - With the caret in a stanza that has no mark, a second row names what it would be and offers the six kinds (verse, chorus, pre-chorus, bridge, intro, ending) as chips of one width. A press writes one marker line before that stanza, numbered by `Proposal::tag_as`: a second verse is Verse 2 by itself, a second chorus worded differently is Chorus 2.
 - The proposal follows these rules, in this order, and its doc comment is the authority. A name in the text is read (`Reff`, `Bait 2`, `Chorus:`, `Jembatan`, also before the first line as `Reff: words`). A stanza that comes back word for word, ignoring case, punctuation and spacing, is the chorus; the most repeated wins. A short stanza sung once in the last third is a bridge, when the song has a chorus and four stanzas. The rest are verses in order, skipping numbers the text uses. A stanza under a mark keeps it. It cannot tell a pre-chorus from a verse, an intro or ending from a verse, a chorus sung once, or a chorus whose second singing is worded differently. After a mark, a stanza with none is read as that mark's next slide (that is how `parse_lyrics` reads it) unless fewer than half the stanzas are marked, so a song marked in more than half its stanzas by hand is never second-guessed.
 - The order is built from chips: a click on a chip in the order takes it out, a click on a section under it sings that section again. "Chorus after each verse" writes the usual hymn order. A star repeats: `C*2` (`song::parse_order`).
-- A new song's title offers whole songs under it, as an editor offers a completion. Songs already in the library come at once and open with the down arrow and Enter. Songs from the web arrive 0.4 seconds after the typing stops and fill title, author and words the same way (`artosia-lyrics`, LRCLIB). The line under the title then says where the words came from and to check them.
+- A new song's title offers whole songs under it, as an editor offers a completion. Songs already in the library come at once and open with the down arrow and Enter. Songs from the web arrive 0.4 seconds after the typing stops and fill title, author and words the same way (`artosia-lyrics`). The line under the title then says where the words came from, with the page, and to check them; it is there again whenever the song is edited (`Song::source`).
 
-LRCLIB found 9 of 30 sampled titles from the church library: 7 of 10 English and 2 of 20 Indonesian (`crates/artosia-lyrics/README.md`). Paste stays the main way in for Indonesian songs. A song's title is sent to LRCLIB when a new song is being typed; nothing else leaves the computer.
+The songs come from the same index of titles as Songs from the internet, so a title that is typed is never sent anywhere. Only a pick asks for one page.
 
 ## Announcements
 
 How the page is laid out is in [The window's look and its pages](#the-windows-look-and-its-pages-rework1-2026-12-29).
 
-- **Every row has a Show now control** (the play icon), and the form has a labelled one beside Save. It puts that one card on the projector alone (`App::show_notice_now`, deck source `Announcement(id)`); the other cards stay out, the loop does not start. A card with nothing to show today (nobody has a birthday, a passage the Bible cannot read) leaves the button grey in the form and says so in a toast from the row and from search.
+- **Every row has a Show now control** (the play icon), under its slide, beside its name, and the head of the page has a labelled one for the open card. It puts that one card on the projector alone (`App::show_notice_now`, deck source `Announcement(id)`); the other cards stay out, the loop does not start. A card with nothing to show today (nobody has a birthday, a passage the Bible cannot read) leaves the button grey in the form and says so in a toast from the row and from search.
 - **Pressing a row's main area opens the card for editing and puts it in Preview** behind the editor (`pick_notice`, `preview_card`); closing the editor leaves it there. Opening it in Preview does not close the editor, because `open_deck` would.
 - **Add to plan sits in the editor's header** and reads "In today's plan" (grey) once the announcements are a plan row. The plan column has its own way to add; this one is for a volunteer who is already here.
 
@@ -331,7 +332,7 @@ One song may hold its words in several languages, and a slide draws them togethe
 - **Names of languages.** `artosia-core/src/languages.rs`, from `assets/languages.json` (`tools/make-languages.py`, CLDR 49.0.0, files in `~/Shared/research/artosia-multilingual/cldr/`): `name(code, window)` is the name where it stands alone, on a chip or a row, with a capital first letter (CLDR writes Spanish, French and Portuguese names small); `name_in_sentence` is the name inside a text, as CLDR writes it, with Vietnamese's "Tiếng" small. Chinese in one script is named as CLDR composes it where a locale has no short name ("Tionghoa (Sederhana)"). `ordered(window, country, taken, extra)` is the one order of every list of languages: the window's language, English, the country's languages as CLDR ranks them, the other languages the window speaks, then the rest by name, with those CLDR does not name in the window's language last and those already taken left out. A code CLDR does not name shows as itself.
 - **The dialog "Languages on the slide"** (`ui/languages.rs`). From a plan's menu, from Settings (Songs) and from the search ("languages"). From a plan it opens on the two tiles of the look dialog, the usual languages or this plan's own; dropping a plan's own list offers Undo. Under them one row for each language, a switch and two arrows that move it, and Add a language, which opens the picker: pick, never type (a filter and a list in the window's language, Enter takes the first).
 - **The editor.** A row of chips over the words, one for each language, the first language first; a press puts that language's words in the same field. The last chip adds a language through the picker; a chip's menu removes its language with an Undo toast. A song from before holds no code for its first language: its chip asks for one and the window's language is never guessed. Section marks, the marks strip and Tidy work on whichever language is in the field (`Editor::show`).
-- **The Live pane.** A chip for each language the live song shows, beside the heading, none for one language. A press shows that language alone (a lit fill, the status line turns yellow and says so), a second press shows all. Never saved, off at every start, and it never takes the keyboard's focus. In the thin pane beside an editor the chips share the room equally and cut their names with dots (`live_chips`, `THIN_PANE_ROOM`); they were clipped at the pane's edge. The search has one command for each language and one that shows all again, each named on its second line by what it belongs to.
+- **The Live pane.** A chip for each language the live song shows, beside the heading, none for one language. A press shows that language alone (a lit fill, the status line turns yellow and says so), a second press shows all. The status line itself is a yellow pill whose press shows all too, because the Live pane has no chip while the live song lacks the language; the pill then says that instead of claiming the language shows (`App::alone`). A language that leaves the list of languages is no longer alone (`settle_alone`). Never saved, off at every start, and it never takes the keyboard's focus. In the thin pane beside an editor the chips share the room equally and cut their names with dots (`live_chips`, `THIN_PANE_ROOM`); they were clipped at the pane's edge. The search has one command for each language and one that shows all again, each named on its second line by what it belongs to.
 - **The first run** has a page after Songs, "Which languages does your church sing in?": the window's language ticked, the country's languages first, and Next keeps the ticked ones in the order ticked.
 - **The phone** is sent each language's lines of every slide and draws them as blocks in the same order, the further ones dimmer and smaller.
 - **Search.** Every language's lines are searched; a song found by a line in another language shows that line and a chip that says whose lyrics they are (`match_language`): six of nine native readers took the bare name for the window's language.
@@ -393,7 +394,7 @@ A phrase of the live song at or next to the live slide offers nothing. A phrase 
 
 ## What a slide is made from
 
-Lyrics are plain text. A line holding only `[1]`, `[chorus]`, `[bridge 2]`, `Verse 1` or `Chorus:` starts a section; with no markers a blank line starts a verse. The order field takes `V1 C V2 C B C` or EasiSlides' `1,c,2,c,b,t,e` (`t` is the second chorus and `e` the ending; those are the only letters the 961-song database uses). A section longer than the look's lines-per-slide is split evenly: six lines at a limit of four become three and three.
+Lyrics are plain text. A line holding only `[1]`, `[chorus]`, `[bridge 2]`, `Verse 1` or `Chorus:` starts a section; with no markers a blank line starts a verse. Two sections under one mark with different words are two sections: the second takes the next free number, the same in every language of the song. A repeat note (`[Chorus x2]`, `(2x)` under a part) sings its part that often, and a line in square brackets that names no part is never shown. The order field takes `V1 C V2 C B C` or EasiSlides' `1,c,2,c,b,t,e` (`t` is the second chorus, `q` the second pre-chorus, `w` the second bridge and `e` the ending). A section longer than the look's lines-per-slide is split evenly: six lines at a limit of four become three and three.
 
 Text size is fitted to each slide: a lyric line shrinks until it fits on one line (down to 60% of the standard size) before any line wraps, then the block shrinks until it fits the screen. Previews draw on a 1920x1080 canvas scaled down, so they break lines where the projector does.
 
@@ -575,7 +576,9 @@ Three directions were drawn in the real window (`crates/artosia/src/ui/mock_a.rs
 Every start opens on the plan and the open page is never saved.
 
 - The projector's keys (arrows, Space, Enter, digits, letters that search) act only on the plan
-  page, where Preview and Live are in view; F1, F2, F3 and F6 act on every page.
+  page, where Preview and Live are in view; F1, F2, F3 and F6 act on every page. Every other page has
+  the bar of what is live at its foot, and there Space presses its Next, as Page Down does, unless a
+  field or a button has the keyboard or a dialog is open (`App::bar_hears_space`).
 - Anything brought into Preview (`open_deck`) opens the plan page, and so do the song editor and a new plan.
 - The announcement editor lives in its own page and is saved and closed on the way out
   (`App::open_tab`), so `notices.is_some()` holds only there.
@@ -614,9 +617,10 @@ a birth date from day, month and year lists (the year is optional, 0 when unknow
 window's age and group, child under 13, youth under 25, adult, use it; no slide carries it).
 Delete takes a person out with Undo in a toast. Import takes .docx and .pptx as before and .xlsx
 and .csv through `artosia-office` (`sheet.rs`, no new crate: the zip and XML readers were there),
-then a column step shows the first rows with a list over each column, guessed from the headings and
-the values (`mapping.rs`), and the choice of Add (the default, repeats are left out) or Replace (Undo
-brings the old list back). A birthday card writes up to 30 names on one slide in three columns of ten
+then a column step shows every column on its own row under a list that says what it holds, guessed from
+the headings and the values (`mapping.rs`), the first people as they will be listed, whether 3/5 is May or
+March when the file leaves it open, and the choice of Add (the default, repeats are left out) or Replace;
+Undo takes either back. A birthday card writes up to 30 names on one slide in three columns of ten
 (`BIRTHDAYS_PER_SLIDE`, `NoticeKind::Birthdays`). Ctrl N is a new person on this tab, and a file
 dropped on it is an import.
 
@@ -624,15 +628,15 @@ dropped on it is an import.
 
 The Offerings tab (`ui/giving.rs`, `giving.rs`, `artosia-core/src/giving.rs`) is the table the money
 cards read. A gift is a date, a giver (empty is the collection plate), a fund, cash or transfer and
-an amount in whole rupiah as `i64`; the funds (a name and a colour, `ColourFor::Fund`) and the gifts
+an amount as `i64` in the smallest unit of the church's currency (whole rupiah, cents); the funds (a name and a colour, `ColourFor::Fund`) and the gifts
 are two tables of the library, and the transfer account (bank, number, holder, note, all typed as
-the bank prints them) is one setting. `rupiah()` is the one function that writes an amount ("Rp
-2.500.000") and `parse_amount()` the one that reads typed digits; the total, the count and the sum per
+the bank prints them) is one setting, and so is the currency (`Store::currency`, rupiah until one is chosen, the country's own on a new
+library). `Currency` (`artosia-core/src/cldr.rs`) is the one place that writes an amount ("Rp 2.500.000", "$12.50") and
+reads a typed one; the total, the count and the sum per
 fund are worked out from the rows shown every time they are drawn and never stored. The table
 filters by a range of days (two presses in the month picker `month_grid`, shared with the event
 dialog), a fund and a method, sorts by any column, and an amount is edited in its cell: a press makes
-the cell a field of digits, each key writes the gift and the slides that read it, and the cell shows
-rupiah again when the field is left. The other values are edited in a dialog (month picker, giver or
+the cell a field, and leaving it writes the gift, with Undo in the toast; Esc leaves the amount as it was. The other values are edited in a dialog (month picker, giver or
 the plate, fund and method lists). Delete and Delete fund (which takes the fund's gifts) offer Undo.
 `Fill::Offerings` gives one slide of the funds that received something on the newest date a gift
 exists, with their total, drawn by the Money kind of `notice.rs`; `Fill::Transfer` gives the account
@@ -650,6 +654,10 @@ and only plain text holds typed words. A card carries one of three styles (Hairl
 drawn by `artosia-slides/src/notice.rs`) and a title colour from the one picker. A template whose
 window is empty says so where the slide would be, never as an empty slide.
 
+What a card reads is changed on the card, by the first row of its Words panel (`App::set_notice_kind`):
+the words typed on it wait until it holds typed words again, a title Artosia wrote follows the kind, and
+Undo takes the change back.
+
 ## Rundown items: video, sound and scenes in the plan (2026-11-14, OVRUN1 operator side)
 
 `PlanEntry` holds `Video`, `Audio` and `Scene` beside songs and passages (`artosia-core/src/plan.rs`); a bare older record loads with Stop at full volume. A row has a colour per kind, three toggles for the end (stop, loop, next) and a slider for the level (`ui/plan.rs` `run_item`, `volume_slider`); an open or live scene lists its layers and what it clears. The add menu offers Video, Sound and Scene, each file chosen in the computer's file window, a scene in a small dialog (`ui/scene.rs`). `run.rs` turns the live item into `OutputState.media`, `music` and the scene's background and logo, with a new id on every Show (`begin_media`); the projector's `MediaEnded` moves the plan on only for the item's own id and an item set to Next, and a scene's video ending takes away what the scene clears. A row whose file is gone says "Not found" and Show does nothing; Show on a video with a projector built without video says so in a toast. Scenes: `plan-media`, `plan-media-live`, `plan-media-scene`.
@@ -659,15 +667,31 @@ window is empty says so where the slide would be, never as an empty slide.
 Import a PowerPoint offers both ways side by side: As made turns each slide into a picture card
 through the installed PowerPoint (else LibreOffice; with neither, the reason is said and Redraw
 stays), and Redraw keeps today's text import. A redraw proposes a birthday table's people for
-Members and a money table's gifts for Offerings, and says in yellow when a table's printed total
-differs from the sum of its rows; nothing is written before Import. Cancel stops the export and the
-PowerPoint it started, never one the person had open (`artosia-office/src/export.rs`, `pptx_import.rs`).
+Members and a money table's gifts for Offerings, lists the first rows, asks which Sunday they are from
+when the table has no days, and says in yellow when a table's printed total differs from the sum of
+its rows; money starts unticked, nothing is written before Import and one Undo takes all of it out.
+Cancel never ends a PowerPoint that holds the person's own work (`artosia-office/src/export.rs`,
+`pptx_import.rs`).
+
+### A PowerPoint in the plan (built 2026-12-30)
+
+Brought in beside the plan, the slides as made are one plan item (`PlanEntry::Slides`): Next, Previous,
+the digits and the phone walk them, and each slide's notes stand on the stage view. "Play in
+PowerPoint" on its row (Windows) lets the installed PowerPoint play the file over the projector's
+window, with animations, video and sound (`slideshow.rs`). The same keys and phone drive it, and the Live
+list follows the slide it is on. The pictures go on under it, so when the show ends, PowerPoint is
+closed or Artosia dies, the room sees the same slide as a still picture. The logo and No text put the
+show behind the projector's window; a room message is not drawn over it.
 
 ### Songs from the internet (WEBDLG1, built 2026-11-14)
 
-One field takes a title, a KJ number or a pasted page address. Gema SABDA's titles (kept as a
-titles-only file in the library, read again after seven days) come before LRCLIB's, and every pick is
-parsed into Artosia's own preview of sections before a person sees it; the page itself is never drawn.
+One field takes a title, a KJ or Thánh Ca number (`kj 4`, `tc 4`) or a pasted page address. The titles are
+one index of LirikLaguKristen.ID, Gema SABDA, Songbase and Thánh Ca Tin Lành, which hold only Christian
+songs (`crates/artosia-lyrics/README.md` says how they were chosen). It is kept in the library folder
+`web-songs`, read again weekly in the background, and searched with no internet: the closest title first,
+then the window's and the church's song languages, then that order of sources. A title two sources share is
+one row, and the others stand under its words. Every pick is parsed into Artosia's own preview of sections
+before a person sees it; the page itself is never drawn.
 Import, a primary button with Ctrl Enter printed, is the only thing that saves a song. Search in my
 browser opens the person's own browser, because no search engine can be read by a program from here.
 
@@ -686,7 +710,7 @@ Plan and research: `docs/plans/artosia/guide.md`, `~/Shared/research/artosia-gui
 | Lessons and words | `guide/lessons.rs` | One lesson per feature, each step's headline and line, and its clip. |
 | Clips | `assets/guide/<language>/<step>.webp` and `.json`, `tools/record-guide.py`, `guide/clip.rs`, `build.rs` | Every card plays one, in the window's language, in a frame above the words: the pointer goes to the control, presses it, and the view moves on to what that causes. Every clip shows the window at one scale, 0.8 of its size, so its words can be read and a button is as large in one card as in the next; it holds 720 by 405 pixels for 480 by 270 points, so it stays sharp up to 150%. The first clips shrank up to the whole window to 480 pixels, each at its own scale, and nobody could read them. The `.webp` is the part of the window the view passes over and the `.json` says where the view and the pointer are; `clip.rs` puts the two together 30 times a second and holds one decoded picture at a time, where the picture cache held them all. Recorded headless from the real program with every way to the internet shut (a clip once caught a real song's words from a lyrics site), so only made-up songs are in them. `build.rs` builds in what the folder holds; a test fails a step or a language without one. Record again when a screen a lesson points at changes. |
 | Bubble and help marks | `ui/tour.rs` | The ringed control stays pressable and the dim around it takes presses. The ring reads `Cx::window_layout`, where the window shows the part after its list scrolled, and the poll scrolls a ringed part into view once (`reveal_ring`). A step only the search reaches gets the centred card, which names what to find and opens the search with it typed. A card for a part inside a dialog sits beside the dialog when the window has room. A help mark in each data window, and a help row at the top of each dialog (Screens, Phone, Listen, Stream, songs from the internet, PowerPoint import), opens what it is for and Show me. The five-stop tour is the first lesson. |
-| Checking | `tools/check-lessons.py`, scene `lesson-from-env`, `tools/check-help.py` | Walks every lesson in the real program headless: presses what the guide rings (or Next, or the search card), renders again, and fails a lesson that cannot reach its end. The second renders each feature's window and fails one whose help mark or help row is gone. Run both after changing a screen a lesson points at. |
+| Checking | `tools/check-lessons.py`, scene `lesson-from-env`, `tools/check-help.py` | Walks every lesson in the real program headless: presses what the guide rings (or Next, or the search card), renders again, and fails a lesson that cannot reach its end or whose card is not whole inside the window. It draws the tour's five stops at 1120x640, 1366x768 and 1536x864 in every language, and the lessons too with `--all`. The second renders each feature's window and fails one whose help mark or help row is gone. Run both after changing a screen a lesson points at. |
 | Lessons | `ui/tour.rs` `lessons_view`, `Settings::lessons_done` | Every lesson in one list with the clip beside it and a tick on the ones done: from the search ("lessons", "belajar"), the Start list once the tour was taken, the keys page, About, and All lessons on each help card. |
 | What's new | `guide/news.rs`, `ui/tour.rs` `news_view` | Each release's features; opens once after an update that brought some (`Settings::news_seen`), and from the search. The features as a list, the picked one's clip beside it, Try starts its lesson. |
 
@@ -699,7 +723,7 @@ ChurchPresenter rings controls in its running window too (`helper/ui/GuideSpotli
 | The ring | Lands at 1.35 of its size over 550 ms, pings for 900 ms, then breathes and carries a spark round its edge for as long as it shows | Travels from one control to the next and rests, so an old PC draws nothing for it |
 | When the words are there | 800 ms after the ring starts, over 350 ms | With the ring |
 | What the card says | One hint, 250 points wide at most, with no picture and no input | A playing clip, what to do, what it does, and its buttons |
-| Where the card goes | Under the control, else over it, else inside the control's own corner, over it | Under, over, right or left of it (`side_for`); over it only when the control fills the window |
+| Where the card goes | Under the control, else over it, else inside the control's own corner, over it | Under, over, right or left of it (`side_for`), the tour's cards as well; with no side free, in the corner of the window where the whole card covers the least of it (`corner_for`) |
 | A press | Counts anywhere in the ring, seen before what lies over the control | The control's own press, read from the state it causes |
 
 

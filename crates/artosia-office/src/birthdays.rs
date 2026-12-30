@@ -26,20 +26,14 @@ pub struct Found {
     pub headers: usize,
 }
 
-const MONTHS: &[(&str, u8)] = &[
-    ("januari", 1), ("jan", 1), ("january", 1),
-    ("februari", 2), ("pebruari", 2), ("feb", 2), ("february", 2),
-    ("maret", 3), ("mar", 3), ("march", 3),
-    ("april", 4), ("apr", 4),
-    ("mei", 5), ("may", 5),
-    ("juni", 6), ("jun", 6), ("june", 6),
-    ("juli", 7), ("jul", 7), ("july", 7),
-    ("agustus", 8), ("agu", 8), ("agt", 8), ("agst", 8), ("aug", 8), ("august", 8),
-    ("september", 9), ("sep", 9), ("sept", 9),
-    ("oktober", 10), ("okt", 10), ("oct", 10), ("october", 10),
-    ("november", 11), ("nopember", 11), ("nov", 11), ("nop", 11),
-    ("desember", 12), ("des", 12), ("dec", 12), ("december", 12),
-];
+/// Each month's names in the window's ten languages, a line a month (`tools/make-locale-data.py`).
+const MONTHS: &str = include_str!("../assets/months.txt");
+/// Spellings church lists use that no dictionary has.
+const SPOKEN: &[(&str, u8)] = &[("pebruari", 2), ("agt", 8), ("agst", 8), ("nopember", 11), ("nop", 11)];
+
+fn month_words() -> impl Iterator<Item = (&'static str, u8)> {
+    MONTHS.lines().zip(1u8..).flat_map(|(names, month)| names.split(' ').map(move |name| (name, month))).chain(SPOKEN.iter().copied())
+}
 
 const DAYS_IN_MONTH: [u8; 12] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -61,13 +55,13 @@ fn one_edit_apart(a: &str, b: &str) -> bool {
 /// A month by name. The church's own files carry typos, so a long name one letter off still
 /// counts when it can only mean one month.
 pub(crate) fn month_name(token: &str) -> Option<u8> {
-    if let Some((_, m)) = MONTHS.iter().find(|(name, _)| *name == token) {
-        return Some(*m);
+    if let Some((_, m)) = month_words().find(|(name, _)| *name == token) {
+        return Some(m);
     }
     if token.chars().count() < 5 || !token.chars().all(char::is_alphabetic) {
         return None;
     }
-    let mut near = MONTHS.iter().filter(|(name, _)| name.len() >= 5 && one_edit_apart(name, token)).map(|(_, m)| *m);
+    let mut near = month_words().filter(|(name, _)| name.chars().count() >= 5 && one_edit_apart(name, token)).map(|(_, m)| m);
     let first = near.next()?;
     near.all(|m| m == first).then_some(first)
 }
@@ -90,9 +84,71 @@ pub(crate) fn birth_year(token: &str) -> u16 {
     number(token, 4).filter(|year| token.len() == 4 && (1900..=2100).contains(year)).map_or(0, |year| year as u16)
 }
 
+/// Which number of `3/5` is the month.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Order {
+    /// 3 May, as most of the world writes it.
+    #[default]
+    DayFirst,
+    /// March 5, as the United States and a few others do.
+    MonthFirst,
+}
+
+/// The order a list's own dates show, for one that holds a number past 12: `25/3` can only be a day
+/// first. None when every date could be read either way, and no date at all says nothing.
+pub fn order_in<'a>(cells: impl IntoIterator<Item = &'a str>) -> Option<Order> {
+    cells.into_iter().find_map(|cell| {
+        let (_, date) = placed_date(cell);
+        let parts = tokens(date);
+        let (first, second) = (number(parts.first()?, 2)?, number(parts.get(1)?, 2)?);
+        match (first > 12, second > 12) {
+            (true, false) => Some(Order::DayFirst),
+            (false, true) => Some(Order::MonthFirst),
+            _ => None,
+        }
+    })
+}
+
+/// Whether a date is two bare numbers that could each be the month: `3/5/1990`, never `3/3` or `1990-05-03`.
+pub fn either_way(cell: &str) -> bool {
+    let (_, date) = placed_date(cell);
+    let parts = tokens(date);
+    let at = |at: usize| parts.get(at).and_then(|part| number(part, 2)).filter(|n| (1..=12).contains(n));
+    matches!((at(0), at(1)), (Some(first), Some(second)) if first != second)
+}
+
+/// The words and numbers of a date in small letters. The marks that part them go, and so do the words
+/// that only name a part ("5 de enero", "ng\u{e0}y 5 th\u{e1}ng 1", `1990\u{5e74}1\u{6708}5\u{65e5}`) and a time of day.
+/// A dot parts only a whole date with its year (`05.01.1990`), so an amount such as `10.5` is no date.
+fn tokens(text: &str) -> Vec<String> {
+    let lower = text.to_lowercase();
+    let mut out = Vec::new();
+    for word in lower.split(|c: char| c.is_whitespace() || matches!(c, ',' | '/' | '-' | '\u{5e74}' | '\u{6708}' | '\u{65e5}' | '\u{b144}' | '\u{c6d4}' | '\u{c77c}')) {
+        let word = word.trim_end_matches('.');
+        // `1990-01-05T00:00:00` keeps its day.
+        let word = word.split_once('t').filter(|(day, time)| number(day, 2).is_some() && time.contains(':')).map_or(word, |(day, _)| day);
+        if word.is_empty() || word.contains(':') || matches!(word, "de" | "del" | "ng\u{e0}y" | "th\u{e1}ng" | "thg" | "n\u{103}m") {
+            continue;
+        }
+        let dotted: Vec<&str> = word.split('.').collect();
+        if dotted.len() == 3 && dotted.iter().all(|part| number(part, 4).is_some()) && [dotted[0], dotted[2]].iter().any(|part| part.len() == 4) {
+            out.extend(dotted.iter().map(|part| part.to_string()));
+        } else {
+            out.push(word.to_string());
+        }
+    }
+    out
+}
+
+/// A day with or without its ending: `5`, `3rd`, `1er`.
+fn day_number(token: &str) -> Option<u32> {
+    let bare = ["st", "nd", "rd", "th", "er"].iter().find_map(|ending| token.strip_suffix(ending)).unwrap_or(token);
+    number(bare, 2)
+}
+
 /// Reads a whole string as a date: `05 Januari`, `5 Jan 1990`, `Jan 5`, `05/01`, `5-1`,
-/// `05-01-1990`, `1990-01-05`. Day comes before month in numbers, as in Indonesia. A dot between
-/// numbers is not a date separator, so an amount such as `10.5` never reads as 10 May.
+/// `05-01-1990`, `1990-01-05`, `5 de enero de 1990`. In numbers the day comes before the month, as in
+/// Indonesia; [`parse_date_in`] takes the other order.
 /// Returns `(day, month)`; use [`parse_date_year`] to keep the year too.
 pub fn parse_date(text: &str) -> Option<(u8, u8)> {
     parse_date_year(text).map(|(day, month, _)| (day, month))
@@ -100,47 +156,54 @@ pub fn parse_date(text: &str) -> Option<(u8, u8)> {
 
 /// As [`parse_date`], with the year of birth when the text has a four-digit one, else 0.
 pub fn parse_date_year(text: &str) -> Option<(u8, u8, u16)> {
-    let lower = text.to_lowercase();
-    let tokens: Vec<&str> = lower
-        .split(|c: char| c.is_whitespace() || matches!(c, ',' | '/' | '-'))
-        .map(|t| t.trim_end_matches('.'))
-        .filter(|t| !t.is_empty())
-        .map(|t| t.trim_end_matches("st").trim_end_matches("nd").trim_end_matches("rd").trim_end_matches("th"))
-        .collect();
-    // `trim_end_matches("st")` would also turn "agustus" into "agu"; month names are checked raw.
-    let raw: Vec<&str> = lower.split(|c: char| c.is_whitespace() || matches!(c, ',' | '/' | '-')).map(|t| t.trim_end_matches('.')).filter(|t| !t.is_empty()).collect();
-    let day_of = |i: usize| number(tokens.get(i)?, 2);
-    let month_of = |i: usize| -> Option<u32> {
-        let t = raw.get(i)?;
-        month_name(t).map(u32::from).or_else(|| number(t, 2))
-    };
-    let with = |date: Option<(u8, u8)>, year: &str| date.map(|(day, month)| (day, month, birth_year(year)));
-    match raw.len() {
-        2 => {
-            // Day then month, or an English "Jan 5".
-            if let (Some(d), Some(m)) = (day_of(0), month_of(1)) {
-                return with(valid(d, m), "");
-            }
-            let m = month_name(raw[0])?;
-            with(valid(day_of(1)?, u32::from(m)), "")
-        }
-        3 => {
-            if year(raw[2])
-                && let (Some(d), Some(m)) = (day_of(0), month_of(1))
-            {
-                return with(valid(d, m), raw[2]);
-            }
-            if raw[0].len() == 4 && year(raw[0]) {
-                // ISO order: year, month, day.
-                return with(valid(number(raw[2], 2)?, month_of(1)?), raw[0]);
-            }
-            // English "Jan 5 1990".
-            let m = month_name(raw[0])?;
-            year(raw[2]).then_some(())?;
-            with(valid(day_of(1)?, u32::from(m)), raw[2])
-        }
-        _ => None,
+    parse_date_in(text, Order::DayFirst)
+}
+
+/// As [`parse_date_year`], with bare numbers read in `order`.
+pub fn parse_date_in(text: &str, order: Order) -> Option<(u8, u8, u16)> {
+    let parts = tokens(text);
+    // Year, month, day: the one order that begins with four digits.
+    if let [first, month, day] = parts.as_slice()
+        && first.len() == 4
+        && year(first)
+    {
+        let month = month_name(month).map(u32::from).or_else(|| number(month, 2))?;
+        return valid(day_number(day)?, month).map(|(day, month)| (day, month, birth_year(first)));
     }
+    let (first, second, born) = match parts.as_slice() {
+        [first, second] => (first, second, ""),
+        [first, second, born] if year(born) => (first, second, born.as_str()),
+        _ => return None,
+    };
+    let (day, month) = match (month_name(first), month_name(second)) {
+        (None, Some(month)) => (day_number(first)?, u32::from(month)),
+        (Some(month), None) => (day_number(second)?, u32::from(month)),
+        _ => {
+            let (first, second) = (number(first, 2)?, number(second, 2)?);
+            if order == Order::MonthFirst { (second, first) } else { (first, second) }
+        }
+    };
+    valid(day, month).map(|(day, month)| (day, month, birth_year(born)))
+}
+
+/// The words before a date and the date in a cell that ends with one: "Jakarta, 5 Januari 1990", a
+/// place as Indonesian lists write it, or "Budi 5 Jan", a name. The words are empty in a cell that is
+/// a date alone, and so is the date in one that holds none.
+pub(crate) fn placed_date(cell: &str) -> (&str, &str) {
+    if parse_either(cell) {
+        return ("", cell);
+    }
+    let starts: Vec<usize> = cell.char_indices().filter(|(at, c)| !c.is_whitespace() && *c != ',' && (*at == 0 || cell[..*at].ends_with(|c: char| c.is_whitespace() || c == ','))).map(|(at, _)| at).collect();
+    starts
+        .iter()
+        .map(|at| cell.split_at(*at))
+        .find(|(words, date)| words.chars().any(char::is_alphabetic) && parse_either(date))
+        .map_or((cell, ""), |(words, date)| (words.trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '-' | ',' | ':' | '(' | '/')), date))
+}
+
+/// Whether a text is a date in either order.
+fn parse_either(text: &str) -> bool {
+    [Order::DayFirst, Order::MonthFirst].into_iter().any(|order| parse_date_in(text, order).is_some())
 }
 
 pub(crate) fn clean(text: &str) -> String {
@@ -156,25 +219,8 @@ pub(crate) fn is_number_cell(cell: &str) -> bool {
 pub(crate) fn is_header(cells: &[String]) -> bool {
     cells.iter().any(|c| {
         let c = c.to_lowercase();
-        ["nama", "tanggal", "lahir", "name", "date", "birth"].iter().any(|w| c.contains(w))
+        ["nama", "tanggal", "lahir", "name", "date", "birth", "nombre", "fecha", "naissance", "nascimento", "sinh", "\u{59d3}\u{540d}", "\u{6c0f}\u{540d}", "\u{540d}\u{524d}", "\u{c774}\u{b984}", "\u{c0dd}\u{c77c}", "\u{751f}\u{65e5}"].iter().any(|w| c.contains(w))
     })
-}
-
-/// "Budi 5 Jan" in one cell: the date is the last two or three words.
-fn trailing_date(cell: &str) -> Option<(String, u8, u8, u16)> {
-    let words: Vec<&str> = cell.split_whitespace().collect();
-    for take in [3usize, 2] {
-        if words.len() > take {
-            let (name, date) = words.split_at(words.len() - take);
-            if let Some((d, m, y)) = parse_date_year(&date.join(" ")) {
-                let name = name.join(" ").trim_end_matches(['-', ',', ':', '(']).trim().to_string();
-                if !name.is_empty() {
-                    return Some((name, d, m, y));
-                }
-            }
-        }
-    }
-    None
 }
 
 enum Row {
@@ -184,45 +230,53 @@ enum Row {
     Unread,
 }
 
-/// `heading_month` is the month a heading before the table named; a date cell that is only a day
-/// number takes it.
-fn read_row(cells: &[String], heading_month: Option<u8>) -> Row {
+/// What the rows of a table are read by, besides their own cells.
+struct Reading {
+    /// The month a heading before the table named; a date cell that is only a day number takes it.
+    heading_month: Option<u8>,
+    order: Order,
+}
+
+/// The first cell beside `date_at` that holds words: the person's name.
+fn name_beside(cells: &[String], date_at: usize) -> Option<String> {
+    cells.iter().enumerate().find(|(at, cell)| *at != date_at && !cell.is_empty() && !is_number_cell(cell)).map(|(_, cell)| cell.clone())
+}
+
+fn read_row(cells: &[String], by: &Reading) -> Row {
     let cells: Vec<String> = cells.iter().map(|c| clean(c)).collect();
     // A row that only holds its number is an unfilled slot.
     if cells.iter().all(|c| c.is_empty() || is_number_cell(c)) {
         return Row::Blank;
     }
-    let dated = cells.iter().position(|c| parse_date(c).is_some());
-    let (date_at, (day, month, year)) = match dated {
-        Some(at) => (at, parse_date_year(&cells[at]).unwrap_or((0, 0, 0))),
-        None => {
-            if is_header(&cells) {
-                return Row::Header;
-            }
-            // A bare day under a month heading, then the one-cell "Name 5 Jan" form.
-            if let Some(m) = heading_month
-                && let Some(at) = cells.iter().rposition(|c| !c.is_empty()).filter(|at| *at > 0 && number(&cells[*at], 2).is_some())
-                && let Some((d, m)) = valid(number(&cells[at], 2).unwrap_or(0), u32::from(m))
-                && let Some(name) = cells.iter().enumerate().filter(|(i, c)| *i != at && !c.is_empty() && !is_number_cell(c)).map(|(_, c)| c.clone()).next()
-            {
-                return Row::Person(Birthday { name, day: d, month: m, year: 0 });
-            }
-            return match cells.iter().find_map(|c| trailing_date(c)) {
-                Some((name, day, month, year)) => Row::Person(Birthday { name, day, month, year }),
-                None => Row::Unread,
-            };
-        }
+    let person = |name: Option<String>, date: Option<(u8, u8, u16)>| match (name, date) {
+        (Some(name), Some((day, month, year))) => Row::Person(Birthday { name, day, month, year }),
+        _ => Row::Unread,
     };
-    let name = cells.iter().enumerate().filter(|(i, c)| *i != date_at && !c.is_empty() && !is_number_cell(c)).map(|(_, c)| c.clone()).next();
-    match name {
-        Some(name) => Row::Person(Birthday { name, day, month, year }),
-        None => Row::Unread,
+    if let Some(at) = cells.iter().position(|cell| parse_either(cell)) {
+        return person(name_beside(&cells, at), parse_date_in(&cells[at], by.order));
     }
+    if is_header(&cells) && cells.iter().all(|cell| placed_date(cell).1.is_empty()) {
+        return Row::Header;
+    }
+    // A bare day under a month heading.
+    if let Some(m) = by.heading_month
+        && let Some(at) = cells.iter().rposition(|c| !c.is_empty()).filter(|at| *at > 0 && number(&cells[*at], 2).is_some())
+        && let Some((day, month)) = valid(number(&cells[at], 2).unwrap_or(0), u32::from(m))
+        && let Some(name) = name_beside(&cells, at)
+    {
+        return Row::Person(Birthday { name, day, month, year: 0 });
+    }
+    // Words and a date in one cell. With a cell of words before it the person is named there, and these
+    // are the place of birth; on its own the cell names the person.
+    let Some(at) = cells.iter().position(|cell| !placed_date(cell).1.is_empty()) else { return Row::Unread };
+    let (words, date) = placed_date(&cells[at]);
+    let name = name_beside(&cells[..at], at).unwrap_or_else(|| words.to_string());
+    person(Some(name), parse_date_in(date, by.order))
 }
 
-fn add_table(found: &mut Found, table: &Table, heading_month: Option<u8>) {
+fn add_table(found: &mut Found, table: &Table, by: &Reading) {
     for row in &table.rows {
-        match read_row(row, heading_month) {
+        match read_row(row, by) {
             Row::Person(p) => found.people.push(p),
             Row::Header => found.headers += 1,
             Row::Blank => {}
@@ -231,37 +285,50 @@ fn add_table(found: &mut Found, table: &Table, heading_month: Option<u8>) {
     }
 }
 
+/// The order the tables' own dates show, else the one a list from here is likely in.
+fn order_of<'a>(tables: impl IntoIterator<Item = &'a Table>, likely: Order) -> Order {
+    order_in(tables.into_iter().flat_map(|table| table.rows.iter().flatten()).map(String::as_str)).unwrap_or(likely)
+}
+
 /// Reads every table given.
 pub fn from_tables<'a>(tables: impl IntoIterator<Item = &'a Table>) -> Found {
+    from_tables_in(tables, Order::DayFirst)
+}
+
+fn from_tables_in<'a>(tables: impl IntoIterator<Item = &'a Table>, likely: Order) -> Found {
+    let tables: Vec<&Table> = tables.into_iter().collect();
+    let by = Reading { heading_month: None, order: order_of(tables.iter().copied(), likely) };
     let mut found = Found::default();
-    for t in tables {
-        add_table(&mut found, t, None);
+    for table in tables {
+        add_table(&mut found, table, &by);
     }
     found
 }
 
 /// Reads a birthday list. A paragraph that is only a month name ("Januari") before a table
-/// gives that table's month to rows whose date cell is just a day.
-pub fn from_docx(doc: &Docx) -> Found {
+/// gives that table's month to rows whose date cell is just a day. `likely` is the order of a date
+/// that could be read either way.
+pub fn from_docx(doc: &Docx, likely: Order) -> Found {
     let mut found = Found::default();
-    let mut heading = None;
+    let tables = doc.blocks.iter().filter_map(|block| if let Block::Table(table) = block { Some(table) } else { None });
+    let mut by = Reading { heading_month: None, order: order_of(tables, likely) };
     for block in &doc.blocks {
         match block {
             Block::Paragraph(p) => {
                 let text = clean(&p.text).to_lowercase();
                 if let Some(m) = month_name(text.trim_end_matches([':', '.'])) {
-                    heading = Some(m);
+                    by.heading_month = Some(m);
                 }
             }
-            Block::Table(t) => add_table(&mut found, t, heading),
+            Block::Table(t) => add_table(&mut found, t, &by),
         }
     }
     found
 }
 
 /// Reads the tables on every slide of a bulletin.
-pub fn from_pptx(deck: &Pptx) -> Found {
-    from_tables(deck.slides.iter().flat_map(|s| s.tables.iter()))
+pub fn from_pptx(deck: &Pptx, likely: Order) -> Found {
+    from_tables_in(deck.slides.iter().flat_map(|s| s.tables.iter()), likely)
 }
 
 /// Drops repeats of the same name (any letter case) on the same day and month, keeping the first.
@@ -352,6 +419,43 @@ mod tests {
     }
 
     #[test]
+    fn dates_in_the_ten_languages_and_as_exports_write_them() {
+        for text in ["5 enero 1990", "5 de enero de 1990", "5 janvier 1990", "5 de janeiro de 1990", "ng\u{e0}y 5 th\u{e1}ng 1 n\u{103}m 1990", "1990\u{5e74}1\u{6708}5\u{65e5}", "1990\u{b144} 1\u{c6d4} 5\u{c77c}", "1990. 1. 5.", "05.01.1990", "1990-01-05 00:00:00", "1990-01-05T00:00:00"] {
+            assert_eq!(parse_date_year(text), Some((5, 1, 1990)), "{text}");
+        }
+        assert_eq!(parse_date_year("1er ao\u{fb}t 1985"), Some((1, 8, 1985)));
+    }
+
+    #[test]
+    fn a_list_shows_the_order_of_its_dates_or_leaves_it_open() {
+        assert_eq!(parse_date_in("3/5/1990", Order::MonthFirst), Some((5, 3, 1990)));
+        assert_eq!(parse_date_in("12/25/1985", Order::MonthFirst), Some((25, 12, 1985)));
+        assert_eq!(parse_date_in("1990-05-03", Order::MonthFirst), Some((3, 5, 1990)), "a year first is always year, month, day");
+        assert_eq!(parse_date_in("3 May", Order::MonthFirst), Some((3, 5, 0)));
+        assert_eq!(order_in(["3/5/1990", "12/25/1985"]), Some(Order::MonthFirst));
+        assert_eq!(order_in(["3/5/1990", "Jakarta, 25/12/1985"]), Some(Order::DayFirst));
+        assert_eq!(order_in(["3/5/1990", "1990-01-25", "5 Mei"]), None);
+        assert!(either_way("3/5/1990") && !either_way("3/3") && !either_way("1990-05-03") && !either_way("3 May"));
+    }
+
+    #[test]
+    fn a_place_of_birth_is_never_the_persons_name() {
+        let t = table(&[&["No", "NAMA", "TEMPAT, TANGGAL LAHIR"], &["1", "Contoh Satu", "Jakarta, 5 Januari 1990"], &["2", "Contoh Dua", "Medan, 17-08-1985"], &["3", "Contoh Tiga", "Kota Baru 9 Mei 2001", "Jl Contoh"]]);
+        let found = from_tables([&t]);
+        assert_eq!(found.people, vec![born("Contoh Satu", 1, 5, 1990), born("Contoh Dua", 8, 17, 1985), born("Contoh Tiga", 5, 9, 2001)]);
+        assert_eq!((found.unread, found.headers), (0, 1));
+        // A cell that names the person keeps the name, though an address follows it.
+        let named = table(&[&["Dodi Uji 12 Nov", "Jl Contoh"]]);
+        assert_eq!(from_tables([&named]).people, vec![b("Dodi Uji", 11, 12)]);
+    }
+
+    #[test]
+    fn a_table_of_month_first_dates_is_read_so_throughout() {
+        let t = table(&[&["Name", "Birthdate"], &["Ann Test", "3/5/1990"], &["Bob Test", "12/25/1985"]]);
+        assert_eq!(from_tables([&t]).people, vec![born("Ann Test", 3, 5, 1990), born("Bob Test", 12, 25, 1985)]);
+    }
+
+    #[test]
     fn things_that_are_not_dates() {
         for text in ["", "1", "Maria", "No", "32 Januari", "30 Februari", "5 13", "0 Mei", "10.5", "1.500.000", "TANGGAL LAHIR", "Mei", "5 Jan 199", "12 Tuesday"] {
             assert_eq!(parse_date(text), None, "{text}");
@@ -384,7 +488,7 @@ mod tests {
                 Block::Table(table(&[&["1", "Fani Karang", "08"]])),
             ],
         };
-        assert_eq!(from_docx(&doc).people, vec![b("Fani Karang", 3, 8)]);
+        assert_eq!(from_docx(&doc, Order::DayFirst).people, vec![b("Fani Karang", 3, 8)]);
     }
 
     #[test]
@@ -395,7 +499,7 @@ mod tests {
                 Block::Table(table(&[&["2", "Gina Rekaan", "sometime"], &["3", "", ""]])),
             ],
         };
-        let found = from_docx(&doc);
+        let found = from_docx(&doc, Order::DayFirst);
         assert!(found.people.is_empty());
         assert_eq!(found.unread, 1);
     }

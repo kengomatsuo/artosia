@@ -35,6 +35,10 @@ fn english_words() -> NoticeWords {
     NoticeWords {
         months: owned(&["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]),
         weekdays: owned(&["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]),
+        months_short: artosia_core::cldr::short("en").months.to_vec(),
+        weekdays_short: artosia_core::cldr::short("en").days.to_vec(),
+        day_month: "{day} {month}".into(),
+        date_long: "{day} {month} {year}".into(),
         kinds: owned(&["Service schedule", "Birthdays", "Offering", "Announcements", "Verse of the week"]),
         church_news: "Church news".into(),
         local_time: "All times are local".into(),
@@ -108,7 +112,7 @@ fn main() {
         ("o-glow", Some(NoticeStyle::Glow), "Midnight"),
     ];
     let account = Account::default();
-    let giving = Giving { funds: &[], gifts: &[], account: &account };
+    let giving = Giving { funds: &[], gifts: &[], account: &account, currency: artosia_core::cldr::currency("") };
     let mut written = 0;
     for (case, window, folk) in &cases {
         for &(code, style, look_name) in styles {

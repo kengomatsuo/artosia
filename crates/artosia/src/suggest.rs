@@ -281,7 +281,7 @@ impl App {
                 }
             }
             Target::Song { at, section, slide: None } => self.open_song(*at, *section),
-            Target::Passage(reference) => self.open_passage(reference),
+            Target::Passage(reference) => drop(self.open_passage(reference)),
             Target::Search => self.open_palette(Scope::All, ""),
         }
         self.hearing.quiet_at = self.now;

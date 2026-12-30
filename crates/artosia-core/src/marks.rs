@@ -36,7 +36,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::song::{SectionKind, Tag, heading};
+use crate::song::{SectionKind, Tag, heading, is_note, words_key};
 
 /// Why a stanza has its tag.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -117,17 +117,6 @@ fn name_before_words(line: &str) -> Option<(Tag, usize)> {
     Some((tag, line.len() - rest.len()))
 }
 
-/// The words of a stanza as one lowercase run, so two singings compare equal.
-fn key_of(body: &[String]) -> String {
-    let mut words: Vec<String> = Vec::new();
-    for line in body {
-        for word in line.split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty()) {
-            words.push(word.to_lowercase());
-        }
-    }
-    words.join(" ")
-}
-
 fn split_stanzas(text: &str) -> Vec<Raw> {
     let mut raws: Vec<Raw> = Vec::new();
     let mut gap = false;
@@ -145,6 +134,10 @@ fn split_stanzas(text: &str) -> Vec<Raw> {
             let basis = if line.trim_start().starts_with(['[', '(']) { Basis::Marked } else { Basis::Named };
             raws.push(Raw { start, end, mark: Some((tag, basis)), prefix: None, body: Vec::new(), heading_only: true });
             gap = false;
+            continue;
+        }
+        // A note such as "(x2)" or "[All]" is no line of a stanza and starts none.
+        if is_note(line) {
             continue;
         }
         let continues = match raws.last() {
@@ -191,7 +184,7 @@ pub fn propose(text: &str) -> Proposal {
             raw.mark.is_some() || !seen_mark
         });
     }
-    let keys: Vec<String> = raws.iter().map(|raw| key_of(&raw.body)).collect();
+    let keys: Vec<String> = raws.iter().map(|raw| words_key(&raw.body)).collect();
     let mut counts: HashMap<&str, usize> = HashMap::new();
     for key in &keys {
         *counts.entry(key.as_str()).or_default() += 1;
@@ -490,6 +483,15 @@ mod tests {
         let text = "Alpha\nAlpha again\n\nBeta\nBeta again\n";
         let proposal = propose(text);
         assert_eq!(proposal.stanza_at(text.find("\n\n").unwrap() + 1), None);
+    }
+
+    #[test]
+    fn a_repeat_note_is_no_stanza_and_no_line_of_one() {
+        let text = "Alpha words\nAlpha again\n(x2)\n\nBeta words\nBeta again\n\n[All]\n\nAlpha words\nAlpha again\n";
+        let proposal = propose(text);
+        assert_eq!(tags(&proposal), ["C", "V1", "C"]);
+        assert_eq!(proposal.stanzas[0].lines, 2);
+        assert_eq!(labels(&marked(text)), ["Chorus", "Chorus", "Verse 1", "Chorus"], "the note still says twice");
     }
 
     #[test]

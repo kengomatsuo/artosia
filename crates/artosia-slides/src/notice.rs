@@ -4,7 +4,7 @@
 //! 1920x1080 and a sheet's small copy. A slide's words are lines; a tab splits a line into cells
 //! (`artosia_core::deck::notice_body`), and the kind decides what the cells mean.
 
-use artosia_core::deck::{NoticeBody, NoticeKind, Slide, notice_body};
+use artosia_core::deck::{NoticeBody, NoticeKind, Slide, SlideKind, notice_body};
 use rune::{Align, Color, El, Family, TextStyle, col, el, row, text};
 
 use crate::fonts;
@@ -317,6 +317,41 @@ fn lines_of(slide: &Slide) -> Vec<String> {
     notice_body(&slide.text).rows.into_iter().map(|cells| cells.join(" ")).collect()
 }
 
+/// The words of a plain notice or a passage, as paragraphs that wrap: the text, its style and its height
+/// in a `room`, as large as the room lets them be.
+struct Written {
+    words: String,
+    style: TextStyle,
+    tall: f32,
+}
+
+impl Written {
+    fn fitted(slide: &Slide, c: &Ctx, family: Family, weight: f32, room: (f32, f32)) -> Written {
+        let words = artosia_core::text::keep_words(&lines_of(slide).join("\n")).into_owned();
+        let tall = |size: f32| rune::text::measure(&words, &[], style_of(family, size, weight), Some(room.0)).1;
+        let size = fit_size(|size| (0.0, tall(size)), room, (0.065 * c.h).round(), (crate::voices::HARD_FLOOR * c.u).round().max(4.0));
+        let (style, tall) = (style_of(family, size, weight), tall(size));
+        Written { words, style, tall }
+    }
+
+    fn lines(&self) -> usize {
+        (self.tall / self.style.line_height.max(1.0)).round().max(1.0) as usize
+    }
+
+    fn el(&self, width: f32, ink: Color) -> El {
+        text(self.words.clone()).key("words").font(self.style).color(ink).w(width).wrap()
+    }
+}
+
+/// The small line at the foot of a passage: its reference and translation. The room it takes.
+fn foot_room(slide: &Slide, c: &Ctx) -> f32 {
+    if slide.caption.is_empty() { 0.0 } else { (0.07 * c.h).round() }
+}
+
+fn foot_line(slide: &Slide, c: &Ctx, x: f32, width: f32) -> Option<El> {
+    (!slide.caption.is_empty()).then(|| text(slide.caption.clone()).key("caption").font(style_of(c.sans, (0.032 * c.h).round(), 500.0)).color(Color::WHITE.alpha(0.75)).w(width).truncate().absolute(x, (0.93 * c.h).round()))
+}
+
 /// The account's lines: the bank, the number, the holder and the note, which may be empty.
 fn account_parts(body: &NoticeBody) -> (String, String, String, String) {
     let line = |at: usize| body.rows.get(at).map(|cells| cells.join(" ")).unwrap_or_default();
@@ -328,9 +363,17 @@ fn style_of_slide(slide: &Slide, look: &Look) -> NoticeStyle {
     slide.style.unwrap_or(look.notice_style)
 }
 
+/// Whether a slide is a picture and nothing else, such as a slide of a PowerPoint: it is shown whole,
+/// and no style frames or crops it.
+pub fn is_picture(slide: &Slide) -> bool {
+    slide.notice == NoticeKind::Plain && !slide.image.is_empty() && slide.heading.trim().is_empty() && slide.text.trim().is_empty()
+}
+
 /// Whether a slide is drawn by `notice`: a kind with columns, or any announcement whose style is not the plain look.
+/// The look's style is for announcements that chose none, never for a song or a passage.
 pub fn draws_notice(slide: &Slide, look: &Look) -> bool {
-    slide.notice != NoticeKind::Plain || style_of_slide(slide, look) != NoticeStyle::Hairline
+    let dressed = slide.style.is_some() || slide.kind == SlideKind::Announcement || !slide.heading.is_empty();
+    slide.notice != NoticeKind::Plain || (dressed && !is_picture(slide) && style_of_slide(slide, look) != NoticeStyle::Hairline)
 }
 
 /// The whole slide at `w` by `h` points, in its card's notice style, else the look's.
@@ -346,6 +389,9 @@ pub fn notice(slide: &Slide, look: &Look, w: f32, h: f32, pics: &Pics) -> El {
 /// and whether the look's own slide does: where each part of its words is, for an editor to pick and
 /// type in. `typing` is a key being typed (see `warta::layout_typing`).
 pub fn layout(slide: &Slide, look: &Look, pics: &Pics, typing: bool) -> Layout {
+    if is_picture(slide) {
+        return Layout::default();
+    }
     let style = style_of_slide(slide, look);
     if style.is_poster() {
         return if typing { crate::warta::layout_typing(slide, style, pics) } else { crate::warta::layout(slide, style, pics) };
@@ -363,8 +409,14 @@ fn drawn(slide: &Slide, look: &Look, w: f32, h: f32, style: NoticeStyle) -> (El,
         // These kinds have no columns: a tab in them would only clip a word.
         body.rows = lines_of(slide).into_iter().map(|line| vec![line]).collect();
     }
-    let sans = fonts::family(&look.font);
-    let serif = if look.font.trim().is_empty() { fonts::family("Cambria") } else { sans };
+    let han = fonts::Han::of(&slide.lang, &format!("{}\n{}", slide.heading, slide.text));
+    let sans = fonts::with_han(fonts::family(&look.font), han);
+    // Cambria comes with Windows; the bundled serif stands in elsewhere, and in front of Han fonts.
+    let serif = match (look.font.trim().is_empty(), han) {
+        (true, None) => fonts::family("Cambria, \"Source Serif 4 Text\""),
+        (true, han) => fonts::with_han(fonts::family("Source Serif 4 Text"), han),
+        _ => sans,
+    };
     let light = luminance(look.ink) < 0.4;
     // On a light ground the accent is darkened until it reads as text.
     let accent = if light && style == NoticeStyle::Hairline { rgb(accent_rgb(style).map(|v| (f32::from(v) * 0.55) as u8)) } else { accent(style) };
@@ -537,6 +589,25 @@ fn ledger(layer: El, slide: &Slide, body: &NoticeBody, c: &Ctx) -> El {
         }
         return layer;
     }
+    if slide.notice == NoticeKind::Plain {
+        let (panel_w, pad) = ((cw * 0.9).round(), (0.035 * h).round());
+        let headed = !repeats(&kind_label(slide), &slide.heading);
+        let head_h = if headed { (0.07 * h).round() } else { 0.0 };
+        let limit = (0.955 * h).round() - foot_room(slide, c);
+        let words = Written::fitted(slide, c, c.serif, 500.0, (panel_w - 2.0 * pad, limit - top - head_h - 2.0 * pad));
+        let tall = head_h + words.tall + 2.0 * pad;
+        let (x, y) = ((cx0 + (cw - panel_w) / 2.0).round(), top + ((limit - top - tall) / 2.0).max(0.0).round());
+        c.record(Field::Body, (x + pad, y + head_h + pad, panel_w - 2.0 * pad, words.tall), words.style, words.lines(), PAPER, [28, 28, 34]);
+        let panel = col()
+            .key("panel")
+            .absolute(x, y)
+            .w(panel_w)
+            .fill(paper)
+            .border(hair, line)
+            .children(headed.then(|| heading_row(&kind_label(slide), 0.036 * h, head_h, tint, panel_w)))
+            .child(col().w(panel_w).padding(pad).child(words.el(panel_w - 2.0 * pad, ink)));
+        return layer.child(panel).children(foot_line(slide, c, cx0, cw));
+    }
     let mut table = Table::of(slide.notice, &body.rows, &slide.marked);
     let total = body.total.is_some();
     let pad_k = if table.blocks.len() > 1 { 0.25 } else { 0.4 };
@@ -633,6 +704,11 @@ fn band(layer: El, slide: &Slide, body: &NoticeBody, c: &Ctx) -> El {
             .child(text(holder).font(style_of(c.sans, (0.05 * h).round(), 600.0)).color(ink.alpha(0.8)))
             .children((!note.is_empty()).then(|| text(note).font(style_of(c.sans, (0.04 * h).round(), 400.0)).color(ink.alpha(0.6))));
         return layer.child(lines);
+    }
+    if slide.notice == NoticeKind::Plain {
+        let words = Written::fitted(slide, c, c.sans, 600.0, (inner, foot - foot_room(slide, c) - top));
+        c.record(Field::Body, (mx, top, inner, words.tall), words.style, words.lines(), CHARCOAL, WHITE);
+        return layer.child(words.el(inner, ink).absolute(mx, top)).children(foot_line(slide, c, mx, inner));
     }
     let mut table = Table::of(slide.notice, &body.rows, &slide.marked);
     let blocks = table.blocks.len() as f32;
@@ -775,6 +851,19 @@ Berita: nama dan nomor", Field::Account),
     }
 
     #[test]
+    fn a_long_notice_wraps_in_a_ledger_and_a_band_and_none_of_it_is_cut() {
+        let long = "Retret keluarga tahun ini di rumah bukit dari Jumat malam sampai Minggu siang dan semua yang mau ikut menulis nama di meja informasi sebelum tanggal enam Desember supaya bus dapat dipesan";
+        for style in [NoticeStyle::Ledger, NoticeStyle::Band] {
+            let slide = Slide { notice: NoticeKind::Plain, style: Some(style), heading: "Retret".into(), text: long.into(), ..Slide::default() };
+            let body = layout(&slide, &Look::default(), &Pics::default(), false).of(Field::Body).cloned().expect("the words");
+            assert!(body.lines >= 3, "{style:?}: {body:?}");
+            assert!(body.size >= 40.0 && body.y + body.h <= 1080.0, "{style:?}: {body:?}");
+            let needed = rune::text::measure(long, &[], style_of(body.family, body.size, body.weight), Some(body.w)).1;
+            assert!((needed - body.h).abs() < 1.0, "{style:?}: the box holds every line");
+        }
+    }
+
+    #[test]
     fn a_card_style_beats_the_look_and_a_plain_card_in_the_old_look_is_not_a_notice() {
         let look = Look::default();
         let mut slide = Slide::default();
@@ -784,5 +873,18 @@ Berita: nama dan nomor", Field::Account),
         slide.style = Some(NoticeStyle::Hairline);
         slide.notice = NoticeKind::Schedule;
         assert!(draws_notice(&slide, &Look { notice_style: NoticeStyle::Ledger, ..look }));
+    }
+
+    #[test]
+    fn a_picture_alone_is_never_put_in_a_style_and_a_song_never_takes_the_announcements_one() {
+        let look = Look { notice_style: NoticeStyle::Neon, ..Look::default() };
+        let mut slide = Slide { kind: SlideKind::Announcement, image: "slide-001.png".into(), style: Some(NoticeStyle::SerifItalic), ..Slide::default() };
+        assert!(!draws_notice(&slide, &look), "a slide of a PowerPoint is shown as it was made");
+        assert!(layout(&slide, &look, &Pics::default(), false).boxes.is_empty());
+        slide.heading = "Picnic".into();
+        assert!(draws_notice(&slide, &look), "with words it is a card");
+        let song = Slide { text: "A made-up line".into(), ..Slide::default() };
+        assert!(!draws_notice(&song, &look));
+        assert!(draws_notice(&Slide { kind: SlideKind::Announcement, ..song }, &look));
     }
 }

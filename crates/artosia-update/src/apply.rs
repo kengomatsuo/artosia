@@ -261,7 +261,8 @@ fn on_start(install_dir: &Path, keys: &TrustedKeys, install_new: bool) -> Result
             Phase::Applying => {
                 return roll_back_state(install_dir, state, RollbackReason::Interrupted, relaunch);
             }
-            Phase::Trial if state.starts >= MAX_UNCONFIRMED_STARTS => {
+            // A first install has nothing to go back to: undoing it would delete the program.
+            Phase::Trial if state.starts >= MAX_UNCONFIRMED_STARTS && state.entries.iter().any(|entry| entry.had_old) => {
                 return roll_back_state(install_dir, state, RollbackReason::NeverStarted, relaunch);
             }
             Phase::Trial => {
@@ -325,6 +326,9 @@ fn apply_staged(
             return Err(UpdateError::StaleStaged);
         }
     }
+    // The programs go last, `artosia.exe` the very last by its name: until then a start after a
+    // power cut finds the old one, which undoes the swap.
+    swaps.sort_by_key(|(f, _)| f.exec);
     let entries: Vec<Entry> = swaps
         .iter()
         .map(|(f, _)| Entry {
@@ -435,7 +439,10 @@ fn roll_back_state(
     let stage = staging_dir(install_dir);
     let mut leftovers = restore(install_dir, &state.entries)?;
     leftovers.append(&mut state.leftovers);
-    reject(&stage, &state.version);
+    // A swap the power cut short says nothing about the version: it may be tried again.
+    if reason != RollbackReason::Interrupted {
+        reject(&stage, &state.version);
+    }
     drop_staged(&stage);
     let leftovers = remove_leftovers(install_dir, &leftovers);
     if leftovers.is_empty() {
@@ -450,6 +457,20 @@ fn roll_back_state(
         reason,
         relaunch,
     })
+}
+
+/// Before a setup puts a release in: what an earlier run left half done is undone, what stands on
+/// trial is kept, and no version counts as failed here, because a person asks for it now.
+pub fn settle_for_install(install_dir: &Path) -> Result<(), UpdateError> {
+    let stage = staging_dir(install_dir);
+    if let Some(state) = load_state(&stage).filter(|state| state.phase == Phase::Applying) {
+        roll_back_state(install_dir, state, RollbackReason::Interrupted, None)?;
+    }
+    confirm_started(install_dir)?;
+    match fs::remove_file(stage.join("rejected.json")) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error.into()),
+        _ => Ok(()),
+    }
 }
 
 /// Call once the new build is up (its window is showing). It makes the update permanent and

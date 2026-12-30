@@ -30,6 +30,11 @@ pub fn page_with(template: &str, extra: &[(&str, &str, &str)]) -> String {
     template.replacen(MARKER, &script, 1)
 }
 
+/// The page as the relay serves it to phones that are not on the church's Wi-Fi.
+pub fn relay_page() -> String {
+    page().replacen("const RELAY = false;", "const RELAY = true;", 1)
+}
+
 /// The page as served.
 pub fn page() -> String {
     page_with(crate::server::PAGE, EXTRA_LANGUAGES)

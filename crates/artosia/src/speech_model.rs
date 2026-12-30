@@ -7,7 +7,6 @@
 //! (`crates/artosia-listen/README.md`, "Measured: models and settings").
 
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 use crate::state::{App, Arrived};
 
@@ -206,29 +205,12 @@ impl App {
     }
 }
 
-/// Downloads to a side file and keeps it only when it is the file Hugging Face lists.
+/// Fetches a model as the updater fetches a program file: a press after a cut-off goes on where
+/// it stopped, and only the file Hugging Face lists is kept.
 fn fetch(model: &File, path: &Path) -> Result<(), String> {
-    let disk = |_: std::io::Error| crate::strings::WHY_DISK().to_string();
     let folder = path.parent().ok_or_else(|| crate::strings::WHY_DISK().to_string())?;
-    std::fs::create_dir_all(folder).map_err(disk)?;
-    let part = path.with_extension("part");
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_connect(Some(Duration::from_secs(8)))
-        .timeout_global(Some(Duration::from_secs(1800)))
-        .user_agent(concat!("Artosia/", env!("CARGO_PKG_VERSION"), " (free worship presentation app)"))
-        .build()
-        .into();
-    let mut response = agent.get(model.url).call().map_err(crate::why::net)?;
-    let mut file = std::fs::File::create(&part).map_err(disk)?;
-    // A reader has ureq's 10 MB limit unless it is raised.
-    std::io::copy(&mut response.body_mut().with_config().limit(model.size + 1024).reader(), &mut file).map_err(|_| crate::strings::WHY_BROKEN().to_string())?;
-    drop(file);
-    let right = std::fs::metadata(&part).map(|meta| meta.len()).ok() == Some(model.size) && artosia_update::manifest::sha256_hex_of_file(&part).ok().as_deref() == Some(model.sha256);
-    if !right {
-        let _ = std::fs::remove_file(&part);
-        return Err(crate::strings::WHY_DAMAGED().to_string());
-    }
-    std::fs::rename(&part, path).map_err(|error| error.to_string())
+    std::fs::create_dir_all(folder).map_err(|_| crate::strings::WHY_DISK().to_string())?;
+    artosia_update::fetch_one(model.url, model.size, model.sha256, path).map_err(|error| crate::why::download(&error))
 }
 
 #[cfg(test)]

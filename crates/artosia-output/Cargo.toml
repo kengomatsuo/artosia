@@ -15,11 +15,18 @@ artosia-slides = { path = "../artosia-slides" }
 artosia-video = { path = "../artosia-video", optional = true }
 artosia-warp = { path = "../artosia-warp" }
 rune.workspace = true
+# Keeps the projector's screen from going dark while a window is on it.
+keepawake = "0.6"
 serde_json = "1.0.154"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-# Asks whether a Wayland desktop's X11 server answers; the window library already builds it.
-x11rb = "0.13"
+# Asks whether a Wayland desktop's X11 server answers, and which screens there are now; the
+# window library already builds it.
+x11rb = { version = "0.13", features = ["randr", "resource_manager"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Lists the screens again when they change.
+core-graphics = "0.23"
 
 [target.'cfg(windows)'.dependencies]
 # Lists the screens again when they change; Rune lists them only at start.

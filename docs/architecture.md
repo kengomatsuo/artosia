@@ -54,7 +54,7 @@ The stack survey and RAM measurements behind this choice are in [research.md](re
 | `crates/artosia-warp` | Corner pin and colour over the whole projector picture, as a Rune compositor | yes | no |
 | `crates/artosia-stream` | The streaming and recording program | no | yes |
 | `crates/artosia-listen` | Microphone capture, level meter, phrase cutting; speech recognition behind the `whisper` feature | no | no |
-| `crates/artosia-lyrics` | Finding a song's words on LRCLIB | no | no |
+| `crates/artosia-lyrics` | Finding a Christian song's words on the web: the titles of four sources kept as one index, and one page read on a pick | no | no |
 | `crates/artosia-office` | Reading a church's PowerPoint and Word files | no | no |
 | `crates/artosia-update` | Self-update from a signed static folder, and the release tool | no | no |
 | `crates/artosia-setup` | `Artosia-setup.exe`: fetches the signed release into the user's own programs folder, adds shortcuts and the entry in Windows' installed apps, removes them again. Unsigned by the owner's choice (2026-11-12), and kept the same file across releases ([setup.md](setup.md)) | no | no |

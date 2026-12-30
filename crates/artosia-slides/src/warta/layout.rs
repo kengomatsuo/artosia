@@ -152,7 +152,9 @@ impl Sheet {
             let Some(field) = field_of(&t.role, kind).filter(|_| t.rot == 0.0) else { continue };
             let m = metrics(&t.file);
             let (top, bottom) = (t.y - m.asc * t.size, t.y + m.desc * t.size);
-            if field == Field::Body {
+            // The cells of a table's row share a line.
+            let same_line = field == Field::Body && rows.last().is_some_and(|last| (last.top - top).abs() < 1.0);
+            if field == Field::Body && !same_line {
                 rows.push(Line { x: t.x, top, bottom, size: t.size, text: t.s.clone(), family: rune::Family::Named(t.family), weight: t.weight, italic: t.italic });
             }
             if let Some(found) = boxes.iter_mut().find(|found| found.field == field) {
@@ -160,7 +162,7 @@ impl Sheet {
                 (found.x, found.y) = (found.x.min(t.x), found.y.min(top));
                 (found.w, found.h) = (x1 - found.x, y1 - found.y);
                 found.size = found.size.max(t.size);
-                found.lines += 1;
+                found.lines += usize::from(!same_line);
                 continue;
             }
             // The last flat colour drawn before the words that holds their middle is what they stand on.
@@ -257,27 +259,26 @@ fn title_alone_holds(slide: &Slide, style: NoticeStyle, have: data::Have) -> boo
     sheet(&Slide { text: String::new(), ..slide.clone() }, style, have).is_ok()
 }
 
-/// A body's words with a mark where its lines end, so a cut keeps the lines a person typed.
-fn tokens(text: &str) -> Vec<(&str, bool)> {
-    text.lines()
-        .filter(|line| !line.trim().is_empty())
-        .flat_map(|line| {
-            let words: Vec<&str> = line.split_whitespace().collect();
-            let last = words.len().saturating_sub(1);
-            words.into_iter().enumerate().map(move |(at, word)| (word, at == last))
-        })
-        .collect()
-}
-
-fn joined(words: &[(&str, bool)]) -> String {
-    let mut out = String::new();
-    for (at, (word, ends)) in words.iter().enumerate() {
-        out.push_str(word);
-        if at + 1 < words.len() {
-            out.push(if *ends { '\n' } else { ' ' });
+/// A body's words, each with what stands before it (a line's end, a tab, a space, or nothing inside a run of
+/// Chinese or Japanese), so a cut keeps the lines a person typed.
+fn tokens(text: &str) -> Vec<(&'static str, &str)> {
+    let mut out = Vec::new();
+    for line in text.lines().filter(|line| !line.trim().is_empty()) {
+        let mut before = "\n";
+        for cell in line.split('\t') {
+            for word in cell.split_whitespace() {
+                out.extend(super::fit::pieces(word).into_iter().enumerate().map(|(n, piece)| (if n == 0 { before } else { "" }, piece)));
+                before = " ";
+            }
+            // A table keeps its columns on the slide it goes on to.
+            before = if before == " " || before == "\t" { "\t" } else { before };
         }
     }
     out
+}
+
+fn joined(words: &[(&str, &str)]) -> String {
+    words.iter().enumerate().map(|(at, (before, word))| format!("{}{word}", if at == 0 { "" } else { before })).collect()
 }
 
 /// A plain card's body cut after the most words that still hold at the floor size: the part that
@@ -341,6 +342,30 @@ mod tests {
             }
             assert_eq!(body.lines, 2, "{style:?}: one line a typed line");
         }
+    }
+
+    #[test]
+    fn a_table_typed_with_tabs_stands_in_columns() {
+        let body = "Kebaktian\tPukul\tTempat\nUmum\t07.00\tGedung\nPemuda dan remaja\t17.00\tAula";
+        for style in [NoticeStyle::SerifItalic, NoticeStyle::Neon, NoticeStyle::Liturgy, NoticeStyle::Simple] {
+            let slide = card("Jadwal", body);
+            let sheet = sheet(&slide, style, have_of(&slide, &Pics::default())).ok().expect("holds");
+            let place = |word: &str| {
+                sheet.items.iter().find_map(|item| match item {
+                    super::super::Item::Text(t) if t.s.to_lowercase() == word.to_lowercase() => Some((t.x, t.y)),
+                    _ => None,
+                })
+            };
+            let (head, one, two) = (place("Pukul").expect("a cell of its own"), place("07.00").expect("cell"), place("17.00").expect("cell"));
+            assert!((head.0 - one.0).abs() < 0.5 && (one.0 - two.0).abs() < 0.5, "{style:?}: {head:?} {one:?} {two:?}");
+            assert!(place("Pemuda dan remaja").expect("cell").0 < two.0 && place("Aula").expect("cell").0 > two.0, "{style:?}");
+            assert_eq!(layout(&slide, style, &Pics::default()).of(Field::Body).expect("body").lines, 3, "{style:?}: a row is one line");
+        }
+    }
+
+    #[test]
+    fn a_table_cut_in_two_keeps_its_tabs() {
+        assert_eq!(joined(&tokens("Umum pagi\t07.00\nPemuda\t\tAula")), "Umum pagi\t07.00\nPemuda\tAula");
     }
 
     #[test]
@@ -452,6 +477,7 @@ Pendaftaran di meja informasi sampai 6 Desember");
     fn lines_a_person_typed_stay_lines_when_a_body_is_cut() {
         assert_eq!(joined(&tokens("a b\nc d e")), "a b\nc d e");
         assert_eq!(joined(&tokens("a b\n\nc d e")[..3]), "a b\nc");
+        assert_eq!(joined(&tokens("本周六上午\n请大家来 ok")), "本周六上午\n请大家来 ok");
     }
 
     #[test]

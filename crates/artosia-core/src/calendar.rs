@@ -264,7 +264,8 @@ impl Event {
     }
 
     /// The whole series moved as its date `original` moved to `to`: the first and last dates by the
-    /// same days, the weekdays turned with them, a monthly rule following the new place.
+    /// same days, the weekdays turned with them, a monthly rule following the new place. The dates that
+    /// were cancelled or moved stay so on the dates the rule now gives in their stead.
     pub fn shifted(&self, original: Date, to: Date) -> Event {
         let delta = to.days() - original.days();
         let mut moved = self.clone();
@@ -275,10 +276,16 @@ impl Event {
             Repeat::Weekly(mask, every) => {
                 let turn = delta.rem_euclid(7) as u32;
                 moved.repeat = Repeat::Weekly((((u16::from(mask) << turn) | (u16::from(mask) >> (7 - turn))) & 0x7f) as u8, every);
+                moved.overrides.iter_mut().for_each(|item| item.original = item.original.plus_days(delta));
             }
             Repeat::Monthly(_, _, every) => {
                 let (position, weekday) = place_of(to);
                 moved.repeat = Repeat::Monthly(position, weekday, every);
+                let months = (to.year - original.year) * 12 + i32::from(to.month) - i32::from(original.month);
+                for item in &mut moved.overrides {
+                    let month = item.original.first_of_month().plus_months(months);
+                    item.original = nth_weekday(month.year, month.month, position, weekday);
+                }
             }
         }
         moved.keep_fitting();
@@ -585,6 +592,15 @@ mod tests {
         let monthly = event(Repeat::Monthly(Position::Nth(1), SUNDAY, 1), date(2026, 11, 1));
         let next = monthly.shifted(date(2026, 12, 6), date(2026, 12, 9));
         assert_eq!(next.repeat, Repeat::Monthly(Position::Nth(2), 3, 1));
+        // A cancelled Sunday is a cancelled Tuesday, and a cancelled first Sunday a cancelled second Wednesday.
+        let mut skipping = event(Repeat::Weekly(1 << SUNDAY, 1), date(2026, 11, 1));
+        cancel(&mut skipping, date(2026, 11, 8));
+        let all = skipping.shifted(date(2026, 11, 15), date(2026, 11, 17));
+        assert_eq!(happen(&all, date(2026, 11, 1), date(2026, 11, 20)), vec![date(2026, 11, 3), date(2026, 11, 17)]);
+        let mut skipping = monthly.clone();
+        cancel(&mut skipping, date(2027, 1, 3));
+        let all = skipping.shifted(date(2026, 12, 6), date(2026, 12, 9));
+        assert_eq!(happen(&all, date(2026, 12, 1), date(2027, 2, 28)), vec![date(2026, 12, 9), date(2027, 2, 10)]);
         // A one-time event simply lands on the date.
         assert_eq!(event(Repeat::Once, date(2026, 11, 14)).shifted(date(2026, 11, 14), date(2026, 11, 20)).date, date(2026, 11, 20));
         // A week turned right round comes back to itself.

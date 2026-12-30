@@ -53,8 +53,8 @@ It prints `pos=<s> loops=<n> decoder=<factory>` once a second. Default file: `fi
 
 - `VideoLoop::start` blocks until the first frame is decoded (10 s limit): call it from a worker thread.
 - Call `surface.set_waker(waker)` before `start` (the waker comes from `AppSpec::setup`). Surface clones share the slot.
-- Frames arrive on a GStreamer streaming thread and are pushed with `push_bytes`, which is thread-safe. Dropping the `VideoLoop` stops the pipeline; the last frame stays on the surface until you call `surface.clear()`.
-- `NativeSurface::push_bytes` takes owned tightly packed planes, so each frame is copied once (3 MB at 1080p), stride removed.
+- Frames arrive on a GStreamer streaming thread and are pushed with `Feed::push`, which is thread-safe. Dropping the `VideoLoop` stops the pipeline; the last frame stays on the surface until you call `surface.clear()`.
+- A `Frame` owns tightly packed planes, so each frame is copied once (3 MB at 1080p), stride removed.
 - Errors: a missing file gives `VideoError::NotFound`; a missing `playbin3` gives `MissingElement`; pipeline failures give `Pipeline(message)`. Missing GStreamer DLLs are not a `VideoError`: the process cannot start.
 - `prefer_hardware: false` demotes hardware decoder ranks process-wide; `true` restores them.
 
@@ -77,7 +77,5 @@ same method before trimming a bundle.
 
 ## Known limits
 
-- Rotation tags and HDR are ignored; colour is mapped to Rune's BT.601/709, video/full range.
-- A frame with an odd size is refused and reported in `error()`.
 - Two loops with different `prefer_hardware` values at once share the same process-wide ranks.
-- Audio (`muted: false`, `start_audio`) uses playbin3's default audio sink; played on Windows with the 440 Hz and 220 Hz fixtures (`tools/make-fixture.sh`), not checked on macOS or Linux.
+- Audio (`muted: false`, `start_audio`) goes to `wasapi2sink` on Windows and `osxaudiosink` on a Mac, named by `looper.rs` `sound_sink`; on Linux to playbin3's own choice. `tools/check-media.sh` plays every kind of file on exactly the plugins a release carries, and `tools/publish.sh` runs it.

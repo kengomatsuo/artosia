@@ -6,8 +6,8 @@ A small per-user setup for Windows. It carries no program files: it fetches the 
 
 `Artosia-setup.exe` with no argument opens its window on the start screen and installs after Install is pressed (see "What a person sees"):
 
-1. If `artosia.exe` is already in the install folder, nothing is downloaded: the shortcuts and the uninstall entry are written again, then Artosia starts.
-2. Otherwise it asks the feed for the newest release (`artosia_update::check(feed, "0.0.0")`), downloads into `<install>\update` with a progress bar (`download`, which resumes a cut-off download and skips files already there), swaps the files in (`apply_on_start`), keeps a copy of itself as `<install>\Artosia-setup.exe`, writes `Artosia.lnk` in the Start menu and on the desktop, writes the uninstall entry last, starts `artosia.exe` and exits.
+1. What an earlier run left half done is undone, and no version counts as failed (`artosia_update::settle_for_install`).
+2. It asks the feed for the newest release (`artosia_update::check(feed, "0.0.0")`), downloads into `<install>\update` with a progress bar (`download`, which resumes a cut-off download and skips files already there), swaps the files in (`apply_on_start`). Over an installed copy this fetches only what is missing, damaged or older, so running the setup again mends one; with no internet such a copy only gets its shortcuts and entry again. Then it keeps a copy of itself as `<install>\Artosia-setup.exe`, writes `Artosia.lnk` in the Start menu and on the desktop, writes the uninstall entry last, starts `artosia.exe` and exits.
 
 Flags: `--silent` (no window and no dialog), `--no-start`, `--uninstall`, `--dialogs` (the task dialogs instead of the window), `--lang <code>` (one of the ten languages, instead of the Windows display language; see "Languages"). Two are for tests: `--show-window` is the window process itself (the default run starts it as a child, see "The window and its fallback"; Rune's own `--snap`, `--scene` and `--theme` work with it and render a screen with no window and no work done) and `--window-fail` makes that process give up at once. The feed is `artosia_update::RELEASES` unless `ARTOSIA_UPDATE_FEED` says otherwise; the app reads the same constant (`artosia_update::feed_address`).
 
@@ -40,7 +40,7 @@ One owner for the registry code: the setup. `Artosia-setup.exe --refresh [versio
 
 `apply.rs` swaps only paths a manifest lists (`swaps` come from `m.files`); `drop_unlisted` prunes only the staging `files` folder; `restore` only touches journaled paths. An unlisted `Artosia-setup.exe` in the install folder is therefore left alone by every update and every rollback, and the uninstall entry keeps working after many updates. It is a file of the install folder, not of a release. A test asserts the newest real manifest does not list that name; a release must never add it.
 
-First start confirms the install: after `apply_on_start` the journal is in `Trial` with 0 starts. The app's own `apply_on_start` counts the start and `confirm_started` clears the journal. The end-to-end test runs exactly those two calls and checks `update/state.json` is gone. (Three starts without a confirm roll the files back, which on a fresh install would delete the program; the app confirms on every start, so only a program that cannot open a window at all is rolled back.)
+First start confirms the install: after `apply_on_start` the journal is in `Trial` with 0 starts. The app's own `apply_on_start` counts the start and `confirm_started` clears the journal. The end-to-end test runs exactly those two calls and checks `update/state.json` is gone. (Three starts without a confirm roll an update back. A fresh install has nothing to go back to and is kept.)
 
 ## The icon after an update (2026-11-12, owner-reported, board card LOGO2)
 
@@ -110,7 +110,7 @@ The screens, and which follows which, are a pure machine, `src/flow.rs`, held by
 
 Keys: Enter presses the filled button, or the button that has focus; Escape cancels or closes; Tab and Shift Tab move a visible focus ring; Alt+F4 closes. Cancel while downloading closes the window and exits; downloaded parts stay in `<install>\update` and the next run resumes them (the updater has no cancel call, so the worker is simply left to the process exit). Once the swap has started, Cancel, Escape and the cross do nothing, and a window closed some other way (Alt+F4) lets the work finish before the process ends. Removing has no Cancel at all.
 
-If Artosia is already installed the window is the same: S01 with Install. Pressing it shows S02 for the instant it takes to write the shortcuts and the entry (the first step line, nothing is downloaded), then S04, and Artosia starts, as before.
+If Artosia is already installed the window is the same: S01 with Install. Pressing it shows S02 while the files are checked and the wrong ones fetched, then S04, and Artosia starts.
 
 ### The window and its fallback
 

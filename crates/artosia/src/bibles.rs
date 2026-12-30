@@ -153,7 +153,8 @@ pub fn installed_code(id: &str) -> String {
 fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(8)))
-        .timeout_global(Some(Duration::from_secs(120)))
+        // For each wait and never for the whole file: a Bible of 5 MB takes a village line many minutes.
+        .timeout_per_read(Some(Duration::from_secs(30)))
         .user_agent(concat!("Artosia/", env!("CARGO_PKG_VERSION"), " (free worship presentation app)"))
         .build()
         .into()
@@ -438,12 +439,12 @@ impl App {
             let result = match item.source {
                 Source::Ebible => get_with_progress(&ebible::download_url(&item.id), 64 * 1024 * 1024, &progress).and_then(|bytes| {
                     let details = Details { code: item.id.clone(), name: item.title.clone(), language: item.language_english.clone(), copyright: item.copyright.clone(), short: item.code.clone() };
-                    bible_file::install_bytes(&format!("{}_usfx.zip", item.id), &bytes, &target, &details).map_err(|error| error.to_string())
+                    bible_file::install_bytes(&format!("{}_usfx.zip", item.id), &bytes, &target, &details).map_err(|error| crate::why::bible_file(&error))
                 }),
                 // The name and the copyright line are the file's own: the details leave them empty.
                 Source::Beblia => get_with_progress(&beblia::download_url(&item.file), 64 * 1024 * 1024, &progress).and_then(|bytes| {
                     let details = Details { code: item.id.clone(), language: item.language_english.clone(), short: item.code.clone(), ..Details::default() };
-                    bible_file::install_bytes(&item.file, &bytes, &target, &details).map_err(|error| error.to_string())
+                    bible_file::install_bytes(&item.file, &bytes, &target, &details).map_err(|error| crate::why::bible_file(&error))
                 }),
             };
             if let Ok(mut events) = events.lock() {
@@ -468,6 +469,7 @@ impl App {
         if self.settings.bible == installed.code || self.settings.second_bible == installed.code {
             self.want_bible(&installed.code);
         }
+        self.want_plan_bibles();
         if self.onboard.is_none() {
             self.say(t::bible_added(&installed.name, installed.verses), None);
         }

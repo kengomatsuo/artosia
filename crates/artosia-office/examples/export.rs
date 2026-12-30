@@ -1,4 +1,4 @@
-//! Draws each slide of a .pptx as a PNG and prints the tool, the count and the time, never text.
+//! Draws each slide of a deck as a PNG and prints the tool, the count and the time, never text.
 //!
 //! `cargo run -p artosia-office --example export -- <deck.pptx> <out-dir> [width] [cancel-after-ms]`
 
@@ -22,7 +22,7 @@ fn main() {
     }
     let start = Instant::now();
     match artosia_office::slides_as_pictures(Path::new(pptx), Path::new(out), width, &cancel) {
-        Ok(done) => println!("{:?}: {} slides in {:.1} s", done.tool, done.files.len(), start.elapsed().as_secs_f64()),
+        Ok(done) => println!("{:?}: {} slides in {:.1} s", done.tool, done.slides.len(), start.elapsed().as_secs_f64()),
         Err(e) => println!("error: {e} ({:.1} s)", start.elapsed().as_secs_f64()),
     }
 }

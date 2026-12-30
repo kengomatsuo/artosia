@@ -5054,16 +5054,6 @@
   "back": "Choose a result to see the words as they will be shown",
   "why": "Exibir is the on-screen verb."
  },
- "WEB_INDEX_LOADING": {
-  "text": "Lendo a lista do Gema SABDA. Até acabar, só o LRCLIB é consultado",
-  "back": "Reading the list of Gema SABDA. Until it is done, only LRCLIB is consulted",
-  "why": "Site names kept."
- },
- "WEB_INDEX_FAILED": {
-  "text": "Não foi possível ler a lista do Gema SABDA. Só o LRCLIB é consultado",
-  "back": "It was not possible to read the list of Gema SABDA. Only LRCLIB is consulted",
-  "why": "Plain error naming what happened."
- },
  "WEB_BROWSER": {
   "text": "Buscar no navegador",
   "back": "Search in the browser",
@@ -5270,9 +5260,9 @@
   "why": "Two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Uma página abre no celular. Digite nela o PIN de quatro números que está nesta tela, e pronto.",
-  "back": "A page opens on the phone. Type in it the four-number PIN that is on this screen, and done.",
-  "why": "Steps in order"
+  "text": "Uma página abre no celular. Digite nela o PIN que está nesta tela, e pronto.",
+  "back": "A page opens on the phone. Type in it the PIN on this screen, and done.",
+  "why": "Number of digits removed"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "Clique em “Microfone”, na parte de baixo da janela",
@@ -5504,9 +5494,9 @@
   "why": "\"Endereço\" instead of link"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "Clique em “Importar”",
-  "back": "Click \"Import\"",
-  "why": "Finishing button"
+  "text": "Clique em “Salvar”",
+  "back": "Click Save",
+  "why": "Named the old button label"
  },
  "GUIDE_WEB_IMPORT_MORE": {
   "text": "A música fica na biblioteca. Depois a busca encontra, mesmo sem internet.",
@@ -5745,11 +5735,6 @@
   "text": "PIN para editar",
   "back": "PIN for editing",
   "why": "A label."
- },
- "PHONE_EDIT_PIN_HINT": {
-  "text": "O celular digita no lugar do PIN",
-  "back": "The phone types it in place of the PIN",
-  "why": "Says where it is used."
  },
  "PHONE_EDIT_RULE": {
   "text": "Nenhum celular edita sem permissão. Desligar o controle tira todas",
@@ -6602,5 +6587,368 @@
   },
   "back": "none: {total} lessons for you to do. some: {done} of {total} lessons done",
   "why": "Count first"
+ },
+ "STATE_CODE": {
+  "text": "O QR code está sendo exibido",
+  "back": "The QR code is being shown",
+  "why": "Same form as the logo state"
+ },
+ "PHONE_WATCH": {
+  "text": "Só ler",
+  "back": "Only read",
+  "why": "Infinitive like Controlar and Editar"
+ },
+ "PHONE_CODE_FOR": {
+  "text": "Permissão para quem escanear",
+  "back": "Permission for whoever scans",
+  "why": "Permissão is the table's word"
+ },
+ "PHONE_WATCH_SWITCH": {
+  "text": "Todos podem acompanhar os textos no celular",
+  "back": "Everyone can follow the texts on their phone",
+  "why": "Acompanhar is the church word for following along"
+ },
+ "PHONE_WATCH_HINT": {
+  "text": "Não precisa de PIN. Cada pessoa escolhe o idioma da leitura.",
+  "back": "No PIN needed. Each person chooses the reading language.",
+  "why": "Two spoken, short facts"
+ },
+ "PHONE_SHOW_CODE": {
+  "text": "Exibir o QR code no projetor",
+  "back": "Show the QR code on the projector",
+  "why": "The table's verb exibir"
+ },
+ "PHONE_HIDE_CODE": {
+  "text": "Tirar o QR code do projetor",
+  "back": "Take the QR code off the projector",
+  "why": "Tirar as for messages"
+ },
+ "watchers": {
+  "text": {
+   "zero": "Nenhum celular acompanhando",
+   "one": "{count} celular acompanhando",
+   "other": "{count} celulares acompanhando"
+  },
+  "back": "No phone following / {count} phone(s) following",
+  "why": "Following, not connected"
+ },
+ "JOIN_TITLE": {
+  "text": "Acompanhe pelo seu celular",
+  "back": "Follow on your phone",
+  "why": "What is said from the front in church"
+ },
+ "JOIN_WIFI": {
+  "text": "Entre no Wi-Fi da igreja e aponte a câmera para o código",
+  "back": "Join the church Wi-Fi and point the camera at the code",
+  "why": "Two steps in order"
+ },
+ "PHONE_FAR": {
+  "text": "Conectar mesmo sem o Wi-Fi da igreja",
+  "back": "Connect even without the church Wi-Fi",
+  "why": "Names the freedom"
+ },
+ "PHONE_FAR_HINT": {
+  "text": "Este computador precisa de internet. O que é enviado vai trancado e só abre no celular que tem o código.",
+  "back": "This computer needs internet. What is sent goes locked and opens only on the phone that has the code.",
+  "why": "Trancado is an everyday word"
+ },
+ "PHONE_FAR_WAITING": {
+  "text": "Abrindo a conexão pela internet",
+  "back": "Opening the connection over the internet",
+  "why": "Passing state"
+ },
+ "PHONE_FAR_LOST": {
+  "text": "Este computador está sem internet. Só funcionam os celulares no Wi-Fi da igreja. Tentando de novo.",
+  "back": "This computer is without internet. Only phones on the church Wi-Fi work. Trying again.",
+  "why": "Calm, says what still works"
+ },
+ "JOIN_FAR": {
+  "text": "Aponte a câmera do celular para o código",
+  "back": "Point the phone camera at the code",
+  "why": "Same phrase as the dialog"
+ },
+ "PEOPLE_COL_SURNAME": {
+  "text": "Sobrenome",
+  "back": "Surname",
+  "why": "Everyday word"
+ },
+ "PEOPLE_DATE_ORDER": {
+  "text": "3/5 quer dizer",
+  "back": "3/5 means",
+  "why": "The buttons finish the line"
+ },
+ "GIVING_CURRENCY": {
+  "text": "Moeda",
+  "back": "Currency",
+  "why": "Everyday word"
+ },
+ "gift_changed": {
+  "text": "Oferta alterada de {before} para {after}",
+  "back": "Offering changed from {before} to {after}",
+  "why": "Matches the deleted line"
+ },
+ "SAVE_FAILED": {
+  "text": "Nada foi salvo. Talvez o disco esteja cheio.",
+  "back": "Nothing was saved. Perhaps the disk is full.",
+  "why": "Plain and calm"
+ },
+ "WHY_FILE_IN_USE": {
+  "text": "não existe mais ou continua aberto em outro programa, como o Excel",
+  "back": "it no longer exists or is still open in another program, such as Excel",
+  "why": "Clause after a colon"
+ },
+ "WHY_PLACE_TAKEN": {
+  "text": "outro programa está impedindo, reinicie o computador",
+  "back": "another program is preventing it, restart the computer",
+  "why": "Reason, then the way out"
+ },
+ "WHY_NO_NETWORK": {
+  "text": "o computador não deixou abrir uma conexão",
+  "back": "the computer did not let a connection open",
+  "why": "Clause after a colon"
+ },
+ "PLAN_HEADING_RENAME": {
+  "text": "Renomear",
+  "back": "Rename",
+  "why": "One word"
+ },
+ "CMD_MESSAGE": {
+  "text": "Mensagem para a igreja",
+  "back": "Message for the church",
+  "why": "Same words as on the phone"
+ },
+ "CMD_STAGE_MESSAGE": {
+  "text": "Mensagem para o palco",
+  "back": "Message for the stage",
+  "why": "Palco as on the Screens page"
+ },
+ "ORDER_UNSUNG": {
+  "text": "Sem cantar",
+  "back": "Not sung",
+  "why": "Reads on into the part names"
+ },
+ "EDITOR_WORDS_CHANGED": {
+  "text": "Letra alterada",
+  "back": "Lyrics changed",
+  "why": "Same shape as Parte removida"
+ },
+ "WEB_IMPORT": {
+  "text": "Salvar",
+  "back": "Save",
+  "why": "One word, no file implied"
+ },
+ "STREAM_LOCKED": {
+  "text": "Qualidade e gravação só mudam com a transmissão parada",
+  "back": "Quality and recording change only with the stream stopped",
+  "why": "States the condition"
+ },
+ "BACKUPS": {
+  "text": "Cópias de segurança",
+  "back": "Backup copies",
+  "why": "Plain Portuguese term"
+ },
+ "BACKUPS_HINT": {
+  "text": "Uma cópia é feita sozinha todo dia. As dos últimos 14 dias ficam neste computador.",
+  "back": "A copy is made by itself every day. Those of the last 14 days stay on this computer.",
+  "why": "Two facts"
+ },
+ "BACKUP_RESTORE": {
+  "text": "Restaurar",
+  "back": "Restore",
+  "why": "Same verb as restoring an event"
+ },
+ "backup_waits": {
+  "text": "A biblioteca de {day} volta quando você fechar o Artosia e abrir de novo",
+  "back": "The library of {day} returns when you close Artosia and open it again",
+  "why": "Biblioteca is the table's word"
+ },
+ "backup_back": {
+  "text": "A biblioteca está como em {day}. A que estava aqui antes também ficou guardada como cópia.",
+  "back": "The library is as on {day}. The one here before was also kept as a copy.",
+  "why": "Calm fact"
+ },
+ "backup_mended": {
+  "text": "A biblioteca estava danificada. A cópia de {day} está em uso, e o arquivo danificado foi guardado.",
+  "back": "The library was damaged. The copy of {day} is now in use, and the damaged file was kept.",
+  "why": "Says what is in use"
+ },
+ "BACKUP_EMPTY": {
+  "text": "Ainda não há cópias, a primeira é feita hoje",
+  "back": "No copies yet, the first is made today",
+  "why": "One line"
+ },
+ "SONGS_SAVE_ALL": {
+  "text": "Salvar todas em um arquivo",
+  "back": "Save them all in a file",
+  "why": "On the Songs page, so todas is clear"
+ },
+ "songs_saved_all": {
+  "text": {
+   "one": "{count} música salva no arquivo",
+   "other": "{count} músicas salvas no arquivo"
+  },
+  "back": "{count} song(s) saved in the file",
+  "why": "Same shape as Música salva"
+ },
+ "library_unread": {
+  "text": {
+   "one": "{count} item da biblioteca não pôde ser lido. Ele continua lá, nada foi apagado.",
+   "other": "{count} itens da biblioteca não puderam ser lidos. Eles continuam lá, nada foi apagado."
+  },
+  "back": "{count} item(s) of the library could not be read. Still there, nothing deleted.",
+  "why": "Apagar is the table's word"
+ },
+ "STREAM_ONLY_RECORDING": {
+  "text": "Fora do ar, só gravando",
+  "back": "Off the air, only recording",
+  "why": "Short state for the status bar"
+ },
+ "STREAM_DIED": {
+  "text": "A transmissão caiu sozinha. Clique em “Entrar no ar” para voltar",
+  "back": "The broadcast dropped by itself. Click Go on air to return",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_NO_ENCODER": {
+  "text": "Sem transmissão: este computador não conseguiu preparar o vídeo",
+  "back": "No broadcast: this computer could not prepare the video",
+  "why": "Plain words, no technical term"
+ },
+ "STREAM_ENCODER_FAILED": {
+  "text": "O computador não consegue mais gerar o vídeo. Clique em “Entrar no ar” para tentar de novo",
+  "back": "The computer can no longer make the video. Click Go on air to try again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_BAD_ADDRESS": {
+  "text": "O endereço de envio não funciona. Confira como ele foi digitado",
+  "back": "The sending address does not work. Check how it was typed",
+  "why": "The table's word for the address"
+ },
+ "STREAM_UNREACHABLE": {
+  "text": "O site de vídeo não responde, reconectando sozinho",
+  "back": "The video site does not answer, reconnecting by itself",
+  "why": "Same wording as the reconnecting line"
+ },
+ "STREAM_REFUSED": {
+  "text": "O site derruba a transmissão toda vez. Confira a chave de transmissão",
+  "back": "The site drops the broadcast every time. Check the broadcast key",
+  "why": "The table's word for the key"
+ },
+ "STREAM_SLOW": {
+  "text": "A internet está lenta para a transmissão, quem assiste perde partes",
+  "back": "The internet is slow for the broadcast, viewers miss parts",
+  "why": "Cause, then what viewers notice"
+ },
+ "RECORDING_STOPPED": {
+  "text": "A gravação parou. Confira o espaço livre no computador",
+  "back": "The recording stopped. Check the free space on the computer",
+  "why": "Fact, then the one thing to check"
+ },
+ "RECORDING_UNCLEAN": {
+  "text": "O último segundo da gravação pode ter ficado de fora",
+  "back": "The last second of the recording may have been left out",
+  "why": "States a possibility, asks nothing"
+ },
+ "STREAM_NO_PICTURE": {
+  "text": "O projetor não exibe nada, e em casa continuam vendo a última imagem",
+  "back": "The projector shows nothing, and at home they keep seeing the last picture",
+  "why": "The table's word for the projector"
+ },
+ "STREAM_SCREEN_REFUSED": {
+  "text": "A tela não foi compartilhada. Clique em “Sair do ar”, depois em “Entrar no ar”, e escolha a tela do projetor quando aparecer",
+  "back": "The screen was not shared. Click Leave the air, then Go on air, and choose the projector screen when it appears",
+  "why": "Steps in order, buttons as printed"
+ },
+ "STREAM_SCREEN_FORBIDDEN": {
+  "text": "O Mac ainda não deixa gravar a tela. Libere o Artosia em Ajustes do Sistema, Privacidade e Segurança",
+  "back": "The Mac does not yet let the screen be recorded. Allow Artosia in System Settings, Privacy & Security",
+  "why": "Settings names as macOS prints them"
+ },
+ "STREAM_NO_SOUND": {
+  "text": "Nenhum microfone encontrado, em casa ninguém ouve nada",
+  "back": "No microphone found, nobody at home hears anything",
+  "why": "Fact, then what people at home notice"
+ },
+ "STREAM_QUIET": {
+  "text": "Não chega som nenhum. Confira o microfone ou a mesa de som",
+  "back": "No sound arrives. Check the microphone or the sound desk",
+  "why": "The word church sound people use for the desk"
+ },
+ "SCREENS_SAME_PICTURE": {
+  "text": "O projetor mostra esta mesma janela? Aperte a tecla Windows + P e escolha “Estender”",
+  "back": "Does the projector show this same window? Press Windows key + P and choose Extend",
+  "why": "Extend as Windows prints it"
+ },
+ "stage_hidden": {
+  "text": "{label} (a igreja não vê)",
+  "back": "{label} (the church does not see)",
+  "why": "Part name first, remark in brackets"
+ },
+ "WEB_LIST_LOADING": {
+  "text": "Montando a lista de músicas. Só nesta primeira vez leva um ou dois minutos",
+  "back": "Building the list of songs. Only this first time takes one or two minutes",
+  "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_OTHERS": {
+  "text": "Também em",
+  "back": "Also at",
+  "why": "Reads on into the names on the buttons"
+ },
+ "PPTX_TO": {
+  "text": "Levar para",
+  "back": "Take to",
+  "why": "Label that the two choices finish"
+ },
+ "PPTX_GIVEN": {
+  "text": "Ofertas do dia",
+  "back": "Offerings of the day",
+  "why": "Label that the dates finish"
+ },
+ "DECK_PLAY": {
+  "text": "Exibir com o PowerPoint",
+  "back": "Show with PowerPoint",
+  "why": "The table's verb for showing on the projector"
+ },
+ "DECK_PLAY_HELP": {
+  "text": "Ligado: o PowerPoint exibe as animações, o vídeo e o som. Desligado: os slides são imagens paradas.",
+  "back": "On: PowerPoint shows the animations, video and sound. Off: the slides are still pictures.",
+  "why": "On first, then off"
+ },
+ "DECK_PLAY_MISSING": {
+  "text": "Este computador não tem o PowerPoint, os slides são exibidos como imagens paradas",
+  "back": "This computer does not have PowerPoint, the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "DECK_PLAY_FAILED": {
+  "text": "O PowerPoint não conseguiu abrir o arquivo, os slides são exibidos como imagens paradas",
+  "back": "PowerPoint could not open the file, the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "pptx_more": {
+  "text": {
+   "one": "e mais {count}",
+   "other": "e mais {count}"
+  },
+  "back": "and {count} more",
+  "why": "Short end of a list"
+ },
+ "pptx_drawings": {
+  "text": "Gráficos e diagramas só vêm se os slides ficarem iguais ao original. Slides: {slides}",
+  "back": "Charts and diagrams come only if the slides stay the same as the original. Slides: {slides}",
+  "why": "Condition, then the slide numbers"
+ },
+ "WHY_LOCKED": {
+  "text": "ele está protegido por senha",
+  "back": "it is protected by a password",
+  "why": "Clause that follows a colon"
+ },
+ "NOTICE_KIND": {
+  "text": "Tipo de aviso",
+  "back": "Kind of announcement",
+  "why": "Table's word for an announcement; cannot be read as the days it shows"
+ },
+ "only_language_missing": {
+  "text": "Esta música não tem letra em {language}",
+  "back": "This song has no {language} lyrics",
+  "why": "Plain fact, with the song and lyrics words of the table"
  }
 }

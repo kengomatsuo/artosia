@@ -7,8 +7,10 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
+use quick_xml::events::Event;
+
 use crate::bible::{Bible, BibleError, Verse};
-use crate::song::{Song, Translation, parse_lyrics, write_lyrics};
+use crate::song::{Song, Translation, heading, parse_lyrics, write_lyrics};
 
 /// Picture files a plan or a background takes.
 pub const PICTURE_FILES: &[&str] = &["png", "jpg", "jpeg", "webp", "bmp", "gif"];
@@ -21,11 +23,11 @@ pub const AUDIO_FILES: &[&str] = &["mp3", "wav", "ogg", "flac", "m4a", "aac", "o
 /// start (GESTURES1): each kind goes to the import that already reads it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dropped {
-    /// OpenLyrics songs: an XML file, a zip of them or a folder of them.
+    /// Songs: an OpenLyrics or EasiSlides export XML file, a zip of them or a folder of them.
     Songs,
     /// An EasiSlides data folder or one of its song databases.
     EasiSlides,
-    /// A Bible: a MyBible module, USFX or Beblia XML, USFM, or a zip of USFM.
+    /// A Bible: a MyBible module, an XML Bible, USFM, or a zip of either.
     Bible,
     /// A PowerPoint file, imported as slides.
     PowerPoint,
@@ -36,6 +38,20 @@ pub enum Dropped {
     Audio,
     /// Nothing Artosia reads.
     Unknown,
+}
+
+/// What an XML file holds, by its first kilobytes. EasiSlides' own export has `<SongNumber>`s.
+fn sniff_xml(file: impl Read) -> Dropped {
+    let mut head = Vec::new();
+    let _ = file.take(8192).read_to_end(&mut head);
+    let head = crate::bible_file::text_of(head).to_ascii_lowercase();
+    if ["openlyrics", "<song", "<easislides", "<easyslides"].iter().any(|sign| head.contains(sign)) {
+        Dropped::Songs
+    } else if ["<usfx", "<bible", "<xmlbible", "<osis"].iter().any(|sign| head.contains(sign)) {
+        Dropped::Bible
+    } else {
+        Dropped::Unknown
+    }
 }
 
 /// Tells what `path` holds, by its kind and, for XML and zip files, by what is inside: an XML
@@ -56,35 +72,31 @@ pub fn sniff(path: &Path) -> Dropped {
     let kind = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).unwrap_or_default();
     let kind = kind.as_str();
     match kind {
-        "pptx" => Dropped::PowerPoint,
+        "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm" | "ppt" | "pps" | "pot" | "odp" => Dropped::PowerPoint,
         "csv" | "xlsx" | "docx" => Dropped::People,
         "sqlite3" | "mybible" | "usfm" | "sfm" => Dropped::Bible,
         "db" => Dropped::EasiSlides,
-        "xml" => {
-            let mut head = Vec::new();
-            let _ = std::fs::File::open(path).and_then(|file| file.take(8192).read_to_end(&mut head));
-            let head = String::from_utf8_lossy(&head).to_ascii_lowercase();
-            if head.contains("openlyrics") || head.contains("<song") {
-                Dropped::Songs
-            } else if head.contains("<usfx") || head.contains("<bible") {
-                Dropped::Bible
-            } else {
-                Dropped::Unknown
-            }
-        }
+        "xml" => std::fs::File::open(path).map_or(Dropped::Unknown, sniff_xml),
         "zip" => {
-            let names: Vec<String> = std::fs::File::open(path)
-                .ok()
-                .and_then(|file| zip::ZipArchive::new(std::io::BufReader::new(file)).ok())
-                .map(|archive| archive.file_names().filter_map(|name| name.ok()).map(|name| name.to_ascii_lowercase()).collect())
-                .unwrap_or_default();
+            let Some(mut archive) = std::fs::File::open(path).ok().and_then(|file| zip::ZipArchive::new(std::io::BufReader::new(file)).ok()) else { return Dropped::Unknown };
+            let names: Vec<String> = archive.file_names().filter_map(|name| name.ok()).map(|name| name.to_ascii_lowercase()).collect();
             if names.iter().any(|name| name.ends_with(".usfm") || name.ends_with(".sfm")) {
-                Dropped::Bible
-            } else if names.iter().any(|name| name.ends_with(".xml")) {
-                Dropped::Songs
-            } else {
-                Dropped::Unknown
+                return Dropped::Bible;
             }
+            // eBible's zip holds its Bible beside small XML files about it: the first file that
+            // says what it is speaks for the zip.
+            let mut found = Dropped::Unknown;
+            for index in 0..archive.len() {
+                let Ok(entry) = archive.by_index(index) else { continue };
+                if !entry.name().is_ok_and(|name| name.to_ascii_lowercase().ends_with(".xml")) {
+                    continue;
+                }
+                match sniff_xml(entry) {
+                    Dropped::Unknown => found = Dropped::Songs,
+                    known => return known,
+                }
+            }
+            found
         }
         _ if PICTURE_FILES.contains(&kind) => Dropped::Picture,
         _ if VIDEO_FILES.contains(&kind) => Dropped::Video,
@@ -163,15 +175,15 @@ pub fn as_folder(picked: &Path) -> std::io::Result<PathBuf> {
             std::fs::create_dir_all(&to)?;
             continue;
         }
-        total += entry.size();
+        if let Some(parent) = to.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        // Counted as it is written: the size a zip states may be anything.
+        total += std::io::copy(&mut entry.by_ref().take(UNPACKED_LIMIT - total + 1), &mut std::fs::File::create(&to)?)?;
         if total > UNPACKED_LIMIT {
             let _ = std::fs::remove_dir_all(&into);
             return Err(std::io::Error::other("too large"));
         }
-        if let Some(parent) = to.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        std::io::copy(&mut entry, &mut std::fs::File::create(&to)?)?;
     }
     Ok(into)
 }
@@ -236,35 +248,89 @@ pub fn bible_files(folder: &Path) -> Vec<PathBuf> {
     files_with(folder, &["sqlite3", "mybible"])
 }
 
+/// A song from EasiSlides' contents: its second region is the second language, and it names neither.
+fn easislides_song(contents: &str) -> Song {
+    let (lyrics, second) = split_regions(contents);
+    // EasiSlides keys a song by title and author; it has no id that outlives a rename.
+    Song { lyrics, translations: if second.is_empty() { Vec::new() } else { vec![Translation { lang: String::new(), text: second }] }, ..Song::default() }
+}
+
+/// The songs of the XML file EasiSlides' own Export writes: a root `<EasiSlides>` with one
+/// `<Item>` for each song (docs/easislides-format.md). None when it is not such a file.
+pub fn read_easislides_export(xml: &str) -> Option<Vec<Song>> {
+    let mut reader = quick_xml::Reader::from_str(xml.trim_start_matches('\u{feff}'));
+    let mut songs: Vec<Song> = Vec::new();
+    let mut fields: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    let mut text = String::new();
+    let mut rooted = false;
+    loop {
+        match reader.read_event().ok()? {
+            Event::Start(start) => {
+                let name = start.local_name().as_ref().to_ascii_lowercase();
+                if !rooted && !matches!(name.as_str(), "easislides" | "easyslides") {
+                    return None;
+                }
+                rooted = true;
+                text.clear();
+            }
+            Event::Text(content) => text.push_str(&content),
+            Event::CData(content) => text.push_str(&content),
+            Event::GeneralRef(entity) => {
+                if let Ok(Some(character)) = entity.resolve_char_ref() {
+                    text.push(character);
+                } else if let Some(value) = quick_xml::escape::resolve_predefined_entity(&entity) {
+                    text.push_str(value);
+                }
+            }
+            Event::End(end) => {
+                let name = end.local_name().as_ref().to_ascii_lowercase();
+                if name != "item" {
+                    fields.insert(name, std::mem::take(&mut text));
+                    continue;
+                }
+                let mut field = |name: &str| fields.remove(name).unwrap_or_default().trim().to_string();
+                let title = field("title1");
+                let rights = [field("copyright"), field("licenceadmin1"), field("licenceadmin2")];
+                if !title.is_empty() {
+                    songs.push(Song {
+                        title,
+                        alt_title: field("title2"),
+                        number: field("songnumber").parse().unwrap_or(0),
+                        order: field("sequence"),
+                        author: field("writer"),
+                        copyright: rights.into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(", "),
+                        key: field("musickey"),
+                        ..easislides_song(&field("contents"))
+                    });
+                }
+                fields.clear();
+            }
+            Event::Eof => return rooted.then_some(songs),
+            _ => {}
+        }
+    }
+}
+
 /// Reads the songs of one EasiSlides database. Lyrics already use `[1]` and `[chorus]`
 /// markers; a `[region 2]` marker starts the second language.
 pub fn read_easislides_songs(path: &Path) -> Result<Vec<Song>, rusqlite::Error> {
     let db = rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let mut statement = db.prepare(
-        "select title1, coalesce(title2, ''), coalesce(songnumber, 0), coalesce(contents, ''), coalesce(sequence, ''),
+        "select coalesce(title1, ''), coalesce(title2, ''), cast(coalesce(songnumber, 0) as integer), coalesce(contents, ''), coalesce(sequence, ''),
                 coalesce(author, ''), coalesce(copyright, ''), coalesce(songkey, ''), coalesce(cclisongnumber, '')
          from items order by title1 collate nocase",
     )?;
     let rows = statement.query_map([], |row| {
-        let contents: String = row.get(3)?;
-        let (first, second) = split_regions(&contents);
         Ok(Song {
-            id: 0,
             title: row.get::<_, String>(0)?.trim().to_string(),
             alt_title: row.get::<_, String>(1)?.trim().to_string(),
             number: u32::try_from(row.get::<_, i64>(2)?).unwrap_or(0),
-            lyrics: first,
-            // EasiSlides' second region is the second language; it names neither language.
-            translations: if second.is_empty() { Vec::new() } else { vec![Translation { lang: String::new(), text: second }] },
             order: row.get::<_, String>(4)?.trim().to_string(),
             author: row.get::<_, String>(5)?.trim().to_string(),
             copyright: row.get::<_, String>(6)?.trim().to_string(),
             key: row.get::<_, String>(7)?.trim().to_string(),
             ccli: row.get::<_, String>(8)?.trim().to_string(),
-            lang: String::new(),
-            // EasiSlides keys a song by title and author; it has no id that outlives a rename.
-            source: String::new(),
-            edited: false,
+            ..easislides_song(&row.get::<_, String>(3)?)
         })
     })?;
     let mut songs = Vec::new();
@@ -277,16 +343,33 @@ pub fn read_easislides_songs(path: &Path) -> Result<Vec<Song>, rusqlite::Error> 
     Ok(songs)
 }
 
-/// Splits EasiSlides contents into the first and second language and tidies both.
+/// Splits EasiSlides contents into the first and second language and tidies both. One
+/// `[region 2]` parts the whole song in two; several part each section, and the next section's
+/// mark is back in the first language (as OpenLP's `easyslides.py` reads them).
 fn split_regions(contents: &str) -> (String, String) {
     let text = contents.replace("\r\n", "\n").replace('\r', "\n");
-    let lower = text.to_lowercase();
-    let (first, second) = match lower.find("[region 2]") {
-        Some(at) => (&text[..at], &text[at + "[region 2]".len()..]),
-        None => (text.as_str(), ""),
-    };
-    let tidy = |part: &str| if part.trim().is_empty() { String::new() } else { write_lyrics(&parse_lyrics(part)) };
-    (tidy(first), tidy(second))
+    let region = |line: &str| line.trim().to_lowercase().strip_prefix("[region").and_then(|rest| rest.strip_suffix(']')).and_then(|number| number.trim().parse::<u8>().ok());
+    let in_sections = text.lines().filter(|line| region(line) == Some(2)).count() > 1;
+    let mut sides = [String::new(), String::new()];
+    let (mut side, mut mark) = (0, "");
+    for line in text.lines() {
+        if let Some(number) = region(line) {
+            side = usize::from(number > 1);
+            if !in_sections || side == 0 {
+                continue;
+            }
+            // The second language's words stand under the mark of the section they are in.
+            sides[side].push_str(mark);
+        } else {
+            if in_sections && heading(line).is_some() {
+                (side, mark) = (0, line);
+            }
+            sides[side].push_str(line);
+        }
+        sides[side].push('\n');
+    }
+    let [first, second] = sides.map(|part| if part.trim().is_empty() { String::new() } else { write_lyrics(&parse_lyrics(&part)) });
+    (first, second)
 }
 
 /// The King James Version (public domain), packed into the program as gzipped lines of
@@ -344,6 +427,16 @@ mod tests {
         };
         assert_eq!(sniff(&zipped("songs.zip", "songs/a.xml")), Dropped::Songs);
         assert_eq!(sniff(&zipped("bible.zip", "GEN.usfm")), Dropped::Bible);
+        // Other programs' Bibles, EasiSlides' own export, and eBible's zip with its files about the Bible first.
+        assert_eq!(sniff(&write("l.xml", b"<?xml version='1.0'?><XMLBIBLE biblename='x'>")), Dropped::Bible);
+        assert_eq!(sniff(&write("m.xml", b"<osis xmlns='x'><osisText>")), Dropped::Bible);
+        assert_eq!(sniff(&write("n.xml", b"<?xml version='1.0'?><EasiSlides><Item>")), Dropped::Songs);
+        let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (name, body) in [("aametadata.xml", "<DBLMetadata/>"), ("xx_usfx.xml", "<usfx><book id=\"GEN\">")] {
+            writer.start_file(name, zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored)).unwrap_or_else(|e| panic!("{e}"));
+            std::io::Write::write_all(&mut writer, body.as_bytes()).unwrap_or_else(|e| panic!("{e}"));
+        }
+        assert_eq!(sniff(&write("xx_usfx.zip", &writer.finish().unwrap_or_else(|e| panic!("{e}")).into_inner())), Dropped::Bible);
         let songs = dir.join("folder");
         std::fs::create_dir_all(&songs).unwrap_or_else(|e| panic!("{e}"));
         std::fs::write(songs.join("x.xml"), b"<song/>").unwrap_or_else(|e| panic!("{e}"));
@@ -425,6 +518,41 @@ mod tests {
         let (first, second) = split_regions("[1]\r\nline one\r\n[region 2]\r\n[1]\r\nbaris satu\r\n");
         assert_eq!(first, "[1]\nline one\n");
         assert_eq!(second, "[1]\nbaris satu\n");
+        // A region in each section: the words of both languages keep their section.
+        let (first, second) = split_regions("[1]\na\n[region 2]\nb\n[chorus]\nc\n[region 2]\nd\n");
+        assert_eq!((first.as_str(), second.as_str()), ("[1]\na\n[chorus]\nc\n", "[1]\nb\n[chorus]\nd\n"));
+    }
+
+    #[test]
+    fn easislides_own_export_file_is_read() {
+        let xml = "\u{feff}<?xml version=\"1.0\" encoding=\"utf-8\"?><EasiSlides><Item><Title1>Made &amp; up</Title1><Title2>Second title</Title2><Folder>Folder 1</Folder><SongNumber>12</SongNumber>\
+                   <Contents>first line\r\nsecond line\r\n\r\n[chorus]\r\nthird line</Contents><Sequence>1,c</Sequence><Writer>A. Writer</Writer><Copyright>Free</Copyright><LicenceAdmin1>Nobody</LicenceAdmin1><MusicKey>G</MusicKey></Item>\
+                   <Item><Title1></Title1><Contents>no title</Contents></Item><Item><Title1>Next</Title1><Contents>[1]\none\n[region 2]\nsatu</Contents></Item></EasiSlides>";
+        let songs = read_easislides_export(xml).unwrap_or_default();
+        assert_eq!(songs.len(), 2);
+        assert_eq!((songs[0].title.as_str(), songs[0].alt_title.as_str(), songs[0].number, songs[0].order.as_str()), ("Made & up", "Second title", 12, "1,c"));
+        assert_eq!((songs[0].author.as_str(), songs[0].copyright.as_str(), songs[0].key.as_str()), ("A. Writer", "Free, Nobody", "G"));
+        assert_eq!(songs[0].lyrics, "[1]\nfirst line\nsecond line\n[chorus]\nthird line\n");
+        assert_eq!((songs[1].author.as_str(), songs[1].translations[0].text.as_str()), ("", "[1]\nsatu\n"));
+        assert!(read_easislides_export("<song><title1>x</title1></song>").is_none());
+    }
+
+    #[test]
+    fn a_song_with_no_title_never_stops_an_easislides_library() {
+        let folder = std::env::temp_dir().join(format!("artosia-easi-null-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).unwrap_or_else(|error| panic!("{error}"));
+        let file = folder.join("songs.db");
+        let db = rusqlite::Connection::open(&file).unwrap_or_else(|error| panic!("{error}"));
+        db.execute_batch(
+            "create table items (title1 text, title2 text, songnumber text, contents text, sequence text, author text, copyright text, songkey text, cclisongnumber text);
+             insert into items (title1, songnumber, contents) values ('Made up', '7', '[1]\none'), (null, null, '[1]\ntwo');",
+        )
+        .unwrap_or_else(|error| panic!("{error}"));
+        drop(db);
+        let songs = read_easislides_songs(&file).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(&folder);
+        assert_eq!(songs.iter().map(|song| (song.title.as_str(), song.number)).collect::<Vec<_>>(), [("Made up", 7)]);
     }
 
     #[test]

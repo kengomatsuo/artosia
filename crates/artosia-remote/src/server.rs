@@ -3,17 +3,17 @@
 use crate::edit::{Level, Refusal, Taken};
 use crate::{PhoneInfo, RemoteCommand, RemoteState};
 use serde_json::{Value, json};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::io::{Read, Write};
-use std::net::{Shutdown, TcpStream};
+use std::net::{IpAddr, Ipv4Addr, Shutdown, TcpStream};
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 pub const PAGE: &str = include_str!("page.html");
 
 /// The operator window's face, so the phone reads as the same program without the internet.
-const FONT_WORDS: &[u8] = include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-500.ttf");
-const FONT_STRONG: &[u8] = include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-700.ttf");
+pub const FONT_WORDS: &[u8] = include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-500.ttf");
+pub const FONT_STRONG: &[u8] = include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-700.ttf");
 
 const MAX_HEAD: usize = 16 * 1024;
 const MAX_BODY: usize = 4 * 1024;
@@ -22,9 +22,22 @@ pub const LONG_POLL: Duration = Duration::from_secs(20);
 /// A phone counts as paired while it has talked to us this recently (a poll lasts at most 20 s).
 const PAIRED_WINDOW: Duration = Duration::from_secs(45);
 const MAX_TOKENS: usize = 64;
+/// Wrong PINs one phone may type before it waits.
 const FAIL_LIMIT: u32 = 5;
+/// Wrong PINs of all far phones together: each new connection there is a new phone, so counting them
+/// one by one alone would let one guess for ever. Only holders of the control code can use them up.
+const FAR_FAIL_LIMIT: u32 = 30;
+/// The first wait; each further one is twice as long.
 const LOCKOUT: Duration = Duration::from_secs(60);
-pub const MAX_CONNECTIONS: usize = 64;
+const LONGEST_LOCKOUT: Duration = Duration::from_secs(15 * 60);
+/// Phones whose wrong PINs are remembered at most.
+const MOST_GUARDS: usize = 1000;
+/// Adds remembered, so one sent again lands once.
+const MOST_ADDS: usize = 64;
+/// Who a far phone is, told by `relay.rs`; believed only from this computer itself.
+pub const GUEST_HEADER: &str = "x-artosia-guest";
+/// Room for the pews' waiting phones (`follow.rs`) and always some more for the phones in control.
+pub const MAX_CONNECTIONS: usize = 400;
 
 pub struct Shared {
     pub pin: String,
@@ -41,45 +54,83 @@ pub struct Phone {
     pub agent: String,
 }
 
-/// Wrong PINs counted, and the minute pairing waits after five.
+/// Whose wrong PINs are counted together.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum Caller {
+    Address(IpAddr),
+    Guest(String),
+    AllGuests,
+}
+
+impl Caller {
+    fn limit(&self) -> u32 {
+        if *self == Caller::AllGuests { FAR_FAIL_LIMIT } else { FAIL_LIMIT }
+    }
+}
+
+/// Wrong PINs counted, and the wait after too many.
 #[derive(Default)]
-pub struct Guard {
-    pub failures: u32,
-    pub locked_until: Option<Instant>,
+struct Guard {
+    failures: u32,
+    waits: u32,
+    locked_until: Option<Instant>,
 }
 
 impl Guard {
-    /// True while the lock holds; an expired lock is cleared.
-    fn locked(&mut self, now: Instant) -> bool {
-        match self.locked_until {
-            Some(until) if now < until => true,
-            Some(_) => {
-                *self = Guard::default();
-                false
-            }
-            None => false,
+    fn failed(&mut self, now: Instant, limit: u32) {
+        self.failures += 1;
+        if self.failures >= limit {
+            self.failures = 0;
+            self.locked_until = Some(now + LOCKOUT.saturating_mul(1 << self.waits.min(10)).min(LONGEST_LOCKOUT));
+            self.waits += 1;
+        }
+    }
+}
+
+/// Each phone's own wrong PINs, the first PIN's and the second's apart: one that guesses waits, and
+/// keeps nobody else out.
+#[derive(Default)]
+pub struct Guards(HashMap<(Caller, bool), Guard>);
+
+impl Guards {
+    fn locked(&self, callers: &[Caller], second: bool, now: Instant) -> bool {
+        callers.iter().any(|caller| self.0.get(&(caller.clone(), second)).and_then(|guard| guard.locked_until).is_some_and(|until| now < until))
+    }
+
+    fn failed(&mut self, callers: &[Caller], second: bool, now: Instant) {
+        if self.0.len() >= MOST_GUARDS {
+            self.0.retain(|_, guard| guard.locked_until.is_some_and(|until| now < until));
+        }
+        for caller in callers {
+            self.0.entry((caller.clone(), second)).or_default().failed(now, caller.limit());
         }
     }
 
-    fn failed(&mut self, now: Instant) {
-        self.failures += 1;
-        if self.failures >= FAIL_LIMIT {
-            self.locked_until = Some(now + LOCKOUT);
+    fn passed(&mut self, callers: &[Caller], second: bool) {
+        for caller in callers {
+            self.0.remove(&(caller.clone(), second));
         }
     }
+}
+
+/// An open connection, and whether its question has arrived.
+pub struct Conn {
+    pub stream: TcpStream,
+    pub asked: bool,
 }
 
 pub struct Inner {
     pub state: RemoteState,
     pub version: u64,
     pub tokens: HashMap<String, Phone>,
-    /// The first PIN's tries and the second PIN's own, so a guessed second PIN never stops pairing.
-    pub guard: Guard,
-    pub edit_guard: Guard,
+    pub guards: Guards,
+    /// The marks of the newest adds.
+    pub adds: VecDeque<String>,
     pub edit_pin: Option<String>,
+    pub follow: crate::follow::Follow,
     pub next_phone: u32,
     pub shutdown: bool,
-    pub conns: HashMap<u64, TcpStream>,
+    pub conns: HashMap<u64, Conn>,
     pub next_conn: u64,
 }
 
@@ -95,7 +146,23 @@ struct Request {
     query: String,
     auth: Option<String>,
     agent: String,
+    host: Option<String>,
+    origin: Option<String>,
+    guest: Option<String>,
     body: Vec<u8>,
+}
+
+impl Request {
+    /// Whether the page that asks is this server's own. A web site that points its own name at this
+    /// computer (DNS rebinding) is stopped by the name: a phone is given a number, and no site on the
+    /// internet can be called by a number of the church's network, `localhost` or a name with no dot.
+    /// A site that only sends something here is stopped by its origin.
+    fn is_ours(&self) -> bool {
+        let Some(host) = self.host.as_deref() else { return true };
+        let name = host.rsplit_once(':').map_or(host, |(name, _)| name);
+        let known = name.parse::<Ipv4Addr>().is_ok() || !name.contains('.');
+        known && self.origin.as_deref().is_none_or(|origin| origin.strip_prefix("http://") == Some(host))
+    }
 }
 
 fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
@@ -127,6 +194,7 @@ fn read_request(stream: &mut TcpStream) -> Option<Request> {
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     let mut auth = None;
     let mut agent = String::new();
+    let (mut host, mut origin, mut guest) = (None, None, None);
     let mut len = 0usize;
     for l in lines {
         let Some((k, v)) = l.split_once(':') else { continue };
@@ -135,6 +203,9 @@ fn read_request(stream: &mut TcpStream) -> Option<Request> {
             "authorization" => auth = v.strip_prefix("Bearer ").map(|t| t.trim().to_string()),
             "content-length" => len = v.parse().ok()?,
             "user-agent" => agent = v.to_string(),
+            "host" => host = Some(v.to_string()),
+            "origin" => origin = Some(v.to_string()),
+            GUEST_HEADER => guest = Some(v.to_string()),
             _ => {}
         }
     }
@@ -153,7 +224,7 @@ fn read_request(stream: &mut TcpStream) -> Option<Request> {
         body.extend_from_slice(&chunk[..n]);
     }
     body.truncate(len);
-    Some(Request { method, path: path.to_string(), query: query.to_string(), auth, agent, body })
+    Some(Request { method, path: path.to_string(), query: query.to_string(), auth, agent, host, origin, guest, body })
 }
 
 fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
@@ -173,7 +244,7 @@ fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
     // Only the fonts stay on the phone: a page kept from an older version would speak to a newer computer.
     let keep = if ctype == "font/ttf" { "max-age=604800" } else { "no-store" };
     let head = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: {keep}\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: {keep}\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nConnection: close\r\n\r\n",
         body.len()
     );
     let _ = stream.write_all(head.as_bytes());
@@ -189,8 +260,12 @@ fn now_secs() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
 }
 
-fn state_json(s: &RemoteState, version: u64, level: Level) -> Value {
+fn state_json(s: &RemoteState, version: u64, phone: u32, level: Level) -> Value {
     let mut out = base_json(s, version);
+    let answer = s.answer_of(phone);
+    let hits: &[crate::RemoteHit] = answer.map_or(&[], |answer| answer.hits.as_slice());
+    out["hits"] = json!(hits.iter().map(|x| json!({"id": x.id, "title": x.title, "detail": x.detail, "kind": x.kind})).collect::<Vec<_>>());
+    out["hits_for"] = json!(answer.map_or("", |answer| answer.query.as_str()));
     out["level"] = json!(level.code());
     if level == Level::Edit {
         out["cards"] = json!(s.cards.iter().map(|c| json!({"id": c.id, "title": c.title, "body": c.body, "body_editable": c.body_editable, "kind": c.kind, "rev": c.rev()})).collect::<Vec<_>>());
@@ -217,8 +292,8 @@ fn base_json(s: &RemoteState, version: u64) -> Value {
         "logo_ready": s.logo_ready,
         "plan": s.plan.iter().map(|x| json!({"id": x.id, "title": x.title, "kind": x.kind, "live": x.live})).collect::<Vec<_>>(),
         "sections": s.sections.iter().map(|x| json!({"label": x.label, "short": x.short, "group": x.group, "slide": x.slide})).collect::<Vec<_>>(),
-        "hits": s.hits.iter().map(|x| json!({"id": x.id, "title": x.title, "detail": x.detail, "kind": x.kind})).collect::<Vec<_>>(),
-        "hits_for": s.hits_for,
+        "languages": s.languages.iter().map(|x| json!({"code": x.code, "name": x.name})).collect::<Vec<_>>(),
+        "only_language": s.only_language,
         "message": s.message,
         "countdown_ends_at": s.countdown_ends_at,
     })
@@ -233,39 +308,39 @@ pub fn random_token() -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
-/// The level of the bearer token's phone when it is known, and marks it seen.
-fn authorize(shared: &Shared, req: &Request) -> Option<Level> {
+/// The bearer token's phone, by its number and level, when it is known; marks it seen.
+fn authorize(shared: &Shared, req: &Request) -> Option<(u32, Level)> {
     let t = req.auth.as_ref()?;
     let mut g = shared.lock();
     let phone = g.tokens.get_mut(t)?;
     phone.seen = Instant::now();
-    Some(phone.level)
+    Some((phone.id, phone.level))
 }
 
-/// "iPhone", "iPad", "Android" or nothing, from what the phone's browser calls itself.
-fn agent_name(agent: &str) -> String {
+/// "iPhone", "iPad", "Android" or nothing, from what the phone's browser calls itself. An iPad says
+/// Macintosh, which has no touch screen.
+fn agent_name(agent: &str, touch: bool) -> String {
+    if touch && agent.contains("Macintosh") {
+        return "iPad".to_string();
+    }
     ["iPhone", "iPad", "Android"].iter().find(|name| agent.contains(**name)).map(|name| (*name).to_string()).unwrap_or_default()
 }
 
-fn pair(shared: &Shared, stream: &mut TcpStream, req: &Request) {
+fn pair(shared: &Shared, stream: &mut TcpStream, req: &Request, callers: &[Caller]) {
     let body = serde_json::from_slice::<Value>(&req.body).ok();
     let pin = body.as_ref().and_then(|v| v.get("pin").and_then(Value::as_str)).unwrap_or_default().to_string();
     // The second PIN is typed on purpose (`edit: true`), so its tries are counted apart.
-    let second = body.as_ref().and_then(|v| v.get("edit").and_then(Value::as_bool)).unwrap_or(false);
+    let flag = |name: &str| body.as_ref().and_then(|v| v.get(name).and_then(Value::as_bool)).unwrap_or(false);
+    let (second, touch) = (flag("edit"), flag("touch"));
     let mut g = shared.lock();
     let now = Instant::now();
-    let locked = if second { g.edit_guard.locked(now) } else { g.guard.locked(now) };
-    if locked {
+    if g.guards.locked(callers, second, now) {
         drop(g);
         return json_reply(stream, 429, &json!({"error": "locked"}));
     }
     let right = if second { g.edit_pin.as_deref() == Some(pin.as_str()) } else { pin == shared.pin };
     if !right {
-        if second {
-            g.edit_guard.failed(now);
-        } else {
-            g.guard.failed(now);
-        }
+        g.guards.failed(callers, second, now);
         drop(g);
         return json_reply(stream, 403, &json!({"error": "wrong pin"}));
     }
@@ -274,11 +349,7 @@ fn pair(shared: &Shared, stream: &mut TcpStream, req: &Request) {
         drop(g);
         return json_reply(stream, 503, &json!({"error": "no randomness"}));
     }
-    if second {
-        g.edit_guard = Guard::default();
-    } else {
-        g.guard = Guard::default();
-    }
+    g.guards.passed(callers, second);
     if g.tokens.len() >= MAX_TOKENS
         && let Some(oldest) = g.tokens.iter().min_by_key(|(_, p)| p.seen).map(|(k, _)| k.clone())
     {
@@ -287,7 +358,7 @@ fn pair(shared: &Shared, stream: &mut TcpStream, req: &Request) {
     g.next_phone += 1;
     let level = if second { Level::Edit } else { Level::Control };
     let id = g.next_phone;
-    g.tokens.insert(token.clone(), Phone { seen: now, level, id, agent: agent_name(&req.agent) });
+    g.tokens.insert(token.clone(), Phone { seen: now, level, id, agent: agent_name(&req.agent, touch) });
     drop(g);
     json_reply(stream, 200, &json!({"token": token, "level": level.code()}));
 }
@@ -308,12 +379,14 @@ fn long_poll(shared: &Shared, stream: &mut TcpStream, req: &Request) {
         }
         g = shared.changed.wait_timeout(g, left).unwrap_or_else(PoisonError::into_inner).0;
     }
-    let mut level = Level::Control;
-    if let Some(phone) = req.auth.as_ref().and_then(|t| g.tokens.get_mut(t)) {
-        phone.seen = Instant::now();
-        level = phone.level;
-    }
-    let body = state_json(&g.state, g.version, level);
+    // A phone let go of while it waited (the oldest of too many) is told so.
+    let Some(phone) = req.auth.as_ref().and_then(|t| g.tokens.get_mut(t)) else {
+        drop(g);
+        return json_reply(stream, 401, &json!({"error": "not paired"}));
+    };
+    phone.seen = Instant::now();
+    let (id, level) = (phone.id, phone.level);
+    let body = state_json(&g.state, g.version, id, level);
     drop(g);
     json_reply(stream, 200, &body);
 }
@@ -325,8 +398,8 @@ pub const MAX_MESSAGE_CHARS: usize = 200;
 /// Longest countdown, in minutes.
 pub const MAX_COUNTDOWN_MINUTES: u32 = 180;
 
-/// Turns a request body into a command, checking it against the state the phone last saw.
-fn parse_command(body: &[u8], state: &RemoteState) -> Option<RemoteCommand> {
+/// Turns a phone's request body into a command, checking it against the state it last saw.
+fn parse_command(body: &[u8], state: &RemoteState, phone: u32) -> Option<RemoteCommand> {
     let v: Value = serde_json::from_slice(body).ok()?;
     let text = |max: usize| -> Option<String> {
         let t = v.get("text")?.as_str()?;
@@ -339,15 +412,17 @@ fn parse_command(body: &[u8], state: &RemoteState) -> Option<RemoteCommand> {
     };
     let hit_id = || -> Option<String> {
         let id = v.get("id")?.as_str()?;
-        state.hits.iter().any(|h| h.id == id).then(|| id.to_string())
+        state.answer_of(phone)?.hits.iter().any(|h| h.id == id).then(|| id.to_string())
     };
+    // The page says what it wants. One left open since an older version only says "the other way".
+    let wanted = |is: bool| v.get("on").and_then(Value::as_bool).unwrap_or(!is);
     match v.get("cmd")?.as_str()? {
         "next" => Some(RemoteCommand::Next),
         "prev" => Some(RemoteCommand::Previous),
-        "text" => Some(RemoteCommand::ToggleText),
-        "black" => Some(RemoteCommand::ToggleBlack),
-        "live" => Some(RemoteCommand::ToggleLive),
-        "logo" => Some(RemoteCommand::ToggleLogo),
+        "text" => Some(RemoteCommand::HideText(wanted(state.text_hidden))),
+        "black" => Some(RemoteCommand::Black(wanted(state.black))),
+        "live" => Some(RemoteCommand::Live(wanted(!state.off))),
+        "logo" => Some(RemoteCommand::Logo(wanted(state.logo_on))),
         "goto" => {
             let i = usize::try_from(v.get("index")?.as_u64()?).ok()?;
             (i < state.slides.len()).then_some(RemoteCommand::GoTo(i))
@@ -356,7 +431,11 @@ fn parse_command(body: &[u8], state: &RemoteState) -> Option<RemoteCommand> {
             let id = v.get("id")?.as_u64()?;
             state.plan.iter().any(|p| p.id == id && p.kind != "heading").then_some(RemoteCommand::ShowPlanItem(id))
         }
-        "search" => text(MAX_SEARCH_CHARS).map(RemoteCommand::Search),
+        "language" => match v.get("code")? {
+            Value::Null => Some(RemoteCommand::Language(None)),
+            code => code.as_str().filter(|code| state.languages.iter().any(|have| have.code == *code)).map(|code| RemoteCommand::Language(Some(code.to_string()))),
+        },
+        "search" => text(MAX_SEARCH_CHARS).map(|text| RemoteCommand::Search { phone, text }),
         "hit" => hit_id().map(RemoteCommand::ShowHit),
         "add" => hit_id().map(RemoteCommand::AddHit),
         "message" => text(MAX_MESSAGE_CHARS).map(RemoteCommand::Message),
@@ -368,13 +447,13 @@ fn parse_command(body: &[u8], state: &RemoteState) -> Option<RemoteCommand> {
     }
 }
 
-fn command(shared: &Shared, stream: &mut TcpStream, req: &Request, level: Level) {
+fn command(shared: &Shared, stream: &mut TcpStream, req: &Request, (phone, level): (u32, Level)) {
     if serde_json::from_slice::<Value>(&req.body).ok().is_some_and(|v| v.get("cmd").and_then(Value::as_str) == Some("edit")) {
         return edit(shared, stream, req, level);
     }
     let parsed = {
         let g = shared.lock();
-        parse_command(&req.body, &g.state)
+        parse_command(&req.body, &g.state, phone)
     };
     match parsed {
         Some(c) => {
@@ -389,9 +468,21 @@ fn command(shared: &Shared, stream: &mut TcpStream, req: &Request, level: Level)
 /// server's copy, the copy takes the change at once and the computer applies it.
 fn edit(shared: &Shared, stream: &mut TcpStream, req: &Request, level: Level) {
     let Ok(body) = serde_json::from_slice::<Value>(&req.body) else { return json_reply(stream, 400, &json!({"error": "bad command"})) };
+    let mark = body.get("once").and_then(Value::as_str).filter(|mark| !mark.is_empty() && mark.len() <= 40);
     let taken = {
         let mut g = shared.lock();
-        let taken = g.state.take_edit(level, &body);
+        let mut taken = g.state.take_edit(level, &body);
+        let adds = matches!(&taken, Ok(Taken::Relay(edit)) if edit.key().is_none());
+        if let Some(mark) = mark.filter(|_| adds) {
+            if g.adds.iter().any(|had| had == mark) {
+                taken = Ok(Taken::Already);
+            } else {
+                g.adds.push_back(mark.to_string());
+                if g.adds.len() > MOST_ADDS {
+                    g.adds.pop_front();
+                }
+            }
+        }
         if let Ok(Taken::Relay(edit)) = &taken {
             g.state.apply_edit(edit);
             g.version += 1;
@@ -430,23 +521,46 @@ pub fn phones(shared: &Shared) -> Vec<PhoneInfo> {
     list
 }
 
-pub fn handle(shared: &Shared, mut stream: TcpStream) {
+/// Whose tries these are: the phone's address, or for one that comes through the relay, whose
+/// questions this computer itself brings here, its number there.
+fn callers(stream: &TcpStream, req: &Request) -> Vec<Caller> {
+    let address = stream.peer_addr().map_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED), |peer| peer.ip());
+    match &req.guest {
+        Some(guest) if address.is_loopback() => vec![Caller::Guest(guest.clone()), Caller::AllGuests],
+        _ => vec![Caller::Address(address)],
+    }
+}
+
+pub fn handle(shared: &Shared, mut stream: TcpStream, conn: u64) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
     let _ = stream.set_nodelay(true);
     let Some(req) = read_request(&mut stream) else {
         return respond(&mut stream, 400, "text/plain", b"bad request");
     };
-    let level = if matches!(req.path.as_str(), "/api/state" | "/api/command") { authorize(shared, &req) } else { None };
+    if let Some(conn) = shared.lock().conns.get_mut(&conn) {
+        conn.asked = true;
+    }
+    if !req.is_ours() {
+        return respond(&mut stream, 403, "text/plain", b"another site");
+    }
+    let phone = if matches!(req.path.as_str(), "/api/state" | "/api/command") { authorize(shared, &req) } else { None };
     match (req.method.as_str(), req.path.as_str()) {
-        ("GET", "/") => respond(&mut stream, 200, "text/html; charset=utf-8", crate::languages::page().as_bytes()),
+        ("GET", "/" | "/follow") => respond(&mut stream, 200, "text/html; charset=utf-8", crate::languages::page().as_bytes()),
         ("GET", "/font-500.ttf") => respond(&mut stream, 200, "font/ttf", FONT_WORDS),
         ("GET", "/font-700.ttf") => respond(&mut stream, 200, "font/ttf", FONT_STRONG),
-        ("POST", "/api/pair") => pair(shared, &mut stream, &req),
-        ("GET", "/api/state") | ("POST", "/api/command") if level.is_none() => json_reply(&mut stream, 401, &json!({"error": "not paired"})),
-        ("GET", "/api/state") => long_poll(shared, &mut stream, &req),
-        ("POST", "/api/command") => command(shared, &mut stream, &req, level.unwrap_or_default()),
-        (_, "/" | "/font-500.ttf" | "/font-700.ttf" | "/api/pair" | "/api/state" | "/api/command") => respond(&mut stream, 405, "text/plain", b"method not allowed"),
+        ("GET", "/api/follow") => {
+            let (status, body) = crate::follow::answer(shared, &req.query);
+            json_reply(&mut stream, status, &body);
+        }
+        ("POST", "/api/pair") => {
+            let callers = callers(&stream, &req);
+            pair(shared, &mut stream, &req, &callers);
+        }
+        ("GET", "/api/state") if phone.is_some() => long_poll(shared, &mut stream, &req),
+        ("POST", "/api/command") if phone.is_some() => command(shared, &mut stream, &req, phone.unwrap_or_default()),
+        ("GET", "/api/state") | ("POST", "/api/command") => json_reply(&mut stream, 401, &json!({"error": "not paired"})),
+        (_, "/" | "/follow" | "/api/follow" | "/font-500.ttf" | "/font-700.ttf" | "/api/pair" | "/api/state" | "/api/command") => respond(&mut stream, 405, "text/plain", b"method not allowed"),
         _ => respond(&mut stream, 404, "text/plain", b"not found"),
     }
     let _ = stream.shutdown(Shutdown::Both);

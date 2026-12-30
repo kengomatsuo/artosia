@@ -5022,16 +5022,6 @@
   "back": "Pick one and its words show here the way they will be projected",
   "why": "投影 is the table's word for showing on the screen"
  },
- "WEB_INDEX_LOADING": {
-  "text": "正在讀取 Gema SABDA 的詩歌目錄，讀完前只搜尋 LRCLIB",
-  "back": "Reading the song list of Gema SABDA; until it is done only LRCLIB is searched",
-  "why": "site names stay"
- },
- "WEB_INDEX_FAILED": {
-  "text": "讀不到 Gema SABDA 的目錄，目前只搜尋 LRCLIB",
-  "back": "Cannot read the list of Gema SABDA, for now only LRCLIB is searched",
-  "why": "fact then consequence"
- },
  "WEB_BROWSER": {
   "text": "用瀏覽器搜尋",
   "back": "Search in the browser",
@@ -5238,9 +5228,9 @@
   "why": "方形碼 as in the dialog"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "手機會打開一個網頁。輸入這個螢幕上的四位數 PIN 碼，就可以開始遙控。",
-  "back": "The phone opens a web page. Enter the four-digit PIN on this screen and you can start controlling.",
-  "why": "steps in order"
+  "text": "手機會打開一個網頁。輸入這個螢幕上的 PIN 碼，就可以開始遙控。",
+  "back": "The phone opens a web page. Enter the PIN on this screen to start.",
+  "why": "Number of digits removed"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "按視窗下方的「麥克風辨識」",
@@ -5471,9 +5461,9 @@
   "why": "the way round"
  },
  "GUIDE_WEB_IMPORT": {
-  "text": "按「匯入」就完成了",
-  "back": "Press Import and it is done",
-  "why": "finishing button"
+  "text": "按「儲存」就完成了",
+  "back": "Press Save and it is done",
+  "why": "Named the old button label"
  },
  "GUIDE_WEB_IMPORT_MORE": {
   "text": "詩歌會存進教會的詩歌庫。以後沒有網路也搜尋得到。",
@@ -5711,11 +5701,6 @@
   "text": "編輯專用 PIN 碼",
   "back": "PIN code just for editing",
   "why": "PIN 碼 is the existing label"
- },
- "PHONE_EDIT_PIN_HINT": {
-  "text": "手機連線時輸入這組，取代第一組 PIN 碼",
-  "back": "Type this set when the phone connects, in place of the first PIN code",
-  "why": "says where it is used"
  },
  "PHONE_EDIT_RULE": {
   "text": "在這裡允許之前，手機不能改文字。關閉手機遙控，所有手機的權限都會收回。",
@@ -6565,5 +6550,364 @@
   },
   "back": "none: {total} lessons in all. some: {done} finished, {total} in all",
   "why": "counts lessons with 項, the same as the progress line"
+ },
+ "STATE_CODE": {
+  "text": "方形碼正在投影",
+  "back": "The square code is being projected",
+  "why": "Same form as the logo state; 方形碼 is the table's word"
+ },
+ "PHONE_WATCH": {
+  "text": "只閱讀",
+  "back": "Only read",
+  "why": "Parallel to 只遙控 and 可編輯"
+ },
+ "PHONE_CODE_FOR": {
+  "text": "掃碼手機的權限",
+  "back": "Rights of the phone that scans",
+  "why": "權限 is the table's word"
+ },
+ "PHONE_WATCH_SWITCH": {
+  "text": "讓會眾用自己的手機看歌詞和經文",
+  "back": "Let the congregation read lyrics and scripture on their own phones",
+  "why": "會眾 as in the table"
+ },
+ "PHONE_WATCH_HINT": {
+  "text": "這些手機不需要 PIN 碼，每個人自己選擇閱讀的語言",
+  "back": "These phones need no PIN, everyone chooses their reading language",
+  "why": "One line, two facts"
+ },
+ "PHONE_SHOW_CODE": {
+  "text": "投影方形碼",
+  "back": "Project the square code",
+  "why": "The table's verb 投影"
+ },
+ "PHONE_HIDE_CODE": {
+  "text": "撤下方形碼",
+  "back": "Take down the square code",
+  "why": "撤下 as for messages"
+ },
+ "watchers": {
+  "text": {
+   "zero": "還沒有手機在看",
+   "other": "{count} 支手機正在看"
+  },
+  "back": "No phone is reading yet / {count} phones reading",
+  "why": "Counter 支 as in phones"
+ },
+ "JOIN_TITLE": {
+  "text": "拿起手機，一起看歌詞和經文",
+  "back": "Pick up your phone, read the lyrics and scripture together",
+  "why": "Warm spoken invitation"
+ },
+ "JOIN_WIFI": {
+  "text": "先連上教會的 Wi-Fi，再用手機相機掃描方形碼",
+  "back": "First join the church Wi-Fi, then scan the square code with the phone camera",
+  "why": "先 and 再 give the order"
+ },
+ "PHONE_FAR": {
+  "text": "手機不連教會的 Wi-Fi 也能加入",
+  "back": "Phones can join without the church Wi-Fi",
+  "why": "Names the freedom"
+ },
+ "PHONE_FAR_HINT": {
+  "text": "這台電腦需要連上網路。送出的內容會上鎖，只有掃過方形碼的手機才能打開。",
+  "back": "This computer needs to be online. What is sent is locked, only a phone that scanned the square code can open it.",
+  "why": "上鎖 is an everyday word"
+ },
+ "PHONE_FAR_WAITING": {
+  "text": "正在準備網路連線",
+  "back": "Preparing the internet connection",
+  "why": "Passing state"
+ },
+ "PHONE_FAR_LOST": {
+  "text": "這台電腦沒有連上網路，目前只有連著教會 Wi-Fi 的手機能用。程式正在重試。",
+  "back": "This computer is not online, for now only phones on the church Wi-Fi work. The program is retrying.",
+  "why": "Table phrases"
+ },
+ "JOIN_FAR": {
+  "text": "請用手機相機掃描方形碼",
+  "back": "Please scan the square code with the phone camera",
+  "why": "Same phrase as the first round"
+ },
+ "PEOPLE_COL_SURNAME": {
+  "text": "姓氏",
+  "back": "Family name",
+  "why": "Distinct from 姓名"
+ },
+ "PEOPLE_DATE_ORDER": {
+  "text": "3/5 指的是",
+  "back": "3/5 refers to",
+  "why": "The buttons finish the line"
+ },
+ "GIVING_CURRENCY": {
+  "text": "幣別",
+  "back": "Currency",
+  "why": "Usual word on Taiwanese forms"
+ },
+ "gift_changed": {
+  "text": "已把奉獻 {before} 改為 {after}",
+  "back": "Changed offering {before} to {after}",
+  "why": "Matches the deleted line"
+ },
+ "SAVE_FAILED": {
+  "text": "沒有儲存成功，可能是磁碟空間滿了。",
+  "back": "Saving did not succeed, the disk may be full.",
+  "why": "Plain and calm"
+ },
+ "WHY_FILE_IN_USE": {
+  "text": "檔案已經不在了，或者還在 Excel 等程式裡開著",
+  "back": "the file is gone, or still open in a program such as Excel",
+  "why": "Reads on after the colon"
+ },
+ "WHY_PLACE_TAKEN": {
+  "text": "被另一個程式擋住了，請重新啟動電腦",
+  "back": "blocked by another program, please restart the computer",
+  "why": "Reason, then the way out"
+ },
+ "WHY_NO_NETWORK": {
+  "text": "電腦拒絕開啟網路連線",
+  "back": "the computer refused to open a network connection",
+  "why": "Reads on after the colon"
+ },
+ "PLAN_HEADING_RENAME": {
+  "text": "重新命名",
+  "back": "Rename",
+  "why": "Usual menu word"
+ },
+ "CMD_MESSAGE": {
+  "text": "訊息給現場的人",
+  "back": "Message to the people in the room",
+  "why": "Same words as on the phone"
+ },
+ "CMD_STAGE_MESSAGE": {
+  "text": "訊息給樂團",
+  "back": "Message to the band",
+  "why": "樂團 as on the Screens page"
+ },
+ "ORDER_UNSUNG": {
+  "text": "不會唱到",
+  "back": "Will not be sung",
+  "why": "Reads on into the part names"
+ },
+ "EDITOR_WORDS_CHANGED": {
+  "text": "已修改歌詞",
+  "back": "Changed the lyrics",
+  "why": "Same shape as 已刪除該段落"
+ },
+ "WEB_IMPORT": {
+  "text": "儲存",
+  "back": "Save",
+  "why": "One word, no file implied"
+ },
+ "STREAM_LOCKED": {
+  "text": "停止直播後，才能更改畫質和錄影",
+  "back": "Quality and recording can be changed only after the stream stops",
+  "why": "States the condition"
+ },
+ "BACKUPS": {
+  "text": "備份",
+  "back": "Backup",
+  "why": "Usual term"
+ },
+ "BACKUPS_HINT": {
+  "text": "每天自動備份一次，保留最近 14 天的備份，都存在這台電腦上。",
+  "back": "Backs up once a day automatically, keeps the last 14 days, all on this computer.",
+  "why": "One sentence, three facts"
+ },
+ "BACKUP_RESTORE": {
+  "text": "恢復",
+  "back": "Restore",
+  "why": "Same verb as restoring a date"
+ },
+ "backup_waits": {
+  "text": "關閉 Artosia 再重新開啟後，就會恢復到{day}的資料",
+  "back": "After closing and reopening Artosia, it returns to the data of {day}",
+  "why": "資料 covers songs, plans and people"
+ },
+ "backup_back": {
+  "text": "資料已恢復到{day}的樣子。恢復前的資料也留了一份備份。",
+  "back": "The data is back as on {day}. The data before it was kept as a backup too.",
+  "why": "Calm fact"
+ },
+ "backup_mended": {
+  "text": "資料檔案損壞了，現在用的是{day}的備份。損壞的檔案也保留著。",
+  "back": "The data file was damaged, the backup of {day} is in use now. The damaged file is kept.",
+  "why": "Says what is in use"
+ },
+ "BACKUP_EMPTY": {
+  "text": "還沒有備份，今天會做第一份",
+  "back": "No backup yet, the first is made today",
+  "why": "One line"
+ },
+ "SONGS_SAVE_ALL": {
+  "text": "把所有詩歌存成一個檔案",
+  "back": "Save all songs as one file",
+  "why": "Table words 詩歌 and 存"
+ },
+ "songs_saved_all": {
+  "text": {
+   "other": "已把 {count} 首詩歌存進檔案"
+  },
+  "back": "Saved {count} songs into the file",
+  "why": "Counter 首 as in songs"
+ },
+ "library_unread": {
+  "text": {
+   "other": "有 {count} 項資料無法讀取。這些資料原樣保留，沒有刪除。"
+  },
+  "back": "{count} entries cannot be read. They are kept as they are, not deleted.",
+  "why": "Plain fact"
+ },
+ "STREAM_ONLY_RECORDING": {
+  "text": "直播已中斷，仍在錄影",
+  "back": "Broadcast cut off, still recording",
+  "why": "Short state for the status bar"
+ },
+ "STREAM_DIED": {
+  "text": "直播自己中斷了。按「開始直播」就能重新直播",
+  "back": "The broadcast cut off by itself. Press Start broadcast to broadcast again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_NO_ENCODER": {
+  "text": "這台電腦沒能準備好影片，所以沒有直播",
+  "back": "This computer could not get the video ready, so there is no broadcast",
+  "why": "Plain words, no technical term"
+ },
+ "STREAM_ENCODER_FAILED": {
+  "text": "電腦無法繼續製作影片了。按「開始直播」再試一次",
+  "back": "The computer can no longer make the video. Press Start broadcast to try again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_BAD_ADDRESS": {
+  "text": "這個直播網址不能用，請檢查有沒有打錯",
+  "back": "This broadcast address cannot be used, please check for typing mistakes",
+  "why": "The table's word for the address"
+ },
+ "STREAM_UNREACHABLE": {
+  "text": "影音網站沒有回應，正在自動重新連線",
+  "back": "The video site does not respond, reconnecting automatically",
+  "why": "Same wording as the reconnecting line"
+ },
+ "STREAM_REFUSED": {
+  "text": "影音網站每次都會切斷直播，請檢查串流金鑰",
+  "back": "The video site cuts the broadcast every time, please check the stream key",
+  "why": "The table's word for the key"
+ },
+ "STREAM_SLOW": {
+  "text": "網路速度不夠直播用，觀眾會漏看一些片段",
+  "back": "The internet is not fast enough for the broadcast, viewers miss some parts",
+  "why": "Cause, then what viewers notice"
+ },
+ "RECORDING_STOPPED": {
+  "text": "錄影已停止，請檢查電腦還剩多少空間",
+  "back": "The recording has stopped, please check how much space the computer has left",
+  "why": "Fact, then the one thing to check"
+ },
+ "RECORDING_UNCLEAN": {
+  "text": "錄影最後一秒左右可能沒有存下來",
+  "back": "About the last second of the recording may not have been saved",
+  "why": "States a possibility, asks nothing"
+ },
+ "STREAM_NO_PICTURE": {
+  "text": "投影機沒有畫面，家裡的觀眾看到的還是最後那個畫面",
+  "back": "The projector has no picture, viewers at home still see the last picture",
+  "why": "The table's word for the projector"
+ },
+ "STREAM_SCREEN_REFUSED": {
+  "text": "螢幕沒有分享。請先按「結束直播」，再按「開始直播」，詢問時選擇投影機的螢幕",
+  "back": "The screen is not shared. Press End broadcast, then Start broadcast, and choose the projector screen when asked",
+  "why": "Steps in order, buttons as printed"
+ },
+ "STREAM_SCREEN_FORBIDDEN": {
+  "text": "Mac 還沒有允許錄製螢幕。請到「系統設定」的「隱私權與安全性」裡允許 Artosia",
+  "back": "The Mac has not allowed screen recording yet. Allow Artosia under Privacy & Security in System Settings",
+  "why": "Settings names as macOS prints them"
+ },
+ "STREAM_NO_SOUND": {
+  "text": "沒有找到麥克風，家裡的觀眾聽不到聲音",
+  "back": "No microphone found, viewers at home hear no sound",
+  "why": "Fact, then what people at home notice"
+ },
+ "STREAM_QUIET": {
+  "text": "聽不到任何聲音，請檢查麥克風或音控台",
+  "back": "No sound is heard, please check the microphone or the sound desk",
+  "why": "The word church sound people use for the desk"
+ },
+ "SCREENS_SAME_PICTURE": {
+  "text": "投影機上也是這個視窗？請按 Windows 鍵 + P，再選「延伸」",
+  "back": "Is this window on the projector too? Press Windows key + P, then choose Extend",
+  "why": "Extend as Windows prints it"
+ },
+ "stage_hidden": {
+  "text": "{label}（會眾看不到）",
+  "back": "{label} (the congregation cannot see)",
+  "why": "Part name first, remark in brackets"
+ },
+ "WEB_LIST_LOADING": {
+  "text": "正在收集詩歌目錄，只有第一次需要一兩分鐘",
+  "back": "Collecting the list of songs, only the first time takes a minute or two",
+  "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_OTHERS": {
+  "text": "其他網站",
+  "back": "Other websites",
+  "why": "Reads on into the names on the buttons"
+ },
+ "PPTX_TO": {
+  "text": "放到",
+  "back": "Put into",
+  "why": "Label that the two choices finish"
+ },
+ "PPTX_GIVEN": {
+  "text": "奉獻日期",
+  "back": "Offering date",
+  "why": "Label that the dates finish"
+ },
+ "DECK_PLAY": {
+  "text": "用 PowerPoint 投影",
+  "back": "Project with PowerPoint",
+  "why": "The table's verb for showing on the projector"
+ },
+ "DECK_PLAY_HELP": {
+  "text": "開啟後，由 PowerPoint 播放動畫、影片和聲音。關閉時，投影片是靜止的圖片。",
+  "back": "When on, PowerPoint plays animation, video and sound. When off, the slides are still pictures.",
+  "why": "On first, then off"
+ },
+ "DECK_PLAY_MISSING": {
+  "text": "這台電腦沒有安裝 PowerPoint，投影片改用靜止圖片投影",
+  "back": "PowerPoint is not installed on this computer, the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "DECK_PLAY_FAILED": {
+  "text": "PowerPoint 打不開這個檔案，投影片改用靜止圖片投影",
+  "back": "PowerPoint cannot open this file, the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "pptx_more": {
+  "text": {
+   "other": "還有 {count} 項"
+  },
+  "back": "{count} more",
+  "why": "Short end of a list"
+ },
+ "pptx_drawings": {
+  "text": "投影片保持原樣時，圖表和示意圖才會一起匯入。所在投影片：{slides}",
+  "back": "Charts and diagrams are brought in only when slides stay as they are. Slides: {slides}",
+  "why": "Condition, then the slide numbers"
+ },
+ "WHY_LOCKED": {
+  "text": "檔案有密碼保護",
+  "back": "the file has password protection",
+  "why": "Clause that follows a colon"
+ },
+ "NOTICE_KIND": {
+  "text": "公告類型",
+  "back": "Kind of announcement",
+  "why": "Table's word for an announcement; cannot be read as the days it shows"
+ },
+ "only_language_missing": {
+  "text": "這首詩歌沒有{language}歌詞",
+  "back": "This song has no {language} lyrics",
+  "why": "Plain fact, with the song and lyrics words of the table"
  }
 }

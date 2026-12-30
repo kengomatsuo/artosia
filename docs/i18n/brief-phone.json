@@ -2,7 +2,7 @@
  {
   "key": "pair_title",
   "kind": "phone",
-  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens with no row of tabs. Pairing screen, the first thing shown, with no top bar: a centred title, one line of help, four large square cells that show the PIN as it is typed, a wide Connect button and an error line, then the choice of language. Heading at the top, centred.",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens with no row of tabs. Pairing screen, the first thing shown, with no top bar: a centred title, one line of help, six square cells that show the PIN as it is typed, a wide Connect button and an error line, then the choice of language. Heading at the top, centred.",
   "moment": "The phone just opened the page.",
   "role": "heading",
   "does": "Names the program that the phone is being joined to, as a remote control.",
@@ -14,13 +14,13 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "Short heading."
+  "notes": "Short heading. CHANGED on 2026-12-30 only in the number of cells (six); no translation needs a new text unless it names four."
  },
  {
   "key": "pin",
   "kind": "phone",
-  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens with no row of tabs. Pairing screen, the first thing shown, with no top bar: a centred title, one line of help, four large square cells that show the PIN as it is typed, a wide Connect button and an error line, then the choice of language. The PIN has no visible label: this is the name a screen reader gives the four cells. Never visible.",
-  "moment": "A screen reader reaches the four cells.",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens with no row of tabs. Pairing screen, the first thing shown, with no top bar: a centred title, one line of help, six square cells that show the PIN as it is typed, a wide Connect button and an error line, then the choice of language. The PIN has no visible label: this is the name a screen reader gives the six cells. Never visible.",
+  "moment": "A screen reader reaches the six cells.",
   "role": "accessibility label",
   "does": "Names the short number shown on the computer's phone remote dialog.",
   "budget": 8,
@@ -31,12 +31,12 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "Never visible now; the same word as the computer's own label for it."
+  "notes": "Never visible now; the same word as the computer's own label for it. CHANGED on 2026-12-30 only in the number of cells (six); no translation needs a new text unless it names four."
  },
  {
   "key": "pin_hint",
   "kind": "phone",
-  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens with no row of tabs. Pairing screen, the first thing shown, with no top bar: a centred title, one line of help, four large square cells that show the PIN as it is typed, a wide Connect button and an error line, then the choice of language. The line of help under the title, in grey, centred, up to two lines.",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens with no row of tabs. Pairing screen, the first thing shown, with no top bar: a centred title, one line of help, six square cells that show the PIN as it is typed, a wide Connect button and an error line, then the choice of language. The line of help under the title, in grey, centred, up to two lines.",
   "moment": "The pairing screen has just opened and nothing is typed yet.",
   "role": "help",
   "does": "Tells the person where the number they must type comes from.",
@@ -48,7 +48,7 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "One short sentence; it wraps over two lines at 320 points."
+  "notes": "One short sentence; it wraps over two lines at 320 points. CHANGED on 2026-12-30 only in the number of cells (six); no translation needs a new text unless it names four."
  },
  {
   "key": "connect",
@@ -1389,6 +1389,23 @@
   "notes": "Two short sentences: what is going on, then what to do."
  },
  {
+  "key": "too_long",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. A sheet over the live screen; a yellow line of warning sits at the top of its body.",
+  "moment": "The volunteer pressed Done on words the computer did not take, nearly always because they are longer than a phone may send.",
+  "role": "warning line",
+  "does": "Says the words are too long to be changed from a phone and that it is done on the computer.",
+  "budget": 70,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "Belongs to the PHONE page (brief-phone.json, docs/i18n/phone-<code>.json, and STR.id in page.html for Indonesian). English stands in STR.en."
+ },
+ {
   "key": "gone",
   "kind": "phone",
   "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. Inside the yellow warning box of a sheet, under its bold line.",
@@ -1700,5 +1717,166 @@
    "event"
   ],
   "notes": "Says this date only: the event on other days is not removed. The name may be long and wraps."
+ },
+ {
+  "key": "live_language",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. Read aloud for a row of small buttons over the four switches, one button for each language of the song that is showing.",
+  "moment": "The song on the projector has its words in two or more languages.",
+  "role": "name read by a screen reader",
+  "does": "Names the row: which language the room sees.",
+  "budget": 40,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote",
+   "projector"
+  ],
+  "notes": "Not the language of the buttons on this phone."
+ },
+ {
+  "key": "all_languages",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The first button of the row of a song's languages.",
+  "moment": "The room sees one language alone, and the person wants them together again.",
+  "role": "button",
+  "does": "Shows every language of the song together.",
+  "budget": 12,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One short word."
+ },
+ {
+  "key": "kind_song",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The small grey word under the title of a line of the plan.",
+  "moment": "The person reads through the plan.",
+  "role": "label",
+  "does": "Says that the line is a song.",
+  "budget": 14,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One word."
+ },
+ {
+  "key": "kind_passage",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The small grey word under the title of a line of the plan.",
+  "moment": "The person reads through the plan.",
+  "role": "label",
+  "does": "Says that the line is a piece of the Bible.",
+  "budget": 18,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One or two words."
+ },
+ {
+  "key": "kind_item",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The small grey word under the title of a line of the plan.",
+  "moment": "The person reads through the plan.",
+  "role": "label",
+  "does": "Says that the line is something other than a song, a Bible text or announcements, such as a video or a sound.",
+  "budget": 14,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One word that fits any of them."
+ },
+ {
+  "key": "follow_wait",
+  "kind": "phone",
+  "screen": "The page a person in the pews opens on their own phone by scanning a square code. It shows only the words that the projector shows now, large on black. A quiet line in the middle of the empty screen.",
+  "moment": "Nothing is on the projector, or it is dark for a moment.",
+  "role": "empty state",
+  "does": "Says that the words will appear in this place by themselves as soon as the service shows some.",
+  "budget": 70,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to anyone sitting in the church, from a child to a grandparent, on their own phone. Plain, short, polite and warm. No honorifics, no jargon.",
+  "concepts": [],
+  "notes": "Calm: nothing is wrong and nothing has to be pressed."
+ },
+ {
+  "key": "follow_off",
+  "kind": "phone",
+  "screen": "The page a person in the pews opens on their own phone by scanning a square code. It shows only the words that the projector shows now, large on black. The only line on the screen.",
+  "moment": "The church closed this page to the pews while the person had it open, or before they opened it.",
+  "role": "state",
+  "does": "Says that this page is closed at the moment.",
+  "budget": 50,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to anyone sitting in the church, from a child to a grandparent, on their own phone. Plain, short, polite and warm. No honorifics, no jargon.",
+  "concepts": [],
+  "notes": "Friendly, blames nobody."
+ },
+ {
+  "key": "follow_language",
+  "kind": "phone",
+  "screen": "The page a person in the pews opens on their own phone by scanning a square code. It shows only the words that the projector shows now, large on black. Read aloud for a row of buttons at the foot, one for each language that the song or text has.",
+  "moment": "The person wants to read in another language than the one showing.",
+  "role": "name read by a screen reader",
+  "does": "Names the row: the language this person reads the words in.",
+  "budget": 36,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to anyone sitting in the church, from a child to a grandparent, on their own phone. Plain, short, polite and warm. No honorifics, no jargon.",
+  "concepts": [],
+  "notes": "Only their own phone changes."
+ },
+ {
+  "key": "follow_bigger",
+  "kind": "phone",
+  "screen": "The page a person in the pews opens on their own phone by scanning a square code. It shows only the words that the projector shows now, large on black. Read aloud for a button with a large letter A.",
+  "moment": "The person cannot read the words well.",
+  "role": "name read by a screen reader",
+  "does": "Makes the words larger.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to anyone sitting in the church, from a child to a grandparent, on their own phone. Plain, short, polite and warm. No honorifics, no jargon.",
+  "concepts": [],
+  "notes": "A command."
+ },
+ {
+  "key": "follow_smaller",
+  "kind": "phone",
+  "screen": "The page a person in the pews opens on their own phone by scanning a square code. It shows only the words that the projector shows now, large on black. Read aloud for a button with a small letter A.",
+  "moment": "The words are too large and break over many lines.",
+  "role": "name read by a screen reader",
+  "does": "Makes the words smaller.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to anyone sitting in the church, from a child to a grandparent, on their own phone. Plain, short, polite and warm. No honorifics, no jargon.",
+  "concepts": [],
+  "notes": "A command."
  }
 ]

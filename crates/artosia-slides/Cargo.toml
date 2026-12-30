@@ -10,6 +10,8 @@ artosia-core = { path = "../artosia-core" }
 rune.workspace = true
 # The list of installed font families; Rune has none. Already built for Rune's own use.
 fontique = { version = "0.12", default-features = false, features = ["std", "system"] }
+# Where a line of Chinese or Japanese may break; already built for Rune's own use.
+icu_segmenter = { version = "2.3", default-features = false, features = ["compiled_data"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 read-fonts = "0.41"

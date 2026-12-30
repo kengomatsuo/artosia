@@ -52,6 +52,18 @@ impl App {
         is_page(self.sheet) || self.page_behind() != Sheet::None
     }
 
+    /// Whether the page has the bar of what is live at its foot: every one but the service's, whose
+    /// panes show it.
+    pub fn has_live_bar(&self) -> bool {
+        self.tab != crate::state::Tab::Plan || self.editor.is_some() || self.settings_page()
+    }
+
+    /// Whether Space presses that bar's Next, as the key on it says: with nothing over the page to
+    /// take the key.
+    pub fn bar_hears_space(&self) -> bool {
+        self.has_live_bar() && self.live.is_some() && !self.palette.open && (self.sheet == Sheet::None || is_page(self.sheet)) && !self.under_a_dialog()
+    }
+
     /// The settings page the dialog on top was opened from, and None for a dialog opened from anywhere
     /// else: what an earlier dialog covered says nothing about this one.
     fn page_behind(&self) -> Sheet {
@@ -85,7 +97,7 @@ impl App {
 }
 
 pub(super) fn setting(k: &Kit, label: &'static str, control: El) -> El {
-    row().w_full().h(36.0).gap(space::S3).center_y().child(text(label).font(type_::BODY).color(k.c.text_base).w(150.0)).child(control)
+    row().w_full().min_h(36.0).gap(space::S3).center_y().child(text(label).font(type_::BODY).color(k.c.text_base).w(150.0)).child(control)
 }
 
 fn file_name(path: &str) -> String {
@@ -199,34 +211,9 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
                 ))
                 .child(text(background).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0)),
         ))
-        // Only a picture, a video, a camera or a moving background is darkened (`Look::is_media`).
-        .children(look.is_media().then(|| {
-            setting(
-                k,
-                t::LOOK_DARKEN(),
-                SegmentedControl::new(&["0%", "20%", "35%", "50%"], dims.iter().position(|dim| (*dim - look.darken).abs() < 0.01))
-                    .label(t::LOOK_DARKEN())
-                    .fit()
-                    .on_pick(move |s: &mut App, i, _: &mut Tx| {
-                        let mut look = s.look();
-                        look.darken = dims[i.min(dims.len() - 1)];
-                        s.set_look(look);
-                    })
-                    .build(k)
-                    .key("look-darken"),
-            )
-        }))
-        .children(look.is_moving().then(|| {
-            switch_row(k, "look-enhance", t::LOOK_ENHANCE(), t::LOOK_ENHANCE_HINT(), look.enhance, |s| {
-                let mut look = s.look();
-                look.enhance = !look.enhance;
-                s.set_look(look);
-            })
-        }))
-        // Backgrounds that move by themselves, drawn by the graphics chip (LIVEBG1).
-        .children(super::moving::rows(k, &look))
-        // What is wrong with the background is said here too, over the camera rows, where it was just chosen:
-        // the status bar is behind this dialog, and the rows' own foot is under the fold.
+        // What is wrong with the background is said here too, over the camera rows, where it was just chosen.
+        // They stand beside the file's button and over the moving tiles, which are long: under those an address was
+        // below the fold.
         .children(s.link.status().media_error.as_ref().map(|error| crate::ui::widgets::wrapped(crate::why::media_problem(error)).key("design-media-problem").font(type_::SMALL).color(theme::warn_ink()).wrap()))
         .children((!cameras.is_empty()).then(|| {
             let current = match &look.background {
@@ -254,7 +241,33 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
                     .child(btn(t::LOOK_CAMERA_FAR_USE()).icon(&icons::CAMERA).active(far).focusable().build(k, |s, _| s.use_camera_address()).key("camera-far-use")),
             )
         }))
-        .children((s.link.status().video || far).then(|| crate::ui::widgets::wrapped(t::LOOK_CAMERA_FAR_NOTE()).font(type_::SMALL).color(k.c.text_muted).wrap())),
+        .children((s.link.status().video || far).then(|| crate::ui::widgets::wrapped(t::LOOK_CAMERA_FAR_NOTE()).font(type_::SMALL).color(k.c.text_muted).wrap()))
+        // Only a picture, a video, a camera or a moving background is darkened (`Look::is_media`).
+        .children(look.is_media().then(|| {
+            setting(
+                k,
+                t::LOOK_DARKEN(),
+                SegmentedControl::new(&["0%", "20%", "35%", "50%"], dims.iter().position(|dim| (*dim - look.darken).abs() < 0.01))
+                    .label(t::LOOK_DARKEN())
+                    .fit()
+                    .on_pick(move |s: &mut App, i, _: &mut Tx| {
+                        let mut look = s.look();
+                        look.darken = dims[i.min(dims.len() - 1)];
+                        s.set_look(look);
+                    })
+                    .build(k)
+                    .key("look-darken"),
+            )
+        }))
+        .children(look.is_moving().then(|| {
+            switch_row(k, "look-enhance", t::LOOK_ENHANCE(), t::LOOK_ENHANCE_HINT(), look.enhance, |s| {
+                let mut look = s.look();
+                look.enhance = !look.enhance;
+                s.set_look(look);
+            })
+        }))
+        // Backgrounds that move by themselves, drawn by the graphics chip (LIVEBG1).
+        .children(super::moving::rows(k, &look)),
         1 => pane
         .children(rows)
         .child(field(
@@ -382,7 +395,14 @@ fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
                     .build(k),
             ),
         ))
-        .child(row().w_full().min_h(36.0).gap(space::S3).center_y().flex_wrap().child(btn(t::LANGUAGES_ON_SLIDE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_languages(false)).key("settings-languages")).child(text(s.settings.song_languages.iter().map(|code| crate::ui::languages::name_of(code)).collect::<Vec<_>>().join(", ")).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0).min_w(0.0))),
+        .child(row().w_full().min_h(36.0).gap(space::S3).center_y().flex_wrap().child(btn(t::LANGUAGES_ON_SLIDE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_languages(false)).key("settings-languages")).child(btn(t::SONGS_SAVE_ALL()).icon(&icons::SONG).disabled(s.songs.is_empty()).focusable().build(k, |_, tx| {
+            let options = FileDialogOptions { title: t::SONGS_SAVE_ALL().to_string(), file_name: Some("Artosia songs.zip".to_string()), ..Default::default() };
+            tx.save_file(options, |s: &mut App, picked, _| {
+                if let Ok(Some(path)) = picked {
+                    s.save_all_songs(&path);
+                }
+            });
+        }).key("songs-save-all")).child(text(s.settings.song_languages.iter().map(|code| crate::ui::languages::name_of(code)).collect::<Vec<_>>().join(", ")).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0).min_w(0.0))),
         3 => part
         .child(switch_row(k, "learn-switch", t::LEARN_ON(), t::LEARN_ON_HINT(), s.settings.learn, |s| {
             s.settings.learn = !s.settings.learn;
@@ -484,6 +504,18 @@ fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
                     .build(k),
             ),
         ))
+        .children((s.folder.is_some() || !s.backups.is_empty()).then(|| {
+            let mut days = col().grow(1.0).min_w(0.0).gap(space::S1);
+            if s.backups.is_empty() {
+                days = days.child(text(t::BACKUP_EMPTY()).font(type_::BODY).color(k.c.text_muted));
+            }
+            for (at, copy) in s.backups.iter().enumerate() {
+                let picked = copy.clone();
+                days = days.child(row().w_full().min_h(32.0).gap(space::S3).center_y().child(text(crate::backups::title(copy)).font(type_::BODY).color(k.c.text_base).grow(1.0).min_w(0.0)).child(btn(t::BACKUP_RESTORE()).small().focusable().build(k, move |s, _| s.restore_next(&picked)).key(format!("backup-{at}"))));
+            }
+            days = days.child(crate::ui::widgets::wrapped(t::BACKUPS_HINT()).font(type_::SMALL).color(k.c.text_muted).wrap());
+            setting(k, t::BACKUPS(), days)
+        }))
         .child(switch_row(k, "letter-keys-switch", t::LETTER_KEYS(), t::LETTER_KEYS_HINT(), s.settings.letter_keys, |s| {
             s.settings.letter_keys = !s.settings.letter_keys;
             s.touch_settings();
@@ -574,18 +606,13 @@ fn bible_picker(s: &App, k: &Kit, second: bool) -> El {
     }
     let current = if second { &s.settings.second_bible } else { &s.settings.bible };
     let at = codes.iter().position(|code| code == current).or(if second { Some(0) } else { None });
-    SegmentedControl::new(&labels, at)
-        .label(if second { t::LOOK_SECOND_BIBLE() } else { t::LOOK_BIBLE() })
-        .fit()
-        .on_pick(move |s: &mut App, i, _: &mut Tx| {
-            let code = codes.get(i).cloned().unwrap_or_default();
-            if second {
-                s.set_second_bible(if i == 0 { "" } else { &code });
-            } else {
-                s.set_bible(&code);
-            }
-        })
-        .build(k)
+    // A church adds as many as it likes, so the row goes on below: one line of segments ran off the page.
+    let mut row = row().role("radiogroup").label(if second { t::LOOK_SECOND_BIBLE() } else { t::LOOK_BIBLE() }).grow(1.0).min_w(0.0).gap(space::S1).flex_wrap();
+    for (i, (label, code)) in labels.into_iter().zip(codes).enumerate() {
+        let on = at == Some(i);
+        row = row.child(btn(label).small().active(on).focusable().build(k, move |s, _| if second { s.set_second_bible(&code) } else { s.set_bible(&code) }).role("radio").checked(on));
+    }
+    row
 }
 
 /// A line with a switch at its end: what it turns on, and a word of help under it.
@@ -720,7 +747,12 @@ fn screens(s: &App, k: &Kit) -> El {
             body = body.child(crate::ui::widgets::wrapped(if stuck { t::OUTPUT_STUCK() } else { t::OUTPUT_STARTING() }).font(type_::BODY).color(k.c.text_muted).wrap());
         }
         if status.connected && status.displays.len() < 2 {
-            body = body.child(crate::ui::widgets::wrapped(t::SCREENS_ONE()).font(type_::BODY).color(k.c.text_muted).wrap()).child(switch_row(k, "here-switch", t::SCREENS_HERE(), t::SCREENS_HERE_HINT(), options.here && !options.off, |s| {
+            body = body.child(crate::ui::widgets::wrapped(t::SCREENS_ONE()).font(type_::BODY).color(k.c.text_muted).wrap());
+            // Windows then calls the two one screen, so nothing here can see the projector.
+            if cfg!(windows) {
+                body = body.child(crate::ui::widgets::wrapped(t::SCREENS_SAME_PICTURE()).font(type_::BODY).color(k.c.text_muted).wrap());
+            }
+            body = body.child(switch_row(k, "here-switch", t::SCREENS_HERE(), t::SCREENS_HERE_HINT(), options.here && !options.off, |s| {
                 let mut next = s.output_options();
                 next.here = !(next.here && !next.off);
                 next.off = false;
@@ -764,18 +796,16 @@ fn screens(s: &App, k: &Kit) -> El {
                                 .fit()
                                 .on_pick(move |s: &mut App, picked, _: &mut Tx| {
                                     let mut next = s.output_options();
-                                    if next.audience == Some(index) {
-                                        next.audience = None;
-                                    }
-                                    if next.stage == Some(index) {
-                                        next.stage = None;
-                                    }
+                                    let status = s.screens_status();
+                                    let here = |pick: &artosia_slides::frame::ScreenPick| status.number_of(pick) == Some(index);
+                                    next.audience = next.audience.filter(|pick| !here(pick));
+                                    next.stage = next.stage.filter(|pick| !here(pick));
                                     match picked {
                                         0 => {
-                                            next.audience = Some(index);
+                                            next.audience = Some(status.pick(index));
                                             next.off = false;
                                         }
-                                        1 => next.stage = Some(index),
+                                        1 => next.stage = Some(status.pick(index)),
                                         _ => {}
                                     }
                                     s.settings_screens(next);
@@ -853,31 +883,74 @@ fn remote(s: &App, k: &Kit) -> El {
     if let Some(problem) = &s.remote_problem {
         body = body.child(crate::ui::widgets::wrapped(t::remote_failed(problem)).font(type_::BODY).color(theme::warn_ink()).wrap());
     }
-    if let (Some(url), Some(server)) = (s.remote_url(), s.remote.as_ref()) {
-        let mut card = row().w_full().padding(space::S4).gap(space::S4).center_y().radius(k.radius.lg).fill(k.c.layer_02);
-        if let Some(code) = &s.remote_qr {
-            card = card.child(el().size(168.0, 168.0).padding(8.0).radius(k.radius.md).fill(rune::Color::WHITE).child(el().size(152.0, 152.0).pixels(code)));
-        }
-        let plain = url.split('?').next().unwrap_or(&url).to_string();
-        card = card.child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .gap(space::S2)
-                .child(section_label(k, t::REMOTE_SCAN()))
-                .child(text(plain).font(type_::BODY_STRONG).color(k.c.text_base).selectable(true).wrap_anywhere())
-                .child(el().h(space::S1))
-                .child(section_label(k, t::REMOTE_PIN()))
-                .child(text(s.remote_pin.clone()).font(type_::TIMER).color(k.c.text_base))
-                .child(text(t::phones(server.paired_count())).font(type_::SMALL).color(k.c.text_muted)),
-        );
-        body = body.child(card).children(phones_part(s, k, server));
+    if let Some(server) = s.remote.as_ref() {
+        body = body.child(codes(s, k, server)).children(phones_part(s.remote_code, k, server));
     }
     body
 }
 
-/// The paired phones with their Control or Edit choice, the second PIN's switch and the rule line.
-fn phones_part(s: &App, k: &Kit, server: &artosia_remote::RemoteServer) -> Vec<El> {
+/// One code at a time, for the kind of phone that is to scan it: the pews', which only reads along, a
+/// controlling phone's, and one that may change words.
+fn codes(s: &App, k: &Kit, server: &artosia_remote::RemoteServer) -> El {
+    use crate::phone_code::For;
+    let who = s.remote_code;
+    let mut part = col().w_full().gap(space::S3).child(section_label(k, t::PHONE_CODE_FOR())).child(
+        SegmentedControl::new(&[t::PHONE_WATCH(), t::PHONE_CONTROL(), t::PHONE_EDIT()], For::ALL.iter().position(|one| *one == who))
+            .label(t::PHONE_CODE_FOR())
+            .on_pick(|s: &mut App, picked, _: &mut Tx| s.remote_code = For::ALL[picked.min(2)])
+            .build(k)
+            .key("phone-code-for"),
+    );
+    let switch = |label: &'static str, on: bool, key: &'static str, turn: fn(&mut App)| {
+        row().w_full().gap(space::S3).center_y().child(text(label).font(type_::BODY).color(k.c.text_base).grow(1.0)).child(Switch::new(on).label(label).hide_label().on_toggle(turn).build(k).key(key))
+    };
+    match who {
+        For::Watch => part = part.child(switch(t::PHONE_WATCH_SWITCH(), s.settings.follow_on, "follow-switch", |s| s.set_follow(!s.settings.follow_on))),
+        For::Edit => part = part.child(switch(t::PHONE_EDIT_PIN(), s.remote_edit_pin.is_some(), "remote-edit-pin-switch", |s| s.set_remote_edit_pin(s.remote_edit_pin.is_none()))),
+        For::Control => {}
+    }
+    part = part.child(switch(t::PHONE_FAR(), s.settings.phones_far, "far-switch", |s| s.set_phones_far(!s.settings.phones_far)));
+    if s.far_is_lost() {
+        part = part.child(crate::ui::widgets::wrapped(t::PHONE_FAR_LOST()).font(type_::BODY).color(theme::warn_ink()).wrap());
+    } else if s.settings.phones_far {
+        part = part.child(crate::ui::widgets::wrapped(t::PHONE_FAR_HINT()).font(type_::SMALL).color(k.c.text_muted).wrap());
+    }
+    let Some(url) = s.code_url(who) else { return part };
+    let mut card = row().w_full().padding(space::S4).gap(space::S4).center_y().radius(k.radius.lg).fill(k.c.layer_02);
+    let mut frame = el().size(168.0, 168.0).padding(8.0).radius(k.radius.md).fill(rune::Color::WHITE);
+    if let Some((_, code)) = s.remote_qr.as_ref().filter(|(drawn, _)| *drawn == url) {
+        frame = frame.child(el().size(152.0, 152.0).pixels(code));
+    }
+    card = card.child(frame);
+    let plain = s.code_address(who).unwrap_or_default();
+    let mut words = col().grow(1.0).min_w(0.0).gap(space::S2).child(section_label(k, t::REMOTE_SCAN())).child(text(plain).font(type_::BODY_STRONG).color(k.c.text_base).selectable(true).wrap_anywhere());
+    let pin = match who {
+        For::Watch => None,
+        For::Control => Some(s.remote_pin.clone()),
+        For::Edit => s.remote_edit_pin.clone(),
+    };
+    words = match pin {
+        Some(pin) => words.child(el().h(space::S1)).child(section_label(k, t::REMOTE_PIN())).child(text(pin).font(type_::TIMER).color(k.c.text_base)),
+        None => words.child(crate::ui::widgets::wrapped(t::PHONE_WATCH_HINT()).font(type_::BODY).color(k.c.text_muted).wrap()),
+    };
+    let count = if s.settings.phones_far && s.relay_reach == Some(artosia_remote::Reach::Opening) {
+        t::PHONE_FAR_WAITING().to_string()
+    } else if who == For::Watch {
+        t::watchers(s.reading_along())
+    } else {
+        t::phones(server.paired_count())
+    };
+    words = words.child(text(count).font(type_::SMALL).color(k.c.text_muted));
+    part = part.child(card.child(words));
+    if who == For::Watch {
+        let shown = s.join.is_some();
+        part = part.child(row().child(btn(if shown { t::PHONE_HIDE_CODE() } else { t::PHONE_SHOW_CODE() }).icon(&icons::SCREEN).active(shown).focusable().build(k, |s, _| s.toggle_join()).key("join-show")));
+    }
+    part
+}
+
+/// The paired phones with their Control or Edit choice, and the rule line.
+fn phones_part(who: crate::phone_code::For, k: &Kit, server: &artosia_remote::RemoteServer) -> Vec<El> {
     let mut parts = Vec::new();
     let phones = server.phones();
     if !phones.is_empty() {
@@ -903,24 +976,9 @@ fn phones_part(s: &App, k: &Kit, server: &artosia_remote::RemoteServer) -> Vec<E
         }
         parts.push(list);
     }
-    let mut pin = col().w_full().gap(space::S2).child(
-        row().w_full().gap(space::S3).center_y().child(text(t::PHONE_EDIT_PIN()).font(type_::BODY).color(k.c.text_base).grow(1.0)).child(
-            Switch::new(s.remote_edit_pin.is_some())
-                .label(t::PHONE_EDIT_PIN())
-                .hide_label()
-                .on_toggle(|s: &mut App| {
-                    let on = s.remote_edit_pin.is_none();
-                    s.set_remote_edit_pin(on);
-                })
-                .build(k)
-                .key("remote-edit-pin-switch"),
-        ),
-    );
-    if let Some(code) = &s.remote_edit_pin {
-        pin = pin.child(text(code.clone()).font(type_::TIMER).color(k.c.text_base)).child(text(t::PHONE_EDIT_PIN_HINT()).font(type_::SMALL).color(k.c.text_muted));
+    if who != crate::phone_code::For::Watch {
+        parts.push(crate::ui::widgets::wrapped(t::PHONE_EDIT_RULE()).font(type_::SMALL).color(k.c.text_muted).wrap());
     }
-    parts.push(pin);
-    parts.push(crate::ui::widgets::wrapped(t::PHONE_EDIT_RULE()).font(type_::SMALL).color(k.c.text_muted).wrap());
     parts
 }
 
@@ -951,7 +1009,7 @@ fn key_group(k: &Kit, heading: &'static str, keys: &[(&'static str, &'static str
         let on_a_mac = crate::ui::widgets::switch_key(keys, cfg!(target_os = "macos"));
         let both = format!("{on_a_mac} or {keys}");
         let keys: &str = if on_a_mac == keys { keys } else { both.as_str() };
-        group = group.child(row().w_full().h(24.0).gap(space::S3).center_y().child(el().w(132.0).child(row().child(keycap(k, keys, false)))).child(text(*does).font(type_::BODY).color(k.c.text_base).truncate().grow(1.0)));
+        group = group.child(row().w_full().min_h(24.0).gap(space::S3).center_y().child(el().w(132.0).child(row().child(keycap(k, keys, false)))).child(crate::ui::widgets::wrapped(*does).font(type_::BODY).color(k.c.text_base).wrap().grow(1.0).min_w(0.0)));
     }
     group
 }
@@ -1014,11 +1072,14 @@ fn stream(s: &App, k: &Kit) -> El {
         .child(setting(
             k,
             t::STREAM_QUALITY(),
-            SegmentedControl::new(&[t::VIDEO_AUTO(), "1080p 60", "1080p 30", "720p"], crate::stream::Quality::ALL.iter().position(|quality| *quality == s.settings.stream_quality))
+            // What runs now keeps its size: a service drops a stream that changes it.
+            (0..4)
+                .fold(SegmentedControl::new(&[t::VIDEO_AUTO(), "1080p 60", "1080p 30", "720p"], crate::stream::Quality::ALL.iter().position(|quality| *quality == s.settings.stream_quality)), |control, at| {
+                    control.segment_state(at, if on { rune_kit::State::Disabled } else { rune_kit::State::Rest })
+                })
                 .label(t::STREAM_QUALITY())
                 .fit()
                 .on_pick(|s: &mut App, i, _: &mut Tx| {
-                    // What runs now keeps its size: a service drops a stream that changes it.
                     if s.stream.is_none() {
                         s.settings.stream_quality = crate::stream::Quality::ALL[i.min(3)];
                         s.touch_settings();
@@ -1027,20 +1088,15 @@ fn stream(s: &App, k: &Kit) -> El {
                 .build(k)
                 .key("stream-quality"),
         ))
-        .child(switch_row(k, "record-switch", t::STREAM_RECORD(), t::STREAM_RECORD_HINT(), s.settings.stream_record, |s| {
+        .child(switch_row(k, "record-switch", t::STREAM_RECORD(), if on { t::STREAM_LOCKED() } else { t::STREAM_RECORD_HINT() }, s.settings.stream_record, |s| {
             if s.stream.is_none() {
                 s.settings.stream_record = !s.settings.stream_record;
                 s.touch_settings();
             }
         }));
     // What the helper says about itself, in words: starting, live for how long, or what went wrong.
-    let words = running.as_ref().map(|status| match status.state.as_str() {
-        "live" => t::stream_live(status.seconds_live, status.frames_dropped),
-        "reconnecting" => t::STREAM_RECONNECTING().to_string(),
-        "stopped" => t::STREAM_STOPPING().to_string(),
-        _ => t::STREAM_STARTING().to_string(),
-    });
-    let problem = running.as_ref().and_then(|status| status.problem.clone()).or_else(|| s.stream_problem.clone());
+    let words = s.stream.as_ref().map(crate::stream::Stream::words);
+    let problems = running.as_ref().map_or_else(|| s.stream_problem.iter().cloned().collect(), |status| status.troubles.iter().map(|kind| crate::why::stream_problem(kind)).collect::<Vec<_>>());
     let live = running.as_ref().is_some_and(|status| status.state == "live");
     let mut foot = row().w_full().gap(space::S3).center_y();
     if let Some(words) = words {
@@ -1049,7 +1105,7 @@ fn stream(s: &App, k: &Kit) -> El {
         foot = foot.child(spacer());
     }
     foot = foot.child(first(btn(if on { t::BTN_STREAM_STOP() } else { t::BTN_STREAM_START() }).icon(&icons::STREAM).toggle(on).tall().focusable().build(k, |s, _| s.toggle_stream()).key("stream-start"), ready));
-    if let Some(problem) = problem {
+    for problem in problems {
         body = body.child(crate::ui::widgets::wrapped(problem).font(type_::BODY).color(theme::warn_ink()).wrap());
     }
     body.child(foot)
@@ -1122,14 +1178,14 @@ fn recordings_part(s: &App, k: &Kit) -> El {
         .child(text(kept).font(type_::BODY_STRONG.features("'tnum' 1")).color(k.c.text_base));
     let pair = |left: El, right: El| row().w_full().gap(space::S2).child(left).child(right);
     let open = btn(t::REC_OPEN()).icon(&icons::FOLDER).grow().focusable().build(k, |s, _| s.open_recordings_folder());
-    let moved = btn(t::REC_MOVE()).icon(&icons::ARROW_RIGHT).grow().focusable().build(k, |_, tx| {
+    let saving = s.recordings.saving;
+    let moved = btn(t::REC_MOVE()).icon(&icons::ARROW_RIGHT).grow().disabled(saving).focusable().build(k, |_, tx| {
         tx.open_folder(FileDialogOptions { title: t::REC_MOVE().to_string(), ..Default::default() }, |s: &mut App, picked, _| {
             if let Ok(Some(folder)) = picked {
                 s.move_recordings(folder);
             }
         });
     });
-    let saving = s.recordings.saving;
     let save = btn(if saving { t::REC_SAVING() } else { t::REC_SAVE() }).icon(&icons::EXPORT).grow().disabled(nothing || saving).focusable().build(k, |_, tx| {
         let options = FileDialogOptions { title: t::REC_SAVE().to_string(), file_name: Some("Artosia recordings.zip".to_string()), ..Default::default() }.filter("zip", &["zip"]);
         tx.save_file(options, |s: &mut App, picked, _| {
@@ -1138,7 +1194,7 @@ fn recordings_part(s: &App, k: &Kit) -> El {
             }
         });
     });
-    let delete = btn(t::REC_DELETE()).icon(&icons::TRASH).grow().disabled(nothing).focusable().build(k, |s, _| s.delete_recordings());
+    let delete = btn(t::REC_DELETE()).icon(&icons::TRASH).grow().disabled(nothing || saving).focusable().build(k, |s, _| s.delete_recordings());
     let mut part = col()
         .key("recordings")
         .w_full()

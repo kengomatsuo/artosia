@@ -6,7 +6,8 @@ use artosia_update::manifest::{self, TrustedKeys, sha256_hex_of_file};
 use artosia_update::publish::{ReleaseSpec, build_release};
 use artosia_update::{
     Applied, RollbackReason, UpdateError, apply_on_start_with, check_with, confirm_started,
-    download_with, finish_on_start_with, roll_back, staged_version_with, staging_dir,
+    download_with, fetch_one, finish_on_start_with, roll_back, settle_for_install,
+    staged_version_with, staging_dir,
 };
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
@@ -612,6 +613,62 @@ fn a_swap_cut_short_by_a_power_failure_is_undone_on_the_next_start() {
     );
     assert!(w.is_v1());
     assert_eq!(w.read("lib/data.bin")[0], 1);
+    // The power went, not the version: it is fetched and installed again.
+    w.download().unwrap();
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Updated { .. }));
+    assert!(w.is_v2());
+}
+
+/// The world with nothing installed yet, as the setup finds a new computer.
+fn first_install(name: &str) -> World {
+    let w = World::new(name);
+    fs::remove_dir_all(&w.install).unwrap();
+    w.download().unwrap();
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Updated { .. }));
+    w
+}
+
+#[test]
+fn a_first_install_that_never_confirms_is_kept_for_there_is_nothing_to_go_back_to() {
+    let w = first_install("first-never");
+    for _ in 0..4 {
+        assert_eq!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Nothing);
+    }
+    assert!(w.is_v2());
+}
+
+#[test]
+fn a_first_install_cut_short_is_finished_by_the_next_try() {
+    let w = first_install("first-cut");
+    let state = w.stage().join("state.json");
+    let text = fs::read_to_string(&state).unwrap().replace("\"Trial\"", "\"Applying\"");
+    fs::write(&state, text).unwrap();
+    // `artosia.exe` had not arrived yet.
+    fs::remove_file(w.install.join("artosia.exe")).unwrap();
+    // An earlier version of the setup had also written the version off.
+    fs::write(w.stage().join("rejected.json"), "[\"2.0.0\"]").unwrap();
+    settle_for_install(&w.install).unwrap();
+    w.download().unwrap();
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Updated { .. }));
+    assert!(w.is_v2());
+}
+
+#[test]
+fn a_lone_file_is_taken_up_where_it_stopped_and_kept_only_when_right() {
+    let w = World::new("lone");
+    let name = hosted("artosia-output.exe");
+    let (url, target) = (format!("{}/{name}", w.server.url()), w.root.join("model.bin"));
+    let bytes = fs::read(w.out.join(&name)).unwrap();
+    let hash = manifest::sha256_hex_of(&bytes);
+    w.server.cut.store(3, Ordering::SeqCst);
+    assert!(matches!(fetch_one(&url, bytes.len() as u64, &hash, &target), Err(UpdateError::Offline)));
+    assert!(!target.exists());
+    fetch_one(&url, bytes.len() as u64, &hash, &target).unwrap();
+    assert_eq!(fs::read(&target).unwrap(), bytes);
+    assert!(w.server.requests_for(&name).last().is_some_and(Option::is_some), "the second press went on where the first stopped");
+    let other = w.root.join("other.bin");
+    assert!(matches!(fetch_one(&url, bytes.len() as u64, &"0".repeat(64), &other), Err(UpdateError::BadFile(_))));
+    assert!(!other.exists());
 }
 
 #[test]

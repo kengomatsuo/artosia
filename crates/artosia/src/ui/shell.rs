@@ -101,7 +101,7 @@ fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Sli
     let mut words = col().grow(1.0).min_w(0.0);
     match slide.kind {
         // A video or a sound has no words of its own: its row was an empty red box.
-        _ if slide.text.trim().is_empty() && slide.heading.trim().is_empty() => words = words.child(text(title.to_string()).font(type_::BODY_STRONG).color(ink).truncate()),
+        _ if slide.text.trim().is_empty() && slide.heading.trim().is_empty() => words = words.child(text(if slide.label.is_empty() { title } else { &slide.label }.to_string()).font(type_::BODY_STRONG).color(ink).truncate()),
         SlideKind::Lyrics => {
             for line in slide.text.lines().filter(|line| !line.trim().is_empty()).take(4) {
                 words = words.child(text(line.to_string()).font(type_::BODY).color(ink).truncate());
@@ -141,6 +141,9 @@ fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Sli
     if let Some(sign) = letter {
         digit = digit.child(cap(sign));
     }
+    // Read out: the place, the section and the first words, as the eye takes the row.
+    let first = [slide.heading.as_str(), slide.text.lines().next().unwrap_or_default(), title].into_iter().map(str::trim).find(|words| !words.is_empty()).unwrap_or_default();
+    let spoken = [(index + 1).to_string(), slide.label.clone(), first.to_string()].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(", ");
     let trailing = match hint {
         Hint::None => el(),
         Hint::Next => keycaps(k, "Space", None),
@@ -185,7 +188,7 @@ fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Sli
         if go_live { s.go_to(index) } else { s.select_at(index) }
         tx.blur();
     });
-    col().key(format!("{key}-{index}")).role("button").label(format!("{} {}", slide.label, index + 1)).w_full().child(line).child(hline())
+    col().key(format!("{key}-{index}")).role("button").label(spoken).w_full().child(line).child(hline())
 }
 
 struct Pane<'a> {
@@ -247,7 +250,8 @@ fn pane(k: &Kit, p: Pane<'_>) -> El {
                 let hint = match mark {
                     Mark::Live => Hint::Live,
                     Mark::Hidden | Mark::Staged => Hint::Unseen,
-                    Mark::Cursor if !p.go_live && p.next_shows => Hint::ShowNext,
+                    // In a thin pane the words need the room; Next says the same with its key.
+                    Mark::Cursor if !p.go_live && p.next_shows && p.width >= 440.0 => Hint::ShowNext,
                     Mark::Cursor if !p.go_live => Hint::Show,
                     _ if p.next_at == Some(index) => Hint::Next,
                     _ => Hint::None,
@@ -332,7 +336,7 @@ fn open_tools(s: &App, k: &Kit) -> Vec<El> {
     match open.deck.source {
         DeckSource::Song(_) => tools.push(btn(t::BTN_EDIT()).icon(&icons::PENCIL).small().hint("Ctrl E").build(k, |s, _| s.edit_open_song())),
         // A rundown item is edited on its own row.
-        DeckSource::Media(_) => {}
+        DeckSource::Media(_) | DeckSource::Slides(_) => {}
         DeckSource::Announcements | DeckSource::Announcement(_) => tools.push(btn(t::BTN_EDIT()).icon(&icons::PENCIL).small().hint("Ctrl E").build(k, |s, _| s.edit_announcements())),
         DeckSource::Passage { .. } => tools.push(btn(t::BTN_NEXT_VERSE()).icon(&icons::PLUS).icon_only().small().build(k, |s, tx| {
             s.extend_passage();
@@ -367,7 +371,7 @@ fn preview_pane(s: &App, k: &Kit, size: Foot, width: f32) -> El {
     let open = s.open.as_ref();
     // Preview holds the live deck when nothing follows it; its live slide is marked there too.
     let live_index = s.live.as_ref().map(|live| live.index).filter(|_| s.open_is_live());
-    let hidden = s.black || s.logo_on || s.text_hidden;
+    let hidden = s.black || s.logo_on || s.text_hidden || s.join.is_some();
     let cursor_slide = open.and_then(|o| o.deck.slides.get(o.cursor).cloned());
     let state = s.with_scene_look(s.preview_state(cursor_slide));
     // Ctrl moves the ring here while something is live; with nothing live the arrows do.
@@ -412,14 +416,18 @@ fn empty_words(k: &Kit, words: &str) -> El {
 /// and a warning must be read. Seen, it is the lamp alone.
 fn live_state(s: &App, k: &Kit) -> El {
     let says = |glyph: &'static rune::Icon, words: &str, ink: Color| row().h(20.0).gap(5.0).center_y().child(icon(glyph, 14.0).color(ink)).child(text(words.to_string()).font(type_::SMALL_STRONG).color(ink));
+    // The head has no colour while nothing is live, and black words on it could not be read.
+    let ink = live::tally(s).map_or_else(theme::warn_ink, |(_, ink)| ink);
     if !s.on_air() {
         says(&icons::OFF_AIR, t::STATE_OFF(), k.c.text_base)
     } else if s.black {
-        says(&icons::BLACK_SCREEN, t::BTN_BLACK(), Color::BLACK)
+        says(&icons::BLACK_SCREEN, t::BTN_BLACK(), ink)
+    } else if s.join.is_some() {
+        says(&icons::PHONE, t::STATE_CODE(), ink)
     } else if s.logo_on {
-        says(&icons::BADGE, t::BTN_LOGO(), Color::BLACK)
+        says(&icons::BADGE, t::BTN_LOGO(), ink)
     } else if s.text_hidden {
-        says(&icons::NO_TEXT, t::BTN_NO_TEXT(), Color::BLACK)
+        says(&icons::NO_TEXT, t::BTN_NO_TEXT(), ink)
     } else if s.live.is_some() {
         // With the switch in Listen on, the sign breathes on the beat the room is playing.
         icon(&icons::ON_AIR, 16.0).color(theme::on_live()).layer_opacity(s.beat_glow(s.clock)).help(t::LIVE())
@@ -429,7 +437,7 @@ fn live_state(s: &App, k: &Kit) -> El {
 }
 
 /// A yellow pill for something extra on a screen, with a cross: pressing it takes that off.
-fn off_pill(k: &Kit, key: &'static str, words: String, does: &'static str, off: fn(&mut App)) -> El {
+pub(super) fn off_pill(k: &Kit, key: &'static str, words: String, does: &'static str, off: fn(&mut App)) -> El {
     row()
         .key(key)
         .role("button")
@@ -472,7 +480,7 @@ fn live_pane(s: &App, k: &Kit, size: Foot, width: f32, layer: &mut Vec<El>) -> E
     let live = s.live.as_ref();
     let state = s.output_state();
     let off = !s.on_air();
-    let hidden = s.black || s.logo_on || s.text_hidden;
+    let hidden = s.black || s.logo_on || s.text_hidden || s.join.is_some();
     // A countdown and the two messages are started from the search or the phone; while one
     // shows, its pill says so here and takes it off.
     let mut trailing = Vec::new();
@@ -522,7 +530,7 @@ fn live_pane(s: &App, k: &Kit, size: Foot, width: f32, layer: &mut Vec<El>) -> E
             next_at: live.map(|l| l.index + 1).filter(|next| live.is_some_and(|l| *next < l.deck.slides.len())),
             next_shows: false,
             empty: empty_words(k, t::LIVE_NOTHING()),
-            footer: foot(size, picture(s, &state, size.picture, off), live::transport(s, k, KEYS, true)),
+            footer: foot(size, picture(s, &state, size.picture, off), live::transport(s, k, width - 2.0 * space::S2, KEYS, true)),
             tally: live::tally(s),
             ring: None,
             drop: s.plan_drag.filter(|drag| drag.over == Some(crate::state::DropPane::Live)).map(|_| t::DROP_TO_LIVE()),

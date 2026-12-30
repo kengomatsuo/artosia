@@ -1,5 +1,7 @@
 //! The library on disk: one SQLite file holding songs, plans, announcements and settings.
 
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
 use rusqlite::{Connection, OptionalExtension, params};
@@ -7,15 +9,36 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::calendar::{Calendar, Change, Date, Event, Override, Repeat};
+use crate::cldr::{self, Currency};
 use crate::deck::{Announcement, Face, Fill, NoticeStyle, Person};
 use crate::window::{Range, Window};
 use crate::giving::{Account, Fund, Gift, Method};
 use crate::plan::Plan;
-use crate::song::{Song, Translation};
+use crate::song::{Song, Translation, parse_lyrics, words_key};
+use crate::text::normalize;
 
 pub struct Store {
-    db: Connection,
+    pub(crate) db: Connection,
+    unread: RefCell<BTreeMap<Kept, usize>>,
 }
+
+/// What a library keeps, to say which of it could not be read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Kept {
+    Songs,
+    Plans,
+    Announcements,
+    People,
+    Calendars,
+    Events,
+    Funds,
+    Gifts,
+    Settings,
+}
+
+/// The form of library this program writes, kept in the file as SQLite's `user_version`. Raised
+/// by a change an older program would misread.
+const VERSION: i32 = 1;
 
 #[derive(Debug)]
 pub enum StoreError {
@@ -48,6 +71,12 @@ impl From<serde_json::Error> for StoreError {
 
 type Result<T> = std::result::Result<T, StoreError>;
 
+/// An amount written with `from` decimals, in a currency with `to` of them.
+fn in_decimals(amount: i64, from: u8, to: u8) -> i64 {
+    let scale = |by: u8| 10i64.pow(u32::from(by));
+    if to >= from { amount.saturating_mul(scale(to - from)) } else { amount / scale(from - to) }
+}
+
 /// The further languages as the JSON a row keeps; `[]` for none, so an empty column always
 /// means a row from before languages existed.
 /// A title colour kept as six hex digits; anything else is no colour.
@@ -66,8 +95,45 @@ fn second_of(translations: &[Translation]) -> &str {
     translations.first().map_or("", |translation| translation.text.as_str())
 }
 
-fn translations_of(json: &str) -> Vec<Translation> {
-    serde_json::from_str(json).unwrap_or_default()
+/// The further languages of a row; when their column is damaged, the first of them from `second`.
+fn translations_of(json: &str, second: &str) -> Vec<Translation> {
+    serde_json::from_str(json).unwrap_or_else(|_| if second.is_empty() { Vec::new() } else { vec![Translation { lang: String::new(), text: second.to_string() }] })
+}
+
+/// The rows that can be read, and how many hold something this program cannot: one row a newer
+/// Artosia or a damaged disk wrote never hides the others.
+fn readable<T>(rows: impl Iterator<Item = rusqlite::Result<T>>) -> Result<(Vec<T>, usize)> {
+    use rusqlite::Error::{FromSqlConversionFailure, IntegralValueOutOfRange, InvalidColumnType};
+    let (mut read, mut left) = (Vec::new(), 0);
+    for row in rows {
+        match row {
+            Ok(row) => read.push(row),
+            Err(FromSqlConversionFailure(..) | IntegralValueOutOfRange(..) | InvalidColumnType(..)) => left += 1,
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Ok((read, left))
+}
+
+/// A setting without the fields this program cannot read, so one choice a newer Artosia added
+/// costs that choice and not every setting beside it.
+fn without_unreadable<T: DeserializeOwned>(json: &str) -> Option<T> {
+    let fields: serde_json::Map<String, serde_json::Value> = serde_json::from_str(json).ok()?;
+    let alone = |name: &String, value: &serde_json::Value| serde_json::Value::Object(std::iter::once((name.clone(), value.clone())).collect());
+    let kept: serde_json::Map<String, serde_json::Value> = fields.into_iter().filter(|(name, value)| serde_json::from_value::<T>(alone(name, value)).is_ok()).collect();
+    if kept.is_empty() { None } else { serde_json::from_value(serde_json::Value::Object(kept)).ok() }
+}
+
+/// Whether a song in the library is the one a file under the same id holds: its title, or most of
+/// its words. Two collections may both name their first song `001`.
+fn same_song(title: &str, lyrics: &str, song: &Song) -> bool {
+    if normalize(title) == normalize(&song.title) {
+        return true;
+    }
+    let words = |lyrics: &str| -> HashSet<String> { parse_lyrics(lyrics).iter().flat_map(|section| words_key(&section.lines).split(' ').map(str::to_string).collect::<Vec<_>>()).collect() };
+    let (have, new) = (words(lyrics), words(&song.lyrics));
+    let fewer = have.len().min(new.len());
+    fewer > 0 && have.intersection(&new).count() * 10 >= fewer * 6
 }
 
 /// What an import did.
@@ -208,6 +274,12 @@ impl Store {
     }
 
     fn prepare(db: Connection) -> Result<Store> {
+        Store::upgrade(&db)?;
+        Ok(Store { db, unread: RefCell::default() })
+    }
+
+    /// Gives a library what this program's form has and an older one lacks.
+    pub(crate) fn upgrade(db: &Connection) -> Result<()> {
         db.execute_batch(SCHEMA)?;
         // Libraries made before a column existed gain it here.
         let added = [
@@ -228,6 +300,8 @@ impl Store {
             ("announcements", "window", "text not null default ''"),
             ("announcements", "highlight", "text not null default ''"),
             ("announcements", "faces", "text not null default ''"),
+            // How many decimals the row's amount was written with; rupiah, the only currency before the choice, has none.
+            ("gifts", "decimals", "integer not null default 0"),
         ];
         for (table, column, definition) in added {
             let present = db.prepare(&format!("select 1 from pragma_table_info('{table}') where name = ?1"))?.exists([column])?;
@@ -246,16 +320,49 @@ impl Store {
             let moved = vec![Translation { lang: String::new(), text: second }];
             db.execute("update songs set texts = ?1 where id = ?2", params![serde_json::to_string(&moved)?, id])?;
         }
-        Ok(Store { db })
+        let version: i32 = db.query_row("pragma user_version", [], |row| row.get(0))?;
+        if version < VERSION {
+            db.execute_batch(&format!("pragma user_version = {VERSION}"))?;
+        }
+        Ok(())
     }
 
     pub(crate) fn db(&self) -> &Connection {
         &self.db
     }
 
+    /// Does all of `work` or none of it, in one write to the disk.
+    pub(crate) fn whole<T>(&self, work: impl FnOnce() -> Result<T>) -> Result<T> {
+        let transaction = self.db.unchecked_transaction()?;
+        let done = work()?;
+        transaction.commit()?;
+        Ok(done)
+    }
+
+    /// Notes how many of something the last read left out.
+    fn note(&self, what: Kept, left: usize) {
+        let mut unread = self.unread.borrow_mut();
+        if left == 0 {
+            unread.remove(&what);
+        } else {
+            unread.insert(what, left);
+        }
+    }
+
+    /// What the reads so far could not read, with how many of each. All of it is still in the
+    /// file, untouched, for the Artosia that wrote it.
+    pub fn unread(&self) -> Vec<(Kept, usize)> {
+        self.unread.borrow().iter().map(|(what, left)| (*what, *left)).collect()
+    }
+
+    /// A newer Artosia wrote this library in a form this one may misread.
+    pub fn is_newer(&self) -> bool {
+        self.db.query_row("pragma user_version", [], |row| row.get::<_, i32>(0)).is_ok_and(|version| version > VERSION)
+    }
+
     pub fn songs(&self) -> Result<Vec<Song>> {
         let mut statement = self.db.prepare(
-            "select id, title, alt_title, author, copyright, ccli, song_key, number, lyrics, play_order, source, edited, lang, texts
+            "select id, title, alt_title, author, copyright, ccli, song_key, number, lyrics, play_order, source, edited, lang, texts, second
              from songs order by title collate nocase",
         )?;
         let rows = statement.query_map([], |row| {
@@ -267,16 +374,18 @@ impl Store {
                 copyright: row.get(4)?,
                 ccli: row.get(5)?,
                 key: row.get(6)?,
-                number: row.get(7)?,
+                number: u32::try_from(row.get::<_, i64>(7)?).unwrap_or(0),
                 lyrics: row.get(8)?,
                 order: row.get(9)?,
                 source: row.get(10)?,
                 edited: row.get(11)?,
                 lang: row.get(12)?,
-                translations: translations_of(&row.get::<_, String>(13)?),
+                translations: translations_of(&row.get::<_, String>(13)?, &row.get::<_, String>(14)?),
             })
         })?;
-        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+        let (songs, left) = readable(rows)?;
+        self.note(Kept::Songs, left);
+        Ok(songs)
     }
 
     /// Inserts a song with id 0, otherwise updates it; the song's id is set either way.
@@ -308,6 +417,7 @@ impl Store {
     /// Adds many songs in one transaction. A song that carries a source id replaces the song
     /// imported earlier under that id, so a renamed or corrected song updates in place, unless
     /// that song was edited in Artosia: an edit made here wins over the library it came from.
+    /// Another song under the same id, from another collection, is added beside it.
     /// A song without a source id is skipped when the library already holds one with its
     /// title, author and opening words; items that only share a title, such as three weekly
     /// notices, all come in.
@@ -315,7 +425,7 @@ impl Store {
         let transaction = self.db.transaction()?;
         let mut done = Imported::default();
         {
-            let mut by_source = transaction.prepare("select id, edited, title, alt_title, lyrics, texts, play_order, lang from songs where source = ?1")?;
+            let mut by_source = transaction.prepare("select id, edited, title, alt_title, lyrics, texts, play_order, lang, number from songs where source = ?1")?;
             let mut replace = transaction.prepare(
                 "update songs set title = ?1, alt_title = ?2, author = ?3, copyright = ?4, ccli = ?5, song_key = ?6,\n                 number = ?7, lyrics = ?8, texts = ?9, play_order = ?10, lang = ?11, second = ?12 where id = ?13",
             )?;
@@ -326,20 +436,21 @@ impl Store {
             )?;
             for song in songs.iter_mut() {
                 if !song.source.is_empty() {
-                    type Known = (i64, bool, String, String, String, String, String, String);
-                    let known: Option<Known> = by_source
-                        .query_row([&song.source], |row| {
-                            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?, row.get(6)?, row.get(7)?))
-                        })
-                        .optional()?;
-                    if let Some((id, edited, title, alt_title, lyrics, texts, order, lang)) = known {
+                    type Known = (i64, bool, String, String, String, String, String, String, i64);
+                    let known: Vec<Known> = by_source
+                        .query_map([&song.source], |row| {
+                            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?, row.get(6)?, row.get(7)?, row.get(8)?))
+                        })?
+                        .collect::<rusqlite::Result<_>>()?;
+                    if let Some((id, edited, title, alt_title, lyrics, texts, order, lang, number)) = known.into_iter().find(|known| same_song(&known.2, &known.4, song)) {
                         song.id = id;
                         let same = title == song.title
                             && alt_title == song.alt_title
                             && lyrics == song.lyrics
-                            && translations_of(&texts) == song.translations
+                            && translations_of(&texts, "") == song.translations
                             && lang == song.lang
-                            && order == song.order;
+                            && order == song.order
+                            && (edited || number == i64::from(song.number));
                         if same {
                             // Nothing changed in the library: not an update, and no edit to protect.
                         } else if edited {
@@ -393,13 +504,18 @@ impl Store {
     pub fn plans(&self) -> Result<Vec<Plan>> {
         let mut statement = self.db.prepare("select id, body from plans order by id desc")?;
         let rows = statement.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?;
+        let (rows, mut left) = readable(rows)?;
         let mut plans = Vec::new();
-        for row in rows {
-            let (id, body) = row?;
-            let mut plan: Plan = serde_json::from_str(&body)?;
-            plan.id = id;
-            plans.push(plan);
+        for (id, body) in rows {
+            match serde_json::from_str::<Plan>(&body) {
+                Ok(mut plan) => {
+                    plan.id = id;
+                    plans.push(plan);
+                }
+                Err(_) => left += 1,
+            }
         }
+        self.note(Kept::Plans, left);
         Ok(plans)
     }
 
@@ -455,7 +571,9 @@ impl Store {
                 window: Window::from_codes(&window, &highlight).unwrap_or_else(|| Window::migrated(&fill, month != 0)),
             })
         })?;
-        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+        let (announcements, left) = readable(rows)?;
+        self.note(Kept::Announcements, left);
+        Ok(announcements)
     }
 
     pub fn save_announcement(&self, announcement: &mut Announcement) -> Result<()> {
@@ -487,7 +605,9 @@ impl Store {
     pub fn people(&self) -> Result<Vec<Person>> {
         let mut statement = self.db.prepare("select id, name, day, month, year from people order by month, day, name collate nocase")?;
         let rows = statement.query_map([], |row| Ok(Person { id: row.get(0)?, name: row.get(1)?, day: row.get(2)?, month: row.get(3)?, year: row.get(4)? }))?;
-        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+        let (people, left) = readable(rows)?;
+        self.note(Kept::People, left);
+        Ok(people)
     }
 
     fn insert_person(&self, person: &Person) -> Result<i64> {
@@ -497,24 +617,15 @@ impl Store {
 
     /// Replaces the whole birthday list, as a fresh import of the church's file does.
     pub fn replace_people(&self, people: &[Person]) -> Result<()> {
-        self.db.execute_batch("begin")?;
-        let done = (|| -> Result<()> {
+        self.whole(|| {
             self.db.execute("delete from people", [])?;
-            for person in people {
-                self.insert_person(person)?;
-            }
-            Ok(())
-        })();
-        self.db.execute_batch(if done.is_ok() { "commit" } else { "rollback" })?;
-        done
+            people.iter().try_for_each(|person| self.insert_person(person).map(drop))
+        })
     }
 
     /// Adds people to the list, as the dialog or an import that keeps the list does.
     pub fn add_people(&self, people: &[Person]) -> Result<()> {
-        self.db.execute_batch("begin")?;
-        let done = people.iter().try_for_each(|person| self.insert_person(person).map(drop));
-        self.db.execute_batch(if done.is_ok() { "commit" } else { "rollback" })?;
-        done
+        self.whole(|| people.iter().try_for_each(|person| self.insert_person(person).map(drop)))
     }
 
     /// Inserts a person with id 0, otherwise updates them; the id is set either way.
@@ -534,10 +645,12 @@ impl Store {
 
     /// Puts the announcements in the order given; ids left out keep their place after them.
     pub fn order_announcements(&self, ids: &[i64]) -> Result<()> {
-        for (position, id) in ids.iter().enumerate() {
-            self.db.execute("update announcements set position = ?1 where id = ?2", params![position as i64 + 1, id])?;
-        }
-        Ok(())
+        self.whole(|| {
+            for (position, id) in ids.iter().enumerate() {
+                self.db.execute("update announcements set position = ?1 where id = ?2", params![position as i64 + 1, id])?;
+            }
+            Ok(())
+        })
     }
 
     pub fn delete_announcement(&self, id: i64) -> Result<()> {
@@ -552,7 +665,9 @@ impl Store {
             let colour: u32 = row.get(2)?;
             Ok(Calendar { id: row.get(0)?, name: row.get(1)?, colour: [(colour >> 16) as u8, (colour >> 8) as u8, colour as u8] })
         })?;
-        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+        let (calendars, left) = readable(rows)?;
+        self.note(Kept::Calendars, left);
+        Ok(calendars)
     }
 
     /// Inserts a calendar with id 0, otherwise updates it; the id is set either way.
@@ -568,22 +683,31 @@ impl Store {
         Ok(())
     }
 
+    /// Puts a deleted calendar back under the number it had, which the cards that read it hold.
+    pub fn restore_calendar(&self, calendar: &Calendar) -> Result<()> {
+        let [r, g, b] = calendar.colour;
+        self.db.execute("insert or replace into calendars (id, name, colour) values (?1, ?2, ?3)", params![calendar.id, calendar.name, u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b)])?;
+        Ok(())
+    }
+
     /// Deletes a calendar and the events in it.
     pub fn delete_calendar(&self, id: i64) -> Result<()> {
-        self.db.execute("delete from event_overrides where event_id in (select id from events where calendar = ?1)", [id])?;
-        self.db.execute("delete from events where calendar = ?1", [id])?;
-        self.db.execute("delete from calendars where id = ?1", [id])?;
-        Ok(())
+        self.whole(|| {
+            self.db.execute("delete from event_overrides where event_id in (select id from events where calendar = ?1)", [id])?;
+            self.db.execute("delete from events where calendar = ?1", [id])?;
+            self.db.execute("delete from calendars where id = ?1", [id])?;
+            Ok(())
+        })
     }
 
     pub fn events(&self) -> Result<Vec<Event>> {
         let mut rows = self.db.prepare("select event_id, original, kind, date, start, finish, name from event_overrides")?;
         let mut changes: std::collections::HashMap<i64, Vec<Override>> = std::collections::HashMap::new();
-        for found in rows.query_map([], |row| {
+        let (moved, mut left) = readable(rows.query_map([], |row| {
             let (id, original, kind, date, name): (i64, String, String, String, String) = (row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(6)?);
             Ok((id, original, kind, date, row.get::<_, u16>(4)?, row.get::<_, u16>(5)?, name))
-        })? {
-            let (id, original, kind, date, start, end, name) = found?;
+        })?)?;
+        for (id, original, kind, date, start, end, name) in moved {
             let Some(original) = Date::parse(&original) else { continue };
             let change = match (kind.as_str(), Date::parse(&date)) {
                 ("moved", Some(date)) => Change::Moved { date, start, end, name: (!name.is_empty()).then_some(name) },
@@ -616,11 +740,18 @@ impl Store {
                 overrides,
             })
         })?;
-        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+        let (events, unread) = readable(rows)?;
+        left += unread;
+        self.note(Kept::Events, left);
+        Ok(events)
     }
 
     /// Inserts an event with id 0, otherwise updates it; the id is set either way.
     pub fn save_event(&self, event: &mut Event) -> Result<()> {
+        self.whole(|| self.write_event(event))
+    }
+
+    fn write_event(&self, event: &mut Event) -> Result<()> {
         let until = event.until.map(Date::code).unwrap_or_default();
         let skipped = event.overrides.iter().filter(|item| item.change == Change::Cancelled).map(|item| item.original.code()).collect::<Vec<_>>().join(",");
         if event.id == 0 {
@@ -647,9 +778,11 @@ impl Store {
     }
 
     pub fn delete_event(&self, id: i64) -> Result<()> {
-        self.db.execute("delete from event_overrides where event_id = ?1", [id])?;
-        self.db.execute("delete from events where id = ?1", [id])?;
-        Ok(())
+        self.whole(|| {
+            self.db.execute("delete from event_overrides where event_id = ?1", [id])?;
+            self.db.execute("delete from events where id = ?1", [id])?;
+            Ok(())
+        })
     }
 
     // ---- Offerings ----
@@ -661,7 +794,9 @@ impl Store {
             let colour: u32 = row.get(2)?;
             Ok(Fund { id: row.get(0)?, name: row.get(1)?, colour: [(colour >> 16) as u8, (colour >> 8) as u8, colour as u8] })
         })?;
-        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+        let (funds, left) = readable(rows)?;
+        self.note(Kept::Funds, left);
+        Ok(funds)
     }
 
     /// Inserts a fund with id 0, otherwise updates it; the id is set either way.
@@ -679,28 +814,44 @@ impl Store {
 
     /// Deletes a fund and the gifts given to it.
     pub fn delete_fund(&self, id: i64) -> Result<()> {
-        self.db.execute("delete from gifts where fund = ?1", [id])?;
-        self.db.execute("delete from funds where id = ?1", [id])?;
-        Ok(())
+        self.whole(|| {
+            self.db.execute("delete from gifts where fund = ?1", [id])?;
+            self.db.execute("delete from funds where id = ?1", [id])?;
+            Ok(())
+        })
     }
 
-    /// Every gift, the newest date first.
+    /// The currency the church gives in; the rupiah until one is chosen.
+    pub fn currency(&self) -> &'static Currency {
+        cldr::currency(&self.setting::<String>("currency").unwrap_or_default())
+    }
+
+    /// Chooses the currency. The gifts keep their figures: 1.500 rupiah becomes 1,500 dollars.
+    pub fn set_currency(&self, code: &str) -> Result<()> {
+        self.set_setting("currency", &code)
+    }
+
+    /// Every gift, the newest date first, in the smallest unit of the church's currency. A row
+    /// written while the currency had other decimals is read into it and stays as it is on disk, so
+    /// a currency chosen by mistake costs no cents.
     pub fn gifts(&self) -> Result<Vec<Gift>> {
-        let mut statement = self.db.prepare("select id, date, giver, fund, method, amount from gifts order by date desc, id")?;
+        let decimals = self.currency().decimals;
+        let mut statement = self.db.prepare("select id, date, giver, fund, method, amount, decimals from gifts order by date desc, id")?;
         let rows = statement.query_map([], |row| {
             let (date, method): (String, String) = (row.get(1)?, row.get(4)?);
-            Ok(Gift { id: row.get(0)?, date: Date::parse(&date).unwrap_or(Date { year: 1970, month: 1, day: 1 }), giver: row.get(2)?, fund: row.get(3)?, method: Method::from_code(&method), amount: row.get(5)? })
+            Ok(Gift { id: row.get(0)?, date: Date::parse(&date).unwrap_or(Date { year: 1970, month: 1, day: 1 }), giver: row.get(2)?, fund: row.get(3)?, method: Method::from_code(&method), amount: in_decimals(row.get(5)?, row.get(6)?, decimals) })
         })?;
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
     /// Inserts a gift with id 0, otherwise updates it; the id is set either way.
     pub fn save_gift(&self, gift: &mut Gift) -> Result<()> {
+        let decimals = self.currency().decimals;
         if gift.id == 0 {
-            self.db.execute("insert into gifts (date, giver, fund, method, amount) values (?1, ?2, ?3, ?4, ?5)", params![gift.date.code(), gift.giver, gift.fund, gift.method.code(), gift.amount])?;
+            self.db.execute("insert into gifts (date, giver, fund, method, amount, decimals) values (?1, ?2, ?3, ?4, ?5, ?6)", params![gift.date.code(), gift.giver, gift.fund, gift.method.code(), gift.amount, decimals])?;
             gift.id = self.db.last_insert_rowid();
         } else {
-            self.db.execute("update gifts set date = ?1, giver = ?2, fund = ?3, method = ?4, amount = ?5 where id = ?6", params![gift.date.code(), gift.giver, gift.fund, gift.method.code(), gift.amount, gift.id])?;
+            self.db.execute("update gifts set date = ?1, giver = ?2, fund = ?3, method = ?4, amount = ?5, decimals = ?6 where id = ?7", params![gift.date.code(), gift.giver, gift.fund, gift.method.code(), gift.amount, decimals, gift.id])?;
         }
         Ok(())
     }
@@ -719,11 +870,18 @@ impl Store {
         self.set_setting("transfer_account", account)
     }
 
-    /// Reads a setting, or None when it was never saved or no longer parses.
+    /// Reads a setting, or None when it was never saved. One this program cannot read whole is
+    /// read without the fields it does not know, and is first copied beside itself as
+    /// `<key>.unread`, because the next save writes over it.
     pub fn setting<T: DeserializeOwned>(&self, key: &str) -> Option<T> {
         let value: Option<String> =
             self.db.query_row("select value from settings where key = ?1", [key], |row| row.get(0)).optional().ok().flatten();
-        value.and_then(|json| serde_json::from_str(&json).ok())
+        let json = value?;
+        serde_json::from_str(&json).ok().or_else(|| {
+            self.note(Kept::Settings, 1);
+            let _ = self.db.execute("insert or replace into settings (key, value) values (?1, ?2)", params![format!("{key}.unread"), json]);
+            without_unreadable(&json)
+        })
     }
 
     pub fn set_setting<T: Serialize>(&self, key: &str, value: &T) -> Result<()> {
@@ -812,6 +970,37 @@ mod tests {
     }
 
     #[test]
+    fn an_old_library_reads_in_rupiah_and_a_change_of_currency_loses_no_cents() {
+        let store = store();
+        // A row as a library from before the choice holds it.
+        store.db.execute("insert into gifts (date, giver, fund, method, amount) values ('2026-11-08', '', 1, 'cash', 1500000)", []).unwrap();
+        let amounts = || store.gifts().unwrap().iter().map(|gift| gift.amount).collect::<Vec<_>>();
+        assert_eq!((store.currency().code.as_str(), amounts()), ("IDR", vec![1_500_000]));
+        store.set_currency("USD").unwrap();
+        assert_eq!(amounts(), [150_000_000], "the same figure, in cents");
+        let mut gift = store.gifts().unwrap().remove(0);
+        gift.amount = 1_250;
+        store.save_gift(&mut gift).unwrap();
+        // Chosen by mistake and back: the cents are still there.
+        store.set_currency("IDR").unwrap();
+        assert_eq!(amounts(), [12]);
+        store.set_currency("USD").unwrap();
+        assert_eq!(amounts(), [1_250]);
+    }
+
+    #[test]
+    fn a_calendar_comes_back_under_its_number() {
+        let store = store();
+        let calendar = |name: &str| Calendar { id: 0, name: name.into(), colour: [1, 2, 3] };
+        let (mut first, mut second) = (calendar("Services"), calendar("Youth"));
+        store.save_calendar(&mut first).unwrap();
+        store.save_calendar(&mut second).unwrap();
+        store.delete_calendar(first.id).unwrap();
+        store.restore_calendar(&first).unwrap();
+        assert_eq!(store.calendars().unwrap(), vec![first, second]);
+    }
+
+    #[test]
     fn calendars_and_events_round_trip_and_a_calendar_takes_its_events_with_it() {
         use crate::calendar::{Position, Repeat};
         let store = store();
@@ -862,6 +1051,72 @@ mod tests {
         store.delete_event(event.id).unwrap();
         let rows: i64 = store.db.query_row("select count(*) from event_overrides", [], |row| row.get(0)).unwrap();
         assert_eq!(rows, 0, "a deleted event leaves no changes behind");
+    }
+
+    #[test]
+    fn a_row_a_newer_artosia_wrote_hides_no_other_and_is_said() {
+        let store = store();
+        for name in ["Sunday", "Youth"] {
+            assert!(store.save_plan(&mut Plan::named(name)).is_ok());
+        }
+        let newer = r#"{"id":0,"name":"Newer","items":[{"id":1,"entry":{"Hologram":{}}}],"next_id":2}"#;
+        store.db.execute("insert into plans (name, body) values ('Newer', ?1)", [newer]).unwrap();
+        store.db.execute_batch("insert into songs (title, number) values ('Odd number', -1); insert into songs (title, lyrics) values ('Odd words', x'00ff'); insert into people (name, day, month) values ('Odd day', 900, 1), ('Ana', 3, 4)").unwrap();
+        assert_eq!(store.plans().unwrap().len(), 2);
+        assert_eq!(store.songs().unwrap().iter().map(|song| (song.title.as_str(), song.number)).collect::<Vec<_>>(), [("Odd number", 0)]);
+        assert_eq!(store.people().unwrap().len(), 1);
+        assert_eq!(store.unread(), [(Kept::Songs, 1), (Kept::Plans, 1), (Kept::People, 1)]);
+        // The plan stays in the file for the program that wrote it, and nothing is said once all reads.
+        let kept: String = store.db.query_row("select body from plans where name = 'Newer'", [], |row| row.get(0)).unwrap();
+        assert_eq!(kept, newer);
+        store.db.execute("delete from plans where name = 'Newer'", []).unwrap();
+        assert!(store.plans().is_ok() && !store.unread().iter().any(|(what, _)| *what == Kept::Plans));
+    }
+
+    #[test]
+    fn a_setting_loses_only_what_cannot_be_read_and_the_old_words_are_kept() {
+        #[derive(Debug, Default, PartialEq, Serialize, serde::Deserialize)]
+        #[serde(default)]
+        struct Settings {
+            church: String,
+            size: u8,
+            days: Vec<u8>,
+        }
+        let store = store();
+        let newer = r#"{"church":"Gereja Contoh","size":"huge","days":[1,2],"later":true}"#;
+        store.db.execute("insert into settings (key, value) values ('settings', ?1)", [newer]).unwrap();
+        assert_eq!(store.setting::<Settings>("settings"), Some(Settings { church: "Gereja Contoh".into(), size: 0, days: vec![1, 2] }));
+        assert_eq!(store.unread(), [(Kept::Settings, 1)]);
+        store.set_setting("settings", &Settings::default()).unwrap();
+        let kept: String = store.db.query_row("select value from settings where key = 'settings.unread'", [], |row| row.get(0)).unwrap();
+        assert_eq!(kept, newer);
+        // Broken outright, it is as if never saved.
+        store.db.execute("update settings set value = '{nonsense' where key = 'settings'", []).unwrap();
+        assert_eq!(store.setting::<Settings>("settings"), None);
+    }
+
+    #[test]
+    fn a_library_says_when_a_newer_artosia_made_it() {
+        let store = store();
+        assert!(!store.is_newer());
+        store.db.execute_batch(&format!("pragma user_version = {}", VERSION + 1)).unwrap();
+        Store::upgrade(&store.db).unwrap();
+        assert!(store.is_newer(), "opening it here does not take the newer form's number away");
+    }
+
+    #[test]
+    fn two_collections_that_number_their_songs_alike_are_both_kept() {
+        let mut store = store();
+        let song = |title: &str, lyrics: &str| Song { source: "001".into(), title: title.into(), lyrics: format!("[1]\n{lyrics}\n"), ..Song::default() };
+        let ours = song("Morning lamp", "lamps are lit along the shore\nboats come home at last");
+        let theirs = song("Quiet field", "rain has come upon the field\nbread for all the town");
+        assert_eq!(store.import_songs(&mut [ours.clone()]).unwrap(), Imported { added: 1, updated: 0, kept: 0 });
+        assert_eq!(store.import_songs(&mut [theirs.clone()]).unwrap(), Imported { added: 1, updated: 0, kept: 0 });
+        // Each collection finds its own song again, corrected or renamed.
+        let renamed = song("Lamp of the morning", "lamps are lit along the shore\nboats come home at dawn");
+        assert_eq!(store.import_songs(&mut [renamed]).unwrap(), Imported { added: 0, updated: 1, kept: 0 });
+        assert_eq!(store.import_songs(&mut [theirs]).unwrap(), Imported::default());
+        assert_eq!(store.songs().unwrap().iter().map(|song| song.title.as_str()).collect::<Vec<_>>(), ["Lamp of the morning", "Quiet field"]);
     }
 
     #[test]

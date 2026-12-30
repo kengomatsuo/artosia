@@ -29,24 +29,19 @@ const BUTTON: f32 = 124.0;
 /// Room between a ring and the part it surrounds.
 const PAD: f32 = 4.0;
 
-/// A stop's card: where it sits beside the part its lesson step points at, and its words.
+/// The words of a stop's card.
 struct Stop {
-    /// Which side of it the card sits on, and how it lines up.
-    side: Side,
-    align: Align,
     main: fn() -> &'static str,
     more: fn() -> &'static str,
 }
 
 /// The five stops and their words, in one table so they can be rewritten without touching the drawing.
 const STOPS: [Stop; 5] = [
-    Stop { side: Side::Right, align: Align::Start, main: t::TOUR_PLAN, more: t::TOUR_PLAN_MORE },
-    // The card goes under the list, over the strip with the picture, which this stop is not about.
-    Stop { side: Side::Bottom, align: Align::Start, main: t::TOUR_PREVIEW, more: t::TOUR_PREVIEW_MORE },
-    // A ring goes round a container the shell keys, never one button: the buttons are rearranged often.
-    Stop { side: Side::Top, align: Align::End, main: t::TOUR_SHOW, more: t::TOUR_SHOW_MORE },
-    Stop { side: Side::Top, align: Align::End, main: t::TOUR_LIVE, more: t::TOUR_LIVE_MORE },
-    Stop { side: Side::Bottom, align: Align::Start, main: t::TOUR_SEARCH, more: t::TOUR_SEARCH_MORE },
+    Stop { main: t::TOUR_PLAN, more: t::TOUR_PLAN_MORE },
+    Stop { main: t::TOUR_PREVIEW, more: t::TOUR_PREVIEW_MORE },
+    Stop { main: t::TOUR_SHOW, more: t::TOUR_SHOW_MORE },
+    Stop { main: t::TOUR_LIVE, more: t::TOUR_LIVE_MORE },
+    Stop { main: t::TOUR_SEARCH, more: t::TOUR_SEARCH_MORE },
 ];
 
 /// The whole tour after its five stops: each feature's lesson, in the order a volunteer meets
@@ -75,6 +70,7 @@ pub const STOP_COUNT: usize = STOPS.len();
 /// The tour as the guide's first lesson: each stop explains the part its key names. The guide's
 /// runner decides where the ring goes, so a later lesson of goal steps draws through this view.
 const BASICS_STEPS: [Step<Action>; STOP_COUNT] = [
+    // A ring goes round a container the shell keys, never one button: the buttons are rearranged often.
     Step { id: "plan", goal: Goal::Point("plan"), needs: None, done: None, restore: None },
     Step { id: "preview", goal: Goal::Point("slide-list"), needs: None, done: None, restore: None },
     Step { id: "show", goal: Goal::Point("preview-controls"), needs: None, done: None, restore: None },
@@ -216,7 +212,70 @@ impl App {
     }
 }
 
+/// What an open lesson does with a key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LessonKey {
+    /// The key goes on to the window.
+    Pass,
+    Taken,
+    /// The keyboard goes to this button of the card.
+    Focus(&'static str),
+}
+
+/// Whether a step waits for the very thing this key does.
+fn asks_for(goal: Option<Goal<Action>>, key: &Key) -> bool {
+    match goal {
+        Some(Goal::Run(Action::Press("show-key"))) => *key == Key::Enter,
+        Some(Goal::Run(Action::Press("next-key"))) => matches!(key, Key::Down | Key::PageDown) || *key == Key::Text(" ".into()),
+        Some(Goal::Run(Action::Press("black-key"))) => *key == Key::Function(2),
+        _ => false,
+    }
+}
+
 impl App {
+    /// A key while a help card or a lesson is open, before the window hears it.
+    pub fn guide_key(&mut self, ev: &rune::KeyEvent, tx: &mut Tx) -> bool {
+        if ev.key == Key::Escape && self.help.is_some() {
+            self.help = None;
+            return true;
+        }
+        let taken = self.lesson_key(&ev.key, tx.focused().is_some());
+        if let LessonKey::Focus(button) = taken {
+            tx.focus(button, true);
+        }
+        taken != LessonKey::Pass
+    }
+
+    /// Escape skips the lesson, Enter and Right pass an explanation, and Tab reaches the card's
+    /// buttons. The room's screen hears no key but the one a step asks for: the dim keeps the
+    /// pointer from it in the same way.
+    pub fn lesson_key(&mut self, key: &Key, focused: bool) -> LessonKey {
+        let Some((lesson, kept)) = self.lesson else { return LessonKey::Pass };
+        let at = SETTLED.get().filter(|(id, _)| *id == lesson.id).and_then(|(_, reached)| reached).unwrap_or(kept);
+        let goal = lesson.steps.get(at).map(|step| step.goal);
+        let explains = matches!(goal, Some(Goal::Point(_)));
+        // The service's page with nothing over it: every key there is the projector's.
+        let bare = self.tab == crate::state::Tab::Plan && self.sheet == Sheet::None && !self.palette.open && !self.wants_focus() && !focused;
+        match key {
+            Key::Escape => {
+                self.end_lesson();
+                LessonKey::Taken
+            }
+            Key::Enter | Key::Right if explains && !focused && !self.palette.open => {
+                self.lesson_next();
+                LessonKey::Taken
+            }
+            Key::Tab if bare => LessonKey::Focus(if explains { "lesson-next" } else { "lesson-skip" }),
+            key if asks_for(goal, key) => LessonKey::Pass,
+            Key::Function(1 | 2 | 3 | 6) | Key::PageUp | Key::PageDown => LessonKey::Taken,
+            Key::Text(typed) if typed == " " && !focused && !self.palette.open => LessonKey::Taken,
+            Key::Command('t' | 'b' | 'l' | 'o') if cfg!(target_os = "macos") => LessonKey::Taken,
+            Key::Modifier { .. } | Key::Command(_) => LessonKey::Pass,
+            _ if bare => LessonKey::Taken,
+            _ => LessonKey::Pass,
+        }
+    }
+
     /// Starts a lesson at its first step, over whatever the window shows.
     pub fn start_lesson(&mut self, lesson: Lesson<Action>) {
         SETTLED.with(|settled| settled.set(None));
@@ -356,14 +415,7 @@ fn lesson_view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
             let tall = cx.layout("lesson-card").map_or(CARD_TALL, |rect| rect[3]);
             match dialog.filter(|[dx, dy, dw, dh]| x >= *dx && y >= *dy && x + w <= dx + dw && y + h <= dy + dh).and_then(|box_| beside(box_, y0, window, tall)) {
                 Some((bx, by)) => layer.push(travels(placed(card, "lesson-place").absolute(bx, by))),
-                None => {
-                    let place = placed(card, "lesson-place");
-                    layer.push(travels(match side_for([x0, y0, x1, y1], tall + 2.0 * space::S3, window) {
-                        Some(side) => place.anchored(&key, side, Align::Start, space::S3),
-                        // The part fills the window: the card lies over its last corner.
-                        None => place.absolute(window[0] - CARD - space::S5, (window[1] - tall - space::S5).max(space::S3)),
-                    }));
-                }
+                None => layer.push(travels(clear_of(placed(card, "lesson-place"), &key, [x0, y0, x1, y1], tall, window))),
             }
         }
         Show::Search { step } => {
@@ -378,16 +430,13 @@ fn lesson_view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
     }
 }
 
-/// Where a lesson card goes when the part it explains is inside a dialog: beside the dialog at the
-/// part's height, right first, so the card never covers the dialog it explains. None when the
-/// window has no room on either side.
 /// The card's height before it was ever drawn: its clip, three lines and the buttons.
 const CARD_TALL: f32 = 430.0;
 
 /// The side of a ringed part that has room for the whole card, so it never lies over what it talks about:
 /// under it, over it, then beside it. A part that fills the window has none.
 fn side_for([x0, y0, x1, y1]: [f32; 4], tall: f32, window: [f32; 2]) -> Option<Side> {
-    let wide = CARD + 2.0 * space::S3;
+    let (wide, tall) = (CARD + 2.0 * space::S3, tall + 2.0 * space::S3);
     if window[1] - y1 >= tall {
         Some(Side::Bottom)
     } else if y0 >= tall {
@@ -401,6 +450,28 @@ fn side_for([x0, y0, x1, y1]: [f32; 4], tall: f32, window: [f32; 2]) -> Option<S
     }
 }
 
+/// The corner of the window where the whole card covers the least of a ringed part that leaves no side free.
+fn corner_for([x0, y0, x1, y1]: [f32; 4], tall: f32, window: [f32; 2]) -> (f32, f32) {
+    let gap = space::S3;
+    let (right, foot) = ((window[0] - CARD - gap).max(gap), (window[1] - tall - gap).max(gap));
+    let covers = |(x, y): (f32, f32)| ((x + CARD).min(x1) - x.max(x0)).max(0.0) * ((y + tall).min(y1) - y.max(y0)).max(0.0);
+    [(right, foot), (gap, foot), (right, gap), (gap, gap)].into_iter().min_by(|a, b| covers(*a).total_cmp(&covers(*b))).unwrap_or((right, foot))
+}
+
+/// Puts a card of the tour or of a lesson where it is whole inside the window and off the part it rings.
+fn clear_of(place: El, key: &str, ring: [f32; 4], tall: f32, window: [f32; 2]) -> El {
+    match side_for(ring, tall, window) {
+        Some(side) => place.anchored(key, side, Align::Start, space::S3),
+        None => {
+            let (x, y) = corner_for(ring, tall, window);
+            place.absolute(x, y)
+        }
+    }
+}
+
+/// Where a lesson card goes when the part it explains is inside a dialog: beside the dialog at the
+/// part's height, right first, so the card never covers the dialog it explains. None when the
+/// window has no room on either side.
 fn beside(dialog: [f32; 4], top: f32, window: [f32; 2], tall: f32) -> Option<(f32, f32)> {
     let [dx, _, dw, _] = dialog;
     let gap = space::S3;
@@ -499,7 +570,7 @@ fn bubble(s: &App, k: &Kit, id: &str, step: usize, total: usize, search: Option<
         _ => main,
     };
     let main = main.as_str();
-    let mut buttons = row().w_full().gap(space::S2).center_y().child(row().w(BUTTON).child(btn(t::TOUR_SKIP()).icon(&icons::CLOSE).ghost().grow().focusable().build(k, |s, _| s.end_lesson()))).child(spacer());
+    let mut buttons = row().w_full().gap(space::S2).center_y().child(row().w(BUTTON).child(btn(t::TOUR_SKIP()).icon(&icons::CLOSE).ghost().grow().focusable().build(k, |s, _| s.end_lesson()).key("lesson-skip"))).child(spacer());
     if s.course.is_some() {
         buttons = buttons.child(row().w(BUTTON).child(btn(t::TOUR_END()).ghost().grow().focusable().build(k, |s, _| s.end_tour()).key("tour-end")));
     }
@@ -566,7 +637,16 @@ static HELP_MARK: rune::Icon = rune::Icon {
 /// is needed (AirOps' and Evernote's info marks in the research). It opens the feature's card.
 pub(crate) fn help_mark(s: &App, k: &Kit, feature: Feature) -> El {
     let on = s.help == Some(feature);
-    btn(t::GUIDE_HELP()).icon(&HELP_MARK).icon_only().ghost().small().active(on).focusable().build(k, move |s, _| s.toggle_help(feature)).key(feature.key())
+    // Each says what it is about: a page has several.
+    btn(format!("{}: {}", feature.name(), t::GUIDE_HELP())).icon(&HELP_MARK).icon_only().ghost().small().active(on).focusable().build(k, move |s, tx| {
+        s.toggle_help(feature);
+        if s.palette.open {
+            s.palette.query.focused = true;
+        } else if s.tab == crate::state::Tab::Plan && s.editor.is_none() {
+            // On the service's page Space is the next slide again at once.
+            tx.blur();
+        }
+    }).key(feature.key())
 }
 
 /// A dialog's help, as the first row of its body (a dialog has no room for a mark in its title):
@@ -686,6 +766,7 @@ fn features_card(s: &App, k: &Kit, layer: &mut Vec<El>, of: FeatureList<'_>) {
             .cursor(rune::Cursor::Pointer)
             .focusable(true)
             .focus_selected(on)
+            .on_key(crate::ui::widgets::enter_key)
             .on_press(move |s: &mut App| pick(s, at));
         let line = if on { line.fill(k.c.text_base) } else { line.hover(k.c.hover) };
         let glyph = glyph_of(feature);
@@ -778,7 +859,9 @@ pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
             layer.push(travels(strip().key("tour-dim-left").pin(Some(0.0), Some(y0), None, None).w(x0).h(y1 - y0)));
             layer.push(travels(strip().key("tour-dim-right").pin(Some(x1), Some(y0), Some(0.0), None).h(y1 - y0)));
             layer.push(travels(el().key("tour-ring").absolute(x0, y0).size(x1 - x0, y1 - y0).radius(k.radius.lg).border(3.0, theme::accent()).a11y_hidden()));
-            layer.push(travels(placed(card, "tour-place").anchored(&key, stop.side, stop.align, space::S3)));
+            let window = cx.layout_size("window").unwrap_or([1366.0, 768.0]);
+            let tall = cx.layout("tour-card").map_or(CARD_TALL, |rect| rect[3]);
+            layer.push(travels(clear_of(placed(card, "tour-place"), &key, [x0, y0, x1, y1], tall, window)));
         }
         // The part is not on screen (an editor has the Preview pane): dim all of it and centre the card.
         None => {
@@ -829,6 +912,27 @@ mod tests {
         assert_eq!(side_for([100.0, 84.0, 356.0, 598.0], 420.0, window), Some(Side::Right), "the plan's list");
         assert_eq!(side_for([1022.0, 44.0, 1366.0, 650.0], 420.0, window), Some(Side::Left), "the styles' panel");
         assert_eq!(side_for([255.0, 66.0, 1111.0, 768.0], 420.0, window), None, "a dialog as tall as the window");
+    }
+
+    /// The list of Preview's slides at the three sizes a church laptop has: under it there was no room
+    /// for the card, whose buttons stood below the window's edge at the tour's second stop.
+    #[test]
+    fn a_card_with_no_side_free_is_whole_inside_the_window_and_covers_little() {
+        for (window, ring) in [([1120.0, 640.0], [341.0, 106.0, 726.0, 322.0]), ([1366.0, 768.0], [357.0, 106.0, 865.0, 404.0]), ([1536.0, 864.0], [357.0, 106.0, 950.0, 466.0])] {
+            // The tallest card a language makes, and more.
+            let tall = 480.0;
+            match side_for(ring, tall, window) {
+                Some(side) => assert_eq!(side, Side::Right, "{window:?}"),
+                None => {
+                    let (x, y) = corner_for(ring, tall, window);
+                    assert!(x >= 0.0 && y >= 0.0 && x + CARD <= window[0] && y + tall <= window[1], "{window:?}: {x} {y}");
+                    let covered = (ring[2] - x).max(0.0) * (ring[3] - y).max(0.0);
+                    assert!(covered < 0.35 * (ring[2] - ring[0]) * (ring[3] - ring[1]), "{window:?}: the part is still seen");
+                }
+            }
+        }
+        // A part on the right is left alone from the other side.
+        assert_eq!(corner_for([600.0, 40.0, 1360.0, 760.0], 480.0, [1366.0, 768.0]).0, space::S3);
     }
 
     #[test]
@@ -883,6 +987,41 @@ mod tests {
         app.tour_next();
         assert_eq!(app.tour, None, "Next on the last stop is Done");
         assert!(app.settings.toured);
+    }
+
+    #[test]
+    fn a_lesson_keeps_every_key_from_the_projector_but_the_one_its_step_asks_for() {
+        let mut app = App::practice();
+        app.start_lesson(crate::guide::lessons::PLAN);
+        for key in [Key::Text(" ".into()), Key::Enter, Key::Down, Key::PageDown, Key::Function(2), Key::Function(5), Key::Backspace] {
+            assert_eq!(app.lesson_key(&key, false), LessonKey::Taken, "{key:?}");
+        }
+        assert_eq!(app.lesson_key(&Key::Command('k'), false), LessonKey::Pass, "the search still opens");
+        assert_eq!(app.lesson_key(&Key::Tab, false), LessonKey::Focus("lesson-skip"));
+        assert_eq!(app.lesson_key(&Key::Text("a".into()), true), LessonKey::Pass, "a field keeps its letters");
+        app.open_tab(crate::state::Tab::Calendar);
+        assert_eq!(app.lesson_key(&Key::Text(" ".into()), false), LessonKey::Taken, "Space is Next on the other pages too");
+        // The service's lesson: its third step is Show, its fourth Next.
+        let press = |at: usize, key: Key| {
+            let mut app = App::practice();
+            app.lesson = Some((crate::guide::lessons::SERVICE, at));
+            app.lesson_key(&key, false)
+        };
+        assert_eq!(press(2, Key::Enter), LessonKey::Pass);
+        assert_eq!(press(2, Key::Text(" ".into())), LessonKey::Taken);
+        assert_eq!(press(3, Key::Text(" ".into())), LessonKey::Pass);
+        assert_eq!(press(4, Key::Function(2)), LessonKey::Pass);
+    }
+
+    #[test]
+    fn a_lesson_is_passed_and_left_with_the_keys() {
+        let mut app = App::practice();
+        app.lesson = Some((crate::guide::lessons::SERVICE, 1));
+        assert_eq!(app.lesson_key(&Key::Right, false), LessonKey::Taken);
+        assert_eq!(app.lesson.map(|(_, at)| at), Some(2), "an explanation is passed");
+        assert_eq!(app.lesson_key(&Key::Escape, false), LessonKey::Taken);
+        assert!(app.lesson.is_none());
+        assert_eq!(app.lesson_key(&Key::Enter, false), LessonKey::Pass, "with no lesson the keys are the window's");
     }
 
     #[test]

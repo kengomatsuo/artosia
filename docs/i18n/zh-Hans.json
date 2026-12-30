@@ -5024,16 +5024,6 @@
   "back": "Pick one and its words show here the way they go on the screen",
   "why": "上屏 is the table's word for putting on screen"
  },
- "WEB_INDEX_LOADING": {
-  "text": "正在读取 Gema SABDA 的诗歌目录，读完前只搜索 LRCLIB",
-  "back": "Reading the song list of Gema SABDA; until it is done only LRCLIB is searched",
-  "why": "目录 for a list of titles; site names stay"
- },
- "WEB_INDEX_FAILED": {
-  "text": "读不到 Gema SABDA 的目录，现在只搜索 LRCLIB",
-  "back": "Cannot read the list of Gema SABDA, now only LRCLIB is searched",
-  "why": "fact then consequence"
- },
  "WEB_BROWSER": {
   "text": "用浏览器搜索",
   "back": "Search in the browser",
@@ -5240,9 +5230,9 @@
   "why": "扫二维码 is what everyone says"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "手机上会打开一个网页。输入电脑上显示的四位数字，就能开始遥控。",
-  "back": "A web page opens on the phone. Type the four-digit number shown on the computer and you can start remote control.",
-  "why": "in the order it happens"
+  "text": "手机上会打开一个网页。输入电脑上显示的数字，就能开始遥控。",
+  "back": "A web page opens on the phone. Enter the digits shown on the computer to start.",
+  "why": "Number of digits removed"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "点窗口底部的“语音识别”",
@@ -5713,11 +5703,6 @@
   "text": "编辑专用PIN码",
   "back": "PIN code just for editing",
   "why": "PIN码 is the existing label"
- },
- "PHONE_EDIT_PIN_HINT": {
-  "text": "手机连接时输入这个，代替第一个PIN码",
-  "back": "Type this when the phone connects, in place of the first PIN code",
-  "why": "says where it is used"
  },
  "PHONE_EDIT_RULE": {
   "text": "在这里允许之前，手机不能改文字。关闭手机遥控，所有手机的权限都会收回。",
@@ -6567,5 +6552,364 @@
   },
   "back": "none: {total} lessons in all; some: {total} in all, {done} finished",
   "why": "节 counts lessons, 教程 is their name"
+ },
+ "STATE_CODE": {
+  "text": "二维码正在上屏",
+  "back": "The QR code is on screen",
+  "why": "Same form as the logo state"
+ },
+ "PHONE_WATCH": {
+  "text": "只阅读",
+  "back": "Only read",
+  "why": "Parallel to 只遥控 and 可编辑"
+ },
+ "PHONE_CODE_FOR": {
+  "text": "扫码手机的权限",
+  "back": "Rights of the phone that scans",
+  "why": "权限 is the table's word"
+ },
+ "PHONE_WATCH_SWITCH": {
+  "text": "让会众用自己的手机看歌词和经文",
+  "back": "Let the congregation read lyrics and scripture on their own phones",
+  "why": "会众 as in the table"
+ },
+ "PHONE_WATCH_HINT": {
+  "text": "这些手机不需要PIN码，每个人自己选择阅读的语言",
+  "back": "These phones need no PIN, everyone chooses their reading language",
+  "why": "One line, two facts"
+ },
+ "PHONE_SHOW_CODE": {
+  "text": "把二维码上屏",
+  "back": "Put the QR code on screen",
+  "why": "The table's verb 上屏"
+ },
+ "PHONE_HIDE_CODE": {
+  "text": "隐藏二维码",
+  "back": "Hide the QR code",
+  "why": "隐藏 as for messages"
+ },
+ "watchers": {
+  "text": {
+   "zero": "还没有手机在看",
+   "other": "{count}部手机正在看"
+  },
+  "back": "No phone is reading yet / {count} phones reading",
+  "why": "Counter 部 as in phones"
+ },
+ "JOIN_TITLE": {
+  "text": "拿起手机，一起看歌词和经文",
+  "back": "Pick up your phone, read the lyrics and scripture together",
+  "why": "Warm spoken invitation"
+ },
+ "JOIN_WIFI": {
+  "text": "先连接教会的Wi-Fi，再用手机相机扫描二维码",
+  "back": "First connect to the church Wi-Fi, then scan the QR code with the phone camera",
+  "why": "先 and 再 give the order"
+ },
+ "PHONE_FAR": {
+  "text": "手机不连教会的Wi-Fi也能加入",
+  "back": "Phones can join without the church Wi-Fi",
+  "why": "Names the freedom"
+ },
+ "PHONE_FAR_HINT": {
+  "text": "这台电脑需要连上网络。发出的内容会上锁，只有扫过二维码的手机才能打开。",
+  "back": "This computer needs to be online. What is sent is locked, only a phone that scanned the QR code can open it.",
+  "why": "上锁 is an everyday word"
+ },
+ "PHONE_FAR_WAITING": {
+  "text": "正在准备网络连接",
+  "back": "Preparing the internet connection",
+  "why": "Passing state"
+ },
+ "PHONE_FAR_LOST": {
+  "text": "这台电脑没有连上网络，目前只有连着教会Wi-Fi的手机能用。程序正在重试。",
+  "back": "This computer is not online, for now only phones on the church Wi-Fi work. The program is retrying.",
+  "why": "Table phrases"
+ },
+ "JOIN_FAR": {
+  "text": "请用手机相机扫描二维码",
+  "back": "Please scan the QR code with the phone camera",
+  "why": "Same phrase as the first round"
+ },
+ "PEOPLE_COL_SURNAME": {
+  "text": "姓氏",
+  "back": "Family name",
+  "why": "Distinct from 姓名"
+ },
+ "PEOPLE_DATE_ORDER": {
+  "text": "3/5指的是",
+  "back": "3/5 refers to",
+  "why": "The buttons finish the line"
+ },
+ "GIVING_CURRENCY": {
+  "text": "货币",
+  "back": "Currency",
+  "why": "Usual word"
+ },
+ "gift_changed": {
+  "text": "已把奉献 {before} 改为 {after}",
+  "back": "Changed offering {before} to {after}",
+  "why": "Matches the deleted line"
+ },
+ "SAVE_FAILED": {
+  "text": "没有保存成功，可能是磁盘空间满了。",
+  "back": "Saving did not succeed, the disk may be full.",
+  "why": "Plain and calm"
+ },
+ "WHY_FILE_IN_USE": {
+  "text": "文件已经不在了，或者还在Excel等程序里打开着",
+  "back": "the file is gone, or still open in a program such as Excel",
+  "why": "Reads on after the colon"
+ },
+ "WHY_PLACE_TAKEN": {
+  "text": "被另一个程序挡住了，请重新启动电脑",
+  "back": "blocked by another program, please restart the computer",
+  "why": "Reason, then the way out"
+ },
+ "WHY_NO_NETWORK": {
+  "text": "电脑拒绝打开网络连接",
+  "back": "the computer refused to open a network connection",
+  "why": "Reads on after the colon"
+ },
+ "PLAN_HEADING_RENAME": {
+  "text": "重命名",
+  "back": "Rename",
+  "why": "Usual menu word"
+ },
+ "CMD_MESSAGE": {
+  "text": "通知现场的人",
+  "back": "Notify the people in the room",
+  "why": "通知 is the table's word"
+ },
+ "CMD_STAGE_MESSAGE": {
+  "text": "通知舞台上的人",
+  "back": "Notify the people on stage",
+  "why": "舞台 as on the Screens page"
+ },
+ "ORDER_UNSUNG": {
+  "text": "不会唱到",
+  "back": "Will not be sung",
+  "why": "Reads on into the part names"
+ },
+ "EDITOR_WORDS_CHANGED": {
+  "text": "已修改歌词",
+  "back": "Changed the lyrics",
+  "why": "Same shape as 已删除该段落"
+ },
+ "WEB_IMPORT": {
+  "text": "保存",
+  "back": "Save",
+  "why": "One word, no file implied"
+ },
+ "STREAM_LOCKED": {
+  "text": "停止直播后，才能更改画质和录像",
+  "back": "Quality and recording can be changed only after the stream stops",
+  "why": "States the condition"
+ },
+ "BACKUPS": {
+  "text": "备份",
+  "back": "Backup",
+  "why": "Usual term"
+ },
+ "BACKUPS_HINT": {
+  "text": "每天自动备份一次，保留最近14天的备份，都存在这台电脑上。",
+  "back": "Backs up once a day automatically, keeps the last 14 days, all on this computer.",
+  "why": "One sentence, three facts"
+ },
+ "BACKUP_RESTORE": {
+  "text": "恢复",
+  "back": "Restore",
+  "why": "Same verb as restoring a date"
+ },
+ "backup_waits": {
+  "text": "关闭Artosia再重新打开后，就会恢复到{day}的资料",
+  "back": "After closing and reopening Artosia, it returns to the data of {day}",
+  "why": "资料 covers songs, plans and people"
+ },
+ "backup_back": {
+  "text": "资料已恢复到{day}的样子。恢复前的资料也留了一份备份。",
+  "back": "The data is back as on {day}. The data before it was kept as a backup too.",
+  "why": "Calm fact"
+ },
+ "backup_mended": {
+  "text": "资料文件损坏了，现在用的是{day}的备份。损坏的文件也保留着。",
+  "back": "The data file was damaged, the backup of {day} is in use now. The damaged file is kept.",
+  "why": "Says what is in use"
+ },
+ "BACKUP_EMPTY": {
+  "text": "还没有备份，今天会做第一份",
+  "back": "No backup yet, the first is made today",
+  "why": "One line"
+ },
+ "SONGS_SAVE_ALL": {
+  "text": "把所有诗歌存成一个文件",
+  "back": "Save all songs as one file",
+  "why": "Table words 诗歌 and 存"
+ },
+ "songs_saved_all": {
+  "text": {
+   "other": "已把{count}首诗歌存进文件"
+  },
+  "back": "Saved {count} songs into the file",
+  "why": "Counter 首 as in songs"
+ },
+ "library_unread": {
+  "text": {
+   "other": "有{count}项资料无法读取。这些资料原样保留，没有删除。"
+  },
+  "back": "{count} entries cannot be read. They are kept as they are, not deleted.",
+  "why": "无法读取 as for files"
+ },
+ "STREAM_ONLY_RECORDING": {
+  "text": "直播已断，仍在录像",
+  "back": "Broadcast cut off, still recording",
+  "why": "Short state for the status bar"
+ },
+ "STREAM_DIED": {
+  "text": "直播自己中断了。点“开始直播”可以重新直播",
+  "back": "The broadcast cut off by itself. Click Start broadcast to broadcast again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_NO_ENCODER": {
+  "text": "这台电脑没能准备好视频，所以没有直播",
+  "back": "This computer could not get the video ready, so there is no broadcast",
+  "why": "Plain words, no technical term"
+ },
+ "STREAM_ENCODER_FAILED": {
+  "text": "电脑无法继续制作视频了。点“开始直播”再试一次",
+  "back": "The computer can no longer make the video. Click Start broadcast to try again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_BAD_ADDRESS": {
+  "text": "这个直播地址不能用，请检查有没有输错",
+  "back": "This broadcast address cannot be used, please check for typing mistakes",
+  "why": "The table's word for the address"
+ },
+ "STREAM_UNREACHABLE": {
+  "text": "视频网站没有回应，正在自动重新连接",
+  "back": "The video site does not respond, reconnecting automatically",
+  "why": "Same wording as the reconnecting line"
+ },
+ "STREAM_REFUSED": {
+  "text": "视频网站每次都会断开直播，请检查直播密钥",
+  "back": "The video site cuts the broadcast every time, please check the broadcast key",
+  "why": "The table's word for the key"
+ },
+ "STREAM_SLOW": {
+  "text": "网速不够直播用，观众会漏看一些片段",
+  "back": "The internet is not fast enough for the broadcast, viewers miss some parts",
+  "why": "Cause, then what viewers notice"
+ },
+ "RECORDING_STOPPED": {
+  "text": "录像已停止，请检查电脑还剩多少空间",
+  "back": "The recording has stopped, please check how much space the computer has left",
+  "why": "Fact, then the one thing to check"
+ },
+ "RECORDING_UNCLEAN": {
+  "text": "录像最后一秒左右可能没有存下来",
+  "back": "About the last second of the recording may not have been saved",
+  "why": "States a possibility, asks nothing"
+ },
+ "STREAM_NO_PICTURE": {
+  "text": "投影屏上没有画面，家里的观众看到的还是最后那个画面",
+  "back": "Nothing is on the projector screen, viewers at home still see the last picture",
+  "why": "The table's word for the projector"
+ },
+ "STREAM_SCREEN_REFUSED": {
+  "text": "屏幕没有共享。请先点“结束直播”，再点“开始直播”，询问时选择投影屏",
+  "back": "The screen is not shared. Click End broadcast, then Start broadcast, and choose the projector screen when asked",
+  "why": "Steps in order, buttons as printed"
+ },
+ "STREAM_SCREEN_FORBIDDEN": {
+  "text": "Mac还没有允许录制屏幕。请到“系统设置”的“隐私与安全”里允许Artosia",
+  "back": "The Mac has not allowed screen recording yet. Allow Artosia under Privacy & Security in System Settings",
+  "why": "Settings names as macOS prints them"
+ },
+ "STREAM_NO_SOUND": {
+  "text": "没有找到麦克风，家里的观众听不到声音",
+  "back": "No microphone found, viewers at home hear no sound",
+  "why": "Fact, then what people at home notice"
+ },
+ "STREAM_QUIET": {
+  "text": "听不到任何声音，请检查麦克风或调音台",
+  "back": "No sound is heard, please check the microphone or the mixing desk",
+  "why": "The word church sound people use for the desk"
+ },
+ "SCREENS_SAME_PICTURE": {
+  "text": "投影屏上也是这个窗口？请按Windows键 + P，再选“扩展”",
+  "back": "Is this window on the projector screen too? Press Windows key + P, then choose Extend",
+  "why": "Extend as Windows prints it"
+ },
+ "stage_hidden": {
+  "text": "{label}（会众看不到）",
+  "back": "{label} (the congregation cannot see)",
+  "why": "Part name first, remark in brackets"
+ },
+ "WEB_LIST_LOADING": {
+  "text": "正在收集诗歌目录，只有第一次需要一两分钟",
+  "back": "Collecting the list of songs, only the first time takes a minute or two",
+  "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_OTHERS": {
+  "text": "其他网站",
+  "back": "Other websites",
+  "why": "Reads on into the names on the buttons"
+ },
+ "PPTX_TO": {
+  "text": "放到",
+  "back": "Put into",
+  "why": "Label that the two choices finish"
+ },
+ "PPTX_GIVEN": {
+  "text": "奉献日期",
+  "back": "Offering date",
+  "why": "Label that the dates finish"
+ },
+ "DECK_PLAY": {
+  "text": "用PowerPoint上屏",
+  "back": "Put on screen with PowerPoint",
+  "why": "The table's verb for showing on the projector"
+ },
+ "DECK_PLAY_HELP": {
+  "text": "打开后，由PowerPoint播放动画、视频和声音。关闭时，幻灯片是静止的图片。",
+  "back": "When on, PowerPoint plays animation, video and sound. When off, the slides are still pictures.",
+  "why": "On first, then off"
+ },
+ "DECK_PLAY_MISSING": {
+  "text": "这台电脑没有安装PowerPoint，幻灯片改用静止图片上屏",
+  "back": "PowerPoint is not installed on this computer, the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "DECK_PLAY_FAILED": {
+  "text": "PowerPoint打不开这个文件，幻灯片改用静止图片上屏",
+  "back": "PowerPoint cannot open this file, the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "pptx_more": {
+  "text": {
+   "other": "还有{count}项"
+  },
+  "back": "{count} more",
+  "why": "Short end of a list"
+ },
+ "pptx_drawings": {
+  "text": "幻灯片保持原样时，图表和示意图才会一起导入。所在幻灯片：{slides}",
+  "back": "Charts and diagrams are brought in only when slides stay as they are. Slides: {slides}",
+  "why": "Condition, then the slide numbers"
+ },
+ "WHY_LOCKED": {
+  "text": "文件有密码保护",
+  "back": "the file has password protection",
+  "why": "Clause that follows a colon"
+ },
+ "NOTICE_KIND": {
+  "text": "公告类型",
+  "back": "Kind of announcement",
+  "why": "Table's word for an announcement; cannot be read as the days it shows"
+ },
+ "only_language_missing": {
+  "text": "这首诗歌没有{language}歌词",
+  "back": "This song has no {language} lyrics",
+  "why": "Plain fact, with the song and lyrics words of the table"
  }
 }

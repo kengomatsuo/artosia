@@ -20,6 +20,9 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Left beside the program by a start that swapped new files in, for the start after it.
 const MARKER: &str = "just-updated";
 
+/// What Restart now starts the next copy with.
+const APPLY: &str = "--apply-update";
+
 /// The folder the program runs from. None in a development build or a headless run, which
 /// must never rewrite themselves, and when packaged: the Store updates the program and its
 /// folder is read-only. With no folder nothing below downloads, swaps or runs the setup.
@@ -53,36 +56,24 @@ pub fn feed() -> Option<String> {
 
 /// Before the window opens: finishes or undoes an interrupted update and counts a trial start.
 /// A downloaded update is installed only on the start Restart now asked for (`--apply-update`);
-/// any other start leaves it waiting, and the window offers it (UPDATEASK1). True when the new
-/// program has been started and this one must leave at once, before it opens a window.
-pub fn apply_before_window() -> bool {
-    let Some(folder) = install_dir() else { return false };
-    let asked = crate::data::has_flag("--apply-update");
-    if asked {
-        wait_for_old_copy();
-    }
-    let outcome = if asked { artosia_update::apply_on_start(&folder) } else { artosia_update::finish_on_start(&folder) };
-    let relaunch = match outcome {
-        Ok(Applied::Updated { relaunch, .. }) | Ok(Applied::RolledBack { relaunch, .. }) => relaunch,
-        Ok(Applied::Nothing) | Err(_) => return false,
+/// any other start leaves it waiting, and the window offers it (UPDATEASK1). The program to start
+/// in place of this one, before it opens a window; `main` lets go of its claim first.
+pub fn apply_before_window() -> Option<PathBuf> {
+    let folder = install_dir()?;
+    let outcome = if was_asked() { artosia_update::apply_on_start(&folder) } else { artosia_update::finish_on_start(&folder) };
+    let program = match outcome {
+        Ok(Applied::Updated { relaunch, .. }) | Ok(Applied::RolledBack { relaunch, .. }) => relaunch?,
+        Ok(Applied::Nothing) | Err(_) => return None,
     };
-    let Some(program) = relaunch else { return false };
     if let Some(marker) = marker() {
         let _ = std::fs::write(marker, VERSION);
     }
-    artosia_update::relaunch(&program).is_ok()
+    Some(program)
 }
 
-/// The copy that pressed Restart now is still closing: wait, at most fifteen seconds, until it
-/// lets go of the port that keeps one Artosia per library, so the updated program does not
-/// find it still running and step aside.
-fn wait_for_old_copy() {
-    for _ in 0..150 {
-        if std::net::TcpListener::bind(("127.0.0.1", crate::INSTANCE_PORT)).is_ok() {
-            return;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(100));
-    }
+/// This start came from Restart now, so the copy that was pressed may still be closing.
+pub fn was_asked() -> bool {
+    crate::data::has_flag(APPLY)
 }
 
 /// The version of a downloaded update waiting to be installed, if any.
@@ -94,7 +85,7 @@ pub fn waiting() -> Option<String> {
 /// caller then quits; the copy waits for it to close first.
 pub fn restart_to_update() -> bool {
     let Ok(program) = std::env::current_exe() else { return false };
-    std::process::Command::new(program).arg("--apply-update").spawn().is_ok()
+    std::process::Command::new(program).arg(APPLY).spawn().is_ok()
 }
 
 /// Set by `just_updated`, read once by `confirm`: this start is the first on a new version.

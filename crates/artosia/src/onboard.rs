@@ -381,7 +381,8 @@ impl Onboard {
         matches!((&self.songs, row), (Songs::Easislides, SongRow::Easislides) | (Songs::Folder(_), SongRow::Folder) | (Songs::Zip(_), SongRow::Zip) | (Songs::Nowhere, SongRow::Nowhere))
     }
 
-    /// Whether the page's own pick can still change: a Bible or an import that was started stays as asked.
+    /// Whether the page's own pick can still change: a Bible or an import that was started stays as
+    /// asked. One that was skipped, failed or brought nothing is asked again (`go`).
     pub fn locked(&self) -> bool {
         match self.page {
             Page::Bible => !matches!(self.bible_job, BibleJob::Idle),
@@ -720,6 +721,11 @@ impl Onboard {
     fn go(&mut self, page: Page) -> Vec<Effect> {
         let mut effects = self.leave();
         self.page = page;
+        match page {
+            Page::Bible if matches!(self.bible_job, BibleJob::Skipped | BibleJob::Failed(_)) => self.bible_job = BibleJob::Idle,
+            Page::Songs if matches!(self.songs_job, SongsJob::Done(summary) if summary.added + summary.updated + summary.kept == 0) => self.songs_job = SongsJob::Idle,
+            _ => {}
+        }
         effects.extend(self.sync_screens());
         effects
     }
@@ -998,6 +1004,29 @@ mod tests {
         assert!(onboard.press(Action::SkipForNow).is_empty());
         assert_eq!((onboard.page, &onboard.bible_job), (Page::Songs, &BibleJob::Skipped));
         assert!(onboard.jobs().iter().all(|row| !matches!(row, JobRow::Bible { .. })), "a Bible nobody asked for has no row");
+    }
+
+    #[test]
+    fn a_skipped_or_failed_bible_and_an_empty_folder_are_asked_again_on_the_way_back() {
+        let mut onboard = at(Page::Bible, None);
+        onboard.press(Action::SkipForNow);
+        onboard.back();
+        onboard.retarget(&[translation("indwhole", "ind", 39, 27), translation("other", "ind", 0, 27)]);
+        assert!(!onboard.locked());
+        onboard.pick_bible("other", "Title other");
+        assert_eq!(onboard.press(Action::Next), [Effect::Download("other".into())]);
+        onboard.bible_failed("the connection broke on the way".into());
+        onboard.back();
+        assert_eq!(onboard.press(Action::Next), [Effect::Download("other".into())], "tried again");
+        // One that is on its way is not asked twice.
+        onboard.back();
+        assert!(onboard.locked() && onboard.press(Action::Next).is_empty());
+        onboard.folder_chosen(Some(PathBuf::from("empty")));
+        onboard.press(Action::Next);
+        onboard.songs_done(Summary::default());
+        onboard.back();
+        onboard.folder_chosen(Some(PathBuf::from("songs")));
+        assert_eq!(onboard.press(Action::Next), [Effect::ImportFolder(PathBuf::from("songs"))]);
     }
 
     #[test]

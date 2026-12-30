@@ -5,7 +5,7 @@ use artosia_core::deck::{NoticeKind, Slide};
 use super::grown_size;
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, Pic, Pos, R, Sheet, Split, Tx, VerseBox, W, fit_cells, largest, name_in, paragraph, paragraphs, put_lines, verse};
+use super::{Fits, H, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, largest, name_in, paragraph, paragraphs, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -27,10 +27,10 @@ fn page(sl: &mut Sheet, d: &Data, right: Option<&str>, title: &str, sub: Option<
     if let Some(right) = right.filter(|right| !right.is_empty()) {
         sl.text("kicker", right, Tx::r(x2, ky).maxw(x2 - mx - left.w - 40.0));
     }
-    let t = sl.text("title", title, Tx::l(mx, base).maxw(x2 - mx));
-    let room = x2 - mx - t.w - 40.0;
-    if let Some(sub) = sub.filter(|sub| !sub.is_empty() && sl.measure("subtitle", sub, Some(32.0), None) <= room) {
-        sl.text("subtitle", sub, Tx::r(x2, base).maxw(room));
+    let kept = sl.beside("subtitle", sub.unwrap_or(""), 40.0, x2 - mx, 0.4);
+    sl.text("title", title, Tx::l(mx, base).maxw(x2 - mx - kept));
+    if let Some(sub) = sub.filter(|sub| !sub.is_empty()) {
+        sl.text("subtitle", sub, Tx::r(x2, base).maxw(kept - 40.0));
     }
 }
 
@@ -60,13 +60,13 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let n = rows.len().max(1);
     let church = (!d.church.is_empty()).then_some(d.church.as_str());
     page(sl, d, church, &d.title, Some(&d.week_short));
-    let firsts: Vec<bool> = (0..rows.len()).map(|i| i == 0 || rows[i].day != rows[i - 1].day).collect();
+    let firsts: Vec<bool> = rows.iter().map(|row| row.first).collect();
     let gaps = firsts.iter().filter(|first| **first).count().saturating_sub(1) as f32 * k("group_gap");
     let (event_x, ratio) = (k("event_x"), k("ratio"));
     // A special row keeps room for its tag, so every row is measured in that room.
     let ev_w = x2 - event_x - if rows.iter().any(|r| r.special) { k("tag_room") } else { k("ev_pad") };
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, k("size_max"), k("size_floor"), |z, e| n as f32 * (ratio * z + e) + gaps <= bottom - top).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, k("size_max"), k("size_floor"), |z, e| n as f32 * (ratio * z + e) + gaps <= bottom - top)?;
     let pitch = ratio * size + extra;
     let mut y = top;
     for (i, r) in rows.iter().enumerate() {
@@ -100,7 +100,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let names = &d.names;
     let n = names.len().max(1);
     page(sl, d, (!d.church.is_empty()).then_some(d.church.as_str()), &d.title, d.highlighted().then_some(d.week_label.as_str()));
-    let cols = sl.list("s02", "cols").into_iter().find(|row| n as f32 <= row[0]).map(|row| row[1] as usize).ok_or(Split)?;
+    let cols = sl.columns(n)?;
     let per = n.div_ceil(cols);
     let colw = ((x2 - mx) - k("col_gap") * (cols as f32 - 1.0)) / cols as f32;
     let avail = bottom - top;
@@ -110,7 +110,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let name_w = |sl: &Sheet, z: f32| colw - day_cells(sl, z) - k("name_gap");
     let hi = grown_size(k("size_max"), k("size_max") * 1.7, avail, per, k("ratio"));
     let holds = |z: f32| names.iter().all(|nm| fit::ladder(&nm.name, name_w(sl, z), &|s| sl.measure(role_of(nm.hl), s, Some(z), None)).is_some());
-    let size = largest(hi, k("size_floor"), holds).ok_or(Split)?;
+    let size = sl.must(largest(hi, k("size_floor"), holds), k("size_floor"))?;
     let pitch = (avail / per as f32).min(k("ratio") * 1.35 * size);
     let num_w = sl.measure("bday_day_hl", "00", Some(size), None);
     let x_of = |c: usize| mx + c as f32 * (colw + k("col_gap"));
@@ -148,29 +148,29 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     page(sl, d, Some(d.w.offerings.as_str()), &d.title, d.date_long.as_deref());
     let total_y = bottom - k("total_h");
     let avail = total_y - k("total_gap") - top;
-    let rp_w = sl.measure("rp", "Rp", None, None);
-    let amount_w = |sl: &Sheet, z: f32| funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), Some(z - 6.0), None)).fold(0.0, f32::max);
+    let rp_w = sl.measure("rp", &d.symbol, None, None);
+    let amount_w = |sl: &Sheet, z: f32| funds.iter().map(|f| sl.measure("amount", &f.figure, Some(z - 6.0), None)).fold(0.0, f32::max);
     let label_room = |sl: &Sheet, z: f32| x2 - mx - rp_w - k("rp_gap") - amount_w(sl, z) - 48.0;
     let labels: Vec<&str> = funds.iter().map(|f| f.label.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "fund", &labels, |z| label_room(sl, z), k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "fund", &labels, |z| label_room(sl, z), k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail)?;
     let pitch = (1.9 * size + extra).min(avail / n as f32);
     let (col, room) = (amount_w(sl, size), label_room(sl, size));
     for (i, f) in funds.iter().enumerate() {
         let mid = top + i as f32 * pitch + pitch / 2.0;
         rule(sl, mx, top + (i + 1) as f32 * pitch, x2 - mx);
         put_lines(sl, "fund", &cells[i], mx, mid, size, room);
-        sl.text("amount", &fit::digits(f.rupiah), Tx::r(x2, mid).cy().size(size - 6.0));
-        sl.text("rp", "Rp", Tx::r(x2 - col - k("rp_gap"), mid).cy());
+        sl.text("amount", &f.figure, Tx::r(x2, mid).cy().size(size - 6.0));
+        sl.text("rp", &d.symbol, Tx::r(x2 - col - k("rp_gap"), mid).cy());
     }
     inverted(sl, mx - pad, total_y, x2 - mx + 2.0 * pad, k("total_h"));
     let label = sl.text("total_label", &d.w.total_gifts, Tx::l(mx, total_y + 52.0));
-    let (total, rp) = (fit::digits(d.total()), sl.measure("total_rp", "Rp", None, None));
+    let (total, rp) = (d.total_figure(), sl.measure("total_rp", &d.symbol, None, None));
     let room = x2 - mx - label.w - 48.0;
     let fits = |z: f32| sl.measure("total", &total, Some(z), None) + rp + 20.0 <= room;
-    let tz = largest(sl.ty_size("total"), 64.0, fits).ok_or(Split)?;
+    let tz = sl.must(largest(sl.ty_size("total"), 64.0, fits), 64.0)?;
     let base = total_y + k("total_h") - 36.0;
-    let at = sl.text("total", &total, Tx::r(x2, base).size(tz));
-    sl.text("total_rp", "Rp", Tx::r(at.x - 20.0, base));
+    let at = sl.text("total", &total, Tx::r(x2, base).size(tz).maxw(room - rp - 20.0));
+    sl.text("total_rp", &d.symbol, Tx::r(at.x - 20.0, base));
     Ok(())
 }
 
@@ -180,8 +180,8 @@ fn s04(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     page(sl, d, Some(d.w.account.as_str()), &d.title, None);
     let wide = if have.qris { x2 - mx - k("card") - k("col_gap") } else { x2 - mx };
     let a = &d.account;
-    let nsz = largest(k("number_max"), k("number_floor"), |z| sl.measure("number", &a.number, Some(z), None) <= wide).ok_or(Split)?;
-    let hsz = largest(sl.ty_size("holder"), k("holder_floor"), |z| sl.measure("holder", &a.holder, Some(z), None) <= wide).ok_or(Split)?;
+    let nsz = sl.must(largest(k("number_max"), k("number_floor"), |z| sl.measure("number", &a.number, Some(z), None) <= wide), k("number_floor"))?;
+    let hsz = sl.must(largest(sl.ty_size("holder"), k("holder_floor"), |z| sl.measure("holder", &a.holder, Some(z), None) <= wide), k("holder_floor"))?;
     let y = k("stack_top");
     sl.text("bank", &a.bank, Tx::l(mx, y).maxw(wide));
     let nb = y + 34.0 + 0.7 * nsz;

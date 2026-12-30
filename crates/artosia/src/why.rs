@@ -17,6 +17,28 @@ pub fn net(error: ureq::Error) -> String {
     }
 }
 
+/// A file fetched the way the updater fetches one.
+pub fn download(error: &artosia_update::UpdateError) -> String {
+    use artosia_update::UpdateError;
+    match error {
+        UpdateError::Offline => t::WHY_OFFLINE().to_string(),
+        UpdateError::Slow => t::WHY_SLOW().to_string(),
+        UpdateError::BadFile(_) => t::WHY_DAMAGED().to_string(),
+        UpdateError::Disk(_) => t::WHY_DISK().to_string(),
+        _ => t::WHY_BROKEN().to_string(),
+    }
+}
+
+/// The phone remote's server, which could not start listening.
+pub fn remote(error: &std::io::Error) -> String {
+    use std::io::ErrorKind;
+    match error.kind() {
+        // Windows says "denied" for a place it has set aside for another program.
+        ErrorKind::AddrInUse | ErrorKind::PermissionDenied => t::WHY_PLACE_TAKEN().to_string(),
+        _ => t::WHY_NO_NETWORK().to_string(),
+    }
+}
+
 /// A Bible file that could not be brought in.
 pub fn bible_file(error: &artosia_core::bible_file::ImportError) -> String {
     use artosia_core::bible_file::ImportError;
@@ -24,6 +46,16 @@ pub fn bible_file(error: &artosia_core::bible_file::ImportError) -> String {
         ImportError::Write(_) => t::WHY_DISK().to_string(),
         ImportError::Unsupported => t::WHY_NOT_BIBLE().to_string(),
         ImportError::Read(_) | ImportError::Empty => t::WHY_UNREADABLE().to_string(),
+    }
+}
+
+/// A Word, PowerPoint, Excel or csv file that could not be opened.
+pub fn office(error: &artosia_office::Error) -> String {
+    use artosia_office::Error;
+    match error {
+        Error::Io(_) => t::WHY_FILE_IN_USE().to_string(),
+        Error::Locked => t::WHY_LOCKED().to_string(),
+        _ => t::WHY_DAMAGED().to_string(),
     }
 }
 
@@ -61,9 +93,29 @@ pub fn listen_error(error: &artosia_listen::ListenError) -> String {
     }
 }
 
-/// What the listener reported while it ran, as a whole sentence, or nothing when the dialog
-/// already says it (a missing model has its own row with the button that fetches it) or when it
-/// is not worth a volunteer's eye (one phrase that could not be read).
+/// What is wrong with the stream or the recording, in the window's language. The streaming
+/// program sends the kind (`artosia-stream` `trouble.rs`).
+pub fn stream_problem(kind: &str) -> String {
+    match kind {
+        "no-gstreamer" | "no-encoder" => t::STREAM_NO_ENCODER(),
+        "encoder-failed" => t::STREAM_ENCODER_FAILED(),
+        "stream-address" => t::STREAM_BAD_ADDRESS(),
+        "stream-unreachable" => t::STREAM_UNREACHABLE(),
+        "stream-lost" => t::STREAM_RECONNECTING(),
+        "stream-refused" => t::STREAM_REFUSED(),
+        "stream-slow" => t::STREAM_SLOW(),
+        "recording-stopped" => t::RECORDING_STOPPED(),
+        "recording-unclean" => t::RECORDING_UNCLEAN(),
+        "picture-gone" => t::STREAM_NO_PICTURE(),
+        "picture-refused" => t::STREAM_SCREEN_REFUSED(),
+        "picture-forbidden" => t::STREAM_SCREEN_FORBIDDEN(),
+        "no-sound" => t::STREAM_NO_SOUND(),
+        "sound-quiet" => t::STREAM_QUIET(),
+        _ => t::STREAM_DIED(),
+    }
+    .to_string()
+}
+
 /// A background the projector program could not show, in the window's language. The program
 /// sends a kind and what it is about with a tab between them (`artosia-output` `video.rs`).
 pub fn media_problem(code: &str) -> String {
@@ -86,6 +138,9 @@ pub fn media_problem(code: &str) -> String {
     }
 }
 
+/// What the listener reported while it ran, as a whole sentence, or nothing when the dialog
+/// already says it (a missing model has its own row with the button that fetches it) or when it
+/// is not worth a volunteer's eye (one phrase that could not be read).
 pub fn listen_problem(problem: &artosia_listen::Problem, speech_built: bool) -> Option<String> {
     use artosia_listen::Problem;
     match problem {
@@ -113,6 +168,17 @@ mod tests {
         assert!(media_problem("audio-missing\tprayer.mp3").contains("prayer.mp3"));
         assert_eq!(media_problem("audio-failed\tprayer.mp3"), t::media_audio_failed("prayer.mp3"));
         assert_eq!(media_problem("item-none"), t::MEDIA_ITEM_NONE());
+    }
+
+    /// Every kind `artosia-stream` can send has words of its own here.
+    #[test]
+    fn every_trouble_of_the_stream_is_worded() {
+        let source = include_str!("../../artosia-stream/src/trouble.rs");
+        let kinds: Vec<&str> = source.split("pub fn kind").nth(1).and_then(|rest| rest.split("pub fn sentence").next()).unwrap_or_default().split('"').skip(1).step_by(2).collect();
+        assert!(kinds.len() >= 15, "{kinds:?}");
+        for kind in kinds {
+            assert_ne!(stream_problem(kind), t::STREAM_DIED(), "{kind}");
+        }
     }
 
     #[test]

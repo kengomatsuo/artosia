@@ -72,10 +72,17 @@ pub enum Command {
     ClearText,
     Logo,
     StopCountdown,
+    /// The search as the field a message to the room is typed in.
+    Message,
+    /// The same for the musicians' screen.
+    StageMessage,
     HideMessage,
     EditSong,
     Undo,
     LoopAnnouncements,
+    AddVideo,
+    AddAudio,
+    AddScene,
     ImportPptx,
     ImportBirthdays,
     /// Songs from the internet: the dialog that finds a song's words on the web (WEBDLG1).
@@ -96,7 +103,7 @@ pub enum Command {
 }
 
 impl Command {
-    pub const ALL: [Command; 52] = [
+    pub const ALL: [Command; 57] = [
         Command::StartService,
         Command::Next,
         Command::Previous,
@@ -104,6 +111,8 @@ impl Command {
         Command::ClearText,
         Command::Logo,
         Command::StopCountdown,
+        Command::Message,
+        Command::StageMessage,
         Command::HideMessage,
         Command::LoopAnnouncements,
         Command::Undo,
@@ -120,6 +129,9 @@ impl Command {
         Command::Giving,
         Command::AddGift,
         Command::Heading,
+        Command::AddVideo,
+        Command::AddAudio,
+        Command::AddScene,
         Command::StartHere,
         Command::Earlier,
         Command::NewPlan,
@@ -193,6 +205,11 @@ impl Command {
             Command::ClearText => t::BTN_CLEAR_TEXT(),
             Command::Logo => t::BTN_LOGO(),
             Command::StopCountdown => t::CMD_STOP_COUNTDOWN(),
+            Command::Message => t::CMD_MESSAGE(),
+            Command::StageMessage => t::CMD_STAGE_MESSAGE(),
+            Command::AddVideo => t::PLAN_ADD_VIDEO(),
+            Command::AddAudio => t::PLAN_ADD_AUDIO(),
+            Command::AddScene => t::PLAN_ADD_SCENE(),
             Command::HideMessage => t::CMD_HIDE_MESSAGE(),
             Command::EditSong => t::CMD_EDIT_SONG(),
             Command::Undo => t::BTN_UNDO(),
@@ -251,6 +268,9 @@ impl Command {
             Command::ClearText => t::CMD_CLEAR_DETAIL(),
             Command::Logo => t::CMD_LOGO_DETAIL(),
             Command::StopCountdown => t::CMD_STOP_COUNTDOWN_DETAIL(),
+            Command::Message => t::MESSAGE_DETAIL(),
+            Command::StageMessage => t::STAGE_MESSAGE_DETAIL(),
+            Command::AddVideo | Command::AddAudio | Command::AddScene => t::PLAN_ADD(),
             Command::HideMessage => t::CMD_HIDE_MESSAGE_DETAIL(),
             Command::EditSong => t::CMD_EDIT_SONG_DETAIL(),
             Command::Undo => t::CMD_UNDO_DETAIL(),
@@ -281,7 +301,7 @@ impl Command {
             Command::AddGift => &["add gift", "new gift", "add offering", "new offering", "record offering", "tithe", "persembahan baru", "tambah persembahan", "catat persembahan", "kolekte"],
             Command::Looks => &[
                 "look", "theme", "background", "font", "text size", "colour", "color", "text colour", "text color", "yellow", "white", "outline", "shadow", "words", "lines", "position", "tampilan", "desain", "tema", "latar", "ukuran teks", "warna", "warna teks", "kuning", "putih",
-                "huruf", "garis tepi", "baris", "posisi teks",
+                "huruf", "garis tepi", "baris", "posisi teks", "line", "logo", "camera", "kamera", "darken", "gelapkan",
             ],
             Command::Backdrops => &["backdrop", "backgrounds", "stock", "pictures", "videos", "wallpaper", "nature", "latar", "gambar", "video", "pemandangan"],
             Command::Settings => &["settings", "preferences", "options", "language", "dark", "light", "pengaturan", "setelan", "bahasa"],
@@ -312,11 +332,16 @@ impl Command {
             Command::ClearText => &["hide words", "hide lyrics", "sembunyikan teks", "kosongkan teks", "hapus teks"],
             Command::Logo => &["show logo", "tampilkan logo"],
             Command::StopCountdown => &["stop timer", "cancel countdown", "hentikan hitung mundur", "batal hitung mundur"],
+            Command::Message => &["message", "msg", "say", "tell", "pesan", "umumkan"],
+            Command::StageMessage => &["message", "stage message", "band", "musicians", "pesan", "panggung", "pemusik"],
+            Command::AddVideo => &["add video", "play video", "film", "clip", "tambah video", "putar video"],
+            Command::AddAudio => &["add sound", "audio", "music", "mp3", "tambah suara", "musik"],
+            Command::AddScene => &["add scene", "layers", "tambah adegan"],
             Command::HideMessage => &["clear message", "sembunyikan pesan", "hapus pesan"],
             Command::EditSong => &["edit", "fix lyrics", "ubah lagu", "sunting lagu", "perbaiki lirik"],
             Command::Undo => &["revert", "batalkan", "urungkan"],
             Command::LoopAnnouncements => &["auto advance", "slideshow", "putar pengumuman", "ulang pengumuman", "otomatis"],
-            Command::WebSongs => &["songs from the internet", "internet", "web", "online", "find lyrics", "lyrics online", "kj", "kidung jemaat", "gema", "lrclib", "lagu dari internet", "lirik", "cari lirik", "cari lagu", "unduh lagu"],
+            Command::WebSongs => &["songs from the internet", "internet", "web", "online", "find lyrics", "lyrics online", "kj", "kidung jemaat", "gema", "lagu dari internet", "lirik", "cari lirik", "cari lagu", "unduh lagu"],
             Command::ImportPptx => &["powerpoint", "ppt", "pptx", "slides", "warta", "impor powerpoint"],
             Command::ImportBirthdays => &["birthdays", "birthday", "ulang tahun", "ultah", "hut", "import members", "impor jemaat", "excel", "csv"],
             Command::CheckUpdate => &["update", "upgrade", "new version", "version", "perbarui", "pembaruan", "versi baru"],
@@ -413,6 +438,13 @@ pub enum Pick {
     AddToPlan,
 }
 
+/// Whose screen a message is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Hearers {
+    Room,
+    Musicians,
+}
+
 #[derive(Default)]
 pub struct Palette {
     pub open: bool,
@@ -429,6 +461,8 @@ pub struct Palette {
     pub adding: bool,
     /// Opened from a verse card's passage button: the passage chosen goes on the card.
     pub for_notice: bool,
+    /// What is typed is a message for these people, and nothing is searched.
+    pub message: Option<Hearers>,
 }
 
 const SONG_LIMIT: usize = 40;
@@ -437,6 +471,13 @@ const NAMED_LIMIT: usize = 4;
 /// How many rows of the other kind, songs or verses, come right after the first rows of the kind
 /// that leads a typed search.
 const PEEK: usize = 4;
+
+/// What follows one of `verbs` in a query, as it was typed. The verbs are plain letters, so they are
+/// matched on the query itself: a lower-case copy can be longer or shorter than what it copies.
+fn after_verb<'a>(query: &'a str, verbs: &[&str]) -> Option<&'a str> {
+    let verb = verbs.iter().find(|verb| query.get(..verb.len()).is_some_and(|start| start.eq_ignore_ascii_case(verb)))?;
+    Some(query[verb.len()..].trim()).filter(|words| !words.is_empty())
+}
 
 fn verse_title(app: &App, reference: &Reference) -> String {
     app.bible().map(|bible| bible.format(reference)).unwrap_or_else(|| english_name(reference.book).to_string())
@@ -474,9 +515,35 @@ fn section_aliases(tag: Tag) -> Vec<String> {
 }
 
 impl App {
+    /// A dialog is over the window. The search would open under it and take its keys.
+    pub(crate) fn under_a_dialog(&self) -> bool {
+        self.web.is_some()
+            || self.pptx.is_some()
+            || self.gallery
+            || self.run.form.is_some()
+            || self.heading_edit.is_some()
+            || self.switcher.editing.is_some()
+            || self.language_pick.is_some()
+            || self.lessons.is_some()
+            || self.news.is_some()
+            || (self.update_card && self.update_waiting.is_some())
+            || self.calendar.form.is_some()
+            || self.calendar.manage.is_some()
+            || self.members.form.is_some()
+            || self.members.import.is_some()
+            || self.giving.form.is_some()
+            || self.giving.manage.is_some()
+            || self.giving.account.is_some()
+            || matches!(self.sheet, Sheet::Import | Sheet::Bibles | Sheet::Backdrops | Sheet::Languages)
+    }
+
     pub fn open_palette(&mut self, scope: Scope, seed: &str) {
+        if self.under_a_dialog() {
+            return;
+        }
         self.palette.open = true;
         self.palette.adding = false;
+        self.palette.message = None;
         self.palette.scope = scope;
         self.palette.chip = None;
         self.palette.query = TextEdit::new(seed);
@@ -502,8 +569,22 @@ impl App {
         self.palette.open = false;
         self.palette.adding = false;
         self.palette.for_notice = false;
+        self.palette.message = None;
         self.palette.chip = None;
         self.palette.query.focused = false;
+    }
+
+    /// The search as the field of a message, on the last one sent: it is often sent again.
+    pub fn write_message(&mut self, to: Hearers) {
+        let last = match to {
+            Hearers::Room => self.message.text.clone(),
+            Hearers::Musicians => self.stage_message.text.clone(),
+        };
+        self.open_palette(Scope::All, &last);
+        if self.palette.open {
+            self.palette.message = Some(to);
+            self.search();
+        }
     }
 
     /// The verse card's passage button: the search on the Bible's books, and the passage chosen
@@ -550,6 +631,9 @@ impl App {
 
     /// Tab: steps into the picked song or book; with nothing to step into, changes the scope.
     pub fn palette_tab(&mut self) {
+        if self.palette.message.is_some() {
+            return;
+        }
         match self.palette.hits.get(self.palette.picked).cloned() {
             Some(Hit::Song { song, line, .. }) => {
                 self.palette.chip = Some(song);
@@ -588,10 +672,13 @@ impl App {
         let query = self.palette.query.text.trim().to_string();
         self.palette.total = 0;
         self.read_starts();
-        let hits = match self.palette.chip {
-            Some(song) => self.section_hits(song, &query),
-            None if query.is_empty() => self.browse_hits(),
-            None => self.query_hits(&query),
+        let hits = match (self.palette.message, self.palette.chip) {
+            (Some(_), _) if query.is_empty() => Vec::new(),
+            (Some(Hearers::Room), _) => vec![Hit::Message(query)],
+            (Some(Hearers::Musicians), _) => vec![Hit::StageMessage(query)],
+            (None, Some(song)) => self.section_hits(song, &query),
+            (None, None) if query.is_empty() => self.browse_hits(),
+            (None, None) => self.query_hits(&query),
         };
         self.palette.hits = hits;
         self.palette.picked = self.palette.picked.min(self.palette.hits.len().saturating_sub(1));
@@ -632,16 +719,17 @@ impl App {
     }
 
     /// The order of a typed search, top to bottom: a countdown or message typed out, a Bible
-    /// reference, songs in today's plan, commands and other things found by name, then songs and
-    /// Bible text as two sections led by the one that holds what was typed (`verses_lead`), then
-    /// what was found by another word.
+    /// reference, songs in today's plan, commands and other things found by name, those that own
+    /// the typed word (after the first songs with it in their title), then songs and Bible text as
+    /// two sections led by the one that holds what was typed (`verses_lead`), then what was found
+    /// by part of another word.
     fn query_hits(&mut self, query: &str) -> Vec<Hit> {
         let scope = self.palette.scope;
         let mut hits: Vec<Hit> = Vec::new();
         if scope == Scope::All {
             hits.extend(self.typed_hits(query));
         }
-        let (passages, verse_complete, verse_phrase) = if scope == Scope::Songs { (Vec::new(), false, false) } else { self.passage_hits(query) };
+        let (mut passages, verse_complete, verse_phrase) = if scope == Scope::Songs { (Vec::new(), false, false) } else { self.passage_hits(query) };
         // A typed reference is nearly always what was meant, so it goes first.
         let reference_first = passages.iter().any(|hit| matches!(hit, Hit::Passage { ranges, .. } if ranges.is_empty()));
         let (mut first_songs, mut songs) = (Vec::new(), Vec::new());
@@ -662,13 +750,14 @@ impl App {
                 if leads { first_songs.push(row) } else { songs.push(row) }
             }
         }
-        let (mut leading, mut named, mut others) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut leading, mut named, mut worded, mut others) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
         // A word that is a whole word of a command's or a plan's name was meant for it.
         let mut names_a_thing = false;
         if scope == Scope::All {
             let found = self.documents();
             let docs: Vec<Doc> = found.iter().map(|(doc, _)| doc.clone()).collect();
-            let typed = artosia_core::search::tokens(query).len();
+            let tokens = artosia_core::search::tokens(query);
+            let typed = tokens.len();
             for hit in kit::search(&docs, query, &|doc| doc.group == "plan", 24) {
                 // Every typed word is a whole word of the name itself.
                 let whole = hit.typos == 0 && hit.infix == 0 && hit.weight >= LABEL && usize::from(hit.exact) == typed;
@@ -679,28 +768,36 @@ impl App {
                 // Two or more words standing together in a name count wherever they stand in it:
                 // "new plan" finds "Start a new plan" before songs that hold one of the words.
                 let by_name = hit.typos == 0 && hit.infix == 0 && hit.weight >= LABEL && (hit.position == 0 || (typed >= 2 && whole && hit.proximity == 0));
+                // One of its other words typed in full ("help", "hitam"), or a whole word of a command's name.
+                let owns_word = docs[hit.doc].aliases.iter().any(|alias| artosia_core::search::tokens(alias) == tokens) || (whole && docs[hit.doc].group == "action");
                 let row = found[hit.doc].1.clone();
                 if is_name && leading.len() < NAMED_LIMIT {
                     leading.push(row)
                 } else if by_name && named.len() < NAMED_LIMIT {
                     named.push(row)
+                } else if owns_word && worded.len() < NAMED_LIMIT {
+                    worded.push(row)
                 } else {
                     others.push(row)
                 }
             }
         }
         // A book of the Bible guessed from a word that names a command or a plan does not go
-        // first: "plan" was read as a book and filled the list with its chapters.
-        let reference_first = reference_first && !names_a_thing;
-        if reference_first {
-            hits.extend(passages.iter().cloned());
+        // first: "plan" was read as a book and filled the list with its chapters. Nor does one read from
+        // a misspelling, when the word as it stands is a command's.
+        let misread = !worded.is_empty() && self.bible().is_some_and(|bible| bible.guess(query).first().is_some_and(|guess| guess.misspelt()));
+        if reference_first && !names_a_thing && !misread {
+            hits.extend(artosia_core::search::federate(std::mem::take(&mut passages), std::mem::take(&mut worded), PEEK));
         }
         hits.extend(leading);
         hits.extend(first_songs);
         hits.extend(named);
-        if reference_first {
-            hits.extend(songs);
-        } else if artosia_core::search::verses_lead(best_song.as_ref(), verse_complete, verse_phrase) {
+        // A song called by the typed word is as likely meant as the command.
+        if !worded.is_empty() && best_song.as_ref().is_some_and(|song| song.complete && song.in_title) {
+            hits.extend(songs.drain(..songs.len().min(PEEK)));
+        }
+        hits.extend(worded);
+        if artosia_core::search::verses_lead(best_song.as_ref(), verse_complete, verse_phrase) {
             hits.extend(artosia_core::search::federate(passages, songs, PEEK));
         } else {
             hits.extend(artosia_core::search::federate(songs, passages, PEEK));
@@ -724,24 +821,10 @@ impl App {
         if is_timer(query) && self.countdown.is_none() {
             return vec![Hit::Countdown(5), Hit::Countdown(10), Hit::Countdown(15)];
         }
-        let lower = query.to_lowercase();
-        for verb in ["stage ", "band ", "panggung ", "pemusik "] {
-            if let Some(rest) = lower.strip_prefix(verb) {
-                let text = query[query.len() - rest.len()..].trim();
-                if !text.is_empty() {
-                    return vec![Hit::StageMessage(text.to_string())];
-                }
-            }
+        if let Some(words) = after_verb(query, &["stage ", "band ", "panggung ", "pemusik "]) {
+            return vec![Hit::StageMessage(words.to_string())];
         }
-        for verb in ["message ", "msg ", "say ", "pesan ", "umumkan "] {
-            if let Some(rest) = lower.strip_prefix(verb) {
-                let text = query[query.len() - rest.len()..].trim();
-                if !text.is_empty() {
-                    return vec![Hit::Message(text.to_string())];
-                }
-            }
-        }
-        Vec::new()
+        after_verb(query, &["message ", "msg ", "say ", "pesan ", "umumkan "]).map(|words| Hit::Message(words.to_string())).into_iter().collect()
     }
 
     /// Everything that is not a song or a verse, each with the row it becomes.
@@ -750,7 +833,7 @@ impl App {
         for item in &self.plan.items {
             let title = self.entry_title(&item.entry);
             match &item.entry {
-                PlanEntry::Passage { .. } | PlanEntry::Announcements | PlanEntry::Video { .. } | PlanEntry::Audio { .. } | PlanEntry::Scene { .. } => {
+                PlanEntry::Passage { .. } | PlanEntry::Announcements | PlanEntry::Video { .. } | PlanEntry::Audio { .. } | PlanEntry::Scene { .. } | PlanEntry::Slides { .. } => {
                     let doc = Doc::new(format!("plan:{}", item.id), "plan", title.clone()).detail(t::IN_PLAN()).aliases(&["plan", "today", "rencana", "hari ini"]);
                     out.push((doc, Hit::PlanItem { id: item.id, title }));
                 }
@@ -1026,9 +1109,9 @@ impl App {
                     self.add_passage_to_plan(&reference);
                     return;
                 }
-                self.open_passage(&reference);
+                let opened = self.open_passage(&reference);
                 self.close_palette();
-                if how == Pick::ShowNow {
+                if opened && how == Pick::ShowNow {
                     self.show(0);
                 }
             }
@@ -1166,6 +1249,11 @@ impl App {
             Command::ClearText => self.toggle_text(),
             Command::Logo => self.toggle_logo(),
             Command::StopCountdown => self.countdown = None,
+            Command::Message => self.write_message(Hearers::Room),
+            Command::StageMessage => self.write_message(Hearers::Musicians),
+            Command::AddVideo => self.run.pick = Some(crate::run::Pick::Video),
+            Command::AddAudio => self.run.pick = Some(crate::run::Pick::Audio),
+            Command::AddScene => self.open_scene_form(),
             Command::HideMessage => {
                 self.message_on = false;
                 self.stage_message_on = false;
@@ -1213,6 +1301,29 @@ mod tests {
         assert!(matches!(app.palette.hits.first(), Some(Hit::Command(Command::NewPlan))), "{:?}", app.palette.hits.first().map(|hit| std::mem::discriminant(hit)));
         search(&mut app, "copy plan");
         assert!(matches!(app.palette.hits.first(), Some(Hit::Command(Command::PlanDuplicate))));
+    }
+
+    /// "help" listed Bible verses first, with the tour and the lessons under the fold.
+    #[test]
+    fn a_command_whose_word_is_typed_in_full_stands_before_the_bible_s_verses() {
+        use artosia_core::bible::{Bible, Verse};
+        let mut app = app();
+        let words = ["help", "tour", "languages", "yellow", "hitam", "verse", "font", "lines", "dark", "divider", "camera", "logo"];
+        let verse = |(at, word): (usize, &&str)| Verse { book: 19, chapter: 23, verse: at as u16 + 1, text: format!("Made-up {word} words").into() };
+        let bible = Bible::from_parts("TST".into(), None, String::new(), vec![(19, "Psalms".to_string(), "Ps".to_string())], words.iter().enumerate().map(verse).collect()).expect("a made-up Bible");
+        app.bibles.clear();
+        app.bibles.insert("TST".into(), std::sync::Arc::new(bible));
+        app.settings.bible = "TST".into();
+        for word in words {
+            search(&mut app, word);
+            let command = app.palette.hits.iter().position(|hit| matches!(hit, Hit::Command(_))).unwrap_or(usize::MAX);
+            let passage = app.palette.hits.iter().position(|hit| matches!(hit, Hit::Passage { .. })).unwrap_or(usize::MAX);
+            assert!(command < passage && command < 9, "{word}: the command at {command}, a verse at {passage}");
+            assert!(passage < usize::MAX, "{word}: the verse is still listed");
+        }
+        // The name of a book, typed as it is written, is the book.
+        search(&mut app, "psalms");
+        assert!(matches!(first(&app), Some(Hit::Passage { .. })));
     }
 
     /// The Store updates the program, so its edition offers no check for a new version, in the
@@ -1382,6 +1493,82 @@ mod tests {
         assert_eq!(first(&app), Some(&Hit::StageMessage("satu reff lagi".into())));
         app.pick(Pick::Open);
         assert!(app.stage_message_on && app.stage_message.text == "satu reff lagi");
+    }
+
+    /// A capital whose small form is longer or shorter in bytes stopped the program as it was typed.
+    #[test]
+    fn a_message_keeps_its_own_letters_whatever_their_size() {
+        let mut app = app();
+        for words in ["\u{1e9e}", "\u{130}\u{130}", "\u{130}\u{130}\u{130}\u{130}\u{130}\u{130}\u{130}\u{130}\u{130}\u{130}", "\u{212a}ey left at the door"] {
+            search(&mut app, &format!("Message {words}"));
+            assert_eq!(first(&app), Some(&Hit::Message(words.into())));
+            search(&mut app, &format!("STAGE {words}"));
+            assert_eq!(first(&app), Some(&Hit::StageMessage(words.into())));
+        }
+    }
+
+    #[test]
+    fn a_message_is_a_command_whose_words_are_typed_after_it() {
+        let mut app = app();
+        search(&mut app, "message");
+        let at = app.palette.hits.iter().position(|hit| *hit == Hit::Command(Command::Message)).expect("the command is found by its name");
+        app.palette.picked = at;
+        app.pick(Pick::Open);
+        assert!(app.palette.open && app.palette.message == Some(Hearers::Room), "the search is now the message's field");
+        assert!(app.palette.hits.is_empty());
+        search(&mut app, "black");
+        assert_eq!(app.palette.hits, [Hit::Message("black".into())], "nothing is searched");
+        app.pick(Pick::Open);
+        assert!(app.message_on && app.message.text == "black" && !app.black);
+        assert!(!app.palette.open && app.palette.message.is_none());
+        app.run(Command::StageMessage);
+        search(&mut app, "Once more");
+        app.pick(Pick::Open);
+        assert!(app.stage_message_on && app.stage_message.text == "Once more");
+    }
+
+    #[test]
+    fn every_kind_the_plan_s_menu_adds_is_a_command() {
+        let mut app = app();
+        for (typed, command) in [("add video", Command::AddVideo), ("add sound", Command::AddAudio), ("add scene", Command::AddScene), ("divider", Command::Heading)] {
+            search(&mut app, typed);
+            assert!(app.palette.hits.contains(&Hit::Command(command)), "{typed}");
+        }
+    }
+
+    #[test]
+    fn space_is_next_on_every_page_that_shows_what_is_live() {
+        use crate::state::Tab;
+        let mut app = App::practice();
+        app.open_tab(Tab::Calendar);
+        assert!(!app.bar_hears_space(), "nothing is live, and Next there is not lit");
+        app.open_tab(Tab::Plan);
+        app.open_song(0, None);
+        app.show(0);
+        assert!(!app.bar_hears_space(), "the service's page has its own Space");
+        for tab in [Tab::Calendar, Tab::People, Tab::Giving, Tab::Notices, Tab::Look] {
+            app.open_tab(tab);
+            assert!(app.bar_hears_space(), "{tab:?}");
+        }
+        app.sheet = Sheet::Settings;
+        assert!(app.bar_hears_space(), "Settings has the bar too");
+        app.sheet = Sheet::Import;
+        assert!(!app.bar_hears_space(), "a dialog keeps its keys");
+        app.sheet = Sheet::None;
+        app.open_tab(Tab::Calendar);
+        app.new_event_here();
+        assert!(!app.bar_hears_space(), "so does the box of an event");
+    }
+
+    #[test]
+    fn the_search_never_opens_under_a_dialog() {
+        let mut app = App::practice();
+        app.demo_web_songs("results");
+        app.open_palette(Scope::All, "");
+        assert!(!app.palette.open);
+        app.web = None;
+        app.open_palette(Scope::All, "");
+        assert!(app.palette.open);
     }
 
     #[test]

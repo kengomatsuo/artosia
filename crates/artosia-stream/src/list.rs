@@ -2,6 +2,7 @@
 
 use crate::args::Audio;
 use crate::encode::AudioSource;
+use crate::trouble::Trouble;
 use crate::win;
 use gstreamer as gst;
 use gstreamer::prelude::*;
@@ -129,9 +130,9 @@ pub fn list_json() -> Value {
     json!({ "type": "list", "monitors": monitors, "windows": windows, "audio_inputs": audio })
 }
 
-/// Picks the device for a request. The second value is a sentence for the volunteer when the
-/// request could not be met and silence is used instead.
-pub fn resolve_audio(choice: &Audio, devices: &[AudioDevice]) -> (AudioSource, Option<String>) {
+/// Picks the device for a request. The second value is there when the request could not be met
+/// and silence is used instead.
+pub fn resolve_audio(choice: &Audio, devices: &[AudioDevice]) -> (AudioSource, Option<Trouble>) {
     match choice {
         Audio::None => (AudioSource::Silence, None),
         Audio::Default => match devices.iter().find(|d| d.is_default && !d.loopback) {
@@ -145,10 +146,7 @@ pub fn resolve_audio(choice: &Audio, devices: &[AudioDevice]) -> (AudioSource, O
             // A Linux sound server may flag no input as the default (WSL's does not) and still
             // have one, which its source opens when no device is named.
             None if !cfg!(windows) && devices.iter().any(|d| !d.loopback) => (AudioSource::SystemDefault, None),
-            None => (
-                AudioSource::Silence,
-                Some("No audio input was found. The stream will be silent.".to_string()),
-            ),
+            None => (AudioSource::Silence, Some(Trouble::NoSound)),
         },
         Audio::Device(wanted) => match find_device(devices, wanted) {
             Some(d) => (
@@ -158,12 +156,7 @@ pub fn resolve_audio(choice: &Audio, devices: &[AudioDevice]) -> (AudioSource, O
                 },
                 None,
             ),
-            None => (
-                AudioSource::Silence,
-                Some(format!(
-                    "The audio input \"{wanted}\" was not found. The stream will be silent."
-                )),
-            ),
+            None => (AudioSource::Silence, Some(Trouble::NoSound)),
         },
     }
 }
@@ -246,10 +239,10 @@ mod tests {
     }
 
     #[test]
-    fn a_missing_device_gives_silence_and_a_sentence() {
+    fn a_missing_device_gives_silence_and_says_so() {
         let (src, note) = resolve_audio(&Audio::Device("Mixer".into()), &sample());
         assert_eq!(src, AudioSource::Silence);
-        assert!(note.unwrap().contains("Mixer"));
+        assert_eq!(note, Some(Trouble::NoSound));
         let (src, note) = resolve_audio(&Audio::Default, &[]);
         assert_eq!(src, AudioSource::Silence);
         assert!(note.is_some());

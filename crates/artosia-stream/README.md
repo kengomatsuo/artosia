@@ -9,7 +9,7 @@ $gst = "C:\Program Files\gstreamer\1.0\msvc_x86_64"
 $env:PKG_CONFIG = "$gst\bin\pkg-config.exe"; $env:PKG_CONFIG_PATH = "$gst\lib\pkgconfig"
 cargo build --release -p artosia-stream --target-dir target/agent-stream
 $env:PATH = "$gst\bin;$env:PATH"      # the exe needs GStreamer's DLLs on PATH
-artosia-stream --window "Artosia projector" --audio "CABLE Output" --record show.mp4 --rtmp rtmp://a.rtmp.youtube.com/live2/<key>
+"rtmp://a.rtmp.youtube.com/live2/<key>" | artosia-stream --window "Artosia projector" --audio "CABLE Output" --record show.mp4 --address-on-stdin
 ```
 
 The crate is a workspace member but not a default one, like `artosia-video`. Its `gstreamer` and `gstreamer-app` dependencies turn on the `v1_20` feature (needed for `leaky-type` and `max-buffers` on `appsrc`).
@@ -49,33 +49,36 @@ The alternative that costs more is a GStreamer tee inside the projector. It woul
 
 **The last frame is held when the window disappears.** Black would be a flash on air. When the capture ends, the stored frame is copied (`copy_deep`) so it no longer depends on the dead pipeline's buffer pool. Without that copy, QSV encoded 10 frames a second and dropped the rest during the outage (measured). With it, the rate stayed at 30.
 
-**Size, rate and bitrate with `--auto` (what the operator sends unless a size is chosen).** The encoder is timed at 1080p60, 1080p30, 720p60 and 720p30 (`RUNGS` in `encoder.rs`), and the first it keeps up with is used, never larger than the screen. The bitrates are the ones YouTube recommends for H.264. `rate.rs` lowers the bitrate when data waits unsent, as OBS does, and raises it again when the line is free. Until 2026-12-30 every stream went out at 720p30 and 2,500 kbit/s. Tried into a file only, not over a slow line.
+**Size, rate and bitrate with `--auto` (what the operator sends unless a size is chosen).** The encoder is timed at 1080p60, 1080p30, 720p60 and 720p30 (`RUNGS` in `encoder.rs`), and the first it keeps up with is used, never larger than the screen. The bitrates are the ones YouTube recommends for H.264. `rate.rs` lowers the bitrate when data waits unsent, as OBS does, and raises it again when the line is free. Quick Sync, NVENC and x264 take a new bitrate while they run; Media Foundation's encoder does not, so on a slow line it loses pieces instead (`stream-slow`). The recording shares the encoder and gets the same bitrate. Until 2026-12-30 every stream went out at 720p30 and 2,500 kbit/s. Tried into a file only, not over a slow line.
 
 **Encoders, in this order for `--encoder auto`:** on Windows Quick Sync (`qsvh264enc`), Media Foundation (`mfh264enc`), NVENC (`nvh264enc`), then `x264enc`; on Linux VA-API (`vah264enc`), NVENC, `x264enc`, then `openh264enc`; on a Mac VideoToolbox (`vtenc_h264`), then `x264enc`. Hardware first because the target is an old PC with a weak CPU and an Intel GPU, and Quick Sync is on every Intel chip with graphics. Each is tried on 20 test frames through the same GPU path before the stream starts (about 3 seconds), and the first that works is used. All run constant bitrate, no B-frames, no lookahead, a keyframe every 2 seconds (what YouTube asks for). `x264enc` uses `tune=zerolatency`, a one-second VBV buffer, and `--x264-preset superfast` by default. The settings per encoder are in `src/encoder.rs`. A property one driver lacks is skipped.
 
-An encoder that fails after the stream has started ends the stream with a problem line (exit code 4). The program does not switch to the next encoder mid-stream.
+An encoder that fails after the stream has started is replaced by the next in the order: the destinations connect again and a recording goes on in `<name>-2.mp4`. With none left the program ends with `encoder-failed` (exit code 4).
 
-**Audio: `wasapi2src`** (documentation page fetched): `device` takes an endpoint id, `low-latency` is always safe, and `continue-on-error` (since 1.28) gives silence and a warning when a device goes away, instead of an error. All three are set. `loopback` is set for output devices, so "what the PC plays" works as an input. Names come from the `wasapi2` device provider, matched exactly and then by part. AAC comes from `voaacenc`, with `mfaacenc` and `avenc_aac` as fallbacks. `--no-audio`, or a device that is not found, sends a silent AAC track, because services refuse a stream without audio.
+**Audio: `wasapi2src`** (documentation page fetched): `device` takes an endpoint id, `low-latency` is always safe, and `continue-on-error` (since 1.28) gives silence and a warning when a device goes away, instead of an error. All three are set. The sound itself is listened to (`encode.rs` `peak`): thirty seconds under -60 dB are told as `sound-quiet`, which is what an unplugged microphone and a mixer turned down both look like. `loopback` is set for output devices, so "what the PC plays" works as an input. Names come from the `wasapi2` device provider, matched exactly and then by part. AAC comes from `voaacenc`, with `mfaacenc` and `avenc_aac` as fallbacks. `--no-audio`, or a device that is not found, sends a silent AAC track, because services refuse a stream without audio.
 
-**Timestamps.** `GstVideoEncoder` adds 1000 hours to the timestamps it outputs. The audio branch does not. The program takes that shift off the video, so a muxer sees both on one clock. Each destination session then starts on a keyframe and subtracts its own start time, so every new connection starts at zero.
+**Timestamps.** `GstVideoEncoder` adds 1000 hours to the timestamps it outputs. The audio branch does not. The program takes that shift off the video, so a muxer sees both on one clock. Each destination session then starts on a keyframe and subtracts its own start time, so every new connection starts at zero. Inside one connection that start never changes, also after frames were skipped: `flvmux` pins a time that goes back to the last one it saw, and the broadcast stood still.
 
 **Destinations.**
 - RTMP: `flvmux streamable=true` into `rtmp2sink` (documentation page fetched: it takes `video/x-flv`). A refused or lost connection gives a bus error, the destination is rebuilt after a pause of 1, 2, 4, 8, 16, then 30 seconds. A connection that lasted 20 seconds resets the schedule. The sink counts bytes the server sent back, and the destination is "live" only after the first one.
 - SRT: `mpegtsmux` into `srtsink`. The sink retries by itself and raises no error, so the program reads its `stats`: they carry `rtt-ms` only while a receiver is attached. A destination with no receiver stays `starting` or goes to `reconnecting`, and after 15 seconds without an answer a problem line says so. For a listener, pass `srt://:port?mode=listener`.
-- Record: `mp4mux` into `filesink`. The file is finished (moov written) when the program stops cleanly. A crash or `taskkill` leaves a file that does not play.
+- Record: `mp4mux` into `filesink`, in pieces of a second (`fragment-duration`). A clean stop writes one index for the whole file; a crash, a power cut or `taskkill` costs the last second.
 
 ## Flags
 
 ```
 artosia-stream [--window "Artosia projector" [--window-pid N] | --monitor N]
                [--audio "<device name>" | --no-audio]
-               (--rtmp <url-with-key> | --srt <uri> | --record <file.mp4>)...
+               (--address-on-stdin | --rtmp <url-with-key> | --srt <uri> | --record <file.mp4>)...
                [--width 1280] [--height 720] [--fps 30]
                [--video-kbps 2500] [--audio-kbps 128]
                [--encoder auto|qsv|mf|nvenc|x264|va|vt|openh264] [--x264-preset superfast]
-               [--stop-on-eof] [--stop-file <path>]
+               [--stop-on-eof] [--stop-file <path>] [--status-file <path>]
 artosia-stream --list
 ```
+
+- `--address-on-stdin`: the first line of stdin is the address. The operator uses it, because every program on the computer can read a command line and the address ends in the stream key.
+- `--status-file` keeps the newest status line in a file while the program runs. An operator that crashed and came back finds the stream by it (`crates/artosia/src/stream.rs`, `Stream::adopt`).
 
 - `--window` matches the title exactly, then by part, ignoring case. `--window-pid` limits the match to one process (two copies of the projector can run).
 - `--monitor N` is the `index` that `--list` gives.
@@ -95,7 +98,7 @@ Exit codes: 0 stopped cleanly, 2 bad arguments or GStreamer missing, 3 no encode
 | stdin closes (the operator crashed or exited) | **Keeps streaming.** An operator crash must not end a live stream. |
 | stdin closes with `--stop-on-eof` | Clean stop. |
 
-The operator should send `quit` when the user ends the stream, and not rely on closing the pipe. After an operator crash the stream goes on until someone stops it: a restarted operator can create the `--stop-file` it passed at the start, or press Ctrl+C in the console. Killing the process works but leaves a recording unfinished.
+The operator should send `quit` when the user ends the stream, and not rely on closing the pipe. After an operator crash the stream goes on, and the restarted operator shows it again and can stop it: both files have fixed names in the library's folder.
 
 ## Output
 
@@ -105,23 +108,24 @@ A status line, once a second:
 
 ```json
 {"type":"status","state":"live","seconds_live":10,"frames_encoded":326,"frames_dropped":0,"frames_repeated":0,
- "encoder":"qsvh264enc","bitrate_kbps":2788,"picture":"ok",
+ "encoder":"qsvh264enc","bitrate_kbps":2788,"recording":"live","troubles":["no-sound"],
  "destinations":[{"name":"rtmp://a.rtmp.youtube.com/live2/***","state":"live"},{"name":"file show.mp4","state":"live"}]}
 ```
 
-- `state` is `starting` before the first destination connects, `live` while any destination is live, `reconnecting` when one was live and none is now, and `stopped` after the final line.
+- `state` is the worst of the services the stream goes to: `live` only when each of them gets it, `starting` before the first connection, `reconnecting` after a lost one, `stopped` when one is given up and after the final line. `recording` is the file's own state, or null: a file is always live, and once made a broadcast nobody received read as live.
+- `troubles` is what is wrong now, as kinds (`trouble.rs`). One leaves the list when what it is about works again. The operator words them (`why.rs` `stream_problem`).
 - `seconds_live` counts seconds in the `live` state. `frames_encoded` counts frames the encoder produced. `frames_dropped` counts frames lost: a tick skipped because the encoder was busy or the PC stalled, and frames a slow destination skipped. `frames_repeated` counts ticks that sent the previous picture. `bitrate_kbps` is the encoded video and audio in the last second, not what the network carried.
-- `picture` is `ok` or `waiting for window`. `destinations[].state` uses the same four words.
+- `destinations[].state` uses the same four words.
 
 Problems and information:
 
 ```json
-{"type":"problem","message":"Could not connect to rtmp://a.rtmp.youtube.com/live2/***. Trying again in 4 seconds.","detail":"..."}
-{"type":"problem","message":"The picture source went away. Waiting for it. The last picture stays on the stream.","detail":"The window closed."}
+{"type":"problem","kind":"stream-unreachable","message":"Nothing answers at the address. Trying again.","detail":"again in 4 s: ..."}
+{"type":"problem","kind":"picture-gone","message":"The projector picture is gone. The last picture stays on the stream until it is back.","detail":"The window closed."}
 {"type":"info","message":"Encoder: qsvh264enc (hardware)."}
 ```
 
-`message` is a sentence for a volunteer. `detail` is GStreamer's text for the log, redacted. `--list` prints one `list` object with `monitors` (index, x, y, width, height, primary), `windows` (title, handle, pid, minimized) and `audio_inputs` (name, actual_name, default, loopback), then exits.
+`kind` is what the operator reads; `message` is English for a terminal. `detail` is GStreamer's text for the log, redacted. `--list` prints one `list` object with `monitors` (index, x, y, width, height, primary), `windows` (title, handle, pid, minimized) and `audio_inputs` (name, actual_name, default, loopback), then exits.
 
 ## What loads at run time (qsv path, RTMP, default audio)
 
@@ -177,4 +181,4 @@ What was measured on each, and what was not: [docs/linux.md](../../docs/linux.md
 
 ## Source layout
 
-`args` (command line), `backoff`, `redact`, `status` (pure, with the unit tests), `win` (window and monitor lists and Ctrl+C on each system), `portal` (a Wayland desktop's shared screen), `list` (`--list`, audio choice), `capture`, `encoder`, `encode` (encoder pipeline and the bridge tick), `hub`, `dest`, `report`, `run`.
+`args` (command line), `backoff`, `redact`, `status`, `trouble` (pure, with the unit tests), `win` (window and monitor lists and Ctrl+C on each system), `portal` (a Wayland desktop's shared screen), `list` (`--list`, audio choice), `capture`, `encoder`, `encode` (encoder pipeline and the bridge tick), `hub`, `dest`, `report`, `run`.

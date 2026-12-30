@@ -72,7 +72,15 @@ fn strip(s: &App, k: &Kit, form: &Notices) -> El {
     let count = s.announcements.len();
     let mut rows = col().key("notice-rows").role("list").label(t::CMD_ANNOUNCEMENTS()).w_full().gap(space::S2).focus_group().focus_follows();
     let heights = crate::ui::widgets::row_heights(s.announcements.iter().map(|item| format!("notice-{}", item.id)), 124.0);
+    // Under each slide its name and the button that puts it before the room: one press, whichever card is open.
     let slide = |at: usize, card: &Announcement, picked: bool, name: String| {
+        let id = card.id;
+        let show = (id != 0).then(|| {
+            btn(t::BTN_SHOW_NOW()).icon(&icons::PLAY).icon_only().ghost().small().build(k, move |s, tx| {
+                if s.notices.as_ref().is_some_and(|form| form.id == id) { s.show_form_notice_now() } else { s.show_notice_now(id) }
+                tx.blur();
+            }).key(format!("notice-show-{id}"))
+        });
         let mut frame = el().size(THUMB, s.slide_height(THUMB)).child(gallery::slide_or_note(s, k, card, THUMB));
         if picked {
             frame = frame.child(el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).border(3.0, theme::accent()).a11y_hidden());
@@ -83,7 +91,7 @@ fn strip(s: &App, k: &Kit, form: &Notices) -> El {
             .gap(space::S1)
             .items_start()
             .child(text((at + 1).to_string()).font(type_::SMALL_STRONG.features("'tnum' 1")).color(ink).w(16.0))
-            .child(col().gap(3.0).child(frame).child(text(name).font(if picked { type_::SMALL_STRONG } else { type_::SMALL }).color(ink).truncate().max_w(THUMB)))
+            .child(col().gap(3.0).child(frame).child(row().w(THUMB).center_y().child(text(name).font(if picked { type_::SMALL_STRONG } else { type_::SMALL }).color(ink).truncate().grow(1.0).min_w(0.0)).children(show)))
     };
     let draft = s.notice_draft();
     for (at, item) in s.announcements.iter().enumerate() {
@@ -147,6 +155,14 @@ fn strip(s: &App, k: &Kit, form: &Notices) -> El {
         .child(crate::ui::tour::help_mark(s, k, crate::guide::lessons::Feature::Notices));
     let scrolled = col().key("notice-list").w_full().grow(1.0).min_h(0.0).px(space::S3).pb(space::S4).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(rows).scroll_bar(k);
     col().key("notice-strip-pane").w(STRIP).h_full().min_h(0.0).fill(theme::surf().side).child(add).child(scrolled)
+}
+
+/// What the card shows: words a person types, or what the calendar, the members, the offerings or the
+/// Bible holds. The kinds are the gallery's, so a card is changed where it once had to be made again.
+fn kinds(k: &Kit, form: &Notices) -> El {
+    let names = Template::ALL.map(crate::templates::name);
+    let on = Template::ALL.iter().position(|template| *template == form.fill.template());
+    col().w_full().gap(space::S1).child(section_label(k, t::NOTICE_KIND())).child(choice_chips(k, "notice-kind", t::NOTICE_KIND(), &names, on, 24.0, |s, at| s.set_notice_kind(Template::ALL[at.min(Template::ALL.len() - 1)])))
 }
 
 /// The calendars a schedule card reads, as chips in the calendars' own colours.
@@ -363,7 +379,7 @@ const PICKER: f32 = ((INSIDE - space::S2) / 2.0).floor();
 /// What the open card says: where its words come from and which of them, or the words a style has no box
 /// for, then its pictures and how long it stays.
 fn content(s: &App, k: &Kit, form: &Notices, stage: Option<&Stage>) -> El {
-    let mut panel = col().key("notice-content").w_full().gap(space::S4);
+    let mut panel = col().key("notice-content").w_full().gap(space::S4).child(kinds(k, form));
     let window = stage.map_or(form.window, |stage| stage.card.window);
     let template = form.fill.template();
     if let Some((words, tab)) = slide_edit::source(form.fill) {

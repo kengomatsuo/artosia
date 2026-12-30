@@ -32,8 +32,10 @@ pub struct Recordings {
     pub failed: bool,
     /// Delete all moved the sittings aside and its Undo may still be pressed.
     trash: bool,
-    /// The zip is being written.
+    /// The zip is being written, or the sittings are on their way to another folder.
     pub saving: bool,
+    /// The folder they are on their way to, and whether the listener runs again after.
+    moving: Option<(PathBuf, bool)>,
     /// A headless scene shows the lit mark as it looks while a sitting is open.
     pub demo: bool,
 }
@@ -93,22 +95,58 @@ fn make_room(root: &Path, limit: u64) {
     }
 }
 
-/// Moves a folder, by copying when the two places are on different drives.
-fn move_folder(from: &Path, to: &Path) -> std::io::Result<()> {
-    if std::fs::rename(from, to).is_ok() {
-        return Ok(());
-    }
+fn copy_folder(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(to)?;
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
         let target = to.join(entry.file_name());
         if entry.file_type()?.is_dir() {
-            move_folder(&entry.path(), &target)?;
+            copy_folder(&entry.path(), &target)?;
         } else {
             std::fs::copy(entry.path(), &target)?;
         }
     }
-    std::fs::remove_dir_all(from)
+    Ok(())
+}
+
+/// Moves a folder, by copying when the two places are on different drives. A copy that fails
+/// leaves the folder where it was, whole.
+fn move_folder(from: &Path, to: &Path) -> std::io::Result<()> {
+    if std::fs::rename(from, to).is_ok() {
+        return Ok(());
+    }
+    let fresh = !to.exists();
+    if let Err(error) = copy_folder(from, to) {
+        if fresh {
+            let _ = std::fs::remove_dir_all(to);
+        }
+        return Err(error);
+    }
+    // All of it is in the new place; what will not go from the old one is only a second copy.
+    let _ = std::fs::remove_dir_all(from);
+    Ok(())
+}
+
+/// Moves every sitting, or none: what had gone before one that would not comes back.
+fn move_sittings(from: &Path, to: &Path) -> bool {
+    if std::fs::create_dir_all(to).is_err() {
+        return false;
+    }
+    let mut gone: Vec<(PathBuf, PathBuf)> = Vec::new();
+    for sitting in sittings(from) {
+        let Some(name) = sitting.file_name() else { continue };
+        let target = to.join(name);
+        if move_folder(&sitting, &target).is_err() {
+            for (old, new) in gone {
+                let _ = move_folder(&new, &old);
+            }
+            return false;
+        }
+        gone.push((sitting, target));
+    }
+    // The old place goes when nothing else is in it.
+    let _ = std::fs::remove_dir(from);
+    true
 }
 
 /// A size as a person reads it: "212 MB", "1.4 GB", and "under 1 MB" as "1 MB".
@@ -156,7 +194,7 @@ impl App {
     /// listener to write the phrases in. A headless run keeps nothing.
     pub(crate) fn begin_sitting(&mut self) -> Option<PathBuf> {
         self.end_sitting();
-        if !self.settings.keep_recordings || rune::is_headless() {
+        if !self.settings.keep_recordings || rune::is_headless() || self.recordings.moving.is_some() {
             return None;
         }
         let root = self.recordings_folder()?;
@@ -270,7 +308,7 @@ impl App {
                     // A notice may hold people's names, so only that one is shown is written.
                     DeckSource::Announcement(_) | DeckSource::Announcements => ("notice", None),
                     // A file's name may be a person's, so only that one is shown is written.
-                    DeckSource::Media(_) => ("media", None),
+                    DeckSource::Media(_) | DeckSource::Slides(_) => ("media", None),
                 };
                 json!({ "what": what, "title": title, "slide": live.index, "section": slide.map(|slide| slide.short.clone()), "in_the_room": self.on_air() && !self.black && !self.text_hidden })
             }
@@ -352,8 +390,11 @@ impl App {
     }
 
     /// Move folder: recordings are kept inside the folder a person picked from now on, and
-    /// what was kept so far goes with them.
+    /// what was kept so far goes with them, off the window's thread: another drive takes minutes.
     pub fn move_recordings(&mut self, picked: PathBuf) {
+        if self.recordings.saving {
+            return;
+        }
         let to = if picked.file_name().is_some_and(|name| name == PICKED) { picked } else { picked.join(PICKED) };
         let from = self.recordings_folder();
         if from.as_ref() == Some(&to) {
@@ -361,23 +402,34 @@ impl App {
         }
         let listening = self.listener.is_some();
         self.set_listening(false);
-        let mut moved = std::fs::create_dir_all(&to).is_ok();
-        if let (true, Some(from)) = (moved, from) {
-            for sitting in sittings(&from) {
-                if let Some(name) = sitting.file_name() {
-                    moved &= move_folder(&sitting, &to.join(name)).is_ok();
-                }
+        self.recordings.saving = true;
+        self.recordings.moving = Some((to.clone(), listening));
+        let (inbox, waker) = (self.inbox.clone(), self.waker.clone());
+        std::thread::spawn(move || {
+            let moved = match from {
+                Some(from) => move_sittings(&from, &to),
+                None => std::fs::create_dir_all(&to).is_ok(),
+            };
+            if let Ok(mut inbox) = inbox.lock() {
+                inbox.push(Arrived::RecordingsMoved(moved));
             }
-            // The old place goes when nothing else is in it.
-            let _ = std::fs::remove_dir(&from);
-        }
+            if let Some(wake) = &waker {
+                wake();
+            }
+        });
+    }
+
+    pub(crate) fn recordings_moved(&mut self, moved: bool) {
+        self.recordings.saving = false;
+        let Some((to, listening)) = self.recordings.moving.take() else { return };
         if moved {
             self.settings.recordings_folder = to.to_string_lossy().to_string();
             self.touch_settings();
         }
         self.recordings.failed = !moved;
         self.refresh_recordings();
-        if listening {
+        // A listener switched on meanwhile keeps its phrases from here on.
+        if listening || self.listener.is_some() {
             self.set_listening(true);
         }
     }
@@ -499,11 +551,37 @@ mod tests {
         app.settings.recordings_folder = from.to_string_lossy().to_string();
         sitting_of(&from, "2026-11-15 07.00.00", 500);
         app.move_recordings(picked.clone());
+        assert!(app.recordings.saving);
+        let began = std::time::Instant::now();
+        let moved = loop {
+            if let Some(Arrived::RecordingsMoved(moved)) = app.inbox.lock().ok().and_then(|mut inbox| inbox.pop()) {
+                break moved;
+            }
+            assert!(began.elapsed().as_secs() < 10, "the move never ended");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        };
+        app.recordings_moved(moved);
+        assert!(!app.recordings.saving);
         let to = picked.join(PICKED);
         assert_eq!(app.recordings_folder(), Some(to.clone()));
         assert_eq!((size_of(&to), from.exists()), (500, false));
         assert!(!app.recordings.failed);
         for folder in [from, picked] {
+            let _ = std::fs::remove_dir_all(folder);
+        }
+    }
+
+    #[test]
+    fn a_move_that_cannot_end_leaves_every_sitting_where_it_was() {
+        let (from, to) = (scratch("stay"), scratch("full"));
+        sitting_of(&from, "2026-11-08 07.00.00", 300);
+        sitting_of(&from, "2026-11-15 07.00.00", 500);
+        // A folder stands where the second sitting's phrase would go.
+        std::fs::create_dir_all(to.join("2026-11-15 07.00.00").join("phrase-00001.wav")).unwrap_or_else(|e| panic!("{e}"));
+        assert!(!move_sittings(&from, &to));
+        assert_eq!((sittings(&from).len(), size_of(&from)), (2, 800));
+        assert!(!to.join("2026-11-08 07.00.00").exists());
+        for folder in [from, to] {
             let _ = std::fs::remove_dir_all(folder);
         }
     }

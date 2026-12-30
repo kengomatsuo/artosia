@@ -18,7 +18,7 @@ rows and its buttons. It is dark only, as picked.
 and red, sections as solid plates in the colour they have on the computer, and the same face, served by the computer
 (`/font-500.ttf`, `/font-700.ttf`). Back and Next moved from the middle of the screen to just over the drawer, where the
 thumb rests; the room they left holds the next slide's words. The state fills the head (red while the room sees the slide,
-yellow with its reason while something hides it), the live plan item is a red row, the PIN is one row of four cells, and a
+yellow with its reason while something hides it), the live plan item is a red row, the PIN is one row of cells (six since 2026-12-30), and a
 phone on its side puts the keys beside the slide.
 
 **Why this product.** The first screen has to be Back and Next under a slide that reads at arm's length, with the
@@ -80,6 +80,23 @@ the keys Space and B, the four state buttons and their pills, the pull-up drawer
 search, Show and Add from a result, the plus on the plan, the message, the minutes steppers, the countdown with its pill
 on the live screen, the language switch, a wrong PIN, and the lost-connection banner after a failed command. A second
 script found no word wider or taller than its box. Not tried: a real phone.
+
+## A lost line, wrong PINs and other sites (2026-12-30)
+
+"Lost" is one value of the page: the class `lost` on `#remote` dims what sends, `send` refuses, and no button's own state
+is touched. A press that fails, a phone taken out of a pocket and a network that comes back all let the waiting
+question go and ask from version 0, which the computer answers at once (`askAfresh`). `bun crates/artosia-remote/tests/page.ts`
+runs the page's own script in a headless Chrome against a made-up computer, with no server.
+
+A PIN has six figures. Five wrong ones make that phone wait a minute, then two, four, up to fifteen; phones are
+told apart by their address, and far phones, whose questions all come from this computer, by their number at the relay
+(`X-Artosia-Guest`, believed only from 127.0.0.1). A far phone that connects again has a new number, so all far phones
+together have thirty tries as well. The server answers only to a number, `localhost` or a name without a dot in `Host`,
+and refuses an `Origin` that is not itself, so no web site can use a visitor's browser to reach it. When its 400 places
+are taken, a connection that has asked nothing gives way.
+
+Each phone gets the answer to its own search (`RemoteState::answers`). Black, Clear text, Logo and Live carry what is
+wanted (`"on"`), so two presses never undo each other, and an add carries a mark (`"once"`) so it lands once.
 
 ## Where it listens, and the firewall's question (2026-11-11)
 

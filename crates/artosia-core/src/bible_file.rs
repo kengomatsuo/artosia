@@ -1,8 +1,9 @@
-//! Bringing a Bible file in: MyBible, USFX and USFM become one MyBible module in the library.
+//! Bringing a Bible file in: whatever it is written as becomes one MyBible module in the library.
 //!
 //! Artosia's reader loads MyBible modules only. A church's own Bible arrives as a MyBible file,
-//! as USFX (one XML file, what eBible publishes as `<id>_usfx.zip`) or as a zip of USFM files
-//! (Paratext's text format). Reading converts once; the module is written into the library's
+//! as USFX (one XML file, what eBible publishes as `<id>_usfx.zip`), as a zip of USFM files
+//! (Paratext's text format) or as the XML of another worship program: Beblia, Zefania, OSIS or
+//! OpenSong (`bible_xml.rs`). Reading converts once; the module is written into the library's
 //! `bibles` folder and never converted again. Footnotes, cross references and headings are
 //! dropped: a slide shows verse text.
 
@@ -45,6 +46,8 @@ pub struct Parsed {
     pub verses: Vec<Verse>,
     /// (book 1..=66, long name, short name).
     pub names: Vec<(u8, String, String)>,
+    /// Verses the file gives as one, "16-17": (book, chapter, first, last), under the first.
+    pub bridges: Vec<(u8, u16, u16, u16)>,
     /// What the file says about itself, empty when it says nothing.
     pub name: String,
     pub language: String,
@@ -55,7 +58,7 @@ pub struct Parsed {
 #[derive(Debug)]
 pub enum ImportError {
     Read(String),
-    /// The file is not a MyBible, USFX or USFM Bible.
+    /// The file is no Bible this program reads.
     Unsupported,
     /// A Bible was found but holds no verses.
     Empty,
@@ -66,7 +69,7 @@ impl std::fmt::Display for ImportError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ImportError::Read(why) => write!(f, "could not read the file: {why}"),
-            ImportError::Unsupported => write!(f, "it is not a MyBible, USFX or USFM Bible"),
+            ImportError::Unsupported => write!(f, "it is no Bible file this program reads"),
             ImportError::Empty => write!(f, "it holds no Bible verses"),
             ImportError::Write(why) => write!(f, "could not save the Bible: {why}"),
         }
@@ -77,16 +80,19 @@ impl std::error::Error for ImportError {}
 
 /// Accumulates the verse being read.
 #[derive(Default)]
-struct Collector {
-    book: Option<u8>,
+pub(crate) struct Collector {
+    pub(crate) book: Option<u8>,
     chapter: u16,
-    verse: u16,
+    pub(crate) verse: u16,
+    /// The last verse number the text covers; `verse` itself unless it is bridged.
+    last: u16,
     text: String,
-    out: Vec<Verse>,
+    pub(crate) out: Vec<Verse>,
+    pub(crate) bridges: Vec<(u8, u16, u16, u16)>,
 }
 
 impl Collector {
-    fn flush(&mut self) {
+    pub(crate) fn flush(&mut self) {
         let body = self.text.split_whitespace().collect::<Vec<_>>().join(" ");
         self.text.clear();
         let (Some(book), true) = (self.book, self.verse > 0 && self.chapter > 0) else { return };
@@ -101,15 +107,19 @@ impl Collector {
             return;
         }
         self.out.push(Verse { book, chapter: self.chapter, verse: self.verse, text: body.into_boxed_str() });
+        if self.last > self.verse {
+            self.bridges.push((book, self.chapter, self.verse, self.last));
+        }
     }
 
-    fn start_verse(&mut self, id: &str) {
+    pub(crate) fn start_verse(&mut self, id: &str) {
         self.flush();
-        let digits: String = id.chars().take_while(char::is_ascii_digit).collect();
-        self.verse = digits.parse().unwrap_or(0);
+        let mut numbers = id.split(|c: char| !c.is_ascii_digit()).filter_map(|number| number.parse().ok());
+        self.verse = numbers.next().unwrap_or(0);
+        self.last = numbers.last().unwrap_or(self.verse);
     }
 
-    fn start_chapter(&mut self, id: &str) {
+    pub(crate) fn start_chapter(&mut self, id: &str) {
         self.flush();
         self.chapter = id.trim().parse().unwrap_or(0);
         self.verse = 0;
@@ -122,7 +132,7 @@ impl Collector {
         self.verse = 0;
     }
 
-    fn push(&mut self, text: &str) {
+    pub(crate) fn push(&mut self, text: &str) {
         if self.verse > 0 && self.book.is_some() {
             self.text.push_str(text);
         }
@@ -138,7 +148,7 @@ const INLINE: [&str; 24] = [
 /// Elements whose content is not verse text.
 const SKIPPED_XML: [&str; 15] = ["f", "x", "fe", "fig", "h", "toc", "id", "ide", "s", "r", "rem", "d", "ca", "va", "vp"];
 
-fn attribute(start: &quick_xml::events::BytesStart<'_>, name: &str) -> String {
+pub(crate) fn attribute(start: &quick_xml::events::BytesStart<'_>, name: &str) -> String {
     start.try_get_attribute(name).ok().flatten().map(|attribute| attribute.value.to_string()).unwrap_or_default()
 }
 
@@ -217,7 +227,7 @@ pub fn parse_usfx(xml: &str) -> Result<Parsed, ImportError> {
     if collector.out.is_empty() {
         return Err(ImportError::Empty);
     }
-    Ok(Parsed { verses: collector.out, ..Parsed::default() })
+    Ok(Parsed { verses: collector.out, bridges: collector.bridges, ..Parsed::default() })
 }
 
 /// What a Beblia XML file says about itself in its `<bible>` tag: (translation name, status line).
@@ -298,7 +308,33 @@ pub fn parse_beblia(xml: &str) -> Result<Parsed, ImportError> {
     if out.is_empty() {
         return Err(ImportError::Empty);
     }
-    Ok(Parsed { verses: out, names: Vec::new(), name, language: String::new(), copyright })
+    Ok(Parsed { verses: out, name, copyright, ..Parsed::default() })
+}
+
+/// The name of a document's first element, in small letters.
+fn root_of(xml: &str) -> Option<String> {
+    let mut reader = Reader::from_str(xml.trim_start_matches('\u{feff}'));
+    loop {
+        match reader.read_event().ok()? {
+            Event::Start(start) | Event::Empty(start) => return Some(start.local_name().as_ref().to_ascii_lowercase()),
+            Event::Eof => return None,
+            _ => {}
+        }
+    }
+}
+
+/// Reads an XML Bible by what its first element says it is.
+pub fn parse_xml(xml: &str) -> Result<Parsed, ImportError> {
+    match root_of(xml).as_deref() {
+        Some("usfx") => parse_usfx(xml),
+        Some("xmlbible" | "osis") => crate::bible_xml::parse(xml),
+        // OpenSong and Beblia share a root; only Beblia names its books' elements in full.
+        Some("bible") => match parse_beblia(xml) {
+            Err(ImportError::Empty) => crate::bible_xml::parse(xml),
+            read => read,
+        },
+        _ => Err(ImportError::Unsupported),
+    }
 }
 
 /// The long book names in eBible's `BookNames.xml`, as (book, name).
@@ -338,7 +374,7 @@ fn skips_line(marker: &str) -> bool {
     let base = marker.trim_end_matches(|c: char| c.is_ascii_digit());
     matches!(
         base,
-        "ide" | "h" | "toc" | "mt" | "mte" | "ms" | "mr" | "s" | "sr" | "r" | "rem" | "d" | "sp" | "cl" | "cd" | "cp" | "ip" | "ipi" | "im"
+        "ide" | "h" | "toc" | "mt" | "mte" | "ms" | "mr" | "s" | "sr" | "r" | "rem" | "d" | "sp" | "qa" | "cl" | "cd" | "cp" | "ip" | "ipi" | "im"
             | "imi" | "ipq" | "imq" | "ipr" | "iq" | "ili" | "ib" | "iot" | "io" | "iex" | "imt" | "imte" | "ie" | "is" | "sts" | "restore"
             | "periph"
     )
@@ -398,6 +434,11 @@ pub fn parse_usfm(text: &str, parsed: &mut Parsed) {
             }
             continue;
         }
+        // A milestone, `\zaln-s |x-strong="H1"\*`, holds only what a study tool reads.
+        if marker.ends_with("-s") || marker.ends_with("-e") {
+            at = text[at..].find("\\*").map_or(text.len(), |end| at + end + 2);
+            continue;
+        }
         // The single space after a marker belongs to the marker.
         let value_start = text[at..].strip_prefix(' ').map_or(at, |_| at + 1);
         let line_end = |from: usize| text[from..].find('\n').map_or(text.len(), |n| from + n);
@@ -437,6 +478,7 @@ pub fn parse_usfm(text: &str, parsed: &mut Parsed) {
     collector.flush();
     finish_names(&collector, &mut long, &mut short, parsed);
     parsed.verses.append(&mut collector.out);
+    parsed.bridges.append(&mut collector.bridges);
 }
 
 /// What an installed Bible is called and how it reached the library.
@@ -460,11 +502,23 @@ pub struct Installed {
     pub verses: usize,
 }
 
-/// A file name safe on every system: letters, digits and underscores, at most 24 characters.
+/// A file name safe on every system: letters and digits of any writing and underscores, at most
+/// 24 characters.
 pub fn file_code(raw: &str) -> String {
     let lower = raw.to_lowercase();
     let stem = lower.trim_end_matches("_usfx").trim_end_matches("_usfm");
-    stem.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_').take(24).collect()
+    stem.chars().filter(|c| c.is_alphanumeric() || *c == '_').take(24).collect()
+}
+
+/// Whether two modules hold the same translation: one name and language, and the same first verse.
+fn same_bible(a: &Path, b: &Path) -> bool {
+    let known = |path: &Path| {
+        let (_, name, language) = describe(path).ok()?;
+        let db = rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).ok()?;
+        let first: String = db.query_row("select text from verses order by book_number, chapter, verse limit 1", [], |row| row.get(0)).ok()?;
+        Some((name, language, first))
+    };
+    known(a).is_some_and(|a| known(b) == Some(a))
 }
 
 /// Writes verses as a MyBible module: the layout `Bible::open` reads.
@@ -496,6 +550,13 @@ pub fn write_mybible(path: &Path, details: &Details, parsed: &Parsed) -> Result<
             insert.execute(rusqlite::params![mybible_number(verse.book), verse.chapter, verse.verse, &*verse.text])?;
         }
     }
+    if !parsed.bridges.is_empty() {
+        // Artosia's own table: MyBible has no place for it and its readers pass it by.
+        tx.execute_batch("create table bridges (book_number numeric, chapter numeric, verse numeric, last numeric)")?;
+        for (book, chapter, verse, last) in &parsed.bridges {
+            tx.execute("insert into bridges (book_number, chapter, verse, last) values (?1, ?2, ?3, ?4)", rusqlite::params![mybible_number(*book), chapter, verse, last])?;
+        }
+    }
     tx.commit()?;
     Ok(())
 }
@@ -506,14 +567,22 @@ fn read_limited(reader: impl Read) -> Result<Vec<u8>, ImportError> {
     Ok(bytes)
 }
 
-fn utf8(bytes: Vec<u8>) -> String {
+/// A text file's words: UTF-16 when it opens with that mark, as older Windows programs write
+/// it, else UTF-8.
+pub(crate) fn text_of(bytes: Vec<u8>) -> String {
+    let wide = |read: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].chunks_exact(2).map(|pair| read([pair[0], pair[1]])).collect::<Vec<u16>>());
+    match bytes.get(..2) {
+        Some([0xff, 0xfe]) => return wide(u16::from_le_bytes),
+        Some([0xfe, 0xff]) => return wide(u16::from_be_bytes),
+        _ => {}
+    }
     String::from_utf8(bytes).unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned())
 }
 
-/// Reads a zip holding USFX or USFM files.
+/// Reads a zip holding an XML Bible or USFM files.
 fn parse_archive(bytes: &[u8]) -> Result<Parsed, ImportError> {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|error| ImportError::Read(error.to_string()))?;
-    let mut usfx: Option<String> = None;
+    let mut xml: Option<Parsed> = None;
     let mut usfm: Vec<(String, String)> = Vec::new();
     let (mut names_xml, mut meta_xml) = (String::new(), String::new());
     for index in 0..archive.len() {
@@ -524,20 +593,20 @@ fn parse_archive(bytes: &[u8]) -> Result<Parsed, ImportError> {
             continue;
         }
         if lower.ends_with(".usfm") || lower.ends_with(".sfm") {
-            usfm.push((name, utf8(read_limited(entry)?)));
+            usfm.push((name, text_of(read_limited(entry)?)));
         } else if lower.ends_with("booknames.xml") {
-            names_xml = utf8(read_limited(entry)?);
+            names_xml = text_of(read_limited(entry)?);
         } else if lower.ends_with("metadata.xml") {
-            meta_xml = utf8(read_limited(entry)?);
-        } else if lower.ends_with(".xml") && usfx.is_none() {
-            let text = utf8(read_limited(entry)?);
-            if text.contains("<usfx") {
-                usfx = Some(text);
+            meta_xml = text_of(read_limited(entry)?);
+        } else if lower.ends_with(".xml") && xml.is_none() {
+            match parse_xml(&text_of(read_limited(entry)?)) {
+                Err(ImportError::Unsupported) => {}
+                read => xml = Some(read?),
             }
         }
     }
-    let mut parsed = if let Some(text) = usfx {
-        parse_usfx(&text)?
+    let mut parsed = if let Some(parsed) = xml {
+        parsed
     } else if !usfm.is_empty() {
         usfm.sort();
         let mut parsed = Parsed::default();
@@ -554,21 +623,25 @@ fn parse_archive(bytes: &[u8]) -> Result<Parsed, ImportError> {
     if parsed.names.is_empty() {
         parsed.names = parse_book_names(&names_xml);
     }
-    (parsed.name, parsed.language) = parse_metadata(&meta_xml);
+    let (name, language) = parse_metadata(&meta_xml);
+    if !name.is_empty() {
+        parsed.name = name;
+    }
+    if !language.is_empty() {
+        parsed.language = language;
+    }
     Ok(parsed)
 }
 
 /// Converts or copies a Bible into `bibles` and returns what was installed. `file_name` says
-/// what the bytes are: `.sqlite3` or `.mybible`, `.xml` (USFX) or `.zip` (USFX or USFM files).
+/// what the bytes are: `.sqlite3` or `.mybible`, `.xml` (`parse_xml`) or `.zip` (an XML Bible or
+/// USFM files). A file with no code of its own takes its name for one, and never the place of
+/// another Bible whose file was called the same.
 pub fn install_bytes(file_name: &str, bytes: &[u8], bibles: &Path, details: &Details) -> Result<Installed, ImportError> {
     let lower = file_name.to_lowercase();
     let stem = Path::new(file_name).file_stem().map(|stem| stem.to_string_lossy().into_owned()).unwrap_or_default();
-    let code = if details.code.is_empty() { file_code(&stem) } else { file_code(&details.code) };
-    if code.is_empty() {
-        return Err(ImportError::Unsupported);
-    }
+    let code = Some(file_code(if details.code.is_empty() { &stem } else { &details.code })).filter(|code| !code.is_empty()).unwrap_or_else(|| "bible".to_string());
     std::fs::create_dir_all(bibles).map_err(|error| ImportError::Write(error.to_string()))?;
-    let target: PathBuf = bibles.join(format!("{code}.sqlite3"));
     let temporary: PathBuf = bibles.join(format!("{code}.partial"));
     let counted = if lower.ends_with(".sqlite3") || lower.ends_with(".mybible") {
         std::fs::write(&temporary, bytes).map_err(|error| ImportError::Write(error.to_string()))?;
@@ -581,12 +654,10 @@ pub fn install_bytes(file_name: &str, bytes: &[u8], bibles: &Path, details: &Det
         let parsed = if lower.ends_with(".zip") {
             parse_archive(bytes)?
         } else if lower.ends_with(".xml") {
-            let text = utf8(bytes.to_vec());
-            // USFX has a <usfx> root; a Beblia file has a <bible> root with numbered books.
-            if text.contains("<usfx") { parse_usfx(&text)? } else { parse_beblia(&text)? }
+            parse_xml(&text_of(bytes.to_vec()))?
         } else if lower.ends_with(".usfm") || lower.ends_with(".sfm") {
             let mut parsed = Parsed::default();
-            parse_usfm(&utf8(bytes.to_vec()), &mut parsed);
+            parse_usfm(&text_of(bytes.to_vec()), &mut parsed);
             if parsed.verses.is_empty() {
                 return Err(ImportError::Empty);
             }
@@ -605,6 +676,14 @@ pub fn install_bytes(file_name: &str, bytes: &[u8], bibles: &Path, details: &Det
         }
         Some(count)
     };
+    let mut target: PathBuf = bibles.join(format!("{code}.sqlite3"));
+    if details.code.is_empty() {
+        let mut number = 2;
+        while target.exists() && !same_bible(&target, &temporary) {
+            target = bibles.join(format!("{code}_{number}.sqlite3"));
+            number += 1;
+        }
+    }
     std::fs::rename(&temporary, &target).map_err(|error| ImportError::Write(error.to_string()))?;
     let (shown, name, _) = describe(&target).map_err(|error| ImportError::Write(error.to_string()))?;
     let verses = match counted {
@@ -685,6 +764,50 @@ mod tests {
             ]
         );
         assert_eq!(parsed.names, [(1, "The Book Of Made Up".to_string(), "Made Up".to_string())]);
+        assert_eq!(parsed.bridges, [(1, 2, 1, 2)]);
+    }
+
+    #[test]
+    fn usfm_leaves_out_what_only_a_study_tool_or_a_songbook_reads() {
+        let mut parsed = Parsed::default();
+        parse_usfm("\\id PSA\n\\c 119\n\\q1\n\\v 8 Last words\n\\qa Beth\n\\q1\n\\v 9 \\zaln-s |x-strong=\"H1\"\\*\\w Next|x=\"1\"\\w*\\zaln-e\\* words\n", &mut parsed);
+        assert_eq!(texts(&parsed), [(19, 119, 8, "Last words".to_string()), (19, 119, 9, "Next words".to_string())]);
+    }
+
+    /// A made-up Bible of one verse, as Beblia writes it.
+    fn beblia_of(name: &str, words: &str) -> String {
+        format!("<bible translation=\"{name}\"><testament><book number=\"1\"><chapter number=\"1\"><verse number=\"1\">{words}</verse></chapter></book></testament></bible>")
+    }
+
+    #[test]
+    fn a_bible_named_in_any_writing_installs_and_never_takes_another_s_place() {
+        let bibles = folder("names");
+        let install = |file: &str, name: &str, words: &str| install_bytes(file, beblia_of(name, words).as_bytes(), &bibles, &Details::default()).unwrap_or_else(|e| panic!("{e}")).code;
+        assert_eq!(install("和合本.xml", "First", "Made up."), "和合本");
+        assert_eq!(install("圣经1.xml", "Second", "Made up."), "圣经1");
+        assert_eq!(install("bible.xml", "Third", "Made up."), "BIBLE");
+        assert_eq!(install("bible.xml", "Fourth", "Made up."), "BIBLE_2", "another Bible in a file of the same name");
+        assert_eq!(install("bible.xml", "Third", "Made up."), "BIBLE", "the same one again takes its own place");
+        assert_eq!(install("!!!.xml", "Fifth", "Made up."), "BIBLE_3");
+        assert_eq!(crate::import::bible_files(&bibles).len(), 5);
+        let _ = std::fs::remove_dir_all(&bibles);
+    }
+
+    #[test]
+    fn verses_given_as_one_are_kept_as_a_pair() {
+        let bibles = folder("bridges");
+        install_bytes("pair.xml", USFX.as_bytes(), &bibles, &Details::default()).unwrap_or_else(|e| panic!("{e}"));
+        let bible = crate::bible::Bible::open(&bibles.join("pair.sqlite3")).unwrap_or_else(|e| panic!("{e}"));
+        let guess = &bible.guess("gen 2:2")[0];
+        let verses = bible.verses(&guess.reference);
+        assert_eq!((verses[0].text.as_ref(), verses[0].verse, bible.last_of(&verses[0])), ("Bridged made up line.", 1, 2));
+        let _ = std::fs::remove_dir_all(&bibles);
+    }
+
+    #[test]
+    fn a_file_in_utf_16_is_read() {
+        let wide: Vec<u8> = [0xff, 0xfe].into_iter().chain("made 上".encode_utf16().flat_map(u16::to_le_bytes)).collect();
+        assert_eq!((text_of(wide), text_of("made 上".into())), ("made 上".to_string(), "made 上".to_string()));
     }
 
     #[test]
@@ -805,5 +928,6 @@ mod tests {
     fn a_file_code_is_safe_on_disk() {
         assert_eq!(file_code("indags_usfx"), "indags");
         assert_eq!(file_code("../Evil Name!"), "evilname");
+        assert_eq!(file_code("和合本 (新)"), "和合本新");
     }
 }

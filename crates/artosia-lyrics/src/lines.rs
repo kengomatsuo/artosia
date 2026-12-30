@@ -55,7 +55,8 @@ const REPEATS: &[&str] = &["back to", "kembali ke", "balik ke", "ulangi", "ulang
 /// Sorts one line of text. `trusted` is a container a site's selector chose: prose and
 /// captions there are dropped instead of ending the song.
 pub(crate) fn classify(raw: &str, trusted: bool, out: &mut Vec<Line>) {
-    let raw = raw.trim_end();
+    let named = vietnamese_label(raw.trim());
+    let raw = named.as_deref().unwrap_or(raw).trim_end();
     let line = raw.trim();
     if line.is_empty() {
         out.push(Line::Blank);
@@ -89,6 +90,16 @@ pub(crate) fn classify(raw: &str, trusted: bool, out: &mut Vec<Line>) {
     } else {
         out.push(Line::Sung(line.split_whitespace().collect::<Vec<_>>().join(" ")));
     }
+}
+
+/// The two headings of a Vietnamese hymn page, `Câu 2` and `Điệp khúc`, in the words the song
+/// reader knows.
+fn vietnamese_label(line: &str) -> Option<String> {
+    let lower = line.to_lowercase();
+    if lower == "điệp khúc" {
+        return Some("Chorus".to_string());
+    }
+    lower.strip_prefix("câu ").filter(|number| !number.is_empty() && number.chars().all(|c| c.is_ascii_digit())).map(|number| format!("Verse {number}"))
 }
 
 struct Label {

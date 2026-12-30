@@ -1,4 +1,4 @@
-# Privacy page facts (2026-11-12)
+# Privacy page facts (2026-11-12, song words 2026-12-30)
 
 The page is `site/privacy.json`, public at artosia.matsuokengo.com/privacy/. Each row is a sentence group of it with the code that proves it. Change the code, change the page and its date.
 
@@ -10,8 +10,8 @@ The page is `site/privacy.json`, public at artosia.matsuokengo.com/privacy/. Eac
 | Downloads beside the program, swaps in on next start | `update.rs:117-121`, `apply.rs:26-28` (`staging_dir` is `<install>/update`), `update.rs:44-53` |
 | "Check for updates" does the same on a press | `palette.rs:1024` (`check(..., true)`) |
 | Store edition never updates itself | `update.rs:98-100`, `store.rs` header, `docs/store.md` row 2 |
-| Lyrics search: new song, empty words, title of 4+ letters, 0.4 s after typing stops, sent to lrclib.net | `actions.rs:268` (id 0 and empty lyrics), `actions.rs:287` (4 letters, 0.4 s), `actions.rs:1644-1645`, `actions.rs:298`, `artosia-lyrics/src/lrclib.rs:13,58` (`q` parameter) |
-| Picking one fetches that song by its number | `actions.rs:338`, `lrclib.rs:62-68` (digits-only id) |
+| Song lists fetched when Songs from the internet opens or a new song's title is typed, then weekly; the typed title is never sent | `web_songs.rs` (`web_titles`, `titles_due`), `actions.rs` (`ask_web`), `artosia-lyrics/src/titles.rs` (`read_titles`, `FRESH_DAYS`), `artosia-lyrics/src/lists.rs` and `songbase.rs` (every address asked; none carries a title), `artosia-lyrics/src/index.rs` (`browse` has no network call) |
+| Picking one fetches that song's page; Songbase's words are already kept; a pasted address is opened | `artosia-lyrics/src/lib.rs` (`words`), `songbase.rs` (`words` reads the kept file), `page.rs` (`from_page`) |
 | Bibles window fetches the lists from ebible.org, api.github.com, raw.githubusercontent.com; lists cached for a week | `bibles.rs:330-335` (`open_bibles`), `bibles.rs:229-244`, `bibles.rs:210-225` (`cached_bytes`, `CATALOGUE_FRESH`), `artosia-core/src/ebible.rs:3,15`, `beblia.rs:16,20` |
 | Choosing a Beblia translation reads the start of its file; download on a press | `bibles.rs:382-392` (`pick_bible`, `get_head`), `bibles.rs:417-422` |
 | Backdrop list is inside the program; previews from thumb.wikimedia.org for tiles on screen; full file on a press from thumb or upload.wikimedia.org | `artosia-core/assets/backdrops.json` (hosts counted: commons.wikimedia.org, creativecommons.org, thumb.wikimedia.org, upload.wikimedia.org), `artosia/src/backdrops.rs:1-5,326-345`, `docs/backdrops.md` rows 1-4 |

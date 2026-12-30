@@ -26,6 +26,8 @@ pub fn set_language(code: &str) -> bool {
     LANGUAGE.with(|language| language.set(at));
     // Markers written into lyrics from here on use this language's names for the sections.
     languages::teach_markers();
+    // The window's Han characters are drawn as its language writes them.
+    rune::text::set_language(Some(code));
     artosia_core::song::set_marker_words(marker_words());
     artosia_core::song::set_marker_pattern(languages::text(language(), "section_numbered").map(str::to_string));
     true
@@ -288,6 +290,22 @@ text!(BTN_STREAM_STOP, "Stop", "Berhenti");
 text!(STREAM_STARTING, "Starting", "Sedang bersiap");
 text!(STREAM_RECONNECTING, "The connection dropped. Trying again.", "Koneksi terputus, mencoba lagi");
 text!(STREAM_STOPPING, "Finishing", "Sedang menyelesaikan");
+text!(STREAM_LOCKED, "Stop the stream to change the quality or the recording", "Stop the stream to change the quality or the recording");
+text!(STREAM_ONLY_RECORDING, "Not on air, only recording", "Not on air, only recording");
+text!(STREAM_DIED, "The stream stopped by itself. Press Start to go on.", "The stream stopped by itself. Press Start to go on.");
+text!(STREAM_NO_ENCODER, "This computer could not make the video for the stream", "This computer could not make the video for the stream");
+text!(STREAM_ENCODER_FAILED, "The computer stopped making the video for the stream. Press Start to try again.", "The computer stopped making the video for the stream. Press Start to try again.");
+text!(STREAM_BAD_ADDRESS, "The stream address does not work. Check how it is written.", "The stream address does not work. Check how it is written.");
+text!(STREAM_UNREACHABLE, "The video site does not answer. Trying again.", "The video site does not answer. Trying again.");
+text!(STREAM_REFUSED, "The video site keeps closing the stream. Check the stream key.", "The video site keeps closing the stream. Check the stream key.");
+text!(STREAM_SLOW, "The internet is too slow for the stream, so parts of it are skipped", "The internet is too slow for the stream, so parts of it are skipped");
+text!(RECORDING_STOPPED, "The recording stopped. Check the space left on this computer.", "The recording stopped. Check the space left on this computer.");
+text!(RECORDING_UNCLEAN, "The recording may miss its last second", "The recording may miss its last second");
+text!(STREAM_NO_PICTURE, "The projector picture is off, so the stream still shows the last one", "The projector picture is off, so the stream still shows the last one");
+text!(STREAM_SCREEN_REFUSED, "This computer did not share its screen. Stop the stream, start it again and choose the projector's screen.", "This computer did not share its screen. Stop the stream, start it again and choose the projector's screen.");
+text!(STREAM_SCREEN_FORBIDDEN, "The Mac does not let Artosia record the screen yet. Allow it in System Settings, under Privacy & Security.", "The Mac does not let Artosia record the screen yet. Allow it in System Settings, under Privacy & Security.");
+text!(STREAM_NO_SOUND, "No microphone was found, so the stream has no sound", "No microphone was found, so the stream has no sound");
+text!(STREAM_QUIET, "No sound is coming in. Check the microphone or the mixer.", "No sound is coming in. Check the microphone or the mixer.");
 text!(STREAM_MISSING, "This copy of Artosia came without the streaming program.", "Bagian siaran belum terpasang di Artosia ini");
 text!(STREAM_NOTHING, "Give an address, or turn on the recording", "Isi URL streaming, atau nyalakan rekaman");
 
@@ -411,6 +429,8 @@ text!(CMD_CLEAR_DETAIL, "Hide the words and keep the background", "Teks hilang, 
 text!(CMD_LOGO_DETAIL, "Show the logo in place of the slide", "Logo gereja menggantikan slide di layar");
 text!(CMD_STOP_COUNTDOWN, "Stop the countdown", "Hentikan hitung mundur");
 text!(CMD_STOP_COUNTDOWN_DETAIL, "Take the countdown off the projector", "Hitungan hilang dari layar");
+text!(CMD_MESSAGE, "Message to the room", "Message to the room");
+text!(CMD_STAGE_MESSAGE, "Message to the musicians", "Message to the musicians");
 text!(CMD_HIDE_MESSAGE, "Hide the message", "Sembunyikan pesan");
 text!(CMD_HIDE_MESSAGE_DETAIL, "Take the message off the screens", "Pesan hilang dari setiap layar");
 text!(CMD_EDIT_SONG, "Edit this song", "Edit lagu");
@@ -492,6 +512,7 @@ text!(PLAN_MOVE_DOWN, "Move down", "Turunkan");
 text!(PLAN_REMOVE, "Remove", "Keluarkan");
 text!(PLAN_MISSING, "Deleted", "Hilang");
 text!(PLAN_HEADING_NEW, "Heading", "Pemisah baru");
+text!(PLAN_HEADING_RENAME, "Rename", "Rename");
 text!(PLAN_HEADING_WORSHIP, "Worship", "Pujian");
 text!(PLAN_HEADING_WORD, "Word", "Firman");
 // Several plans, one for each service. The Indonesian slots hold the English until a person writes them from the briefs.
@@ -514,6 +535,16 @@ pub fn WEEKDAYS() -> &'static [&'static str; 7] {
     }
     &WEEKDAYS_EN
 }
+/// A month's short name (January is 1), as the language abbreviates it.
+pub fn month_short(month: u8) -> &'static str {
+    &artosia_core::cldr::short(language_code()).months[usize::from(month.clamp(1, 12)) - 1]
+}
+
+/// A weekday's short name (0 is Sunday), as the language abbreviates it.
+pub fn weekday_short(weekday: u8) -> &'static str {
+    &artosia_core::cldr::short(language_code()).days[usize::from(weekday % 7)]
+}
+
 /// A time of day as the language writes it: 07:00, and 07.00 where a dot is used.
 pub fn time_of_day(hour: u8, minute: u8) -> String {
     if let Some(text) = say("time_of_day", None, None, &[("hour", text_arg(format!("{hour:02}"))), ("minute", text_arg(format!("{minute:02}")))]) {
@@ -578,6 +609,14 @@ pub fn only_language_showing(language: &str) -> String {
         return text;
     }
     format!("Showing only {language} lyrics")
+}
+
+/// The same line while the live song has no words in that language, so the room sees its others.
+pub fn only_language_missing(language: &str) -> String {
+    if let Some(text) = say("only_language_missing", None, None, &[("language", text_arg(language))]) {
+        return text;
+    }
+    format!("This song has no {language} lyrics")
 }
 
 /// The chip on a search result that was found by a line in another language of the song.
@@ -699,7 +738,7 @@ text!(GUIDE_SCREENS_SWITCH_MORE, "Off, nothing you do reaches the room, which is
 text!(GUIDE_PHONE_OPEN, "Press here to use a phone", "Tekan tombol berlingkar untuk buka remote ponsel");
 text!(GUIDE_PHONE_OPEN_MORE, "Any phone on the same Wi-Fi can then change the slides.", "Ponsel mana pun di wifi yang sama bisa jadi remote slide");
 text!(GUIDE_PHONE_SWITCH, "Switch it on and scan the code", "Nyalakan, lalu pindai kodenya dengan kamera ponsel");
-text!(GUIDE_PHONE_SWITCH_MORE, "The camera opens a page on the phone. Type the four numbers shown here, and it is connected.", "Ponsel lalu minta PIN yang tampil di sini, setelah itu bisa menggeser slide");
+text!(GUIDE_PHONE_SWITCH_MORE, "The camera opens a page on the phone. Type the numbers shown here, and it is connected.", "Ponsel lalu minta PIN yang tampil di sini, setelah itu bisa menggeser slide");
 text!(GUIDE_LISTEN_OPEN, "Press here to let it listen", "Tekan tombol berlingkar untuk buka mikrofon");
 text!(GUIDE_LISTEN_OPEN_MORE, "With a microphone in the room, Artosia can follow what is sung and read.", "Program mendengar ruangan lewat mikrofon");
 text!(GUIDE_LISTEN_MICS, "Pick the microphone that hears the room", "Pilih mikrofon yang menangkap suara ruangan");
@@ -952,6 +991,8 @@ text!(FIELD_COPYRIGHT, "Copyright", "Hak cipta");
 text!(FIELD_CCLI, "CCLI song number", "Nomor CCLI");
 text!(FIELD_LYRICS, "Words", "Lirik");
 text!(ORDER, "Order", "Urutan");
+text!(ORDER_UNSUNG, "Not sung", "Not sung");
+text!(EDITOR_WORDS_CHANGED, "Words changed", "Words changed");
 text!(ORDER_AS_WRITTEN, "As written", "Sesuai ketikan");
 text!(ORDER_EMPTY, "The order appears once the words have sections", "Urutan muncul setelah lirik dibagi per bagian");
 text!(ORDER_CHORUS_EACH, "Chorus after each verse", "Reff setelah tiap bait");
@@ -963,13 +1004,14 @@ text!(SUGGEST_FETCHING, "Getting the words", "Mengambil dari internet");
 text!(LICENCE_NOTE, "Projecting lyrics needs a licence such as CCLI.", "Lirik di layar perlu lisensi, misalnya CCLI");
 text!(CMD_WEB_SONGS, "Songs from the internet", "Songs from the internet");
 text!(CMD_WEB_SONGS_DETAIL, "Find the words by title, hymn number or page address", "Find the words by title, hymn number or page address");
+text!(WEB_IMPORT, "Import", "Import");
 text!(WEB_FIELD, "Title, KJ 4 or a page address", "Title, KJ 4 or a page address");
 text!(WEB_TYPE_HINT, "Type a title or a hymn number, or paste the address of a lyrics page", "Type a title or a hymn number, or paste the address of a lyrics page");
 text!(WEB_SEARCHING, "Searching", "Searching");
 text!(WEB_NOTHING, "No song found. Try other words, or search in your browser and paste the page address here", "No song found. Try other words, or search in your browser and paste the page address here");
 text!(WEB_PICK_HINT, "Choose a song to see its words as Artosia will show them", "Choose a song to see its words as Artosia will show them");
-text!(WEB_INDEX_LOADING, "Reading Gema SABDA's list of songs. Until then only LRCLIB is searched", "Reading Gema SABDA's list of songs. Until then only LRCLIB is searched");
-text!(WEB_INDEX_FAILED, "Gema SABDA's list could not be read. Only LRCLIB is searched", "Gema SABDA's list could not be read. Only LRCLIB is searched");
+text!(WEB_LIST_LOADING, "Getting the list of songs. The first time takes a minute or two", "Getting the list of songs. The first time takes a minute or two");
+text!(WEB_OTHERS, "Also from", "Also from");
 text!(START_WEB_DETAIL, "Find the words by title or page", "Find the words by title or page");
 text!(KEY_IMPORT, "Ctrl Enter", "Ctrl Enter");
 text!(WEB_BROWSER, "Search in my browser", "Search in my browser");
@@ -1097,15 +1139,10 @@ text!(TOUR_BACK, "Back", "Back");
 text!(TOUR_NEXT, "Next", "Next");
 text!(KEYS_TO, "to", "to");
 text!(KEYS_OR, "or", "or");
-/// A language's name as the Bible catalogues write it in English, in the window's language
-/// for the two languages this program has words for; any other name stays as the catalogue has it.
+/// A language's name as the Bible catalogues write it in English, in the window's language; a name
+/// CLDR does not have stays as the catalogue has it.
 pub fn language_word(english: &str) -> String {
-    match english {
-        "Indonesian" => LISTEN_INDONESIAN(),
-        "English" => LISTEN_ENGLISH(),
-        other => other,
-    }
-    .to_string()
+    artosia_core::languages::translated(english, language_code())
 }
 /// A reason written to follow a colon, shown as a line of its own: its first letter a capital.
 pub fn as_sentence(clause: &str) -> String {
@@ -1181,6 +1218,7 @@ pub fn bible_failed(code: &str, problem: &str) -> String {
 
 // Screens.
 text!(SCREENS_OFF, "The projector is off in practice mode.", "Mode latihan: layar tidak dipakai");
+text!(SCREENS_SAME_PICTURE, "If the projector shows this same window, press Windows and P together and choose Extend.", "If the projector shows this same window, press Windows and P together and choose Extend.");
 text!(SCREENS_ONE, "Plug in the projector and it turns on by itself.", "Layar kedua yang tersambung akan menyala sendiri");
 text!(SCREENS_SWITCH, "Projector", "Nyalakan layar");
 text!(WALL, "Picture on the wall", "Gambar proyeksi");
@@ -1335,10 +1373,50 @@ text!(REMOTE_FIREWALL_ASKING, "Windows will ask for permission once, so phones c
 text!(REMOTE_FIREWALL_REFUSED, "Windows is not letting phones in. Switch Phone off and on to be asked again", "Firewall komputer menahan ponsel. Matikan lalu nyalakan Remote ponsel, izin ditanya lagi.");
 // What a paired phone may do, set in the Phone dialog (PHONEEDIT1). English twice until a writer fills the tables.
 text!(PHONE_PAIRED, "Paired phones", "Paired phones");
+text!(BACKUPS, "Backups", "Backups");
+text!(BACKUPS_HINT, "Artosia copies your library every day and keeps the last 14 days on this computer.", "Artosia copies your library every day and keeps the last 14 days on this computer.");
+text!(BACKUP_RESTORE, "Restore", "Restore");
+text!(BACKUP_EMPTY, "None yet. The first one is made today.", "None yet. The first one is made today.");
+text!(SONGS_SAVE_ALL, "Export all songs", "Export all songs");
+
+pub fn backup_waits(day: &str) -> String {
+    say("backup_waits", None, None, &[("day", text_arg(day))]).unwrap_or_else(|| format!("Close and reopen Artosia to go back to {day}"))
+}
+
+pub fn backup_back(day: &str) -> String {
+    say("backup_back", None, None, &[("day", text_arg(day))]).unwrap_or_else(|| format!("Your library is back to {day}. The one before it was kept as a backup."))
+}
+
+pub fn backup_mended(day: &str) -> String {
+    say("backup_mended", None, None, &[("day", text_arg(day))]).unwrap_or_else(|| format!("Your library was damaged, so the backup of {day} is in use. The damaged file was kept."))
+}
+
+pub fn songs_saved_all(count: usize) -> String {
+    say("songs_saved_all", None, Some(count), &[]).unwrap_or_else(|| if count == 1 { "1 song saved".to_string() } else { format!("{count} songs saved") })
+}
+
+/// Entries of the library that could not be read; they stay in its file.
+pub fn library_unread(count: usize) -> String {
+    say("library_unread", None, Some(count), &[]).unwrap_or_else(|| if count == 1 { "1 item in your library can't be read. It was left as it is.".to_string() } else { format!("{count} items in your library can't be read. They were left as they are.") })
+}
+
+text!(PHONE_WATCH, "Watch", "Watch");
+text!(PHONE_CODE_FOR, "This code lets a phone", "This code lets a phone");
+text!(PHONE_WATCH_SWITCH, "Everyone here can follow the words", "Everyone here can follow the words");
+text!(PHONE_WATCH_HINT, "No PIN needed. Everyone picks their own language.", "No PIN needed. Everyone picks their own language.");
+text!(PHONE_SHOW_CODE, "Show the code on the projector", "Show the code on the projector");
+text!(PHONE_HIDE_CODE, "Take the code off the projector", "Take the code off the projector");
+text!(JOIN_TITLE, "Follow along on your phone", "Follow along on your phone");
+text!(JOIN_WIFI, "Join the church Wi-Fi, then scan this code", "Join the church Wi-Fi, then scan this code");
+text!(PHONE_FAR, "Phones can join from any network", "Phones can join from any network");
+text!(PHONE_FAR_HINT, "This computer needs internet. What it sends opens only on phones that scanned the code.", "This computer needs internet. What it sends opens only on phones that scanned the code.");
+text!(PHONE_FAR_WAITING, "Connecting to the internet", "Connecting to the internet");
+text!(PHONE_FAR_LOST, "No internet here right now. Phones on the church Wi-Fi still work, and Artosia keeps trying.", "No internet here right now. Phones on the church Wi-Fi still work, and Artosia keeps trying.");
+text!(JOIN_FAR, "Point your phone's camera at this code", "Point your phone's camera at this code");
+text!(STATE_CODE, "Phone code", "Phone code");
 text!(PHONE_CONTROL, "Control", "Control");
 text!(PHONE_EDIT, "Edit", "Edit");
 text!(PHONE_EDIT_PIN, "Second PIN for editing", "Second PIN for editing");
-text!(PHONE_EDIT_PIN_HINT, "Typed on the phone instead of the first PIN", "Typed on the phone instead of the first PIN");
 text!(PHONE_EDIT_RULE, "Edit is off until you allow it. Switching Phone off resets it.", "Edit is off until you allow it. Switching Phone off resets it.");
 text!(PHONE_EDIT_BUSY, "A phone's change was not kept: it is open here", "A phone's change was not kept: it is open here");
 text!(PHONE_EDIT_OLD, "A phone's change was not kept: it was out of date", "A phone's change was not kept: it was out of date");
@@ -1350,6 +1428,18 @@ pub fn phone_label(number: u32, kind: &str) -> String {
     }
     let word = if indonesian() { "HP" } else { "Phone" };
     if kind.is_empty() { format!("{word} {number}") } else { format!("{word} {number}, {kind}") }
+}
+
+/// How many phones in the pews read along.
+pub fn watchers(count: usize) -> String {
+    if let Some(text) = say("watchers", None, Some(count), &[]) {
+        return text;
+    }
+    match count {
+        0 => "Nobody is following yet".to_string(),
+        1 => "1 phone is following".to_string(),
+        _ => format!("{count} phones are following"),
+    }
 }
 
 pub fn phones(count: usize) -> String {
@@ -1448,8 +1538,7 @@ pub fn import_partial(songs: usize, failed: usize) -> String {
     if indonesian() {
         return format!("{songs} lagu masuk, {failed} berkas gagal dimuat");
     }
-    let files = if failed == 1 { "1 file".to_string() } else { format!("{failed} files") };
-    format!("Added {songs} songs. {files} could not be read")
+    format!("{}. {}", import_done(songs, 0), files_unreadable(failed))
 }
 
 // Announcements.
@@ -1513,9 +1602,31 @@ text!(PPTX_DRAWING, "Drawing the slides", "Drawing the slides");
 text!(PPTX_NO_RENDERER, "Slides can only be drawn as made when PowerPoint or LibreOffice is installed, and neither is on this computer.", "Slides can only be drawn as made when PowerPoint or LibreOffice is installed, and neither is on this computer.");
 text!(PPTX_FAILED, "The slides could not be drawn as pictures.", "The slides could not be drawn as pictures.");
 text!(PPTX_STOPPED, "Drawing the slides was stopped.", "Drawing the slides was stopped.");
+text!(PPTX_TO, "Where they go", "Where they go");
+text!(PPTX_GIVEN, "Given on", "Given on");
+text!(DECK_PLAY, "Play in PowerPoint", "Play in PowerPoint");
+text!(DECK_PLAY_HELP, "PowerPoint shows these slides, with their animations, video and sound. Off, they show as still pictures.", "PowerPoint shows these slides, with their animations, video and sound. Off, they show as still pictures.");
+text!(DECK_PLAY_MISSING, "PowerPoint is not on this computer, so the slides show as still pictures.", "PowerPoint is not on this computer, so the slides show as still pictures.");
+text!(DECK_PLAY_FAILED, "PowerPoint could not play this file, so the slides show as still pictures.", "PowerPoint could not play this file, so the slides show as still pictures.");
 text!(PPTX_FOUND, "Found in the tables", "Found in the tables");
 text!(PPTX_PICK, "How the slides come in", "How the slides come in");
 text!(PPTX_NO_FAMILY, "No design can hold these slides redrawn, so only As made is left.", "No design can hold these slides redrawn, so only As made is left.");
+
+/// The rows of a money table past the ones listed.
+pub fn pptx_more(count: usize) -> String {
+    if let Some(text) = say("pptx_more", None, Some(count), &[("count", text_arg(count))]) {
+        return text;
+    }
+    format!("and {count} more")
+}
+
+/// The slides, by number, whose chart or diagram a redraw leaves out.
+pub fn pptx_drawings(slides: &str) -> String {
+    if let Some(text) = say("pptx_drawings", None, None, &[("slides", text_arg(slides))]) {
+        return text;
+    }
+    format!("Charts and diagrams only show as made. Slides with one: {slides}")
+}
 
 /// The progress of the export, beside its bar.
 pub fn pptx_progress(done: usize, total: usize) -> String {
@@ -1838,6 +1949,14 @@ text!(STAGE_TIMER, "Timer", "Hitung mundur");
 text!(STAGE_BLACK, "Screen is black", "Layar jemaat hitam");
 text!(STAGE_NOTHING, "Nothing on screen", "Belum ada yang tayang");
 
+/// The live slide's name while the room does not see its words. Called with "{label}" it gives the pattern itself.
+pub fn stage_hidden(label: &str) -> String {
+    if let Some(text) = say("stage_hidden", None, None, &[("label", text_arg(label))]) {
+        return text;
+    }
+    format!("{label} (hidden from the room)")
+}
+
 /// What comes after the live slide. Called with "{label}" it gives the pattern itself.
 pub fn stage_next(label: &str) -> String {
     if let Some(text) = say("stage_next", None, None, &[("label", text_arg(label))]) {
@@ -2151,8 +2270,12 @@ text!(WHY_BUSY, "the site is busy, try again in a minute", "the site is busy, tr
 text!(WHY_BROKEN, "the connection broke on the way", "the connection broke on the way");
 text!(WHY_UNREADABLE, "what arrived could not be read", "what arrived could not be read");
 text!(WHY_NOT_BIBLE, "the file is not a Bible", "the file is not a Bible");
+text!(WHY_FILE_IN_USE, "it is gone, or another program holds it open", "it is gone, or another program holds it open");
+text!(WHY_LOCKED, "a password protects it", "a password protects it");
 text!(WHY_DAMAGED, "the file arrived damaged", "the file arrived damaged");
 text!(WHY_DISK, "the file could not be saved on this computer", "the file could not be saved on this computer");
+text!(WHY_PLACE_TAKEN, "another program is in the way, restart the computer", "another program is in the way, restart the computer");
+text!(WHY_NO_NETWORK, "this computer did not open its network", "this computer did not open its network");
 pub fn why_status(code: u16) -> String {
     if let Some(text) = say("why_status", None, None, &[("code", text_arg(code))]) {
         return text;
@@ -2528,6 +2651,7 @@ text!(PEOPLE_IMPORT, "Import", "Import");
 text!(PEOPLE_ADD, "Add person", "Add person");
 text!(PEOPLE_EDIT, "Edit person", "Edit person");
 text!(PEOPLE_COL_NAME, "Name", "Name");
+text!(PEOPLE_COL_SURNAME, "Last name", "Last name");
 text!(PEOPLE_COL_BORN, "Birth date", "Birth date");
 text!(PEOPLE_COL_NEXT, "Next birthday", "Next birthday");
 text!(PEOPLE_COL_GROUP, "Group", "Group");
@@ -2552,6 +2676,7 @@ text!(PEOPLE_YEAR, "Year", "Year");
 text!(PEOPLE_YEAR_UNKNOWN, "Not known", "Not known");
 text!(PEOPLE_COL_IGNORE, "Ignore", "Ignore");
 text!(PEOPLE_COLUMNS_HINT, "Choose what each column holds.", "Choose what each column holds.");
+text!(PEOPLE_DATE_ORDER, "The date 3/5 in this file is", "The date 3/5 in this file is");
 text!(PEOPLE_FIRST_ROW, "First row is a heading", "First row is a heading");
 text!(PEOPLE_REPLACE, "Replace the list", "Replace the list");
 text!(PEOPLE_ADD_TO, "Add to the list", "Add to the list");
@@ -2646,6 +2771,8 @@ text!(GIVING_BANK, "Bank", "Bank");
 text!(GIVING_NUMBER, "Account number", "Account number");
 text!(GIVING_HOLDER, "Account holder", "Account holder");
 text!(GIVING_NOTE, "Note", "Note");
+text!(SAVE_FAILED, "That was not saved. The disk may be full", "That was not saved. The disk may be full");
+text!(GIVING_CURRENCY, "Currency", "Currency");
 text!(GIVING_FUNDS, "Funds", "Funds");
 text!(GIVING_FUND_NAME, "Fund name", "Fund name");
 text!(GIVING_FUND_COLOUR, "Fund colour", "Fund colour");
@@ -2672,6 +2799,11 @@ text!(SLIDE_COL_FUND, "Fund", "Fund");
 text!(SLIDE_COL_SHARE, "Share", "Share");
 text!(SLIDE_COL_SUM, "Amount", "Amount");
 
+/// The language's own pattern for a date, its marks left in for the slide to fill.
+fn date_pattern(key: &str, english: &str) -> String {
+    say(key, None, None, &[("day", text_arg("{day}")), ("month", text_arg("{month}")), ("year", text_arg("{year}"))]).unwrap_or_else(|| english.to_string())
+}
+
 /// The words the announcement styles write on the screen, in the window's language.
 pub fn notice_words() -> artosia_core::deck::NoticeWords {
     let owned = |words: &[&str]| words.iter().map(|word| word.to_string()).collect::<Vec<_>>();
@@ -2681,6 +2813,10 @@ pub fn notice_words() -> artosia_core::deck::NoticeWords {
     artosia_core::deck::NoticeWords {
         months: owned(MONTHS()),
         weekdays,
+        months_short: (1..=12).map(|month| month_short(month).to_string()).collect(),
+        weekdays_short: (0..7).map(|weekday| weekday_short(weekday).to_string()).collect(),
+        day_month: date_pattern("day_month", "{day} {month}"),
+        date_long: date_pattern("date_long", "{day} {month} {year}"),
         kinds: owned(&[TPL_SCHEDULE(), TPL_BIRTHDAYS(), TPL_OFFERINGS(), CMD_ANNOUNCEMENTS(), TPL_PASSAGE()]),
         church_news: SLIDE_CHURCH_NEWS().into(),
         local_time: SLIDE_LOCAL_TIME().into(),
@@ -2735,6 +2871,7 @@ text!(STYLE_FIGURES, "Figures", "Figures");
 text!(STYLE_DIAGONAL, "Diagonal", "Diagonal");
 text!(STYLE_GLOW, "Soft light", "Soft light");
 text!(NOTICE_CALENDARS, "Calendars used", "Calendars used");
+text!(NOTICE_KIND, "What it shows", "What it shows");
 text!(NOTICE_WINDOW, "Show", "Show");
 text!(NOTICE_WEEK, "This week", "This week");
 text!(NOTICE_MONTH, "This month", "This month");
@@ -2885,6 +3022,14 @@ pub fn giving_range(from: &str, to: &str) -> String {
         return text;
     }
     format!("{from} - {to}")
+}
+
+/// The toast after a gift's amount was changed where it stands.
+pub fn gift_changed(before: &str, after: &str) -> String {
+    if let Some(text) = say("gift_changed", None, None, &[("before", text_arg(before)), ("after", text_arg(after))]) {
+        return text;
+    }
+    format!("Changed {before} to {after}")
 }
 
 /// The toast after a gift was deleted.

@@ -39,7 +39,7 @@ ON_A_MAC = {
     "d3d11": ("applemedia", "hardware decoding through VideoToolbox (vtdec), and cameras (avfvideosrc)"),
     "d3d12": None,
     "mediafoundation": None,
-    "wasapi2": ("osxaudio", "the room's sound from a microphone"),
+    "wasapi2": ("osxaudio", "the sound of a video or a sound file, and the room's sound from a microphone"),
     # A Mac's hardware encoder (vtenc_h264) and its screen capture are in applemedia.
     "nvcodec": None,
     "qsv": None,
@@ -73,6 +73,18 @@ VIDEO = {
     "volume": "playbin3 builds a volume control even when muted",
     "audioconvert": "sound format conversion",
     "audioresample": "sound rate conversion",
+    # playbin3's own choice, autoaudiosink, is a plugin of its own; looper.rs names this one instead.
+    "wasapi2": "the sound of a video or a sound file, and for the stream a microphone or what the PC plays",
+    # What VIDEO_FILES and AUDIO_FILES of artosia-core/src/import.rs offer beside mp4, mov, mkv and
+    # webm. tools/check-media.sh plays one of each on exactly this list.
+    "id3demux": "an mp3 with a title in it, which is nearly every one",
+    "wavparse": "wav files",
+    "ogg": "ogg and opus files",
+    "vorbis": "ogg files, and the sound of many webm videos",
+    "opus": "opus files, and the sound of the rest of them",
+    "flac": "flac files",
+    "avi": "avi videos",
+    "asf": "wmv videos",
     # A camera on the network, a phone's camera app among them.
     "srt": "srtsrc, for a camera that sends SRT; srtsink, for a stream sent by SRT",
     "mpegtsdemux": "the MPEG-TS that an SRT camera sends",
@@ -85,7 +97,6 @@ VIDEO = {
     "multipart": "the JPEG stream a phone's camera app serves over HTTP",
 }
 STREAM = {
-    "wasapi2": "the room's sound from a microphone or the PC",
     "videotestsrc": "the stream program's self-test",
     "audiotestsrc": "the stream program's self-test",
     "flv": "flvmux, for RTMP",

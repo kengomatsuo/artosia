@@ -4,6 +4,7 @@
 //! ships its Bibles in this format and thousands more exist. Artosia reads the file once and
 //! keeps the active translation in memory (about 5 MB), so a lookup never touches the disk.
 
+use std::collections::HashMap;
 use std::ops::Range;
 use std::path::Path;
 use std::sync::OnceLock;
@@ -11,7 +12,7 @@ use std::sync::OnceLock;
 use serde::{Deserialize, Serialize};
 
 use crate::search::{TextIndex, tokens};
-use crate::text::{edit_distance, highlight_ranges, normalize, typo_budget};
+use crate::text::{edit_distance, half_width, highlight_ranges, normalize, typo_budget};
 
 /// MyBible's book numbers for the 66 books, in canonical order.
 const MYBIBLE_NUMBERS: [u16; 66] = [
@@ -202,6 +203,149 @@ const POPULAR: [u8; 30] = [
     43, 19, 40, 45, 1, 42, 20, 23, 44, 46, 41, 49, 50, 58, 66, 59, 2, 47, 48, 62, 51, 60, 5, 24, 55, 54, 52, 27, 6, 18,
 ];
 
+/// The book a file calls by one of its full names or short forms, in English or Indonesian.
+pub(crate) fn book_named(name: &str) -> Option<u8> {
+    let name = normalize(name).replace(' ', "");
+    (0..BOOKS.len()).find(|at| BOOKS[*at].1.iter().chain(BOOKS_ID[*at]).any(|alias| *alias == name)).map(|at| at as u8 + 1)
+}
+
+/// What stands between two numbers of a typed reference, the weakest first: where two of them
+/// meet, as in "16 节 - 18", the stronger one is meant.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Join {
+    Space,
+    /// From a chapter to its verse.
+    Colon,
+    /// One more verse, not the ones between.
+    List,
+    Dash,
+}
+
+/// Words said before a chapter or a verse number, accents folded: they carry no name.
+const COUNTED: [&str; 19] = ["chapter", "chapters", "chap", "ch", "pasal", "bab", "capitulo", "cap", "chapitre", "chuong", "verse", "verses", "v", "vv", "vs", "ayat", "ay", "versiculo", "verset"];
+
+/// The same for the writing with no spaces between words, each with what it says.
+const SIGNS: [(&str, Join); 22] = [
+    ("章", Join::Colon), ("篇", Join::Colon), ("編", Join::Colon), ("장", Join::Colon), ("편", Join::Colon), ("节", Join::Colon), ("節", Join::Colon), ("절", Join::Colon),
+    ("第", Join::Space), ("제", Join::Space), ("まで", Join::Space), ("까지", Join::Space), ("から", Join::Dash), ("부터", Join::Dash), ("에서", Join::Dash), ("到", Join::Dash), ("至", Join::Dash),
+    ("和", Join::List), ("及", Join::List), ("と", Join::List), ("와", Join::List), ("과", Join::List),
+];
+
+/// What a word between the numbers of a reference says; None for a word that is no part of one.
+fn join_of(word: &str) -> Option<Join> {
+    let word = normalize(word).replace(' ', "");
+    if word.is_ascii() {
+        return match word.as_str() {
+            "to" | "through" | "until" | "sampai" | "hingga" | "hasta" | "den" => Some(Join::Dash),
+            "and" | "dan" | "y" | "et" | "e" | "va" => Some(Join::List),
+            word => COUNTED.contains(&word).then_some(Join::Colon),
+        };
+    }
+    let (mut left, mut join) = (word.as_str(), Join::Space);
+    while !left.is_empty() {
+        let (sign, says) = SIGNS.iter().find(|(sign, _)| left.starts_with(sign))?;
+        join = join.max(*says);
+        left = &left[sign.len()..];
+    }
+    Some(join)
+}
+
+/// The numbers after a book's name, each with what stands before it. None when a word among them
+/// means this is a search for words, not a reference.
+fn numbers_of(text: &str) -> Option<Vec<(Join, u16)>> {
+    let mut out = Vec::new();
+    let mut join = Join::Space;
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        if c.is_ascii_digit() {
+            let length = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+            out.push((join, rest[..length].parse().unwrap_or(u16::MAX)));
+            join = Join::Space;
+            rest = &rest[length..];
+            // "16a" is the first half of verse 16.
+            if rest.starts_with(['a', 'b', 'c']) && !rest[1..].starts_with(char::is_alphanumeric) {
+                rest = &rest[1..];
+            }
+        } else if c.is_alphabetic() {
+            let length = rest.find(|c: char| !c.is_alphabetic()).unwrap_or(rest.len());
+            join = join.max(join_of(&rest[..length])?);
+            rest = &rest[length..];
+        } else {
+            join = join.max(match c {
+                ':' | '.' => Join::Colon,
+                ',' | ';' | '\u{3001}' => Join::List,
+                '-' | '~' | '\u{2010}'..='\u{2014}' | '\u{2212}' | '\u{301c}' => Join::Dash,
+                _ => Join::Space,
+            });
+            rest = &rest[c.len_utf8()..];
+        }
+    }
+    Some(out)
+}
+
+/// The passages the numbers name in a book, best first: more than one for a list of verses, since
+/// "16,18" leaves out 17. Empty when the book has no such place.
+fn passages(info: &BookInfo, typed: &[(Join, u16)]) -> Vec<Reference> {
+    let book = info.number;
+    let chapters = info.chapters.len() as u16;
+    let last = |chapter: u16| info.chapters.get(usize::from(chapter).wrapping_sub(1)).copied().unwrap_or(0);
+    let whole = |from: u16, to: u16| Reference { book, chapter: from, verse: 1, end_chapter: to, end_verse: last(to).max(1) };
+    let Some(&(_, first)) = typed.first() else { return if chapters == 0 { Vec::new() } else { vec![whole(1, 1)] } };
+    let second = typed.get(1).map(|(join, _)| *join);
+    let mut numbers = typed.to_vec();
+    // "jude 5" is verse 5 of the only chapter.
+    if chapters == 1 && second != Some(Join::Colon) && (first != 1 || second == Some(Join::Dash)) {
+        numbers[0].0 = Join::Colon;
+        numbers.insert(0, (Join::Space, 1));
+    }
+    let mut chapter = numbers[0].1;
+    if chapter == 0 || chapter > chapters {
+        return Vec::new();
+    }
+    match numbers[1..] {
+        [] => return vec![whole(chapter, chapter)],
+        // "john 3-4" is two chapters; the verse is offered after them, for a dash typed for a colon.
+        [(Join::Dash, to)] if to > chapter && to <= chapters => {
+            let mut found = vec![whole(chapter, to)];
+            found.extend((to <= last(chapter)).then(|| Reference::single(book, chapter, to)));
+            return found;
+        }
+        _ => {}
+    }
+    let mut found: Vec<Reference> = Vec::new();
+    let mut at = 1;
+    while let Some(&(join, number)) = numbers.get(at) {
+        at += 1;
+        let mut verse = number;
+        // After a list a chapter may come with its verse: "3:16, 4:1".
+        if let (Join::List, true, Some(&(Join::Colon, inside))) = (join, !found.is_empty(), numbers.get(at)) {
+            (chapter, verse) = (number, inside);
+            at += 1;
+        }
+        if verse == 0 || verse > last(chapter) {
+            break;
+        }
+        let mut reference = Reference::single(book, chapter, verse);
+        if let Some(&(between @ (Join::Dash | Join::Space), end)) = numbers.get(at) {
+            at += 1;
+            match numbers.get(at) {
+                Some(&(next, end_verse)) if next == Join::Colon || (between, next) == (Join::Space, Join::Space) => {
+                    at += 1;
+                    if end < chapter || end > chapters {
+                        break;
+                    }
+                    reference.end_chapter = end;
+                    reference.end_verse = end_verse.clamp(1, last(end).max(1));
+                    chapter = end;
+                }
+                _ => reference.end_verse = end.clamp(verse, last(chapter)),
+            }
+        }
+        found.push(reference);
+    }
+    found
+}
+
 /// The English name of book 1..=66.
 pub fn english_name(book: u8) -> &'static str {
     BOOKS.get(usize::from(book).wrapping_sub(1)).map(|entry| entry.0).unwrap_or("")
@@ -264,6 +408,13 @@ pub struct Guess {
     pub book_only: bool,
 }
 
+impl Guess {
+    /// The letters typed begin no name of the book: they were taken for a misspelling of one.
+    pub fn misspelt(&self) -> bool {
+        self.score < 0.9
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct VerseHit {
     /// Index into [`Bible::all_verses`].
@@ -274,6 +425,9 @@ pub struct VerseHit {
     /// The verse holds the query's words as typed, next to each other and in order.
     pub phrase: bool,
 }
+
+/// The most numbers one typed reference may hold.
+const MAX_NUMBERS: usize = 12;
 
 #[derive(Debug)]
 pub enum BibleError {
@@ -310,20 +464,52 @@ pub struct Bible {
     pub language: String,
     books: Vec<BookInfo>,
     verses: Vec<Verse>,
+    /// The verses a translation gives as one, "16-17", by their first number: the last number.
+    bridges: HashMap<(u8, u16, u16), u16>,
     index: OnceLock<TextIndex>,
 }
+
+/// MyBible's marks whose content is no verse text: Strong's numbers, word forms, footnote marks,
+/// notes and headings (the format's own document, section "Text formatting", read 2026-12-30).
+const UNSAID: [&str; 5] = ["S", "m", "f", "n", "h"];
 
 /// Removes MyBible markup and the stray CSV quoting some modules carry.
 fn clean(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    let mut in_tag = false;
-    for c in text.chars() {
-        match c {
-            '<' => in_tag = true,
-            '>' if in_tag => in_tag = false,
-            _ if in_tag => {}
-            '\u{b6}' => {}
-            _ => out.push(c),
+    let mut rest = text;
+    let mut dropped = false;
+    loop {
+        let open = rest.find('<').unwrap_or(rest.len());
+        let mut words = &rest[..open];
+        // What was taken out stood before a comma: the space in front of it goes too.
+        if dropped && words.trim_start().starts_with([',', '.', ';', ':', '!', '?', ')']) {
+            out.truncate(out.trim_end().len());
+            words = words.trim_start();
+        }
+        dropped &= words.trim().is_empty();
+        out.extend(words.chars().filter(|c| *c != '\u{b6}'));
+        rest = &rest[open..];
+        if rest.is_empty() {
+            break;
+        }
+        let close = rest.find('>').filter(|_| rest[1..].starts_with(|c: char| c == '/' || c.is_ascii_alphabetic()));
+        let Some(close) = close else {
+            // A sign on its own, not a tag.
+            out.push('<');
+            rest = &rest[1..];
+            continue;
+        };
+        let tag = &rest[1..close];
+        let name = tag.split(|c: char| !c.is_ascii_alphanumeric()).next().unwrap_or("");
+        rest = &rest[close + 1..];
+        if UNSAID.contains(&name) && !tag.ends_with('/') {
+            let end = format!("</{name}>");
+            if let Some(at) = rest.find(&end) {
+                rest = &rest[at + end.len()..];
+                dropped = true;
+            }
+        } else if matches!(name, "br" | "pb" | "p" | "t") {
+            out.push(' ');
         }
     }
     let trimmed = out.trim();
@@ -412,7 +598,31 @@ impl Bible {
         if !short.trim().is_empty() {
             bible.short = short.trim().to_string();
         }
+        // Only a module Artosia converted has this table.
+        if let Ok(mut statement) = db.prepare("select book_number, chapter, verse, last from bridges") {
+            let rows = statement.query_map([], |row| Ok((row.get::<_, u16>(0)?, row.get(1)?, row.get(2)?, row.get(3)?)))?;
+            for row in rows {
+                let (number, chapter, verse, last) = row?;
+                if let Some(book) = canonical(number) {
+                    bible.bridge(book, chapter, verse, last);
+                }
+            }
+        }
         Ok(bible)
+    }
+
+    /// Notes that the text of `verse` is that of the verses up to `last` too.
+    fn bridge(&mut self, book: u8, chapter: u16, verse: u16, last: u16) {
+        self.bridges.insert((book, chapter, verse), last);
+        let verses = self.books.iter_mut().find(|info| info.number == book).and_then(|info| info.chapters.get_mut(usize::from(chapter).wrapping_sub(1)));
+        if let Some(count) = verses {
+            *count = (*count).max(last);
+        }
+    }
+
+    /// The last verse number a verse's text covers: its own, or 17 for a verse given as "16-17".
+    pub fn last_of(&self, verse: &Verse) -> u16 {
+        self.bridges.get(&(verse.book, verse.chapter, verse.verse)).copied().unwrap_or(verse.verse)
     }
 
     /// Builds a translation from verses already in canonical order.
@@ -448,7 +658,7 @@ impl Bible {
         }
         let name = name.unwrap_or_else(|| code.clone());
         let short = crate::beblia::known_by_module(&code).map(|known| known.code.clone()).filter(|short| !short.is_empty()).unwrap_or_else(|| code.clone());
-        Ok(Bible { code, short, name, language, books, verses, index: OnceLock::new() })
+        Ok(Bible { code, short, name, language, books, verses, bridges: HashMap::new(), index: OnceLock::new() })
     }
 
     pub fn books(&self) -> &[BookInfo] {
@@ -467,9 +677,17 @@ impl Bible {
         self.verses.partition_point(|v| (v.book, v.chapter, v.verse) < (book, chapter, verse))
     }
 
-    /// The verses a reference covers, in order.
+    /// The verses a reference covers, in order. A verse the translation gives together with the
+    /// one before it is found there: many Indonesian Bibles print "16-17" as one verse, and a
+    /// module holds it under 16 alone.
     pub fn verses(&self, reference: &Reference) -> &[Verse] {
-        let start = self.position(reference.book, reference.chapter, reference.verse);
+        let place = (reference.book, reference.chapter, reference.verse);
+        let mut start = self.position(place.0, place.1, place.2);
+        let is_there = self.verses.get(start).is_some_and(|verse| (verse.book, verse.chapter, verse.verse) == place);
+        let before = start.checked_sub(1).map(|at| &self.verses[at]);
+        if !is_there && before.is_some_and(|verse| (verse.book, verse.chapter) == (place.0, place.1)) {
+            start -= 1;
+        }
         let end = self.position(reference.book, reference.end_chapter, reference.end_verse.saturating_add(1));
         if start >= end { &[] } else { &self.verses[start..end] }
     }
@@ -533,103 +751,62 @@ impl Bible {
         out
     }
 
-    /// Reads a reference as it is being typed: "joh 3 16", "1 pet 3:3-7", "ps23", "rom 8,28".
-    /// Returns nothing unless the text is a book name followed only by numbers.
+    /// Reads a reference as it is being typed: "joh 3 16", "1 pet 3:3-7", "ps23", "rom 8,28",
+    /// "yohanes pasal 3 ayat 16", "约翰福音3章16节". A list such as "3:16,18" gives a guess for each
+    /// of its passages, the first typed first. Returns nothing unless the text is a book name
+    /// followed only by numbers and the words said with them.
     pub fn guess(&self, query: &str) -> Vec<Guess> {
-        let mut book = String::new();
-        let mut numbers: Vec<u16> = Vec::new();
-        let mut pieces: Vec<(bool, String)> = Vec::new();
-        let mut joined = false;
-        for c in query.trim().chars() {
-            let digit = c.is_ascii_digit();
-            if !digit && !c.is_alphanumeric() {
-                joined = false;
-                continue;
+        let text = half_width(query).to_lowercase();
+        let text = text.trim();
+        // A leading 1 to 5 belongs to the book when letters follow it: "1 john", "5. Mose".
+        let counted = text.starts_with(|c: char| c.is_ascii_digit());
+        let (mut book, mut rest) = (String::new(), text);
+        if counted {
+            if !text.starts_with(['1', '2', '3', '4', '5']) {
+                return Vec::new();
             }
-            match pieces.last_mut() {
-                Some((kind, text)) if joined && *kind == digit => text.push(c),
-                _ => pieces.push((digit, c.to_string())),
+            book.push_str(&text[..1]);
+            rest = &text[1..];
+            // "1st", "2nd", "3rd": the suffix is not part of the name.
+            if let Some(after) = ["st", "nd", "rd"].iter().find_map(|suffix| rest.strip_prefix(suffix)).filter(|after| !after.starts_with(char::is_alphanumeric)) {
+                rest = after;
             }
-            joined = true;
-        }
-        let mut pieces = pieces.into_iter().peekable();
-        // A leading 1, 2 or 3 belongs to the book when letters follow it.
-        if let Some((true, digits)) = pieces.peek().cloned() {
-            if matches!(digits.as_str(), "1" | "2" | "3") {
-                pieces.next();
-                // "1st", "2nd", "3rd": the suffix is not part of the name.
-                if matches!(pieces.peek(), Some((false, suffix)) if matches!(suffix.to_lowercase().as_str(), "st" | "nd" | "rd")) {
-                    pieces.next();
-                }
-                if matches!(pieces.peek(), Some((false, _))) {
-                    book.push_str(&digits);
-                } else {
-                    return Vec::new();
-                }
-            } else {
+            rest = rest.trim_start_matches(|c: char| !c.is_alphanumeric());
+            if !rest.starts_with(char::is_alphabetic) {
                 return Vec::new();
             }
         }
-        while let Some((false, text)) = pieces.peek().cloned() {
-            let folded = normalize(&text).replace(' ', "");
-            let word = match (book.is_empty(), folded.as_str()) {
-                (true, "first" | "1st") => "1",
-                (true, "second" | "2nd") => "2",
-                (true, "third" | "3rd") => "3",
-                _ => folded.as_str(),
+        let (name, numbers) = rest.split_at(rest.find(|c: char| c.is_ascii_digit()).unwrap_or(rest.len()));
+        let words: Vec<String> = name.split(|c: char| !c.is_alphanumeric() && c != '\'').map(|word| normalize(word).replace(' ', "")).filter(|word| !word.is_empty()).collect();
+        for (at, word) in words.iter().enumerate() {
+            let ordinal = match word.as_str() {
+                "first" | "i" => "1",
+                "second" | "ii" => "2",
+                "third" | "iii" => "3",
+                _ => "",
             };
-            book.push_str(word);
-            pieces.next();
-        }
-        for (digit, text) in pieces {
-            // Letters after the numbers mean this is a search for words, not a reference.
-            if !digit {
-                return Vec::new();
+            if at == 0 && !counted && words.len() > 1 && !ordinal.is_empty() {
+                book.push_str(ordinal);
+            } else if at == 0 || !COUNTED.contains(&word.as_str()) {
+                book.push_str(word);
             }
-            numbers.push(text.parse().unwrap_or(u16::MAX));
         }
-        if book.is_empty() || book.chars().all(|c| c.is_ascii_digit()) || numbers.len() > 4 {
+        // "约翰福音第3章": the sign that counts the chapter is not part of the name.
+        if !numbers.is_empty() && book.chars().count() > 1 {
+            book.truncate(book.trim_end_matches(['第', '제']).len());
+        }
+        let Some(numbers) = numbers_of(numbers).filter(|numbers| numbers.len() <= MAX_NUMBERS) else { return Vec::new() };
+        if book.is_empty() || book.chars().all(|c| c.is_ascii_digit()) {
             return Vec::new();
         }
-        let mut out = Vec::new();
+        let mut out: Vec<Guess> = Vec::new();
         for (number, score) in self.match_books(&book).into_iter().take(6) {
             let Some(info) = self.book(number) else { continue };
-            let chapters = info.chapters.len() as u16;
-            let one_chapter = chapters == 1;
-            // "jude 5" is verse 5 of the only chapter.
-            let numbers: Vec<u16> = if one_chapter && numbers.len() <= 2 && numbers.first() != Some(&1) {
-                std::iter::once(1).chain(numbers.iter().copied()).collect()
-            } else {
-                numbers.clone()
-            };
-            let chapter = numbers.first().copied().unwrap_or(1);
-            if chapter == 0 || chapter > chapters {
-                continue;
-            }
-            let last = |chapter: u16| info.chapters.get(usize::from(chapter) - 1).copied().unwrap_or(1);
-            let reference = match numbers.as_slice() {
-                [] | [_] => Reference { book: number, chapter, verse: 1, end_chapter: chapter, end_verse: last(chapter) },
-                [_, verse] => {
-                    if *verse == 0 || *verse > last(chapter) {
-                        continue;
-                    }
-                    Reference::single(number, chapter, *verse)
-                }
-                [_, verse, end] => {
-                    if *verse == 0 || *verse > last(chapter) {
-                        continue;
-                    }
-                    Reference { book: number, chapter, verse: *verse, end_chapter: chapter, end_verse: (*end).clamp(*verse, last(chapter)) }
-                }
-                [_, verse, end_chapter, end_verse] => {
-                    if *verse == 0 || *verse > last(chapter) || *end_chapter < chapter || *end_chapter > chapters {
-                        continue;
-                    }
-                    Reference { book: number, chapter, verse: *verse, end_chapter: *end_chapter, end_verse: (*end_verse).clamp(1, last(*end_chapter)) }
-                }
-                _ => continue,
-            };
-            out.push(Guess { reference, score, whole_chapter: numbers.len() <= 1, book_only: numbers.is_empty() });
+            let found = passages(info, &numbers);
+            // Only the book people mean lists all it was asked for; another gives its first.
+            let shown = if out.is_empty() { found.len() } else { 1 };
+            let only_verse = info.chapters.len() == 1 && numbers.first().is_some_and(|(_, first)| *first != 1);
+            out.extend(found.into_iter().take(shown).map(|reference| Guess { reference, score, whole_chapter: numbers.len() <= 1 && !only_verse, book_only: numbers.is_empty() }));
         }
         out
     }
@@ -649,18 +826,27 @@ impl Bible {
         if tokens.is_empty() {
             return Vec::new();
         }
-        let phrase = tokens.join(" ");
+        // The phrase stands on whole words, except that the last may still be being typed.
+        let phrase = format!(" {}", tokens.join(" "));
+        let ended = format!("{phrase} ");
         let mut scored: Vec<(f32, usize, bool, bool)> = self
             .index()
             .query(&tokens)
             .into_iter()
             .take_while(|hit| usize::from(hit.matched) * 2 > tokens.len() || tokens.len() == 1)
-            .take(400)
-            .map(|hit| {
-                let text = normalize(&self.verses[hit.entry as usize].text);
+            .enumerate()
+            // Every verse that holds all the words is read for the phrase: the one typed may stand
+            // after hundreds that only share its common words.
+            .take_while(|(n, hit)| *n < 400 || (*n < 3000 && tokens.len() > 1 && usize::from(hit.matched) == tokens.len()))
+            .map(|(_, hit)| {
+                let text = format!(" {} ", normalize(&self.verses[hit.entry as usize].text));
                 let whole = usize::from(hit.matched) == tokens.len();
                 let together = whole && text.contains(&phrase);
-                let bonus = if together && tokens.len() > 1 { 3.0 } else { 0.0 };
+                let bonus = match (together && tokens.len() > 1, text.contains(&ended)) {
+                    (true, true) => 3.0,
+                    (true, false) => 2.0,
+                    _ => 0.0,
+                };
                 (hit.score + f32::from(hit.matched) * 2.0 + bonus, hit.entry as usize, whole, together)
             })
             .collect();
@@ -766,6 +952,73 @@ mod tests {
         assert_eq!(top(&bible, "john 3 16-99").as_deref(), Some("John 3:16-18"));
     }
 
+    fn all(bible: &Bible, query: &str) -> Vec<String> {
+        bible.guess(query).iter().map(|guess| bible.format(&guess.reference)).collect()
+    }
+
+    #[test]
+    fn a_list_gives_each_passage_and_never_the_verses_between() {
+        let bible = tiny();
+        assert_eq!(all(&bible, "john 3:16,18"), ["John 3:16", "John 3:18"]);
+        assert_eq!(all(&bible, "john 3:16-17; 4:1 and 2"), ["John 3:16-17", "John 4:1", "John 4:2"]);
+        assert_eq!(all(&bible, "john 3,16"), ["John 3:16"], "after the chapter a comma is a colon");
+        // Two chapters, and the verse for a dash typed for a colon.
+        assert_eq!(all(&bible, "john 3-4")[0], "John 3:1-4:2");
+        assert_eq!(all(&bible, "john 3-16"), ["John 3:16"]);
+        assert_eq!(all(&bible, "jude 1-3"), ["Jude 1:1-3"]);
+    }
+
+    #[test]
+    fn chapter_and_verse_words_and_full_width_digits_are_read() {
+        let verse = |book: u8, chapter: u16, verse: u16| Verse { book, chapter, verse, text: "Made up words.".into() };
+        let mut verses: Vec<Verse> = (1..=18).map(|v| verse(43, 3, v)).collect();
+        verses.extend((1..=9).map(|v| verse(5, 6, v)));
+        verses.extend((1..=9).map(|v| verse(47, 1, v)));
+        let bible = |names: Vec<(u8, &str, &str)>| {
+            let names = names.into_iter().map(|(book, name, short)| (book, name.to_string(), short.to_string())).collect();
+            Bible::from_parts("TST".into(), None, String::new(), names, verses.clone()).unwrap_or_else(|_| unreachable!())
+        };
+        let chinese = bible(vec![(43, "约翰福音", "约")]);
+        for typed in ["约翰福音 3:16", "约翰福音3章16节", "约翰福音第3章第16节", "约3：16", "约 ３:１６"] {
+            assert_eq!(all(&chinese, typed), ["约翰福音 3:16"], "{typed}");
+        }
+        assert_eq!(all(&chinese, "约翰福音3章16至18节"), ["约翰福音 3:16-18"]);
+        let korean = bible(vec![(43, "요한복음", "요")]);
+        assert_eq!(all(&korean, "요한복음 3장 16절"), ["요한복음 3:16"]);
+        let japanese = bible(vec![(43, "ヨハネによる福音書", "ヨハ")]);
+        assert_eq!(all(&japanese, "ヨハネ３章１６〜１８節"), ["ヨハネによる福音書 3:16-18"]);
+        let german = bible(vec![(5, "5. Mose", "5Mo")]);
+        assert_eq!(all(&german, "5. Mose 6:4"), ["5. Mose 6:4"]);
+        assert_eq!(top(&german, "yohanes pasal 3 ayat 16 sampai 18").as_deref(), Some("John 3:16-18"));
+        assert_eq!(top(&german, "john chapter 3 verse 16b").as_deref(), Some("John 3:16"));
+        assert_eq!(top(&german, "II Kor 1:4").as_deref(), Some("2 Corinthians 1:4"));
+        // A word that is no part of a reference still makes it a search.
+        assert!(german.guess("john 3 sons").is_empty() && german.guess("john 3章love").is_empty());
+    }
+
+    #[test]
+    fn a_verse_given_with_the_one_before_it_is_found_there() {
+        let verse = |verse: u16| Verse { book: 43, chapter: 3, verse, text: format!("Words {verse}.").into() };
+        let mut bible = Bible::from_parts("TST".into(), None, String::new(), Vec::new(), [1, 15, 16, 18].map(verse).to_vec()).unwrap_or_else(|_| unreachable!());
+        let found = |bible: &Bible, typed: &str| bible.guess(typed).first().map(|guess| bible.verses(&guess.reference).iter().map(|v| v.verse).collect::<Vec<_>>()).unwrap_or_default();
+        assert_eq!((found(&bible, "john 3:17"), found(&bible, "john 3:17-18"), found(&bible, "john 3:18")), (vec![16], vec![16, 18], vec![18]));
+        // When the module says so, the last verse of a chapter may be the second of a pair.
+        assert!(bible.guess("john 3:19").is_empty());
+        bible.bridge(43, 3, 18, 19);
+        assert_eq!(found(&bible, "john 3:19"), [18]);
+        let deck = crate::deck::passage_deck(&bible, &Reference::single(43, 3, 19), None, 1);
+        assert_eq!((deck.slides[0].caption.as_str(), deck.slides[0].short.as_str()), ("John 3:18-19 TST", "18-19"));
+    }
+
+    #[test]
+    fn a_phrase_stands_on_whole_words() {
+        let verse = |verse: u16, text: &str| Verse { book: 43, chapter: 3, verse, text: text.into() };
+        let bible = Bible::from_parts("TST".into(), None, String::new(), Vec::new(), vec![verse(1, "Then it is in the house."), verse(2, "Fear not, it is I.")]).unwrap_or_else(|_| unreachable!());
+        let hits = bible.search("it is i", 5);
+        assert_eq!((bible.all_verses()[hits[0].index].verse, hits.len()), (2, 2));
+        assert!(hits[1].phrase, "the last word may still be being typed");
+    }
+
     #[test]
     fn a_reference_returns_its_verses() {
         let bible = tiny();
@@ -835,5 +1088,8 @@ mod tests {
     fn markup_and_csv_quotes_are_removed() {
         assert_eq!(clean("\"And he said, \"\"Go\"\"; so they went.\""), "And he said, \"Go\"; so they went.");
         assert_eq!(clean("In <i>the</i> beginning<pb/>  God"), "In the beginning God");
+        // What stands inside a number, a note or a heading is not the verse's, and a line break parts two words.
+        assert_eq!(clean("<h>A heading</h>Made up<S>7225</S> words<S>430</S> <m>N-NSM</m>, here<f>[1]</f>.<br/>More<n>a note</n>"), "Made up words, here. More");
+        assert_eq!(clean("Less < more"), "Less < more");
     }
 }

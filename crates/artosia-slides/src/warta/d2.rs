@@ -5,7 +5,7 @@ use artosia_core::deck::NoticeKind;
 use super::largest_step;
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Split, Tx, W, largest, name_in, paragraph, paragraphs, verse, VerseBox};
+use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Tx, W, largest, name_in, paragraph, paragraphs, verse, VerseBox};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -25,7 +25,7 @@ fn sticker(sl: &mut Sheet, cx: f32, cy: f32, dia: f32, label: &str, deg: f32) {
 }
 
 /// The kicker pills at the top; returns the x where the next one would start.
-fn head(sl: &mut Sheet, kicker: &str, second: Option<&str>, title: Option<&str>) {
+fn head(sl: &mut Sheet, kicker: &str, second: Option<&str>, title: Option<&str>, kept: f32) {
     let (mx, pad, py, ph) = (sl.g("mx"), sl.g("pad"), sl.g("pill_y"), sl.g("pill_h"));
     sl.push(R::new(0.0, 0.0, W, H).fill("ground"));
     if sl.has_mark() {
@@ -38,13 +38,14 @@ fn head(sl: &mut Sheet, kicker: &str, second: Option<&str>, title: Option<&str>)
     sl.push(R::new(mx, py, w1, ph).fill("pill").pill());
     sl.text("tag", kicker, Tx::l(mx + pad, py + ph / 2.0).cy());
     if let Some(second) = second {
-        let w2 = sl.measure("tag_ink", second, None, None) + 2.0 * pad;
         let x = mx + w1 + 14.0;
+        let room = sl.g("x2") - x - 2.0 * pad - if sl.has_mark() { sl.mk("disc") + sl.mk("edge") } else { 0.0 };
+        let w2 = sl.measure("tag_ink", second, None, None).min(room) + 2.0 * pad;
         sl.push(R::new(x, py, w2, ph).fill("yellow").pill());
-        sl.text("tag_ink", second, Tx::l(x + pad, py + ph / 2.0).cy());
+        sl.text("tag_ink", second, Tx::l(x + pad, py + ph / 2.0).cy().maxw(room));
     }
     if let Some(title) = title {
-        sl.text("title", title, Tx::l(mx, sl.g("title_base")).maxw(sl.g("x2") - mx));
+        sl.text("title", title, Tx::l(mx, sl.g("title_base")).maxw(sl.g("x2") - mx - kept));
     }
 }
 
@@ -53,7 +54,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let k = sl.sec("s01");
     let rows = &d.rows;
     let n = rows.len().max(1);
-    head(sl, d.w.warta.as_str(), (!d.week_short.is_empty()).then_some(d.week_short.as_str()), Some(&d.title));
+    head(sl, d.w.warta.as_str(), (!d.week_short.is_empty()).then_some(d.week_short.as_str()), Some(&d.title), 0.0);
     let avail = bottom - top;
     let sparse = n as f32 <= k("sparse_rows");
     let pitch = (avail / n as f32).min(if sparse { k("sparse_h") } else { 999.0 } + row_gap);
@@ -65,7 +66,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let room = pw - (text_x - ev_x) - 40.0 - k("sticker_d") * 0.62;
     let hi = if sparse { k("sparse_size_max") } else { k("size_max") };
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, _) = fit_cells(sl, "event_hl", &events, |_| room, hi, k("size_floor"), |z, e| z * 1.4 + e <= h).ok_or(Split)?;
+    let (size, cells, _) = fit_cells(sl, "event_hl", &events, |_| room, hi, k("size_floor"), |z, e| z * 1.4 + e <= h)?;
     let mut seen: Vec<&str> = Vec::new();
     let mut stickers = Vec::new();
     for (i, r) in rows.iter().enumerate() {
@@ -103,15 +104,15 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let k = sl.sec("s02");
     let names = &d.names;
     let n = names.len().max(1);
-    head(sl, d.w.warta.as_str(), Some(&d.month), Some(&d.title));
+    let week = d.week_label.clone();
+    let ww = sl.measure("tag_ink", &week, None, None) + 2.0 * pad;
+    head(sl, d.w.warta.as_str(), Some(&d.month), Some(&d.title), if d.highlighted() { ww + 40.0 } else { 0.0 });
     if d.highlighted() {
-        let week = d.week_label.clone();
-        let ww = sl.measure("tag_ink", &week, None, None) + 2.0 * pad;
         let cap = 0.7 * sl.ty_size("title");
         sl.push(R::new(x2 - ww, base - cap / 2.0 - 32.0, ww, 64.0).fill("orange").pill());
         sl.text("tag_ink", &week, Tx::l(x2 - ww + pad, base - cap / 2.0).cy());
     }
-    let cols = sl.list("s02", "cols").into_iter().find(|row| n as f32 <= row[0]).map(|row| row[1] as usize).ok_or(Split)?;
+    let cols = sl.columns(n)?;
     let per = n.div_ceil(cols);
     let sparse = n as f32 <= k("sparse_names");
     let cw = if sparse { k("sparse_w") } else { x2 - mx };
@@ -124,7 +125,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let day_wide = |size: f32| if d.spans { names.iter().map(|x| sl.measure("dot", &d.day_of(x), Some(day_size(size)), None)).fold(0.0, f32::max) + 32.0 } else { 0.0 };
     let list: Vec<&str> = names.iter().map(|x| x.name.as_str()).collect();
     let name_w_at = |size: f32| colw - circ_at(size).max(day_wide(size)) - k("circle_gap") - 2.0 * k("pill_pad");
-    let size = largest(hi, k("size_floor"), |z| list.iter().all(|name| fit::ladder(name, name_w_at(z), &|s| sl.measure("name_hl", s, Some(z), None)).is_some())).ok_or(Split)?;
+    let size = sl.must(largest(hi, k("size_floor"), |z| list.iter().all(|name| fit::ladder(name, name_w_at(z), &|s| sl.measure("name_hl", s, Some(z), None)).is_some())), k("size_floor"))?;
     let circ = circ_at(size);
     let day_w = circ.max(day_wide(size));
     let pitch = (avail / per as f32).min(if sparse { k("sparse_h") } else { k("pitch_max").max(size * 1.75) });
@@ -153,15 +154,15 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     let k = sl.sec("s03");
     let funds = &d.funds;
     let n = funds.len().max(1);
-    head(sl, d.w.warta.as_str(), d.date_long.as_deref(), Some(&d.title));
+    head(sl, d.w.warta.as_str(), d.date_long.as_deref(), Some(&d.title), 0.0);
     let avail = bottom - top - k("total_h") - k("total_gap");
     let pitch = (avail / n as f32).min(k("pitch_max"));
     let rh = pitch - row_gap;
-    let rp_w = sl.measure("rp", "Rp", None, None);
-    let dw_at = |z: f32| funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), Some(z), None)).fold(0.0, f32::max);
+    let rp_w = sl.measure("rp", &d.symbol, None, None);
+    let dw_at = |z: f32| funds.iter().map(|f| sl.measure("amount", &f.figure, Some(z), None)).fold(0.0, f32::max);
     let ap_at = |z: f32| 2.0 * k("amount_pad") + rp_w + k("rp_gap") + dw_at(z);
     let labels: Vec<&str> = funds.iter().map(|f| f.label.as_str()).collect();
-    let (size, cells, _) = fit_cells(sl, "fund", &labels, |z| x2 - mx - ap_at(z) - row_gap - 80.0, k("size_max"), k("size_floor"), |z, e| z * 1.45 + e <= rh).ok_or(Split)?;
+    let (size, cells, _) = fit_cells(sl, "fund", &labels, |z| x2 - mx - ap_at(z) - row_gap - 80.0, k("size_max"), k("size_floor"), |z, e| z * 1.45 + e <= rh)?;
     let ap_w = ap_at(size);
     let label_w = x2 - mx - ap_w - row_gap - 80.0;
     for (i, f) in funds.iter().enumerate() {
@@ -171,19 +172,19 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
         put_lines(sl, "fund", &cells[i], mx + 40.0, cy, size, label_w);
         let ax = x2 - ap_w;
         sl.push(R::new(ax, y, ap_w, rh).fill("pill").pill());
-        sl.text("rp", "Rp", Tx::l(ax + k("amount_pad"), cy).cy());
-        sl.text("amount", &fit::digits(f.rupiah), Tx::r(x2 - k("amount_pad"), cy).cy().size(size));
+        sl.text("rp", &d.symbol, Tx::l(ax + k("amount_pad"), cy).cy());
+        sl.text("amount", &f.figure, Tx::r(x2 - k("amount_pad"), cy).cy().size(size));
     }
     let (th, ty) = (k("total_h"), bottom - k("total_h"));
     sl.push(R::new(mx, ty, x2 - mx, th).fill("yellow").pill());
     sl.text("total_label", d.w.total.as_str(), Tx::l(mx + 52.0, ty + th / 2.0).cy());
-    let tv = fit::digits(d.total());
+    let tv = d.total_figure();
     let tw = sl.measure("total", &tv, None, None);
-    let trp = sl.measure("total_rp", "Rp", None, None);
+    let trp = sl.measure("total_rp", &d.symbol, None, None);
     let iw = 2.0 * 44.0 + trp + 18.0 + tw;
     let ix = x2 - 14.0 - iw;
     sl.push(R::new(ix, ty + 14.0, iw, th - 28.0).fill("pill").pill());
-    sl.text("total_rp", "Rp", Tx::l(ix + 44.0, ty + th / 2.0).cy());
+    sl.text("total_rp", &d.symbol, Tx::l(ix + 44.0, ty + th / 2.0).cy());
     sl.text("total", &tv, Tx::r(x2 - 14.0 - 44.0, ty + th / 2.0).cy().maxw(iw));
     Ok(())
 }
@@ -191,7 +192,7 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
 fn s04(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let (mx, pad) = (sl.g("mx"), sl.g("pad"));
     let k = sl.sec("s04");
-    head(sl, d.w.warta.as_str(), None, None);
+    head(sl, d.w.warta.as_str(), Some(d.title.as_str()).filter(|title| !title.is_empty()), None, 0.0);
     let a = &d.account;
     let (left, gap) = (if have.qris { k("left_w") } else { sl.g("x2") - mx }, k("gap"));
     let nsz = largest_step(k("number_max"), k("number_floor"), 2.0, |z| sl.measure("number", &a.number, Some(z), None) <= left - 112.0).unwrap_or(k("number_floor"));
@@ -238,7 +239,7 @@ fn s04(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
 fn s05(sl: &mut Sheet, d: &Data) -> Fits {
     let (mx, x2, bottom) = (sl.g("mx"), sl.g("x2"), sl.g("body_bottom"));
     let k = sl.sec("s05");
-    head(sl, d.w.warta.as_str(), Some(d.w.verse.as_str()), None);
+    head(sl, d.w.warta.as_str(), Some(d.w.verse.as_str()), None, 0.0);
     let (cx0, cy0) = (mx, k("card_y"));
     let (cw, ch) = (x2 - mx, bottom - k("card_y"));
     sl.push(R::new(cx0, cy0, cw, ch).fill("white").rx(64.0));
@@ -259,7 +260,7 @@ fn s05(sl: &mut Sheet, d: &Data) -> Fits {
 fn s06(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let (mx, py, ph, bottom) = (sl.g("mx"), sl.g("pill_y"), sl.g("pill_h"), sl.g("body_bottom"));
     let k = sl.sec("s06");
-    head(sl, d.w.warta.as_str(), Some(d.w.notice.as_str()), None);
+    head(sl, d.w.warta.as_str(), Some(d.w.notice.as_str()), None, 0.0);
     let wide = k("text_w");
     let face = sl.face_of("n_title");
     let words = fit::words(&d.title.to_uppercase());

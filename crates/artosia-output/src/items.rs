@@ -16,8 +16,9 @@ use std::time::{Duration, Instant};
 use artosia_slides::frame::{FromOutput, MediaItem, MediaKind, trace};
 use artosia_video::{VideoError, VideoLoop, VideoOptions};
 
-use crate::media::{AtEnd, at_end, ducks, gain, music_gain, ramp};
+use crate::media::{AtEnd, Fault, Next, after, at_end, ducks, gain, music_gain, ramp};
 use crate::shared;
+use crate::video::STUCK;
 
 type Want = (Option<MediaItem>, Option<MediaItem>);
 
@@ -45,6 +46,17 @@ struct Slot {
     item: MediaItem,
     playing: Option<VideoLoop>,
     phase: Phase,
+    software: bool,
+    since: Instant,
+    /// Where it was when last looked at, so a start after a fault goes on from there.
+    at: Duration,
+}
+
+impl Slot {
+    fn new(item: MediaItem, playing: Option<VideoLoop>) -> Slot {
+        let phase = if playing.is_some() { Phase::Playing } else { Phase::Failed };
+        Slot { item, playing, phase, software: false, since: Instant::now(), at: Duration::ZERO }
+    }
 }
 
 fn file_name(path: &str) -> String {
@@ -92,8 +104,8 @@ impl Items {
         crate::video::cover(on);
     }
 
-    fn open(&self, item: &MediaItem, front: bool, level: f64) -> Result<VideoLoop, VideoError> {
-        let options = VideoOptions { volume: level, muted: level == 0.0, looping: at_end(item.end) == AtEnd::Again, ..VideoOptions::default() };
+    fn open(&self, item: &MediaItem, front: bool, level: f64, software: bool, from: Duration) -> Result<VideoLoop, VideoError> {
+        let options = VideoOptions { volume: level, muted: level == 0.0, looping: at_end(item.end) == AtEnd::Again, prefer_hardware: !software, from, ..VideoOptions::default() };
         let path = Path::new(&item.path);
         if front && item.kind == MediaKind::Video {
             VideoLoop::start(path, shared().feeds.item.clone(), options)
@@ -104,7 +116,7 @@ impl Items {
 
     fn start(&mut self, item: MediaItem, front: bool) -> Slot {
         let level = if front { gain(item.volume) } else { music_gain(&item, self.front_ducks()) };
-        match self.open(&item, front, level) {
+        match self.open(&item, front, level, false, Duration::ZERO) {
             Ok(video) => {
                 trace(|| format!("item {} started: {}", item.id, item.path));
                 if !front {
@@ -120,13 +132,13 @@ impl Items {
                 if self.told_trouble {
                     self.tell(String::new());
                 }
-                Slot { item, playing: Some(video), phase: Phase::Playing }
+                Slot::new(item, Some(video))
             }
             Err(error) => {
                 trace(|| format!("item {} could not start: {error}", item.id));
                 self.covers(false);
                 self.tell(trouble(&item, &error));
-                Slot { item, playing: None, phase: Phase::Failed }
+                Slot::new(item, None)
             }
         }
     }
@@ -183,6 +195,29 @@ impl Items {
         }
     }
 
+    /// A video that broke or stalled goes on from where it was when it can (`media::after`), as a
+    /// background does; its last picture stays meanwhile.
+    fn recover(&mut self, front: bool, fault: Fault, why: String) {
+        let slot = if front { self.front.as_ref() } else { self.music.as_ref() };
+        let next = slot.filter(|slot| slot.item.kind == MediaKind::Video).map(|slot| after(fault, slot.software, slot.since.elapsed()));
+        let Some(Next::Again { software }) = next else { return self.failed(front, why) };
+        let Some(mut slot) = (if front { self.front.take() } else { self.music.take() }) else { return };
+        trace(|| format!("item {} is started again at {} ms{}: {why}", slot.item.id, slot.at.as_millis(), if software { " in software" } else { "" }));
+        // The old one lets go of the decoder and the file first.
+        slot.playing = None;
+        let again = self.open(&slot.item, front, gain(slot.item.volume), software, slot.at);
+        let failed = again.as_ref().err().map(|error| error.to_string());
+        (slot.playing, slot.software, slot.since) = (again.ok(), software, Instant::now());
+        if front {
+            self.front = Some(slot);
+        } else {
+            self.music = Some(slot);
+        }
+        if let Some(why) = failed {
+            self.failed(front, why);
+        }
+    }
+
     fn failed(&mut self, front: bool, why: String) {
         let Some(slot) = (if front { self.front.as_mut() } else { self.music.as_mut() }) else { return };
         slot.phase = Phase::Failed;
@@ -205,16 +240,19 @@ impl Items {
             let slot = if front { self.front.as_ref() } else { self.music.as_ref() };
             let Some(video) = slot.filter(|slot| slot.phase == Phase::Playing).and_then(|slot| slot.playing.as_ref()) else { continue };
             if let Some(error) = video.error() {
-                self.failed(front, error);
+                self.recover(front, Fault::Broke, error);
             } else if video.ended() {
                 self.ended(front);
+            } else if front && slot.is_some_and(|slot| slot.item.kind == MediaKind::Video) && video.since_frame() > STUCK {
+                self.recover(front, Fault::Stalled, "no more frames came".to_string());
             }
         }
-        if let Some(slot) = self.front.as_ref().filter(|slot| slot.phase == Phase::Playing)
+        if let Some(slot) = self.front.as_mut().filter(|slot| slot.phase == Phase::Playing)
             && let Some(video) = &slot.playing
             && self.reported.elapsed() >= REPORT
         {
-            let position_ms = video.position().map_or(0, |at| at.as_millis() as u64);
+            slot.at = video.position().unwrap_or(slot.at);
+            let position_ms = slot.at.as_millis() as u64;
             trace(|| format!("item {} pos={position_ms} ms loops={}", slot.item.id, video.loops()));
             let length_ms = video.duration().map_or(0, |length| length.as_millis() as u64);
             shared().tell(&FromOutput::MediaPlaying { id: slot.item.id, position_ms, length_ms });
@@ -239,6 +277,7 @@ pub fn start() {
     }
     let _ = std::thread::Builder::new().name("artosia-items".into()).spawn(move || {
         let mut items = Items { front: None, music: None, level: 0.0, told_trouble: false, reported: Instant::now() };
+        let mut looked = Instant::now();
         loop {
             let wait = if items.ramping() { STEP } else { IDLE };
             match rx.recv_timeout(wait) {
@@ -251,6 +290,13 @@ pub fn start() {
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => return,
             }
+            // After a sleep every clock has run on and no frame has: that is no fault of the video.
+            if looked.elapsed() > STUCK
+                && let Some(video) = items.front.as_ref().and_then(|slot| slot.playing.as_ref())
+            {
+                video.forgive_pause();
+            }
+            looked = Instant::now();
             items.tick();
         }
     });

@@ -6,8 +6,9 @@
 //! Nothing here writes a language's words: they exist only because they were typed, pasted or
 //! imported.
 
-use artosia_core::deck::{Deck, Languages};
+use artosia_core::deck::{Deck, DeckSource, Languages, fits};
 use artosia_core::languages::{self, Texts};
+use artosia_core::song::Song;
 use artosia_core::text::normalize;
 use rune::TextEdit;
 
@@ -54,23 +55,31 @@ impl Pick {
 }
 
 /// Where the slide at `index` of `old` stands in `new`, a deck of the same song built again (a
-/// language was switched, a look changed): the same section, and the same time round when it is
-/// sung more than once. A section that is gone keeps the old place, held inside the new deck.
+/// language was switched, a look changed): the same section, the same time round when it is sung
+/// more than once, and as far into it when the two decks cut it in different numbers of slides. A
+/// section that is gone keeps the old place, held inside the new deck.
 pub fn same_place(old: &Deck, index: usize, new: &Deck) -> usize {
-    let last = new.slides.len().saturating_sub(1);
-    let Some(slide) = old.slides.get(index) else { return index.min(last) };
-    let Some(tag) = slide.tag else { return index.min(last) };
-    let time = old.slides[..index].iter().filter(|before| before.tag == Some(tag)).count();
-    let part = slide.part.map_or(0, |(at, _)| usize::from(at).saturating_sub(1));
-    let same: Vec<usize> = new.slides.iter().enumerate().filter(|(_, other)| other.tag == Some(tag)).map(|(at, _)| at).collect();
-    // A section split in two slides in one deck and one in the other is entered at its first piece.
-    let pieces_of = |deck: &Deck, first: usize| deck.slides[first..].iter().take_while(|other| other.tag == Some(tag)).count().max(1);
-    let (old_first, new_first) = (index - part, same.first().copied());
-    let _ = (old_first, pieces_of(old, old_first));
-    match same.get(time).copied().or(new_first) {
-        Some(at) => at.min(last),
-        None => index.min(last),
-    }
+    let held = index.min(new.slides.len().saturating_sub(1));
+    let Some(slide) = old.slides.get(index).filter(|slide| slide.section != 0) else { return held };
+    // The slides of each section, or of each card, in order.
+    let sections = |deck: &Deck| -> Vec<std::ops::Range<usize>> {
+        let mut from = 0;
+        deck.slides.chunk_by(|a, b| a.section == b.section).map(|pieces| { from += pieces.len(); from - pieces.len()..from }).collect()
+    };
+    let old_sections = sections(old);
+    let Some(at) = old_sections.iter().position(|pieces| pieces.contains(&index)) else { return held };
+    let same: Vec<std::ops::Range<usize>> = sections(new)
+        .into_iter()
+        .filter(|pieces| {
+            let first = &new.slides[pieces.start];
+            // A verse written in front renumbers a song's sections, never a card.
+            if slide.tag.is_some() { first.tag == slide.tag } else { first.section == slide.section }
+        })
+        .collect();
+    let time = old_sections[..at].iter().filter(|pieces| slide.tag.is_some() && old.slides[pieces.start].tag == slide.tag).count();
+    let Some(to) = same.get(time).or(same.last()) else { return held };
+    let from = &old_sections[at];
+    to.start + (index - from.start) * to.len() / from.len()
 }
 
 impl Editor {
@@ -346,13 +355,41 @@ impl App {
     /// name, place in the list that picks its colour). Fewer than two for a song of one language
     /// and for anything that is not a song: there is then nothing to choose between.
     pub fn live_languages(&self) -> Vec<(String, String, usize)> {
-        let Some(artosia_core::deck::DeckSource::Song(id)) = self.live.as_ref().map(|live| &live.deck.source) else { return Vec::new() };
-        let Some(song) = self.song_position(*id).map(|at| &self.songs[at]) else { return Vec::new() };
-        let all = Languages { shown: self.song_languages().shown, solo: None };
+        let Some((song, all)) = self.live_song_cut() else { return Vec::new() };
         let texts: Vec<(&str, &str)> = song.texts().collect();
         let window = t::language_code();
         let found: Vec<(String, String, usize)> = all.pick(song).into_iter().map(|(slot, at)| (texts[at].0.to_string(), languages::name(texts[at].0, window), usize::from(slot))).collect();
-        if found.len() < 2 { Vec::new() } else { found }
+        // Words nobody named a language for cannot be asked for alone.
+        if found.len() < 2 { Vec::new() } else { found.into_iter().filter(|(code, ..)| !code.is_empty()).collect() }
+    }
+
+    /// The live song, and the list of languages its slides were cut by.
+    fn live_song_cut(&self) -> Option<(&Song, Languages)> {
+        let live = self.live.as_ref()?;
+        let DeckSource::Song(id) = &live.deck.source else { return None };
+        let shown = live.cut.as_ref().map_or_else(|| self.song_languages().shown, |(shown, _)| shown.clone());
+        Some((&self.songs[self.song_position(*id)?], Languages { shown, solo: None }))
+    }
+
+    /// The language chosen to show alone, and whether the live song is shown in it alone: a song
+    /// that lacks it is drawn with all of its own.
+    pub fn alone(&self) -> Option<(&str, bool)> {
+        let only = self.only_language.as_deref()?;
+        let shows = self.live_song_cut().is_none_or(|(song, all)| {
+            let picked = Languages { solo: Some(only.to_string()), ..all }.pick(song);
+            matches!(picked.as_slice(), [(_, at)] if song.texts().nth(*at).is_some_and(|(code, _)| fits(code, only)))
+        });
+        Some((only, shows))
+    }
+
+    /// Lets go of a language shown alone once nothing draws it: it was switched off in the list, or
+    /// another plan is open whose list lacks it.
+    pub(crate) fn settle_alone(&mut self) {
+        let Some((only, shows)) = self.alone() else { return };
+        let listed = self.languages_list().iter().any(|code| fits(only, code));
+        if !listed && !(shows && self.live_song_cut().is_some()) {
+            self.only_language = None;
+        }
     }
 
     /// Shows one language alone, or all again when it is the one already alone. Never saved.
@@ -373,7 +410,7 @@ impl App {
 mod tests {
     use super::*;
     use artosia_core::deck::{Slide, SlideKind};
-    use artosia_core::song::{SectionKind, Song, Tag, Translation};
+    use artosia_core::song::{SectionKind, Tag, Translation};
 
     fn editor(texts: &[(&str, &str)]) -> Editor {
         let texts: Texts = texts.iter().map(|(code, words)| (code.to_string(), words.to_string())).collect();
@@ -451,7 +488,14 @@ mod tests {
     }
 
     fn deck_of(tags: &[(SectionKind, u8)]) -> Deck {
-        Deck { slides: tags.iter().map(|(kind, number)| Slide { kind: SlideKind::Lyrics, tag: Some(Tag::new(*kind, *number)), ..Slide::default() }).collect(), title: String::new(), subtitle: String::new(), source: artosia_core::deck::DeckSource::Song(0) }
+        // Slides of one section stand together, as `song_deck_in` numbers them.
+        let mut section = 0;
+        let mut before = None;
+        let mut numbered = |tag: Tag| {
+            section += i64::from(before.replace(tag) != Some(tag));
+            section
+        };
+        Deck { slides: tags.iter().map(|(kind, number)| Tag::new(*kind, *number)).map(|tag| Slide { kind: SlideKind::Lyrics, tag: Some(tag), section: numbered(tag), ..Slide::default() }).collect(), title: String::new(), subtitle: String::new(), source: artosia_core::deck::DeckSource::Song(0) }
     }
 
     #[test]
@@ -468,6 +512,60 @@ mod tests {
         assert_eq!(same_place(&old, 3, &gone), 0);
         assert_eq!(same_place(&old, 9, &new), 4);
         assert_eq!(same_place(&old, 0, &deck_of(&[])), 0);
+    }
+
+    #[test]
+    fn a_section_cut_in_another_number_of_slides_keeps_the_time_it_is_sung() {
+        use SectionKind::{Chorus, Verse};
+        let whole = deck_of(&[(Verse, 1), (Chorus, 1), (Verse, 2), (Chorus, 1)]);
+        let halves = deck_of(&[(Verse, 1), (Chorus, 1), (Chorus, 1), (Verse, 2), (Chorus, 1), (Chorus, 1)]);
+        assert_eq!(same_place(&whole, 3, &halves), 4, "the last chorus, at its first half");
+        assert_eq!(same_place(&halves, 5, &whole), 3, "and back");
+        assert_eq!(same_place(&halves, 5, &halves), 5, "the second half stays the second half");
+        assert_eq!(same_place(&halves, 2, &whole), 1);
+        // A chorus sung twice in a row is two.
+        let mut twice = deck_of(&[(Chorus, 1), (Chorus, 1)]);
+        twice.slides[1].section = 2;
+        let mut cut = deck_of(&[(Chorus, 1), (Chorus, 1), (Chorus, 1), (Chorus, 1)]);
+        cut.slides[2].section = 2;
+        cut.slides[3].section = 2;
+        assert_eq!(same_place(&twice, 1, &cut), 2);
+    }
+
+    #[test]
+    fn the_last_chorus_stays_live_when_one_language_is_shown_alone_here_or_from_a_phone() {
+        let mut app = App::practice();
+        app.settings.song_languages = vec!["id".into(), "en".into()];
+        let six = "[1]\none\n[chorus]\na\nb\nc\nd\ne\nf\n[2]\ntwo\n";
+        let mut song = Song { title: "Lantern".into(), lang: "id".into(), lyrics: "[1]\nsatu\n[chorus]\nw\nx\ny\nz\n[2]\ndua\n".into(), order: "V1 C V2 C".into(), translations: vec![Translation { lang: "en".into(), text: six.into() }], ..Song::default() };
+        app.store.save_song(&mut song).expect("saved");
+        app.reload_songs();
+        app.open_song(app.song_position(song.id).expect("in the library"), None);
+        app.show(0);
+        app.go_to_edge(true);
+        assert_eq!(app.live.as_ref().map(|live| live.index), Some(3));
+        let words = |app: &App| app.live.as_ref().map(|live| (live.index, live.deck.slides[live.index].text.clone()));
+        app.toggle_only_language("en");
+        assert_eq!(words(&app), Some((4, "a\nb\nc".to_string())), "the last chorus, from its start");
+        assert!(app.follow_words().voices.iter().any(|voice| voice.code == "en" && voice.text.starts_with('a')), "a phone that reads along is there too");
+        app.show_all_languages();
+        assert_eq!(app.live.as_ref().map(|live| live.index), Some(3));
+        app.remote_tx.send(artosia_remote::RemoteCommand::Language(Some("en".into()))).expect("sent");
+        while let Ok(command) = app.remote_rx.try_recv() {
+            app.remote_command(command);
+        }
+        assert_eq!(app.live.as_ref().map(|live| live.index), Some(4));
+    }
+
+    #[test]
+    fn a_card_deleted_above_the_live_one_leaves_it_live() {
+        let mut app = App::practice();
+        app.open_announcements();
+        app.show(2);
+        let heading = |app: &App| app.live.as_ref().map(|live| live.deck.slides[live.index].heading.clone());
+        let before = heading(&app);
+        app.delete_announcement(app.announcements[0].id);
+        assert_eq!(heading(&app), before);
     }
 
     #[test]
@@ -505,6 +603,58 @@ mod tests {
         assert_eq!(app.live_languages().len(), 3, "the chips stay so a second press brings the others back");
         app.toggle_only_language("en");
         assert_eq!(app.live.as_ref().map(|live| live.deck.slides[live.index].more.len()), Some(2));
+    }
+
+    fn live_song_in(app: &mut App, lang: &str, others: &[&str]) {
+        let words = |code: &str| format!("[1]\nline {code}\n");
+        let mut song = Song { title: format!("Lantern {lang}"), lang: lang.into(), lyrics: words(lang), translations: others.iter().map(|code| Translation { lang: (*code).into(), text: words(code) }).collect(), ..Song::default() };
+        app.store.save_song(&mut song).expect("saved");
+        app.reload_songs();
+        app.open_song(app.song_position(song.id).expect("in the library"), None);
+        app.show(0);
+    }
+
+    #[test]
+    fn a_language_alone_says_so_only_of_a_song_that_has_it_and_waits_for_the_next() {
+        let mut app = App::practice();
+        app.settings.song_languages = vec!["id".into(), "en".into()];
+        live_song_in(&mut app, "id", &["en"]);
+        app.toggle_only_language("en");
+        assert_eq!(app.alone(), Some(("en", true)));
+        // The next song has no English: the room sees its Indonesian, and the line says that.
+        live_song_in(&mut app, "id", &[]);
+        assert!(app.live_languages().is_empty(), "the Live pane has no chip to leave it by");
+        assert_eq!(app.alone(), Some(("en", false)));
+        live_song_in(&mut app, "id", &["en"]);
+        assert_eq!(app.alone(), Some(("en", true)));
+        app.show_all_languages();
+        assert_eq!(app.alone(), None);
+    }
+
+    #[test]
+    fn a_language_switched_off_in_the_list_is_no_longer_alone() {
+        let mut app = App::practice();
+        app.settings.song_languages = vec!["id".into(), "en".into()];
+        live_song_in(&mut app, "id", &["en-US"]);
+        let code = app.live_languages()[1].0.clone();
+        app.toggle_only_language(&code);
+        assert_eq!(app.alone(), Some(("en-US", true)), "a song's own tag fits the church's en");
+        app.language_switch("en");
+        assert_eq!(app.alone(), None);
+        // The plan's own list lacks it too: the same rule.
+        app.language_switch("en");
+        app.toggle_only_language("en");
+        app.use_own_languages();
+        app.set_languages(vec!["id".into()]);
+        assert_eq!(app.alone(), None);
+    }
+
+    #[test]
+    fn words_nobody_named_a_language_for_have_no_chip() {
+        let mut app = App::practice();
+        app.settings.song_languages = vec!["id".into()];
+        live_song_in(&mut app, "id", &[""]);
+        assert_eq!(app.live_languages().iter().map(|(code, ..)| code.as_str()).collect::<Vec<_>>(), ["id"]);
     }
 
     #[test]

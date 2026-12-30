@@ -59,6 +59,7 @@ fn main() {
             Heard::Speed { sound, took } => println!("read {sound:.1} s of sound in {took:.2} s"),
             Heard::Behind => println!("behind: phrases are waiting to be read"),
             Heard::Problem(p) => println!("problem: {p}"),
+            Heard::Back => println!("the input is back"),
         }
     }
     drop(listener);

@@ -92,19 +92,19 @@ fn copy_library(from: &std::path::Path, to: &std::path::Path) -> std::io::Result
 }
 
 /// Opens the library, creating its folder. Falls back to memory when the disk refuses, so
-/// the app still opens; the caller shows why.
-pub fn open_store(folder: Option<&PathBuf>) -> (Store, Option<String>) {
+/// the app still opens; the caller shows why, and what `backups.rs` had to do first.
+pub fn open_store(folder: Option<&PathBuf>) -> (Store, Option<String>, Option<crate::backups::Done>) {
     let in_memory = |problem: Option<String>| match Store::in_memory() {
-        Ok(store) => (store, problem),
+        Ok(store) => (store, problem, None),
         Err(error) => panic!("SQLite could not open a database in memory: {error}"),
     };
     let Some(folder) = folder else { return in_memory(None) };
     if let Err(error) = std::fs::create_dir_all(folder.join("bibles")) {
         return in_memory(Some(format!("{}: {error}", folder.display())));
     }
-    match Store::open(&folder.join("library.db")) {
-        Ok(store) => (store, None),
-        Err(error) => in_memory(Some(error.to_string())),
+    match crate::backups::open(folder, crate::state::unix_now()) {
+        (Ok(store), done) => (store, None, done),
+        (Err(error), _) => in_memory(Some(error)),
     }
 }
 

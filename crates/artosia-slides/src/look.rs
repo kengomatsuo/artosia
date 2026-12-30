@@ -89,7 +89,9 @@ pub struct Look {
     pub weight: f32,
     pub centered: bool,
     pub place: Place,
-    /// A soft shadow under the text, for pictures and video.
+    /// Written only for an older build, which cannot read a look without it and may be rolled back to.
+    /// Whether words have a shadow is `shaded`.
+    #[serde(default)]
     pub shadow: bool,
     /// How much a picture or video is darkened behind the text, 0 to 1. Off until a person asks.
     /// Looks saved before there was a control hold 0.35 under `dim`, which nobody chose, so that
@@ -177,6 +179,17 @@ impl Look {
         matches!(self.background, Background::Image(_) | Background::Video(_) | Background::Camera(_) | Background::Live(_))
     }
 
+    /// Whether the words stand on a soft shadow: over anything that is not a plain colour, however it
+    /// came there (picked, a scene's own, a moving one), because nobody knows how bright it is.
+    pub fn shaded(&self) -> bool {
+        self.is_media()
+    }
+
+    /// The colour of that shadow, the opposite of the words'.
+    pub fn shade(&self) -> Color {
+        if luminance(self.ink) > EVEN { Color::BLACK } else { Color::WHITE }
+    }
+
     /// Whether the background arrives as moving frames.
     pub fn is_moving(&self) -> bool {
         matches!(self.background, Background::Video(_) | Background::Camera(_))
@@ -215,9 +228,11 @@ pub fn voice_ink(ink: [u8; 3], slot: usize) -> Color {
         return rgb(ink);
     }
     let hue = VOICE_HUES[(slot - 1) % VOICE_HUES.len()];
-    // 0.179 is the luminance at which white and black text read equally well.
-    if luminance(ink) > 0.179 { rune::oklch(0.9, 0.11, hue) } else { rune::oklch(0.4, 0.12, hue) }
+    if luminance(ink) > EVEN { rune::oklch(0.9, 0.11, hue) } else { rune::oklch(0.4, 0.12, hue) }
 }
+
+/// The luminance at which white and black text read equally well.
+const EVEN: f32 = 0.179;
 
 /// How bright a colour is to the eye, from 0 to 1 (WCAG's relative luminance).
 fn luminance(color: [u8; 3]) -> f32 {
@@ -337,6 +352,18 @@ mod tests {
         let dark = Look::default();
         let all: Vec<Color> = (0..4).map(|slot| dark.voice_ink(slot)).collect();
         assert!(all.iter().enumerate().all(|(at, one)| all.iter().skip(at + 1).all(|other| one != other)));
+    }
+
+    #[test]
+    fn words_over_anything_but_a_plain_colour_stand_on_a_shadow_that_sets_them_off() {
+        let on = |background: Background, ink: [u8; 3]| Look { background, ink, ..Look::default() };
+        let live = crate::live::Live::new(crate::live::LiveKind::Sea);
+        for background in [Background::Image("a.png".into()), Background::Video("a.mp4".into()), Background::Camera(String::new()), Background::Live(live)] {
+            let look = on(background, [255, 255, 255]);
+            assert!(look.shaded() && look.shade() == Color::BLACK, "{:?}", look.background);
+        }
+        assert!(!Look::default().shaded(), "a plain ground costs no blur");
+        assert_eq!(on(Background::Image("a.png".into()), [28, 26, 24]).shade(), Color::WHITE);
     }
 
     #[test]

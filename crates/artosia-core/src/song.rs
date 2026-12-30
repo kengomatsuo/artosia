@@ -7,6 +7,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::text::half_width;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum SectionKind {
     Verse,
@@ -101,7 +103,9 @@ impl Tag {
             SectionKind::Chorus => "[chorus]".to_string(),
             SectionKind::Bridge if self.number > 1 => format!("[bridge {}]", self.number),
             SectionKind::Bridge => "[bridge]".to_string(),
+            SectionKind::Intro if self.number > 1 => format!("[intro {}]", self.number),
             SectionKind::Intro => "[intro]".to_string(),
+            SectionKind::Ending if self.number > 1 => format!("[ending {}]", self.number),
             SectionKind::Ending => "[ending]".to_string(),
             SectionKind::Other => format!("[part {}]", self.number),
         }
@@ -288,20 +292,30 @@ fn built_in_kind(word: &str) -> Option<SectionKind> {
         "bridge" | "b" | "jembatan" => SectionKind::Bridge,
         "intro" | "i" | "イントロ" | "pembuka" => SectionKind::Intro,
         "ending" | "end" | "outro" | "tag" | "coda" | "アウトロ" | "penutup" | "akhir" | "e" => SectionKind::Ending,
-        "part" | "x" | "o" | "other" | "パート" | "파트" | "bagian" => SectionKind::Other,
+        "part" | "x" | "o" | "other" | "パート" | "파트" | "bagian" | "interlude" | "instrumental" | "solo" | "vamp" | "hook" => SectionKind::Other,
         _ => return None,
     })
 }
 
+/// The number a Chinese or Japanese numeral of one character says.
+fn numeral(c: char) -> Option<char> {
+    "一二三四五六七八九".chars().zip('1'..='9').find(|(have, _)| *have == c).map(|(_, digit)| digit)
+}
+
 /// Reads a tag from marker text such as "1", "chorus 2", "Verse 3", "pre-chorus".
 pub fn parse_tag(text: &str) -> Option<Tag> {
-    let cleaned: String = text
+    let mut cleaned: String = half_width(text)
         .trim()
         .trim_end_matches(':')
         .chars()
         .filter(|c| *c != '-' && *c != '.')
         .collect::<String>()
         .to_lowercase();
+    // "主歌一" is "主歌1".
+    if let Some(digit) = cleaned.chars().last().and_then(numeral) {
+        cleaned.pop();
+        cleaned.push(digit);
+    }
     let parts: Vec<&str> = cleaned.split_whitespace().collect();
     let (last, before) = parts.split_last()?;
     if let Ok(number) = last.parse::<u8>()
@@ -332,17 +346,87 @@ pub fn parse_tag(text: &str) -> Option<Tag> {
     Some(Tag::new(kind, number.max(1)))
 }
 
+/// How many times a note such as `x2`, `(2x)`, `[repeat x3]` or `(2 kali)` says to sing.
+/// `bracketed` lets the word alone, `(repeat)`, mean twice.
+fn times_of(note: &str, bracketed: bool) -> Option<u8> {
+    let note = half_width(note).to_lowercase().replace('\u{d7}', "x").replace("kali", "x");
+    let mut note: &str = note.trim().trim_end_matches([':', '.']).trim();
+    let whole = note;
+    for word in ["diulangi", "diulang", "ulangi", "ulang", "repeat"] {
+        note = note.strip_prefix(word).or_else(|| note.strip_suffix(word)).unwrap_or(note).trim();
+    }
+    if note.is_empty() {
+        return (bracketed && !whole.is_empty()).then_some(2);
+    }
+    let digits = note.strip_prefix('x').or_else(|| note.strip_suffix('x'))?.trim();
+    digits.parse::<u8>().ok().filter(|times| digits.len() == 1 && *times >= 2)
+}
+
+/// A line without the repeat note at its end, and how many times the note says. Nothing is left
+/// of a line that is only a note.
+fn split_repeat(line: &str) -> (&str, Option<u8>) {
+    let line = line.trim();
+    if let Some(times) = times_of(line, false) {
+        return ("", Some(times));
+    }
+    let bracketed = line.strip_suffix([')', ']', '\u{ff09}', '\u{ff3d}', '】']).and_then(|rest| rest.rfind(['(', '[', '\u{ff08}', '\u{ff3b}', '【']).map(|at| (at, rest)));
+    if let Some((at, rest)) = bracketed {
+        let inner = rest[at..].trim_start_matches(['(', '[', '\u{ff08}', '\u{ff3b}', '【']);
+        if let Some(times) = times_of(inner, true) {
+            return (line[..at].trim_end(), Some(times));
+        }
+    }
+    match line.rsplit_once(char::is_whitespace) {
+        Some((before, last)) if times_of(last, false).is_some() => (before.trim_end(), times_of(last, false)),
+        _ => (line, None),
+    }
+}
+
 /// A line that is only a section heading, bracketed or as lyric sites write it.
 pub fn heading(line: &str) -> Option<Tag> {
-    let line = line.trim();
-    if let Some(inner) = line.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
-        return parse_tag(inner);
+    read_heading(line).map(|(tag, _)| tag)
+}
+
+/// A heading and how many times it says its part is sung: `[Chorus x2]`, `Reff (2x)`.
+fn read_heading(line: &str) -> Option<(Tag, u8)> {
+    let line = half_width(line);
+    let (line, times) = split_repeat(line.trim().trim_end_matches(':'));
+    let line = line.trim_end_matches(':').trim_end();
+    if let Some(inner) = inside(line, '[', ']') {
+        let (name, within) = split_repeat(inner);
+        // "Verse 1: a singer" and "Verse 1 (men)" name the part before the note.
+        let short = name.split([':', '(']).next().unwrap_or(name).split(" - ").next().unwrap_or(name);
+        return parse_tag(name).or_else(|| parse_tag(short)).map(|tag| (tag, times.or(within).unwrap_or(1)));
     }
-    if let Some(inner) = line.strip_prefix('(').and_then(|rest| rest.strip_suffix(')')) {
-        return parse_tag(inner).filter(|tag| tag.kind != SectionKind::Verse || inner.to_lowercase().contains('v'));
+    if let Some(inner) = inside(line, '(', ')') {
+        let (name, within) = split_repeat(inner);
+        // A bare number is a note to the singer and one letter is a sign such as a copyright's.
+        let named = name.chars().filter(|c| c.is_alphabetic()).count() > 1 || (name.chars().count() > 1 && name.starts_with(|c: char| c.is_alphabetic()));
+        return parse_tag(name).filter(|_| named).map(|tag| (tag, times.or(within).unwrap_or(1)));
     }
+    bare_heading(line).map(|tag| (tag, times.unwrap_or(1)))
+}
+
+/// What one pair of brackets round a whole line holds.
+fn inside(line: &str, open: char, close: char) -> Option<&str> {
+    line.strip_prefix(open).and_then(|rest| rest.strip_suffix(close)).filter(|inner| !inner.contains([open, close]))
+}
+
+/// A line in square brackets that names no part, such as `[All]` or `[G] [D]`: a note to the
+/// players, never words to sing.
+fn is_aside(line: &str) -> bool {
+    let line = half_width(line);
+    inside(line.trim(), '[', ']').is_some() || (line.trim().starts_with('[') && is_chord_line(&line))
+}
+
+/// A line nobody sings: a repeat note or an aside.
+pub(crate) fn is_note(line: &str) -> bool {
+    matches!(split_repeat(line), ("", Some(_))) || (heading(line).is_none() && is_aside(line))
+}
+
+fn bare_heading(line: &str) -> Option<Tag> {
     // A bare heading must name its kind in full, so a lyric line such as "I" or "End" stays a lyric.
-    let lower = line.trim_end_matches(':').to_lowercase();
+    let lower = line.to_lowercase();
     let word = lower.split(|c: char| c.is_whitespace() || c.is_ascii_digit()).next().unwrap_or("");
     let full = matches!(
         word,
@@ -350,29 +434,71 @@ pub fn heading(line: &str) -> Option<Tag> {
     );
     // A learned name counts as a bare heading too, when it is more than one letter.
     let learned = || {
-        let name = plain(lower.trim_end_matches(|c: char| c.is_ascii_digit() || c.is_whitespace()));
-        name.chars().count() > 1 && learned_kind(&name).is_some()
+        let name = plain(lower.trim_end_matches(|c: char| c.is_ascii_digit() || c.is_whitespace() || numeral(c).is_some()));
+        // With its number said first, "2절", one letter is a name too.
+        let counted = lower.trim_start_matches(|c: char| c.is_ascii_digit());
+        (name.chars().count() > 1 && learned_kind(&name).is_some()) || (counted != lower && learned_kind(&plain(counted)).is_some())
     };
     if line.chars().count() <= 16 && (full || learned()) { parse_tag(line) } else { None }
 }
 
-/// Splits marker text into sections. Blank lines inside a marked section are dropped.
-pub fn parse_lyrics(lyrics: &str) -> Vec<Section> {
+/// Lines as one run of lower-case words, so two singings of a part compare equal whatever their
+/// case, punctuation and spacing.
+pub(crate) fn words_key(lines: &[String]) -> String {
+    let mut words: Vec<String> = Vec::new();
+    for line in lines {
+        words.extend(line.split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty()).map(str::to_lowercase));
+    }
+    words.join(" ")
+}
+
+/// A section as its mark names it, before parts that share a mark are told apart.
+struct Raw {
+    section: Section,
+    /// It stands under a mark; one without is counted as a verse.
+    marked: bool,
+    /// How many times its mark says it is sung, and how many times with the note under it.
+    said: u8,
+    times: u8,
+}
+
+impl Raw {
+    fn new(tag: Tag, marked: bool, said: u8) -> Raw {
+        Raw { section: Section { tag, lines: Vec::new(), breaks: Vec::new() }, marked, said, times: said }
+    }
+
+    fn mark(&self) -> (bool, Tag) {
+        (self.marked, self.section.tag)
+    }
+}
+
+fn read_raw(lyrics: &str) -> Vec<Raw> {
     let marked = lyrics.lines().any(|line| heading(line).is_some());
-    let mut sections: Vec<Section> = Vec::new();
+    let mut raws: Vec<Raw> = Vec::new();
     let mut verse = 0u8;
     let mut open = false;
     for line in lyrics.lines() {
-        let trimmed = line.trim();
-        if let Some(tag) = heading(trimmed) {
-            sections.push(Section { tag, lines: Vec::new(), breaks: Vec::new() });
+        if let Some((tag, times)) = read_heading(line) {
+            raws.push(Raw::new(tag, true, times));
             open = true;
             continue;
         }
-        if trimmed.is_empty() {
+        let (words, repeat) = split_repeat(line);
+        if let (true, Some(times)) = (words.is_empty(), repeat) {
+            // Under a part of one slide the note means the part; under one of several it could
+            // mean any of them and is only left out.
+            if let Some(raw) = raws.last_mut().filter(|raw| raw.section.breaks.iter().all(|at| *at >= raw.section.lines.len())) {
+                raw.times = raw.said.max(times);
+                if raw.section.lines.is_empty() {
+                    raw.said = raw.times;
+                }
+            }
+            continue;
+        }
+        if words.is_empty() {
             if !marked {
                 open = false;
-            } else if let Some(section) = sections.last_mut().filter(|section| open && !section.lines.is_empty()) {
+            } else if let Some(section) = raws.last_mut().map(|raw| &mut raw.section).filter(|section| open && !section.lines.is_empty()) {
                 // A blank line inside a marked section is where the next slide starts.
                 if section.breaks.last() != Some(&section.lines.len()) {
                     section.breaks.push(section.lines.len());
@@ -380,22 +506,112 @@ pub fn parse_lyrics(lyrics: &str) -> Vec<Section> {
             }
             continue;
         }
+        if is_aside(line) {
+            continue;
+        }
         if !open {
             verse = verse.saturating_add(1);
-            sections.push(Section { tag: Tag::new(SectionKind::Verse, verse), lines: Vec::new(), breaks: Vec::new() });
+            raws.push(Raw::new(Tag::new(SectionKind::Verse, verse), false, 1));
             open = true;
         }
-        if let Some(section) = sections.last_mut() {
-            section.lines.push(trimmed.to_string());
+        if let Some(raw) = raws.last_mut() {
+            raw.section.lines.push(words.to_string());
+            raw.times = raw.said;
         }
     }
-    sections.retain(|section| !section.lines.is_empty());
-    for section in &mut sections {
+    for Raw { section, .. } in &mut raws {
         // A break after the last line starts nothing.
         let count = section.lines.len();
         section.breaks.retain(|at| *at < count);
     }
-    sections
+    raws
+}
+
+/// Splits marker text into sections. Blank lines inside a marked section are dropped.
+pub fn parse_lyrics(lyrics: &str) -> Vec<Section> {
+    parse_texts(&[lyrics]).pop().unwrap_or_default()
+}
+
+/// The sections of each language of a song, the first language first, where one tag is one part:
+/// two parts under one mark with different words, such as two bridges, get a number each, the
+/// same number in every language. A part sung again word for word keeps its tag. Lyric sites end
+/// a song with a last chorus that is worded differently, and found by its mark alone it would
+/// show the first chorus again.
+pub fn parse_texts(texts: &[&str]) -> Vec<Vec<Section>> {
+    let read: Vec<Vec<Raw>> = texts.iter().map(|text| read_raw(text)).collect();
+    // A mark with no words under it asks for the part again, so it takes no part in the numbering.
+    let parts: Vec<Vec<&Raw>> = read.iter().map(|raws| raws.iter().filter(|raw| !raw.section.lines.is_empty()).collect()).collect();
+    let mut used: std::collections::HashSet<Tag> = parts.iter().flatten().map(|raw| raw.section.tag).collect();
+    let mut free = |kind: SectionKind| {
+        let tag = (1..=u8::MAX).map(|number| Tag::new(kind, number)).find(|tag| !used.contains(tag)).unwrap_or(Tag::new(kind, u8::MAX));
+        used.insert(tag);
+        tag
+    };
+    // Which of the parts under this one's mark it is, and how many there are.
+    let place = |raws: &[&Raw], at: usize| {
+        let same = |raw: &&&Raw| raw.mark() == raws[at].mark();
+        (raws[..at].iter().filter(same).count(), raws.iter().filter(same).count())
+    };
+    let nth = |raws: &[&Raw], mark: (bool, Tag), n: usize| raws.iter().enumerate().filter(|(_, raw)| raw.mark() == mark).nth(n).map(|(at, _)| at);
+    let key = |raw: &Raw| words_key(&raw.section.lines);
+    // A verse counted because it has no mark gives way to one that is marked with its number.
+    let own = |raws: &[&Raw], at: usize| raws[at].marked || !raws.iter().any(|raw| raw.marked && raw.section.tag == raws[at].section.tag);
+    let mut tags: Vec<Vec<Tag>> = Vec::with_capacity(parts.len());
+    for (language, raws) in parts.iter().enumerate() {
+        let mut given: Vec<Tag> = Vec::with_capacity(raws.len());
+        for at in 0..raws.len() {
+            let (n, count) = place(raws, at);
+            let mark = raws[at].mark();
+            let first = (language > 0).then(|| (&parts[0], &tags[0]));
+            let from_first = first.and_then(|(first, tags)| {
+                let theirs = nth(first, mark, n).filter(|there| place(first, *there).1 == count)?;
+                Some(tags[theirs])
+            });
+            // Sung before in the same words, in this language and in each that has as many.
+            let again = || {
+                (0..n).filter_map(|earlier| nth(raws, mark, earlier)).find(|earlier| {
+                    key(raws[*earlier]) == key(raws[at])
+                        && (language > 0 || parts[1..].iter().all(|other| match (nth(other, mark, place(raws, *earlier).0), nth(other, mark, n)) {
+                            (Some(before), Some(now)) if place(other, now).1 == count => key(other[before]) == key(other[now]),
+                            _ => true,
+                        }))
+                })
+            };
+            let beside = || first.and_then(|(first, tags)| tags.get(at).copied().filter(|tag| tag.kind == mark.1.kind && first.len() == raws.len() && !given.contains(tag)));
+            let tag = if let Some(tag) = from_first {
+                tag
+            } else if n == 0 && own(raws, at) {
+                mark.1
+            } else if let Some(earlier) = again() {
+                given[earlier]
+            } else if let Some(tag) = beside() {
+                tag
+            } else {
+                free(mark.1.kind)
+            };
+            given.push(tag);
+        }
+        tags.push(given);
+    }
+    read.into_iter()
+        .zip(tags)
+        .map(|(raws, tags)| {
+            let mut tags = tags.into_iter();
+            let mut sections: Vec<Section> = Vec::new();
+            for raw in raws {
+                let section = if raw.section.lines.is_empty() {
+                    // An interlude is played again, not sung again.
+                    sections.iter().find(|earlier| earlier.tag == raw.section.tag && earlier.tag.kind != SectionKind::Other).cloned()
+                } else {
+                    tags.next().map(|tag| Section { tag, ..raw.section })
+                };
+                if let Some(section) = section {
+                    sections.extend(std::iter::repeat_n(section, usize::from(raw.times)));
+                }
+            }
+            sections
+        })
+        .collect()
 }
 
 /// Writes sections back as marker text.
@@ -417,13 +633,14 @@ pub fn write_lyrics(sections: &[Section]) -> String {
 
 /// Reads a play order. Accepts "V1 C V2" and EasiSlides' "1,c,2,c,b,t,e". In the EasiSlides
 /// database read on 2026-11-10, `t` appears only in songs with a `[chorus 2]` and `e` only in
-/// songs with an `[ending]`; no other letters occur there, so none are guessed.
+/// songs with an `[ending]`; `q` and `w` are its second pre-chorus and second bridge, as
+/// OpenLP's importer reads them.
 ///
 /// A star repeats: "C*2" sings the chorus twice, and a lone "*3" sings the section before it
 /// three times in all. That is Artosia's own marker; EasiSlides has none.
 pub fn parse_order(order: &str) -> Vec<Tag> {
     let mut out: Vec<Tag> = Vec::new();
-    for token in order.split(|c: char| c == ',' || c.is_whitespace()).filter(|token| !token.is_empty()) {
+    for token in half_width(order).split(|c: char| c == ',' || c.is_whitespace()).filter(|token| !token.is_empty()) {
         let lower = token.to_lowercase();
         let (name, times) = match lower.split_once(['*', '\u{d7}']) {
             Some((name, times)) => (name, times.parse::<usize>().unwrap_or(1).clamp(1, 9)),
@@ -432,6 +649,8 @@ pub fn parse_order(order: &str) -> Vec<Tag> {
         let tag = match name {
             "" => out.last().copied(),
             "t" => Some(Tag::new(SectionKind::Chorus, 2)),
+            "q" => Some(Tag::new(SectionKind::PreChorus, 2)),
+            "w" => Some(Tag::new(SectionKind::Bridge, 2)),
             other => parse_tag(other),
         };
         let Some(tag) = tag else { continue };
@@ -454,23 +673,33 @@ pub fn write_order(tags: &[Tag]) -> String {
     out.join(" ")
 }
 
+fn is_chord(token: &str) -> bool {
+    let Some(rest) = token.strip_prefix(|c: char| ('A'..='G').contains(&c)) else { return false };
+    let rest = rest.trim_start_matches(['#', 'b']);
+    let (quality, bass) = rest.split_once('/').unwrap_or((rest, ""));
+    let known = ["", "m", "maj", "min", "sus", "dim", "aug", "add", "M"];
+    let quality = quality.trim_end_matches(|c: char| c.is_ascii_digit());
+    let bass_ok = bass.is_empty() || (bass.len() <= 2 && bass.starts_with(|c: char| ('A'..='G').contains(&c)));
+    known.contains(&quality) && bass_ok
+}
+
 /// Whether a line holds only chord names, as a chord sheet writes above each lyric line.
 fn is_chord_line(line: &str) -> bool {
-    let is_chord = |token: &str| {
-        let mut chars = token.chars();
-        if !chars.next().is_some_and(|c| ('A'..='G').contains(&c)) {
-            return false;
-        }
-        let rest: String = chars.collect();
-        let rest = rest.trim_start_matches(['#', 'b']);
-        let (quality, bass) = rest.split_once('/').unwrap_or((rest, ""));
-        let known = ["", "m", "maj", "min", "sus", "dim", "aug", "add", "M"];
-        let quality = quality.trim_end_matches(|c: char| c.is_ascii_digit());
-        let bass_ok = bass.is_empty() || (bass.len() <= 2 && bass.starts_with(|c: char| ('A'..='G').contains(&c)));
-        known.contains(&quality) && bass_ok
-    };
-    let tokens: Vec<&str> = line.split_whitespace().filter(|token| *token != "|" && *token != "-").collect();
+    let tokens: Vec<&str> = line.split_whitespace().filter(|token| *token != "|" && *token != "-").map(|token| inside(token, '[', ']').unwrap_or(token)).collect();
     tokens.len() >= 2 && tokens.iter().all(|token| is_chord(token))
+}
+
+/// A line without the chords written among its words, `[G]like [D/F#]this`.
+fn without_chords(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(open) = rest.find('[') {
+        let chord = rest[open + 1..].find(']').map(|length| open + 1 + length).filter(|close| is_chord(&rest[open + 1..*close]));
+        let upto = chord.map_or(open + 1, |close| close + 1);
+        out.push_str(&rest[..if chord.is_some() { open } else { upto }]);
+        rest = &rest[upto..];
+    }
+    out + rest
 }
 
 /// Cleans words pasted from anywhere: headings such as "Verse 1" or "Reff:" become markers,
@@ -480,7 +709,7 @@ fn is_chord_line(line: &str) -> bool {
 /// marks, and numbering them here would call a chorus sung three times "Verse 2, 4 and 6".
 pub fn tidy_lyrics(text: &str) -> String {
     let text = text.replace("\r\n", "\n");
-    let kept: Vec<&str> = text.lines().filter(|line| !is_chord_line(line.trim())).collect();
+    let kept: Vec<String> = text.lines().filter(|line| !is_chord_line(line)).map(|line| if heading(line).is_some() { line.to_string() } else { without_chords(line) }).collect();
     if !kept.iter().any(|line| heading(line).is_some()) {
         let mut out = String::new();
         let mut gap = false;
@@ -503,7 +732,13 @@ pub fn tidy_lyrics(text: &str) -> String {
 
 impl Song {
     pub fn sections(&self) -> Vec<Section> {
-        parse_lyrics(&self.lyrics)
+        self.parsed().swap_remove(0)
+    }
+
+    /// The sections of every language, in the order of [`Self::texts`]; one tag is the same part
+    /// in all of them.
+    pub fn parsed(&self) -> Vec<Vec<Section>> {
+        parse_texts(&self.texts().map(|(_, text)| text).collect::<Vec<_>>())
     }
 
     /// Every language's words, the first language first, as (code, marker text).
@@ -547,7 +782,7 @@ impl Song {
         let chorus = sections.iter().find(|section| section.tag.kind == SectionKind::Chorus)?.tag;
         let mut order: Vec<String> = Vec::new();
         for section in &sections {
-            if section.tag.kind == SectionKind::Chorus {
+            if section.tag == chorus {
                 continue;
             }
             order.push(section.tag.short());
@@ -661,12 +896,89 @@ mod tests {
     /// as its example in Indonesian, so both must mean what `[1]` and `[chorus]` mean.
     #[test]
     fn indonesian_marker_words_are_read() {
-        let song = Song { lyrics: "[Bait 1]\nsatu\n\n[Reff]\ndua\n\n[bait 2]\ntiga\n\n[REFF]\nempat\n".into(), ..Song::default() };
+        let song = Song { lyrics: "[Bait 1]\nsatu\n\n[Reff]\ndua\n\n[bait 2]\ntiga\n\n[REFF]\ndua\n".into(), ..Song::default() };
         let tags: Vec<Tag> = song.sections().iter().map(|section| section.tag).collect();
         assert_eq!(tags, [Tag::new(SectionKind::Verse, 1), Tag::new(SectionKind::Chorus, 1), Tag::new(SectionKind::Verse, 2), Tag::new(SectionKind::Chorus, 1)]);
     }
 
     const MARKED: &str = "[1]\nFirst light on the hill\nSecond line here\n[chorus]\nSing it out\nSing it loud\n[2]\nAnother verse\n";
+
+    fn parts(text: &str) -> Vec<(String, String)> {
+        parse_lyrics(text).iter().map(|section| (section.tag.short(), section.lines.join("/"))).collect()
+    }
+
+    fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
+        list.iter().map(|(tag, words)| (tag.to_string(), words.to_string())).collect()
+    }
+
+    #[test]
+    fn two_parts_under_one_mark_are_two_parts_unless_their_words_are_the_same() {
+        assert_eq!(parts("[1]\nA\n[bridge]\nB one\n[bridge]\nB two\n[bridge 2]\nB three\n"), pairs(&[("V1", "A"), ("B", "B one"), ("B3", "B two"), ("B2", "B three")]));
+        assert_eq!(parts("[Outro]\nout words\n[Tag]\ntag words\n"), pairs(&[("E", "out words"), ("E2", "tag words")]));
+        assert_eq!(parts("[chorus]\nSing it out!\n[2]\nB\n[chorus]\nsing it out\n"), pairs(&[("C", "Sing it out!"), ("V2", "B"), ("C", "sing it out")]));
+        // Words above the first mark are a part of their own and leave the marked verse its number.
+        assert_eq!(parts("Loose words\n[1]\nThe verse\n"), pairs(&[("V2", "Loose words"), ("V1", "The verse")]));
+        // What is written back reads as the same parts.
+        let text = "[1]\nA\n[ending]\nB\n[ending]\nC\n[intro]\nD\n[intro]\nE\n";
+        assert_eq!(parse_lyrics(&write_lyrics(&parse_lyrics(text))), parse_lyrics(text));
+    }
+
+    #[test]
+    fn a_part_has_one_number_in_every_language() {
+        let tags = |texts: &[&str]| parse_texts(texts).iter().map(|sections| sections.iter().map(|section| section.tag.short()).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>();
+        assert_eq!(tags(&["[chorus]\na\n[1]\nv\n[chorus]\nb\n", "[1]\nV\n[chorus]\nA\n[chorus]\nB\n"]), ["C V1 C2", "V1 C C2"]);
+        // The same words in one language and other words in the next are still two parts.
+        assert_eq!(tags(&["[chorus]\na\n[chorus]\na\n", "[chorus]\nA\n[chorus]\nB\n"]), ["C C2", "C C2"]);
+        // A language that writes the chorus once has it for every time it is sung.
+        assert_eq!(tags(&["[chorus]\na\n[1]\nv\n[chorus]\na\n", "[chorus]\nA\n[1]\nV\n"]), ["C V1 C", "C V1"]);
+        // One language was written back with its new number and the other not yet.
+        assert_eq!(tags(&["[chorus]\na\n[chorus 2]\nb\n", "[chorus]\nA\n[chorus]\nB\n"]), ["C C2", "C C2"]);
+    }
+
+    #[test]
+    fn a_repeat_note_repeats_its_part_or_goes_and_is_never_sung() {
+        assert_eq!(parts("a1\na2\n(x2)\n\nb1\nb2\n\nc1\n"), pairs(&[("V1", "a1/a2"), ("V1", "a1/a2"), ("V2", "b1/b2"), ("V3", "c1")]));
+        assert_eq!(parts("[Verse 1]\nA\n[Chorus x2]\nB\n[Verse 2: A singer]\nC\n[Instrumental]\n[All]\n"), pairs(&[("V1", "A"), ("C", "B"), ("C", "B"), ("V2", "C")]));
+        assert_eq!(parts("Reff (2x):\nB\n\nBait 2\nC 2x\nD\n"), pairs(&[("C", "B"), ("C", "B"), ("V2", "C/D")]));
+        // Under a part of two slides the note could mean either, so it only goes.
+        assert_eq!(parts("[chorus]\na\n\nb\n[x2]\n"), pairs(&[("C", "a/b")]));
+        // A mark with no words asks for the part it names again.
+        assert_eq!(parts("[chorus]\na\n[1]\nb\n[Chorus \u{d7}2]\n\n[2]\nc\n[Bridge]\n"), pairs(&[("C", "a"), ("V1", "b"), ("C", "a"), ("C", "a"), ("V2", "c")]));
+        for note in ["x2", "2x", "(2 x)", "[Repeat x3]", "(ulangi 2x)", "(2 kali)", "（ｘ２）", "(repeat)"] {
+            assert_eq!(split_repeat(note).0, "", "{note}");
+        }
+        for line in ["(oh, oh)", "Repeat the sounding", "ulang", "Take 2", "x10", "(1x)"] {
+            assert_eq!(split_repeat(line), (line, None), "{line}");
+        }
+        assert_eq!((heading("(c)"), heading("(x2)"), heading("[x2]"), heading("(Chorus)")), (None, None, None, Some(Tag::new(SectionKind::Chorus, 1))));
+    }
+
+    #[test]
+    fn a_heading_in_full_width_marks_and_east_asian_numbers_is_read() {
+        learn_marker_words(&["主歌", "导歌", "副歌", "桥段", "前奏", "结尾", "其他"].map(String::from));
+        learn_marker_words(&["절", "후렴 앞", "후렴", "브리지", "전주", "마무리", "부분"].map(String::from));
+        learn_marker_words(&["番", "サビ前", "サビ", "ブリッジ", "前奏", "結び", "部分"].map(String::from));
+        let chorus = Some(Tag::new(SectionKind::Chorus, 1));
+        for line in ["副歌", "副歌：", "【副歌】", "（副歌）", "［副歌：］", "후렴：", "サビ："] {
+            assert_eq!(heading(line), chorus, "{line}");
+        }
+        for (line, number) in [("１番", 1), ("2절", 2), ("主歌二", 2), ("主歌２：", 2), ("【主歌 3】", 3)] {
+            assert_eq!(heading(line), Some(Tag::new(SectionKind::Verse, number)), "{line}");
+        }
+        assert_eq!(heading("二"), None);
+        assert_eq!(parse_order("主歌1，副歌×2"), [Tag::new(SectionKind::Verse, 1), Tag::new(SectionKind::Chorus, 1), Tag::new(SectionKind::Chorus, 1)]);
+    }
+
+    #[test]
+    fn easislides_second_pre_chorus_and_bridge_are_in_the_order() {
+        let tag = Tag::new;
+        assert_eq!(parse_order("p,q,b,w,t,e"), [tag(SectionKind::PreChorus, 1), tag(SectionKind::PreChorus, 2), tag(SectionKind::Bridge, 1), tag(SectionKind::Bridge, 2), tag(SectionKind::Chorus, 2), tag(SectionKind::Ending, 1)]);
+    }
+
+    #[test]
+    fn chords_among_the_words_go_when_tidying() {
+        assert_eq!(tidy_lyrics("[Verse 1]\n[G]Walk the [D/F#]road\n[Em] [C]\nand [on]\n"), "[1]\nWalk the road\nand [on]\n");
+    }
 
     #[test]
     fn a_star_in_the_order_repeats_a_section() {

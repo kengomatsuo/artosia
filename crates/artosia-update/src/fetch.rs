@@ -200,6 +200,14 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), UpdateError>
     Ok(())
 }
 
+/// One file of a known size and SHA-256 from any address, with a release file's care: a cut-off
+/// download is taken up where it stopped, and only the right bytes get the name `target`.
+pub fn fetch_one(url: &str, size: u64, sha256: &str, target: &Path) -> Result<(), UpdateError> {
+    let name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let entry = FileEntry { path: name.clone(), name, size, sha256: sha256.to_string(), exec: false };
+    fetch_file(&agent(None), url, &entry, target, &mut |_| {})
+}
+
 /// Downloads one file to `target` through `target.part`, resuming and retrying, then verifies it.
 fn fetch_file(
     agent: &ureq::Agent,

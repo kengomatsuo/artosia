@@ -122,10 +122,15 @@ pub enum DropPane {
 }
 
 /// The deck on the projector.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LiveDeck {
     pub deck: Deck,
     pub item: Option<u64>,
     pub index: usize,
+    /// The languages and lines it was cut by, once another plan with others was opened: a change
+    /// of plan never reaches the words on the projector.
+    #[serde(default)]
+    pub cut: Option<(Vec<String>, usize)>,
 }
 
 /// Whether Artosia's own window is light or dark.
@@ -170,9 +175,21 @@ pub struct Settings {
     /// empty for a church that was never asked. It only orders the Bibles on offer.
     pub country: String,
     pub remote_on: bool,
-    /// The screen the projector uses; None lets the output process choose.
+    /// The words of the moment may be read on every phone in the room, with no PIN.
+    pub follow_on: bool,
+    /// Phones may join over the internet, from any network (`artosia_remote::Relay`).
+    pub phones_far: bool,
+    /// The rooms they join in: the pews', and the one a controlling phone uses. Kept, so a printed code works again.
+    pub far_pews: artosia_remote::Room,
+    pub far_control: artosia_remote::Room,
+    /// The screen the projector uses, by its place in the list; None lets the output process
+    /// choose. Kept beside the monitors' own names for a file from before them, and for an older
+    /// Artosia that reads this one.
     pub audience_screen: Option<usize>,
     pub stage_screen: Option<usize>,
+    /// The same two by the monitor itself (`DisplayInfo::id`), which decide when they are there.
+    pub audience_monitor: Option<String>,
+    pub stage_monitor: Option<String>,
     pub stage_window: bool,
     /// With one screen only: the projector is showing on it.
     pub projector_here: bool,
@@ -255,8 +272,14 @@ impl Default for Settings {
             first_run_open: false,
             country: String::new(),
             remote_on: false,
+            follow_on: false,
+            phones_far: false,
+            far_pews: artosia_remote::Room::default(),
+            far_control: artosia_remote::Room::default(),
             audience_screen: None,
             stage_screen: None,
+            audience_monitor: None,
+            stage_monitor: None,
             stage_window: false,
             projector_here: false,
             projector_off: false,
@@ -330,7 +353,8 @@ pub fn marker_letter(tag: artosia_core::song::Tag) -> char {
 }
 
 pub enum Undo {
-    PlanItem { at: usize, item: PlanItem },
+    /// An item taken out of a plan, with the plan it was in and whether it was live.
+    PlanItem { plan: i64, at: usize, item: PlanItem, live: bool },
     Song(Box<Song>),
     Announcement(Announcement),
     /// A body went on a second card: the card as it was, and the id of the one added.
@@ -369,8 +393,12 @@ pub enum Undo {
     People(Vec<Person>),
     /// A gift was deleted from the Offerings list.
     Gift(Gift),
+    /// A gift's amount was changed in its cell; this is the gift as it was.
+    GiftBack(Gift),
     /// A fund was deleted with its gifts.
     Fund(Fund, Vec<Gift>),
+    /// A PowerPoint was brought in: everything it added.
+    Imported(crate::pptx_import::Added),
 }
 
 pub struct Toast {
@@ -417,8 +445,8 @@ pub struct Editor {
     pub asked: String,
     /// When to ask the web about the title as it now stands, on the app clock.
     pub ask_at: Option<f64>,
-    /// A song's words are on their way from the web.
-    pub fetching: bool,
+    /// A song's words are on their way from the web, by call number.
+    pub fetching: Option<u64>,
     /// Where filled-in words came from: the source's name and the page.
     pub credit: Option<(String, String)>,
     /// The strip proposing section marks was dismissed for this song.
@@ -545,6 +573,7 @@ pub enum NoticePart {
 /// The words of a card and how it looks, as one step of the history.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Snapshot {
+    pub fill: Fill,
     pub title: String,
     pub body: String,
     pub title_face: artosia_core::deck::Face,
@@ -590,10 +619,10 @@ pub enum Edge {
 /// Results a worker thread hands back to the window.
 pub enum Arrived {
     Bible(String, Result<Bible, String>),
-    /// Songs the web found for a title.
-    Lyrics(String, Result<Vec<artosia_lyrics::Found>, String>),
-    /// The words of one of them.
-    LyricsText(Result<artosia_lyrics::Fetched, String>),
+    /// Songs of the web's index with a title like the one typed.
+    Lyrics(String, Vec<artosia_lyrics::Found>),
+    /// The words of one of them, by call number.
+    LyricsText(u64, Result<artosia_lyrics::Fetched, String>),
     /// Words heard in the room, or why listening cannot work.
     Heard(artosia_listen::Heard),
     /// A check for a newer Artosia: the version now waiting, none, or why it failed.
@@ -604,16 +633,18 @@ pub enum Arrived {
     BetterModel(Result<(), String>),
     /// The recordings were packed into one file: its name, or that it could not be written.
     RecordingsSaved(Result<String, ()>),
+    /// The recordings are in the folder a person picked, or all still where they were.
+    RecordingsMoved(bool),
     /// The firewall step of one press of the Phone switch (the number of the press) and where it got to.
     Firewall(u64, crate::firewall::Progress),
     /// The slides of a PowerPoint were drawn as pictures, or why not (the number of the dialog's export).
     Pptx(u64, crate::pptx_import::Made),
     /// Which template families hold every redrawn card of that dialog's file.
     PptxFamilies(u64, Vec<artosia_core::deck::NoticeStyle>),
-    /// The Gema index: what is kept or was read, and whether the reading is over (WEBDLG1).
-    WebIndex { index: Option<artosia_lyrics::GemaIndex>, done: bool },
+    /// How far the reading of the web's song titles has got (WEBDLG1).
+    WebTitles(artosia_lyrics::Reading),
     /// The results of the Songs from the internet dialog for the words asked, by call number.
-    WebFound(u64, String, artosia_lyrics::Browse),
+    WebFound(u64, String, Vec<artosia_lyrics::Found>),
     /// The parsed words of the pick at an address, by call number.
     WebWords(u64, String, Result<artosia_lyrics::Fetched, String>),
 }
@@ -623,6 +654,8 @@ pub struct App {
     pub store: Store,
     /// Why the library could not be opened on disk, when it could not.
     pub store_problem: Option<String>,
+    /// The library's newest safety copies, as the settings list them.
+    pub backups: Vec<artosia_core::backup::Backup>,
     pub songs: Vec<Song>,
     pub index: SongIndex,
     pub bible_files: Vec<BibleFile>,
@@ -684,6 +717,8 @@ pub struct App {
     pub tab: Tab,
     /// The song being written was started from the plan's Add menu, so saving it adds it.
     pub plan_new_song: bool,
+    /// The plan's heading being named in its box, and the name as typed.
+    pub heading_edit: Option<(u64, TextEdit)>,
     /// The part of the Design dialog that shows: 0 background, 1 words, 2 logo.
     pub design_part: usize,
     /// The tour's stop, while the tour is open (`ui/tour.rs`).
@@ -830,9 +865,20 @@ pub struct App {
     /// answer for an earlier press is dropped.
     pub firewall: crate::firewall::Standing,
     pub remote_round: u64,
-    /// What the phone last searched for, and what was found.
-    pub remote_hits: (String, Vec<artosia_remote::RemoteHit>),
-    pub remote_qr: Option<rune::Pixels>,
+    /// What each phone last searched for and what was found, the newest last.
+    pub remote_answers: Vec<artosia_remote::RemoteAnswer>,
+    /// The code the Phone dialog shows, for the address it was drawn from.
+    pub remote_qr: Option<(String, rune::Pixels)>,
+    /// Whom the code in the Phone dialog is for.
+    pub remote_code: crate::phone_code::For,
+    /// The code for the pews while it is on the projector in place of the words.
+    pub join: Option<artosia_slides::frame::JoinCode>,
+    /// How many phones read along, as the Phone dialog last said it.
+    pub remote_reading: usize,
+    /// The ways over the internet that are open: the pews', and the controlling phones'.
+    pub relays: [Option<artosia_remote::Relay>; 2],
+    /// How they were doing when the Phone dialog last said it.
+    pub relay_reach: Option<artosia_remote::Reach>,
     /// The screens are showing their numbers.
     pub identify: bool,
     /// A handler asked for the clipboard; the next frame requests it.
@@ -845,10 +891,14 @@ pub struct App {
     pub want_pptx: bool,
     /// The PowerPoint import dialog, and the function that draws its slides.
     pub pptx: Option<crate::pptx_import::PptxImport>,
+    /// The slide show PowerPoint plays for the live item (`slideshow.rs`).
+    pub slideshow: Option<crate::slideshow::Playing>,
+    /// The live item whose show has ended: it goes on as pictures until it is shown again.
+    pub show_over: Option<u64>,
     pub pptx_exporter: crate::pptx_import::Exporter,
-    /// The Songs from the internet dialog and the Gema index it searches.
+    /// The Songs from the internet dialog and the titles it searches.
     pub web: Option<crate::web_songs::WebSongs>,
-    pub gema: crate::web_songs::Gema,
+    pub titles: crate::web_songs::Titles,
     pub want_birthdays: bool,
     pub want_notice_image: bool,
     pub want_notice_qris: bool,
@@ -886,6 +936,12 @@ pub struct App {
     pub sent: Option<OutputState>,
     pub plan_dirty: bool,
     pub settings_dirty: bool,
+    /// The library could not be written, and that was said.
+    pub save_failing: bool,
+    /// What waits for a toast with an Undo to leave, so it never takes the way back away.
+    pub said_next: Option<String>,
+    /// What a crash must not lose (`resume.rs`).
+    pub kept: crate::resume::Kept,
 }
 
 pub fn unix_now() -> f64 {
@@ -902,12 +958,30 @@ pub fn section_starts(deck: &Deck) -> Vec<usize> {
     let mut starts = Vec::new();
     let mut last = None;
     for (index, slide) in deck.slides.iter().enumerate() {
-        if slide.tag.is_some() && slide.tag != last {
+        if slide.tag.is_some() && Some((slide.tag, slide.section)) != last {
             starts.push(index);
         }
-        last = slide.tag;
+        last = Some((slide.tag, slide.section));
     }
     starts
+}
+
+/// The settings the library holds. A value this version cannot read (a newer Artosia wrote it) is
+/// left at its default and the rest is kept, with the record as it was put aside.
+fn stored_settings(store: &Store) -> Option<Settings> {
+    let held: serde_json::Value = store.setting("settings")?;
+    if let Ok(settings) = serde_json::from_value(held.clone()) {
+        return Some(settings);
+    }
+    let _ = store.set_setting("settings_unread", &held);
+    let mut readable = serde_json::Map::new();
+    for (name, value) in held.as_object().into_iter().flatten() {
+        let one = serde_json::json!({ name.as_str(): value });
+        if serde_json::from_value::<Settings>(one).is_ok() {
+            readable.insert(name.clone(), value.clone());
+        }
+    }
+    serde_json::from_value(serde_json::Value::Object(readable)).ok()
 }
 
 impl App {
@@ -924,7 +998,7 @@ impl App {
     pub(crate) fn load_in(folder: Option<PathBuf>) -> App {
         let asked = data::flag_value("--language").filter(|code| crate::languages::index_of(code).is_some()).or_else(|| data::has_flag("--indonesian").then(|| "id".to_string()));
         t::set_language(asked.as_deref().unwrap_or("en"));
-        let (store, store_problem) = data::open_store(folder.as_ref());
+        let (store, store_problem, library_done) = data::open_store(folder.as_ref());
         let practice = folder.is_none();
         if practice {
             for mut song in data::practice_songs() {
@@ -940,7 +1014,7 @@ impl App {
         let songs = store.songs().unwrap_or_default();
         let index = SongIndex::build(&songs);
         // A library that never saved settings is a new church's: the first run opens (`onboard.rs`).
-        let stored: Option<Settings> = store.setting("settings");
+        let stored = stored_settings(&store);
         let first_run = crate::onboard::opens_at_start(folder.is_some(), stored.is_some(), stored.as_ref().is_some_and(|settings| settings.first_run_open), rune::is_headless());
         let mut settings: Settings = stored.unwrap_or_default();
         // The practice library's song in three languages shows all three, so the feature can be seen without setting anything up.
@@ -964,6 +1038,7 @@ impl App {
             folder,
             store,
             store_problem,
+            backups: Vec::new(),
             songs,
             index,
             bible_files: Vec::new(),
@@ -1007,6 +1082,7 @@ impl App {
             design_sample: 0,
             tab: Tab::Plan,
             plan_new_song: false,
+            heading_edit: None,
             design_part: 0,
             tour: None,
             onboard: None,
@@ -1084,17 +1160,24 @@ impl App {
             remote_problem: None,
             firewall: Default::default(),
             remote_round: 0,
-            remote_hits: (String::new(), Vec::new()),
+            remote_answers: Vec::new(),
             remote_qr: None,
+            remote_code: crate::phone_code::For::Control,
+            join: None,
+            remote_reading: 0,
+            relays: [None, None],
+            relay_reach: None,
             identify: false,
             want_paste: false,
             want_folder: false,
             want_zip: false,
             want_pptx: false,
             pptx: None,
+            slideshow: None,
+            show_over: None,
             pptx_exporter: artosia_office::slides_as_pictures,
             web: None,
-            gema: crate::web_songs::Gema::default(),
+            titles: crate::web_songs::Titles::default(),
             want_birthdays: false,
             want_notice_image: false,
             want_notice_qris: false,
@@ -1120,6 +1203,9 @@ impl App {
             sent: None,
             plan_dirty: false,
             settings_dirty: false,
+            save_failing: false,
+            said_next: None,
+            kept: Default::default(),
         };
         app.settings.language = asked.unwrap_or_else(|| crate::languages::from_settings(&app.settings.language, app.settings.legacy_indonesian).to_string());
         t::set_language(&app.settings.language);
@@ -1140,7 +1226,13 @@ impl App {
         // plan of the service at hand.
         app.refresh_plan_rows();
         if !rune::is_headless() && !practice {
-            app.open_plan_for_now();
+            if !app.resume_on_air() {
+                app.open_plan_for_now();
+            }
+            app.resume_draft();
+        }
+        if !rune::is_headless() || library_done.is_some() {
+            app.greet_library(library_done);
         }
         if data::has_flag("--import-easislides") {
             app.import_easislides();
@@ -1159,19 +1251,19 @@ impl App {
         }
         // A headless run has no later frame to wait for, so it reads the Bible before drawing.
         if rune::is_headless() {
-            let code = app.settings.bible.clone();
-            let file = app.bible_files.iter().find(|file| file.code == code).cloned();
-            let loaded = match file.as_ref().and_then(|file| file.path.as_ref()) {
-                Some(path) => Bible::open(path).ok().map(|mut bible| {
-                    if let Some(file) = &file {
+            let mut codes = app.plan_bibles();
+            codes.push(app.settings.bible.clone());
+            for file in app.bible_files.clone().into_iter().filter(|file| codes.contains(&file.code)) {
+                let loaded = match &file.path {
+                    Some(path) => Bible::open(path).ok().map(|mut bible| {
                         bible.short = file.short.clone();
-                    }
-                    bible
-                }),
-                None => artosia_core::import::bundled_bible().ok(),
-            };
-            if let Some(bible) = loaded {
-                app.bibles.insert(code, Arc::new(bible));
+                        bible
+                    }),
+                    None => artosia_core::import::bundled_bible().ok(),
+                };
+                if let Some(bible) = loaded {
+                    app.bibles.insert(file.code, Arc::new(bible));
+                }
             }
         }
         // `--background <file>` sets a picture or video behind the text, for checking it by eye.
@@ -1291,7 +1383,17 @@ impl App {
     }
 
     pub fn deck_of_song(&self, song: &Song) -> Deck {
-        let mut deck = artosia_slides::voices::song_deck(song, self.look().max_lines, &self.settings.licence, &self.song_languages(), &self.look(), self.slide_shape());
+        self.deck_of_song_as(song, &self.cut())
+    }
+
+    /// The languages and the lines a song's slides are cut by in the open plan.
+    pub(crate) fn cut(&self) -> (Vec<String>, usize) {
+        (self.song_languages().shown, self.look().max_lines)
+    }
+
+    fn deck_of_song_as(&self, song: &Song, (shown, lines): &(Vec<String>, usize)) -> Deck {
+        let languages = artosia_core::deck::Languages { shown: shown.clone(), solo: self.only_language.clone() };
+        let mut deck = artosia_slides::voices::song_deck(song, *lines, &self.settings.licence, &languages, &self.look(), self.slide_shape());
         // The library names sections in English; a volunteer reads them in the window's language.
         for slide in &mut deck.slides {
             if let Some(tag) = slide.tag {
@@ -1314,29 +1416,59 @@ impl App {
         }
     }
 
+    /// A passage in the Bibles of Settings, as one opened from the search is.
     pub fn deck_of_passage(&self, reference: &Reference) -> Option<Deck> {
-        let bible = self.bible()?;
-        Some(passage_deck(bible, reference, self.second_bible().map(Arc::as_ref), self.settings.verses_per_slide))
+        self.deck_of_passage_in(reference, &self.settings.bible, Some(self.settings.second_bible.as_str()).filter(|code| !code.is_empty()))
+    }
+
+    /// A passage in the Bibles it names; None while one of them is being read. A Bible this
+    /// computer does not have gives way to the one of Settings, and a second one is left out.
+    pub(crate) fn deck_of_passage_in(&self, reference: &Reference, bible: &str, second: Option<&str>) -> Option<Deck> {
+        let reading = |code: &str| self.bibles_loading.iter().any(|own| own == code);
+        let first = match self.bibles.get(bible) {
+            Some(own) => own,
+            None if reading(bible) => return None,
+            None => self.bible()?,
+        };
+        let other = second.and_then(|code| self.bibles.get(code));
+        if other.is_none() && second.is_some_and(reading) {
+            return None;
+        }
+        Some(passage_deck(first, reference, other.map(Arc::as_ref), self.settings.verses_per_slide))
+    }
+
+    /// Reads every Bible the open plan and what is live name, so each passage shows in its own.
+    pub(crate) fn want_plan_bibles(&mut self) {
+        for code in self.plan_bibles() {
+            self.want_bible(&code);
+        }
+    }
+
+    fn plan_bibles(&self) -> Vec<String> {
+        let mut codes: Vec<String> = self.plan.items.iter().filter_map(|item| if let PlanEntry::Passage { bible, second, .. } = &item.entry { Some(std::iter::once(bible.clone()).chain(second.clone())) } else { None }).flatten().collect();
+        if let Some(DeckSource::Passage { bible, second, .. }) = self.live.as_ref().map(|live| &live.deck.source) {
+            codes.extend(std::iter::once(bible.clone()).chain(second.clone()));
+        }
+        codes.sort_unstable();
+        codes.dedup();
+        codes
     }
 
     /// The deck a plan entry stands for; None for a heading, a deleted song or a Bible still loading.
     pub fn deck_for(&self, entry: &PlanEntry) -> Option<Deck> {
         match entry {
             PlanEntry::Song { song_id, .. } => self.song_position(*song_id).map(|at| self.deck_of_song(&self.songs[at])),
-            PlanEntry::Passage { reference, bible, second, .. } => {
-                let first = self.bibles.get(bible).or(self.bible())?;
-                let other = second.as_ref().and_then(|code| self.bibles.get(code));
-                Some(passage_deck(first, reference, other.map(Arc::as_ref), self.settings.verses_per_slide))
-            }
+            PlanEntry::Passage { reference, bible, second, .. } => self.deck_of_passage_in(reference, bible, second.as_deref()),
             PlanEntry::Announcements => Some(self.announcements_deck()),
             PlanEntry::Heading { .. } => None,
             PlanEntry::Video { .. } | PlanEntry::Audio { .. } | PlanEntry::Scene { .. } => self.deck_of_media(entry),
+            PlanEntry::Slides { .. } => crate::slideshow::deck_of(entry),
         }
     }
 
     /// Whether a plan entry can no longer be shown, and so needs a warning in the list.
     pub fn entry_is_missing(&self, entry: &PlanEntry) -> bool {
-        matches!(entry, PlanEntry::Song { song_id, .. } if self.song_position(*song_id).is_none()) || Self::media_missing(entry)
+        matches!(entry, PlanEntry::Song { song_id, .. } if self.song_position(*song_id).is_none()) || Self::media_missing(entry) || (matches!(entry, PlanEntry::Slides { .. }) && crate::slideshow::deck_of(entry).is_none())
     }
 
     fn plan_item_of(&self, source: &DeckSource) -> Option<u64> {
@@ -1354,7 +1486,7 @@ impl App {
     /// Something with a field of its own has just opened: a dialog, the box that names a plan,
     /// an editor. Whoever closes the search then must not drop the keyboard focus.
     pub fn wants_focus(&self) -> bool {
-        self.sheet != Sheet::None || self.web.is_some() || self.run.form.is_some() || self.switcher.editing.is_some() || self.editor.is_some() || self.notices.is_some()
+        self.sheet != Sheet::None || self.web.is_some() || self.run.form.is_some() || self.switcher.editing.is_some() || self.heading_edit.is_some() || self.editor.is_some() || self.notices.is_some()
     }
 
     /// Today's date, for announcements that fill themselves with this week's birthdays.
@@ -1388,8 +1520,9 @@ impl App {
         };
         let mut pages = announcement_pages(cards, &self.people, &self.events, &self.giving_data(), &self.today(), self.bible().map(|bible| &**bible), self.settings.verses_per_slide);
         // Each slide knows the day, for Advent's candles, and the season it follows when the church follows the year.
-        for (_, slide) in &mut pages {
+        for (at, slide) in &mut pages {
             (slide.today, slide.season) = (Some(today), follows.then_some(season));
+            slide.section = cards.get(*at).map_or(0, |card| card.id);
         }
         artosia_slides::warta::paginate_pages(pages, self.look().notice_style)
     }
@@ -1474,7 +1607,7 @@ impl App {
         if &live.deck.source == next {
             return;
         }
-        let kept = LiveDeck { deck: live.deck.clone(), item: live.item, index: live.index };
+        let kept = live.clone();
         self.history.retain(|shown| shown.deck.source != kept.deck.source);
         self.history.push(kept);
         let extra = self.history.len().saturating_sub(8);
@@ -1484,7 +1617,11 @@ impl App {
     /// Brings something shown earlier back into Preview, with the ring where it was left.
     pub fn open_shown(&mut self, at: usize) {
         let Some(shown) = self.history.get(at) else { return };
-        let (deck, item, index) = (shown.deck.clone(), shown.item, shown.index);
+        // The words as they are now, and its row only while this plan still has it there.
+        let source = &shown.deck.source;
+        let item = shown.item.filter(|id| self.plan.items.iter().any(|own| own.id == *id && entry_matches(&own.entry, source)));
+        let deck = self.rebuilt(source, &self.cut()).filter(|deck| !deck.slides.is_empty()).unwrap_or_else(|| shown.deck.clone());
+        let index = crate::song_languages::same_place(&shown.deck, shown.index, &deck);
         self.open_deck(deck, item, index);
         if let Some(open) = self.open.as_mut() {
             open.cursor = index.min(open.deck.slides.len().saturating_sub(1));
@@ -1674,13 +1811,17 @@ impl App {
     /// The plan item before or after the one in Preview.
     pub fn walk_target(&self, forward: bool) -> Option<u64> {
         let from = self.open.as_ref().and_then(|open| open.item).or(self.live.as_ref().and_then(|live| live.item)).or(self.resume);
-        match from {
-            Some(id) if forward => self.plan.next_showable(id).map(|item| item.id),
-            Some(id) => self.plan.previous_showable(id).map(|item| item.id),
+        let items = &self.plan.items;
+        // A deleted song or a file that is gone is walked past.
+        let opens = |item: &&PlanItem| !item.entry.is_heading() && !self.entry_is_missing(&item.entry);
+        let found = match from.and_then(|id| self.plan.position(id)) {
+            Some(at) if forward => items[at + 1..].iter().find(opens),
+            Some(at) => items[..at].iter().rev().find(opens),
             // With no place in the plan yet, forward starts it and there is nothing before.
-            None if forward => self.plan.items.iter().find(|item| !item.entry.is_heading()).map(|item| item.id),
+            None if forward => items.iter().find(opens),
             None => None,
-        }
+        };
+        found.map(|item| item.id)
     }
 
     /// Opens the plan item before or after the open one, without showing it.
@@ -1741,8 +1882,12 @@ impl App {
             _ => cursor.min(last),
         };
         self.open = Some(OpenDeck::new(deck, item, cursor));
-        self.editor = None;
-        self.notices = None;
+        // What was being typed is kept: a song waits behind an Undo, a card is saved.
+        self.close_editor();
+        if self.notices.is_some() {
+            self.settle_notice();
+            self.notices = None;
+        }
         // What comes into Preview is seen there, whichever window asked for it.
         self.tab = Tab::Plan;
     }
@@ -1757,10 +1902,11 @@ impl App {
         self.open_deck(deck, None, cursor);
     }
 
-    pub fn open_passage(&mut self, reference: &Reference) {
-        if let Some(deck) = self.deck_of_passage(reference) {
-            self.open_deck(deck, None, 0);
-        }
+    /// False while its Bible is being read: Preview then holds what it held.
+    pub fn open_passage(&mut self, reference: &Reference) -> bool {
+        let Some(deck) = self.deck_of_passage(reference) else { return false };
+        self.open_deck(deck, None, 0);
+        true
     }
 
     /// The plan column's width now, inside its limits and the room Preview and Live leave in
@@ -1821,6 +1967,41 @@ impl App {
         }
     }
 
+    /// Opens a plan item and shows it. One with nothing to show (a heading, a deleted song) leaves
+    /// the projector alone, and what Preview holds with it.
+    pub fn show_plan_item(&mut self, id: u64) {
+        self.open_plan_item(id);
+        if let Some(at) = self.open.as_ref().filter(|open| open.item == Some(id)).map(|open| open.cursor) {
+            self.show(at);
+        }
+    }
+
+    /// Shows a deck for a phone: this computer's editor and its window stay as they are.
+    pub(crate) fn show_from_afar(&mut self, deck: Deck, item: Option<u64>, cursor: usize) {
+        if deck.slides.is_empty() {
+            return;
+        }
+        let item = item.or_else(|| self.plan_item_of(&deck.source));
+        self.open = Some(OpenDeck::new(deck, item, cursor));
+        self.show(cursor);
+    }
+
+    /// Goes on to the next plan item by itself, as a video that ends does. What a person opened in
+    /// Preview stays there: only a press puts that on the projector.
+    pub(crate) fn go_on(&mut self) {
+        let Some((id, deck)) = self.neighbour(true) else { return };
+        let of_live = self.open_is_live();
+        let kept = self.open.take().filter(|open| !open.queued && !of_live);
+        // The ring a person put on the item itself is where it starts.
+        let ringed = kept.as_ref().filter(|open| open.item == Some(id)).map(|open| open.cursor);
+        let cursor = ringed.unwrap_or_else(|| self.start_cursor(id, &deck));
+        self.open = Some(OpenDeck::new(deck, Some(id), cursor));
+        self.show(cursor);
+        if ringed.is_none() && kept.is_some() {
+            self.open = kept;
+        }
+    }
+
     pub fn open_is_live(&self) -> bool {
         match (&self.open, &self.live) {
             (Some(open), Some(live)) => open.deck.source == live.deck.source && open.item == live.item,
@@ -1845,8 +2026,10 @@ impl App {
         let before = self.live.as_ref().map(|live| live.deck.source.clone());
         let (deck, item) = (open.deck.clone(), open.item);
         self.remember_live(&source);
-        self.live = Some(LiveDeck { deck, item, index });
+        self.live = Some(LiveDeck { deck, item, index, cut: None });
+        self.live_pick = None;
         self.begin_media();
+        self.show_over = None;
         // Another slide of what is already live is not a new song going up.
         if before.as_ref() != Some(&source) {
             self.log_live(&source, tag, first, index);
@@ -1855,13 +2038,14 @@ impl App {
         self.queue_next();
     }
 
-    fn reveal(&mut self) {
+    pub(crate) fn reveal(&mut self) {
         self.black = false;
         self.text_hidden = false;
         self.logo_on = false;
+        self.join = None;
     }
 
-    fn follow_live(&mut self) {
+    pub(crate) fn follow_live(&mut self) {
         let Some(live) = &self.live else { return };
         match self.open.as_mut() {
             Some(open) if !open.armed && open.deck.source == live.deck.source && open.item == live.item => open.cursor = live.index,
@@ -1883,16 +2067,25 @@ impl App {
         for _ in 0..self.plan.items.len() {
             let item = if forward { self.plan.next_showable(id) } else { self.plan.previous_showable(id) }?;
             match self.deck_for(&item.entry) {
-                Some(deck) if !deck.slides.is_empty() => return Some((item.id, deck)),
+                // A projector that cannot play a video is not stopped by one.
+                Some(deck) if !deck.slides.is_empty() && (item.entry.media_key().is_none() || self.projector_plays()) => return Some((item.id, deck)),
                 _ => id = item.id,
             }
         }
         None
     }
 
-    /// The title of what Next will reach once the live deck ends.
+    /// Whether something of the plan stands before the live item.
+    pub(crate) fn item_before(&self) -> bool {
+        self.neighbour(false).is_some()
+    }
+
+    /// The title of what Next will reach once the live deck ends: what waits in Preview, else the plan's.
     pub fn next_item_title(&self) -> Option<String> {
-        self.neighbour(true).map(|(_, deck)| deck.title)
+        match &self.open {
+            Some(open) if self.preview_waits() => Some(open.deck.title.clone()),
+            _ => self.neighbour(true).map(|(_, deck)| deck.title),
+        }
     }
 
     /// The title of what Next puts on the screen when the live deck is on its last slide: the same choice
@@ -1900,15 +2093,15 @@ impl App {
     pub fn next_leaves_for(&self) -> Option<String> {
         let live = self.live.as_ref()?;
         if live.index + 1 < live.deck.slides.len() {
-            None
-        } else if self.preview_waits() {
-            self.open.as_ref().map(|open| open.deck.title.clone()).filter(|title| *title != live.deck.title)
-        } else {
-            self.neighbour(true).map(|(_, deck)| deck.title)
+            return None;
         }
+        self.next_item_title().filter(|title| !self.preview_waits() || *title != live.deck.title)
     }
 
     pub fn next(&mut self) {
+        if self.turn_show(artosia_office::ShowOrder::Next) {
+            return;
+        }
         let Some(live) = self.live.as_mut() else {
             // Nothing is live yet: Next starts the Preview deck at its selector, or the plan.
             match self.open.as_ref().map(|open| open.cursor) {
@@ -1921,7 +2114,7 @@ impl App {
             live.index += 1;
             self.reveal();
             self.follow_live();
-        } else if self.preview_waits() {
+        } else if self.preview_waits() && !self.media_blocked() {
             // The live deck is over: what waits in Preview goes on, at its selector.
             let cursor = self.open.as_ref().map(|open| open.cursor).unwrap_or(0);
             self.show(cursor);
@@ -1933,6 +2126,9 @@ impl App {
     }
 
     pub fn previous(&mut self) {
+        if self.turn_show(artosia_office::ShowOrder::Previous) {
+            return;
+        }
         let Some(live) = self.live.as_mut() else { return };
         if live.index > 0 {
             live.index -= 1;
@@ -1941,7 +2137,8 @@ impl App {
         } else if let Some((id, deck)) = self.neighbour(false) {
             let index = deck.slides.len().saturating_sub(1);
             self.remember_live(&deck.source);
-            self.live = Some(LiveDeck { deck, item: Some(id), index });
+            self.live = Some(LiveDeck { deck, item: Some(id), index, cut: None });
+            self.live_pick = None;
             self.begin_media();
             self.reveal();
             self.requeue();
@@ -1984,6 +2181,7 @@ impl App {
     pub fn toggle_logo(&mut self) {
         if !self.settings.logo.is_empty() {
             self.logo_on = !self.logo_on;
+            self.join = None;
         }
     }
 
@@ -2000,7 +2198,7 @@ impl App {
             Some(live) => StageInfo {
                 title: live.deck.title.clone(),
                 next: live.deck.slides.get(live.index + 1).cloned(),
-                next_title: if live.index + 1 >= live.deck.slides.len() { self.next_item_title().unwrap_or_default() } else { String::new() },
+                next_title: self.next_leaves_for().unwrap_or_default(),
                 index: live.index,
                 count: live.deck.slides.len(),
                 chips: live
@@ -2030,6 +2228,7 @@ impl App {
             look.background = background;
         }
         OutputState {
+            language: t::language_code().to_string(),
             slide,
             look,
             black: self.black,
@@ -2043,6 +2242,7 @@ impl App {
             video: self.settings.video,
             media: run.front,
             music: run.music,
+            join: self.join.clone(),
         }
     }
 
@@ -2052,15 +2252,21 @@ impl App {
     }
 
     pub fn say(&mut self, text: impl Into<String>, undo: Option<Undo>) {
+        if undo.is_none() && self.toast.as_ref().is_some_and(|toast| toast.undo.is_some() && toast.until > self.clock) {
+            self.said_next = Some(text.into());
+            return;
+        }
         // A toast that can be undone stays long enough to read and reach.
         let stay = if undo.is_some() { 8.0 } else { 4.0 };
         self.toast = Some(Toast { text: text.into(), undo, until: self.clock + stay });
     }
 
     pub fn output_options(&self) -> crate::link::OutputOptions {
+        use artosia_slides::frame::ScreenPick;
+        let pick = |monitor: &Option<String>, number: Option<usize>| monitor.clone().map(ScreenPick::Id).or(number.map(ScreenPick::Number));
         crate::link::OutputOptions {
-            audience: self.settings.audience_screen,
-            stage: self.settings.stage_screen,
+            audience: pick(&self.settings.audience_monitor, self.settings.audience_screen),
+            stage: pick(&self.settings.stage_monitor, self.settings.stage_screen),
             stage_window: self.settings.stage_window,
             here: self.settings.projector_here,
             off: self.settings.projector_off || self.off_air,
@@ -2069,32 +2275,46 @@ impl App {
 
     /// Rebuilds the open and live decks after songs, announcements or the look changed.
     pub fn refresh_decks(&mut self) {
-        let rebuilt = |app: &App, source: &DeckSource| -> Option<Deck> {
-            match source {
-                DeckSource::Song(id) => app.song_position(*id).map(|at| app.deck_of_song(&app.songs[at])),
-                DeckSource::Passage { reference, .. } => app.deck_of_passage(reference),
-                DeckSource::Announcements => Some(app.announcements_deck()),
-                DeckSource::Announcement(id) => app.card_deck(*id),
-                DeckSource::Media(key) => app.plan.items.iter().find(|item| item.entry.media_key().as_deref() == Some(key)).and_then(|item| app.deck_of_media(&item.entry)),
-            }
-        };
-        if let Some(source) = self.open.as_ref().map(|open| open.deck.source.clone()) {
-            match rebuilt(self, &source) {
+        self.settle_alone();
+        let cut = self.cut();
+        if let Some(open) = &self.open {
+            let source = open.deck.source.clone();
+            // What a person opened outside the plan follows the Bible they pick; what is live never does.
+            let fresh = match &source {
+                DeckSource::Passage { reference, .. } if open.item.is_none() && !open.queued => self.deck_of_passage(reference),
+                _ => self.rebuilt(&source, &cut),
+            };
+            match fresh {
                 Some(deck) => {
                     if let Some(open) = self.open.as_mut() {
                         open.cursor = crate::song_languages::same_place(&open.deck, open.cursor, &deck);
                         open.deck = deck;
                     }
                 }
+                // The words it has are right until its Bible is read.
+                None if matches!(source, DeckSource::Passage { .. }) => {}
                 None => self.open = None,
             }
         }
-        if let Some(source) = self.live.as_ref().map(|live| live.deck.source.clone())
-            && let Some(deck) = rebuilt(self, &source)
+        if let Some(live) = &self.live
+            && let Some(deck) = self.rebuilt(&live.deck.source, live.cut.as_ref().unwrap_or(&cut))
                 && let Some(live) = self.live.as_mut() {
                     live.index = crate::song_languages::same_place(&live.deck, live.index, &deck);
                     live.deck = deck;
                 }
+    }
+
+    /// The deck of the same thing as it reads now; None when it is gone.
+    fn rebuilt(&self, source: &DeckSource, cut: &(Vec<String>, usize)) -> Option<Deck> {
+        match source {
+            DeckSource::Song(id) => self.song_position(*id).map(|at| self.deck_of_song_as(&self.songs[at], cut)),
+            // A deck keeps its words while its Bible is not in memory, never another Bible's.
+            DeckSource::Passage { reference, bible, second } => self.bibles.contains_key(bible).then(|| self.deck_of_passage_in(reference, bible, second.as_deref())).flatten(),
+            DeckSource::Announcements => Some(self.announcements_deck()),
+            DeckSource::Announcement(id) => self.card_deck(*id),
+            DeckSource::Media(key) => self.plan.items.iter().find(|item| item.entry.media_key().as_deref() == Some(key)).and_then(|item| self.deck_of_media(&item.entry)),
+            DeckSource::Slides(_) => self.plan.items.iter().find(|item| entry_matches(&item.entry, source)).and_then(|item| crate::slideshow::deck_of(&item.entry)),
+        }
     }
 
     pub fn reload_songs(&mut self) {
@@ -2121,6 +2341,7 @@ fn stage_words() -> artosia_slides::frame::StageWords {
         nothing: t::STAGE_NOTHING().to_string(),
         next: t::stage_next("{label}"),
         place: t::stage_place("{index}", "{count}"),
+        hidden: t::stage_hidden("{label}"),
     }
 }
 
@@ -2130,6 +2351,7 @@ pub fn entry_matches(entry: &PlanEntry, source: &DeckSource) -> bool {
         (PlanEntry::Song { song_id, .. }, DeckSource::Song(id)) => song_id == id,
         (PlanEntry::Passage { reference, .. }, DeckSource::Passage { reference: other, .. }) => reference == other,
         (PlanEntry::Announcements, DeckSource::Announcements) => true,
+        (PlanEntry::Slides { folder, .. }, DeckSource::Slides(own)) => folder == own,
         (entry, DeckSource::Media(key)) => entry.media_key().as_deref() == Some(key),
         _ => false,
     }
@@ -2144,8 +2366,147 @@ mod tests {
         app.plan.items.iter().filter(|item| matches!(item.entry, PlanEntry::Song { .. })).nth(nth).map(|item| item.id).expect("the practice plan has songs")
     }
 
+    #[test]
+    fn alt_and_an_arrow_go_on_moving_the_item_artosia_queued() {
+        let mut app = App::practice();
+        app.open_plan_item(song_item(&app, 0));
+        app.show(0);
+        let queued = app.open.as_ref().and_then(|open| open.item).expect("the next item waits in Preview");
+        app.add_heading();
+        app.add_heading();
+        let from = app.plan.position(queued).expect("in the plan");
+        for _ in 0..2 {
+            let held = app.open.as_ref().and_then(|open| open.item).expect("held");
+            app.shift_plan_item(held, 1);
+        }
+        assert_eq!(app.plan.position(queued), Some(from + 2));
+        assert_eq!(app.open.as_ref().map(|open| open.item), Some(Some(queued)));
+    }
+
     fn live_at(app: &App) -> Option<(Option<u64>, usize)> {
         app.live.as_ref().map(|live| (live.item, live.index))
+    }
+
+    #[test]
+    fn a_song_taken_out_of_the_plan_is_not_what_next_shows() {
+        let mut app = App::practice();
+        let (first, second, third) = (song_item(&app, 0), song_item(&app, 1), song_item(&app, 2));
+        app.show_plan_item(first);
+        app.go_to_edge(true);
+        // Queued by Artosia, then opened by a person: neither stays once it is taken out.
+        app.remove_plan_item(second);
+        app.next();
+        assert_eq!(live_at(&app).and_then(|(item, _)| item), Some(third));
+        app.undo();
+        app.open_plan_item(second);
+        app.go_to_edge(true);
+        app.remove_plan_item(second);
+        assert_ne!(app.open.as_ref().and_then(|open| open.item), Some(second));
+    }
+
+    #[test]
+    fn next_goes_on_when_the_live_song_is_taken_out_of_the_plan() {
+        let mut app = App::practice();
+        let (first, second) = (song_item(&app, 0), song_item(&app, 1));
+        app.show_plan_item(first);
+        app.go_to_edge(true);
+        app.remove_plan_item(first);
+        assert!(app.walk_target(true).is_some());
+        app.next();
+        assert_eq!(live_at(&app), Some((Some(second), 0)));
+        // Undo ties a song that is still live to its row again.
+        app.remove_plan_item(second);
+        app.undo();
+        assert_eq!(live_at(&app), Some((Some(second), 0)));
+    }
+
+    #[test]
+    fn a_heading_or_a_deleted_song_shown_leaves_the_projector_alone() {
+        let mut app = App::practice();
+        let first = song_item(&app, 0);
+        let heading = app.plan.items.iter().find(|item| item.entry.is_heading()).map(|item| item.id).expect("the practice plan has one");
+        let gone = app.plan.push(PlanEntry::song(9999, "Gone"));
+        app.open_plan_item(first);
+        app.show_plan_item(heading);
+        app.show_plan_item(gone);
+        assert!(app.live.is_none());
+        // Walking the plan goes past the deleted song.
+        let passage = app.plan.items.iter().find(|item| matches!(item.entry, PlanEntry::Passage { .. })).map(|item| item.id).expect("a passage");
+        let last = app.plan.push(PlanEntry::Announcements);
+        app.open = None;
+        app.resume = Some(passage);
+        assert_eq!(app.walk_target(true), Some(last));
+    }
+
+    fn bible(code: &str, words: &str) -> Arc<Bible> {
+        let verse = artosia_core::bible::Verse { book: 43, chapter: 3, verse: 16, text: words.into() };
+        let mut bible = Bible::from_parts(code.into(), None, String::new(), vec![(43, "John".to_string(), "Jn".to_string())], vec![verse]).unwrap_or_else(|_| unreachable!());
+        bible.short = code.into();
+        Arc::new(bible)
+    }
+
+    #[test]
+    fn a_passage_of_the_plan_shows_in_its_own_bible_and_what_is_live_never_changes_it() {
+        let mut app = App::practice();
+        app.bibles = HashMap::from([("ONE".to_string(), bible("ONE", "words of one")), ("TWO".to_string(), bible("TWO", "words of two"))]);
+        app.settings.bible = "ONE".into();
+        let reference = Reference { book: 43, chapter: 3, verse: 16, end_chapter: 3, end_verse: 16 };
+        let own = app.plan.push(PlanEntry::Passage { reference, bible: "TWO".into(), second: None, title: "John 3:16".into() });
+        app.show_plan_item(own);
+        let words = |app: &App| app.live.as_ref().map(|live| live.deck.slides[live.index].text.clone());
+        assert_eq!(words(&app).as_deref(), Some("words of two"));
+        app.refresh_decks();
+        assert_eq!(words(&app).as_deref(), Some("words of two"), "a card saved elsewhere changes nothing");
+        // What a person opened from the search follows the Bible they pick, and the wall does not.
+        app.set_bible("TWO");
+        app.plan.remove(own);
+        assert!(app.open_passage(&reference));
+        app.set_bible("ONE");
+        assert_eq!(app.open.as_ref().map(|open| open.deck.slides[0].text.clone()).as_deref(), Some("words of one"));
+        assert_eq!(words(&app).as_deref(), Some("words of two"));
+        // A Bible still being read is waited for, not replaced.
+        app.bibles.remove("TWO");
+        app.bibles_loading.push("TWO".into());
+        assert!(app.deck_of_passage_in(&reference, "TWO", None).is_none());
+        app.bibles_loading.clear();
+        assert!(app.deck_of_passage_in(&reference, "TWO", None).is_some(), "one this computer lacks gives way");
+        app.refresh_decks();
+        assert_eq!(words(&app).as_deref(), Some("words of two"));
+    }
+
+    #[test]
+    fn typed_words_wait_behind_an_undo_when_something_else_opens() {
+        let mut app = App::practice();
+        app.song_from_clipboard("Lantern Song\n\nCarry the lantern\n");
+        app.open_plan_item(song_item(&app, 0));
+        assert!(app.editor.is_none());
+        // A word said meanwhile waits for its turn instead of taking the Undo away.
+        app.say("Something else", None);
+        app.undo();
+        assert_eq!(app.editor_song().map(|song| song.title), Some("Lantern Song".to_string()));
+        app.edit_new_song(Song::default());
+        app.undo();
+        assert_eq!(app.editor_song().map(|song| song.title), Some("Lantern Song".to_string()));
+    }
+
+    #[test]
+    fn a_phone_shows_and_adds_without_touching_what_is_typed_here() {
+        use artosia_remote::RemoteCommand;
+        let mut app = App::practice();
+        let (first, second) = (song_item(&app, 0), song_item(&app, 1));
+        app.show_plan_item(first);
+        app.open_plan_item(second);
+        let opened = app.open.as_ref().map(|open| open.item);
+        app.song_from_clipboard("Lantern Song\n\nCarry the lantern\n");
+        app.tab = Tab::Look;
+        let hit = format!("song:{}", app.songs[app.songs.len() - 1].id);
+        let count = app.plan.items.len();
+        app.remote_command(RemoteCommand::AddHit(hit.clone()));
+        assert_eq!((app.plan.items.len(), app.open.as_ref().map(|open| open.item)), (count + 1, opened), "added, and Preview is as it was");
+        app.remote_command(RemoteCommand::ShowHit(hit));
+        app.remote_command(RemoteCommand::ShowPlanItem(second));
+        assert_eq!(live_at(&app).and_then(|(item, _)| item), Some(second));
+        assert_eq!((app.tab, app.editor_song().map(|song| song.title)), (Tab::Look, Some("Lantern Song".to_string())));
     }
 
     #[test]

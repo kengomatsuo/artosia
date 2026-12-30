@@ -4,7 +4,22 @@
 #[derive(Clone, Debug, PartialEq)]
 pub enum Tok {
     Word(String),
+    /// A word that follows the one before it with no space, as every one does in Chinese and Japanese.
+    Tight(String),
     Num(String),
+}
+
+/// The pieces a run of letters with no space in it may be cut into at a line's end: Chinese and
+/// Japanese break between characters, except before a full stop or after an opening quote. Any other
+/// writing is one piece, and Korean, whose readers take a cut word for a mistake.
+pub fn pieces(word: &str) -> Vec<&str> {
+    let within = |c: char, ranges: &[(char, char)]| ranges.iter().any(|(low, high)| (*low..=*high).contains(&c));
+    let breaks = |c| within(c, &[('\u{3041}', '\u{30ff}'), ('\u{3400}', '\u{9fff}'), ('\u{f900}', '\u{faff}')]);
+    if !word.chars().any(breaks) || word.chars().any(|c| within(c, &[('\u{ac00}', '\u{d7a3}')])) {
+        return vec![word];
+    }
+    let ends: Vec<usize> = icu_segmenter::LineSegmenter::new_for_non_complex_scripts(Default::default()).segment_str(word).collect();
+    ends.windows(2).map(|pair| &word[pair[0]..pair[1]]).collect()
 }
 
 /// Greedy wrap of `toks` to `width`; `word` measures a word, `num` a raised number with its gap.
@@ -14,6 +29,7 @@ pub fn wrap(toks: &[Tok], width: f32, space: f32, word: &dyn Fn(&str) -> f32, nu
     for tok in toks {
         let (w, glue) = match tok {
             Tok::Word(text) => (word(text), if line.is_empty() { 0.0 } else { space }),
+            Tok::Tight(text) => (word(text), 0.0),
             Tok::Num(text) => (num(text), 0.0),
         };
         if !line.is_empty() && used + w + glue > width {
@@ -49,12 +65,25 @@ pub fn balanced(toks: &[Tok], width: f32, space: f32, word: &dyn Fn(&str) -> f32
 
 /// Plain words as tokens.
 pub fn words(text: &str) -> Vec<Tok> {
-    text.split(' ').filter(|word| !word.is_empty()).map(|word| Tok::Word(word.to_string())).collect()
+    text.split(' ').filter(|word| !word.is_empty()).flat_map(|word| pieces(word).into_iter().enumerate().map(|(at, piece)| if at == 0 { Tok::Word(piece.to_string()) } else { Tok::Tight(piece.to_string()) })).collect()
 }
 
 /// A line of tokens as one string, the numbers dropped.
 pub fn join(line: &[Tok]) -> String {
-    line.iter().filter_map(|tok| if let Tok::Word(word) = tok { Some(word.as_str()) } else { None }).collect::<Vec<_>>().join(" ")
+    let mut out = String::new();
+    for tok in line {
+        match tok {
+            Tok::Word(word) => {
+                if !out.is_empty() {
+                    out.push(' ');
+                }
+                out.push_str(word);
+            }
+            Tok::Tight(word) => out.push_str(word),
+            Tok::Num(_) => {}
+        }
+    }
+    out
 }
 
 const HONORIFICS: [&str; 6] = ["Bpk.", "Ibu", "Sdr.", "Sdri.", "Ny.", "Adk."];
@@ -107,9 +136,30 @@ pub fn digits(value: i64) -> String {
     if value < 0 { format!("-{out}") } else { out }
 }
 
-/// `Rp 12.345.678`.
-pub fn rupiah(value: i64) -> String {
-    format!("Rp {}", digits(value))
+/// The figure of a cell such as "$1,234.50", as the church's currency writes it: from its first digit
+/// to its last. One typed with no marks gets the design's dots.
+pub fn figure(cell: &str) -> String {
+    let figure = cell.trim_matches(|c: char| !c.is_ascii_digit());
+    if figure.chars().all(|c| c.is_ascii_digit()) { digits(amount(figure)) } else { figure.to_string() }
+}
+
+/// The currency's symbol in such a cell, whichever side of the figure it stands on.
+pub fn symbol(cell: &str) -> &str {
+    let end = cell.find(|c: char| c.is_ascii_digit()).unwrap_or(0);
+    let before = cell[..end].trim_matches(|c: char| c == '-' || c.is_whitespace());
+    let after = cell.rfind(|c: char| c.is_ascii_digit()).map_or("", |at| cell[at + 1..].trim());
+    // "2.500.000,-" ends in a flourish, not in a symbol.
+    if !before.is_empty() || after.chars().all(|c| matches!(c, ',' | '-' | '.')) { before } else { after }
+}
+
+/// A sum written with the marks of `like`, one of the figures it adds up.
+pub fn sum_like(like: &str, sum: i64) -> String {
+    let marks: Vec<(usize, char)> = like.char_indices().filter(|(_, c)| !c.is_ascii_digit()).collect();
+    let part = marks.last().map(|(at, mark)| (*mark, like.len() - at - mark.len_utf8())).filter(|(_, after)| *after < 3);
+    let group = marks.first().map(|(_, mark)| *mark).filter(|mark| part.is_none_or(|(decimal, _)| decimal != *mark)).unwrap_or(if part.is_some_and(|(decimal, _)| decimal == '.') { ',' } else { '.' });
+    let Some((decimal, places)) = part else { return digits(sum).replace('.', &group.to_string()) };
+    let unit = 10i64.pow(places as u32);
+    format!("{}{decimal}{:0places$}", digits(sum / unit).replace('.', &group.to_string()), sum % unit)
 }
 
 /// The amount of a cell such as "Rp 1.500.000": its digits as a number, 0 when it has none.
@@ -140,11 +190,22 @@ mod tests {
     }
 
     #[test]
+    fn chinese_and_japanese_wrap_between_characters_and_korean_between_words() {
+        let zh = "本周六上午十点在教会门口集合，请大家自备饮水。";
+        let lines = wrap(&words(zh), 80.0, 10.0, &word, &num);
+        assert!(lines.len() >= 3 && lines.iter().all(|line| join(line).chars().count() <= 8), "{lines:?}");
+        assert_eq!(lines.iter().map(|line| join(line)).collect::<String>(), zh, "no space is put in and no letter lost");
+        assert!(lines.iter().all(|line| !join(line).starts_with(['，', '。'])), "a line never starts with a full stop");
+        assert_eq!(join(&words("朝の光 今日 Artosia")), "朝の光 今日 Artosia");
+        assert_eq!((pieces("아침빛이"), pieces("ke-50")), (vec!["아침빛이"], vec!["ke-50"]));
+    }
+
+    #[test]
     fn a_verse_number_stays_with_the_words_that_follow_it_on_a_line() {
         let toks = vec![Tok::Num("1".into()), Tok::Word("Aku".into()), Tok::Word("datang".into()), Tok::Num("2".into()), Tok::Word("pergi".into())];
         let lines = wrap(&toks, 100.0, 10.0, &word, &num);
         assert_eq!(lines.concat(), toks);
-        assert!(lines.iter().all(|line| line.iter().map(|tok| match tok { Tok::Word(w) => word(w), Tok::Num(n) => num(n) }).sum::<f32>() <= 120.0));
+        assert!(lines.iter().all(|line| line.iter().map(|tok| match tok { Tok::Word(w) | Tok::Tight(w) => word(w), Tok::Num(n) => num(n) }).sum::<f32>() <= 120.0));
     }
 
     #[test]
@@ -160,10 +221,14 @@ mod tests {
 
     #[test]
     fn money_has_dot_thousands_and_a_total_never_loses_a_digit() {
-        assert_eq!(rupiah(1_234_567_890), "Rp 1.234.567.890");
+        assert_eq!(digits(1_234_567_890), "1.234.567.890");
         assert_eq!(digits(999), "999");
         assert_eq!(digits(1000), "1.000");
-        assert_eq!(rupiah(281_598_609_247), "Rp 281.598.609.247");
+        assert_eq!(digits(281_598_609_247), "281.598.609.247");
+        for (cell, sign, shown) in [("Rp 1.500.000", "Rp", "1.500.000"), ("$1,234.50", "$", "1,234.50"), ("1.234,50 \u{20ac}", "\u{20ac}", "1.234,50"), ("Rp 2.500.000,-", "Rp", "2.500.000"), ("1500000", "", "1.500.000"), ("", "", "0")] {
+            assert_eq!((symbol(cell), figure(cell).as_str()), (sign, shown), "{cell}");
+        }
+        assert_eq!([sum_like("1,234.50", 246_905), sum_like("0.50", 5), sum_like("1.234,50", 123_456_789), sum_like("1.500.000", 3_000_000), sum_like("1,500,000", 3_000_000), sum_like("900", 1_800)], ["2,469.05", "0.05", "1.234.567,89", "3.000.000", "3,000,000", "1.800"]);
         assert_eq!(amount("Rp 1.500.000"), 1_500_000);
         assert_eq!(amount("none"), 0);
     }

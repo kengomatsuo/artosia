@@ -5,7 +5,7 @@ use artosia_core::deck::NoticeKind;
 use super::largest_step;
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Split, Tx, W, largest, largest_name_size, name_in, paragraph, paragraphs, repeats, verse, VerseBox};
+use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Tx, W, largest, largest_name_size, name_in, paragraph, paragraphs, repeats, verse, VerseBox};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -82,7 +82,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let ev_w = x2 - k("event_x") - k("tag_room");
     let hi = if sparse { k("sparse_size_max") } else { k("size_max") };
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail)?;
     let pitch = (k("ratio_max") * size + extra).min(avail / n as f32);
     let y0 = if sparse { top + (avail - n as f32 * pitch) / 2.0 } else { top };
     let cap = sl.cap(&sl.face_of("event"), size);
@@ -123,7 +123,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     }
     let kicker = if repeats(d.w.birthdays.as_str(), &d.title) { d.church_kicker("") } else { d.kicker(d.w.birthdays.as_str()) };
     page(sl, "s02", &kicker, Some(&d.title), &pills);
-    let cols = sl.list("s02", "cols").into_iter().find(|row| n as f32 <= row[0]).map(|row| row[1] as usize).ok_or(Split)?;
+    let cols = sl.columns(n)?;
     let per = n.div_ceil(cols);
     let sparse = n as f32 <= k("sparse_names");
     let mx = 72.0;
@@ -135,7 +135,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let name_w = colw - day_w - k("name_gap") - k("name_pad") - k("hl_over") / 2.0;
     let list: Vec<&str> = names.iter().map(|x| x.name.as_str()).collect();
     let hi = if sparse { k("sparse_size_max") } else { grown_size(k("size_max"), k("sparse_size_max"), avail, per, k("ratio")) };
-    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, k("size_floor")).ok_or(Split)?;
+    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, k("size_floor"))?;
     let pitch = (avail / per as f32).min(if sparse { 130.0 } else { k("pitch_max").max(size * k("ratio")) });
     let y0 = if sparse { top + (avail - per as f32 * pitch) / 2.0 } else { top };
     for c in 0..cols {
@@ -172,11 +172,11 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     let pills = d.date_long.clone().map(|date| vec![(date, "yellow", "pill_t")]).unwrap_or_default();
     page(sl, "s03", &d.kicker(d.w.offerings.as_str()), Some(&d.title), &pills);
     let avail = bottom - top - k("total_h") - k("total_gap");
-    let rp_w = sl.measure("rp", "Rp", None, None);
-    let col_at = |z: f32| rp_w + k("rp_gap") + funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), Some(z), None)).fold(0.0, f32::max);
+    let rp_w = sl.measure("rp", &d.symbol, None, None);
+    let col_at = |z: f32| rp_w + k("rp_gap") + funds.iter().map(|f| sl.measure("amount", &f.figure, Some(z), None)).fold(0.0, f32::max);
     let lab_at = |z: f32| x2 - mx - k("bullet") - k("bullet_gap") - col_at(z) - 40.0;
     let labels: Vec<&str> = funds.iter().map(|f| f.label.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "fund", &labels, lab_at, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "fund", &labels, lab_at, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail)?;
     let (amount_col, label_w) = (col_at(size), lab_at(size));
     let pitch = (k("ratio_max") * size + extra).min(avail / n as f32);
     let cap = sl.cap(&sl.face_of("fund"), size);
@@ -187,8 +187,8 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
         let by = cy + cap / 2.0;
         sl.push(R::new(mx, cy - k("bullet") / 2.0, k("bullet"), k("bullet")).fill(&colour).rx(6.0));
         put_lines(sl, "fund", &cells[i], mx + k("bullet") + k("bullet_gap"), cy, size, label_w);
-        sl.text("amount", &fit::digits(f.rupiah), Tx::r(x2, by).size(size).fill(&colour));
-        sl.text("rp", "Rp", Tx::l(x2 - amount_col, by));
+        sl.text("amount", &f.figure, Tx::r(x2, by).size(size).fill(&colour));
+        sl.text("rp", &d.symbol, Tx::l(x2 - amount_col, by));
         if i + 1 < funds.len() {
             line(sl, mx, top + (i + 1) as f32 * pitch, x2 - mx);
         }
@@ -196,10 +196,10 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     let ty = bottom - k("total_h");
     neon(sl, mx, ty, x2 - mx, k("total_h"), k("total_h") / 2.0, "pink", 6.0, 0.0);
     sl.text("total_label", d.w.total.as_str(), Tx::l(mx + 56.0, ty + k("total_h") / 2.0).cy());
-    let tv = fit::digits(d.total());
+    let tv = d.total_figure();
     let tw = sl.measure("total", &tv, None, None);
     sl.text("total", &tv, Tx::r(x2 - 56.0, ty + k("total_h") / 2.0).cy().maxw(x2 - mx - 560.0));
-    sl.text("total_rp", "Rp", Tx::r(x2 - 56.0 - tw - 16.0, ty + k("total_h") / 2.0).cy());
+    sl.text("total_rp", &d.symbol, Tx::r(x2 - 56.0 - tw - 16.0, ty + k("total_h") / 2.0).cy());
     Ok(())
 }
 
@@ -217,9 +217,11 @@ fn s04(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let stack = 58.0 + 34.0 + 70.0 + 36.0 + ncap + 44.0 + 30.0 + 62.0 + 24.0 + lines.len() as f32 * nlh;
     let (py, bottom) = (sl.g("pill_y"), sl.g("body_bottom"));
     let top = py + 20.0 + (bottom - py - 20.0 - stack) / 2.0;
-    let pw = sl.measure("pill_p", &d.title, None, None) + 60.0;
-    neon(sl, mx, top, pw, 58.0, 29.0, "pink", 4.0, 0.0);
-    sl.text("pill_p", &d.title, Tx::l(mx + 30.0, top + 29.0).cy());
+    if !d.title.is_empty() {
+        let pw = sl.measure("pill_p", &d.title, None, None).min(wide - 60.0) + 60.0;
+        neon(sl, mx, top, pw, 58.0, 29.0, "pink", 4.0, 0.0);
+        sl.text("pill_p", &d.title, Tx::l(mx + 30.0, top + 29.0).cy().maxw(wide - 60.0));
+    }
     let y = top + 58.0 + 34.0;
     sl.text("bank", &a.bank, Tx::l(mx, y + 58.0).maxw(wide));
     let nb = y + 58.0 + 40.0 + ncap;

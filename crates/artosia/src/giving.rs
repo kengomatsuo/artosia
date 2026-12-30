@@ -8,7 +8,8 @@ use std::cmp::Ordering;
 
 use artosia_core::calendar::Date;
 use artosia_core::deck::{Announcement, Fill};
-use artosia_core::giving::{Account, Filter, Fund, Gift, Giving, Method, latest, parse_amount};
+use artosia_core::cldr::{self, Currency};
+use artosia_core::giving::{Account, Filter, Fund, Gift, Giving, Method, latest};
 use rune::TextEdit;
 use rune_kit::{SortDir, TableState};
 
@@ -26,6 +27,7 @@ pub enum Part {
     Date,
     Fund,
     Method,
+    Currency,
 }
 
 /// The gift in the dialog: a new one (`id` 0) or a saved one being changed.
@@ -44,13 +46,13 @@ pub struct GiftForm {
 }
 
 impl GiftForm {
-    pub fn gift(&self) -> Gift {
-        Gift { id: self.id, date: self.date, giver: if self.plate { String::new() } else { self.giver.text.trim().to_string() }, fund: self.fund, method: self.method, amount: parse_amount(&self.amount.text) }
+    pub fn gift(&self, currency: &Currency) -> Gift {
+        Gift { id: self.id, date: self.date, giver: if self.plate { String::new() } else { self.giver.text.trim().to_string() }, fund: self.fund, method: self.method, amount: currency.parse(&self.amount.text) }
     }
 
     /// A fund, an amount and, for a gift that is not the plate's, a giver.
-    pub fn ready(&self) -> bool {
-        self.fund != 0 && parse_amount(&self.amount.text) > 0 && (self.plate || !self.giver.text.trim().is_empty())
+    pub fn ready(&self, currency: &Currency) -> bool {
+        self.fund != 0 && currency.parse(&self.amount.text) > 0 && (self.plate || !self.giver.text.trim().is_empty())
     }
 }
 
@@ -83,6 +85,8 @@ pub struct Window {
     /// A fund's colour moved and is not written to the library yet.
     pub dirty: bool,
     pub account: Option<AccountForm>,
+    /// What the church gives in, as the library holds it.
+    pub currency: &'static Currency,
 }
 
 impl Default for Window {
@@ -102,6 +106,7 @@ impl Default for Window {
             rename: TextEdit::new(""),
             dirty: false,
             account: None,
+            currency: cldr::currency(""),
         }
     }
 }
@@ -141,13 +146,14 @@ impl App {
         self.funds = self.store.funds().unwrap_or_default();
         self.gifts = self.store.gifts().unwrap_or_default();
         self.account = self.store.account();
+        self.giving.currency = self.store.currency();
         self.giving.shown = self.civil_today();
         self.refresh_giving();
     }
 
     /// What the money cards read.
     pub fn giving_data(&self) -> Giving<'_> {
-        Giving { funds: &self.funds, gifts: &self.gifts, account: &self.account }
+        Giving { funds: &self.funds, gifts: &self.gifts, account: &self.account, currency: self.giving.currency }
     }
 
     pub fn fund_of(&self, id: i64) -> Option<&Fund> {
@@ -239,6 +245,38 @@ impl App {
         self.refresh_giving();
     }
 
+    /// What the library answered to a write, and a toast that says so when it was refused: a dialog
+    /// that only stays open tells nobody why.
+    pub(crate) fn written<T, E>(&mut self, result: Result<T, E>) -> Option<T> {
+        if result.is_err() {
+            self.say(t::SAVE_FAILED(), None);
+        }
+        result.ok()
+    }
+
+    // ---- The currency ----
+
+    /// The church gives in this currency from now on: every amount is written in it, with its own
+    /// figure kept.
+    pub fn set_currency(&mut self, code: &str) {
+        self.finish_amount();
+        self.giving.open = Part::None;
+        let written = self.store.set_currency(code);
+        if self.written(written).is_some() {
+            self.giving.currency = self.store.currency();
+            self.reload_gifts();
+        }
+    }
+
+    /// The country was answered in the first run: a church with no gifts yet gives in its currency.
+    pub fn currency_follows(&mut self, country: &str) {
+        if self.gifts.is_empty()
+            && let Some(currency) = cldr::currency_of(country)
+        {
+            self.set_currency(&currency.code);
+        }
+    }
+
     // ---- One gift ----
 
     /// A new gift on today's date, from the first fund, until the lists say otherwise.
@@ -257,7 +295,7 @@ impl App {
     pub fn edit_gift(&mut self, id: i64) {
         self.finish_amount();
         let Some(gift) = self.gifts.iter().find(|gift| gift.id == id).cloned() else { return };
-        let mut amount = TextEdit::new(gift.amount.to_string());
+        let mut amount = TextEdit::new(self.giving.currency.editable(gift.amount));
         amount.focused = true;
         self.giving.form = Some(GiftForm { id, giver: TextEdit::new(gift.giver.clone()), plate: gift.giver.is_empty(), date: gift.date, fund: gift.fund, method: gift.method, amount, open: Part::None, shown: gift.date });
     }
@@ -315,16 +353,18 @@ impl App {
         }
     }
 
-    /// The amount typed in the dialog keeps only its digits.
+    /// The amount typed in the dialog keeps only its digits and their marks.
     pub fn gift_amount_changed(&mut self) {
         if let Some(form) = self.giving.form.as_mut() {
-            keep_digits(&mut form.amount);
+            keep_figures(&mut form.amount);
         }
     }
 
     pub fn save_gift(&mut self) {
-        let Some(mut gift) = self.giving.form.as_ref().filter(|form| form.ready()).map(GiftForm::gift) else { return };
-        if self.store.save_gift(&mut gift).is_ok() {
+        let currency = self.giving.currency;
+        let Some(mut gift) = self.giving.form.as_ref().filter(|form| form.ready(currency)).map(|form| form.gift(currency)) else { return };
+        let written = self.store.save_gift(&mut gift);
+        if self.written(written).is_some() {
             self.giving.form = None;
             self.reload_gifts();
             self.giving.table.select(gift.id.to_string());
@@ -338,7 +378,7 @@ impl App {
             self.giving.form = None;
             self.giving.table.clear_selection();
             self.reload_gifts();
-            self.say(t::gift_deleted(&artosia_core::giving::rupiah(gift.amount)), Some(Undo::Gift(gift)));
+            self.say(t::gift_deleted(&self.giving.currency.format(gift.amount)), Some(Undo::Gift(gift)));
         }
     }
 
@@ -357,35 +397,57 @@ impl App {
 
     // ---- An amount in its cell ----
 
-    /// A press on an amount: that cell becomes a field holding its digits, all selected.
+    /// A press on an amount: that cell becomes a field holding its figure, all selected.
     pub fn begin_amount(&mut self, id: i64) {
+        self.finish_amount();
         let Some(gift) = self.gifts.iter().find(|gift| gift.id == id) else { return };
-        let mut edit = TextEdit::new(if gift.amount == 0 { String::new() } else { gift.amount.to_string() });
+        let mut edit = TextEdit::new(self.giving.currency.editable(gift.amount));
         edit.focused = true;
         let end = edit.text.len();
         edit.set_selection(0, end);
         self.giving.amount = Some((id, edit));
     }
 
-    /// A key in the cell's field: only digits stay, and the gift is written as it reads.
+    /// A key in the cell's field: only digits and their marks stay. Nothing is written until the field is left.
     pub fn amount_changed(&mut self) {
-        let Some((id, edit)) = self.giving.amount.as_mut() else { return };
-        keep_digits(edit);
-        let (id, amount) = (*id, parse_amount(&edit.text));
-        let Some(mut gift) = self.gifts.iter().find(|gift| gift.id == id && gift.amount != amount).cloned() else { return };
-        gift.amount = amount;
-        if self.store.save_gift(&mut gift).is_ok() {
-            if let Some(kept) = self.gifts.iter_mut().find(|kept| kept.id == id) {
-                kept.amount = amount;
-            }
-            self.refresh_decks();
+        if let Some((_, edit)) = self.giving.amount.as_mut() {
+            keep_figures(edit);
         }
     }
 
-    /// The field is left: the amount shows as rupiah, and the table is put in order again.
+    /// The field is left, by Enter or for anything else: a changed amount is written, with the old one
+    /// in the toast's Undo, and the table is put in order again. An empty field changes nothing.
     pub fn finish_amount(&mut self) {
-        if self.giving.amount.take().is_some() {
-            self.refresh_giving();
+        let Some((id, edit)) = self.giving.amount.take() else { return };
+        let currency = self.giving.currency;
+        let amount = currency.parse(&edit.text);
+        let Some(before) = self.gifts.iter().find(|gift| gift.id == id && gift.amount != amount && amount > 0).cloned() else { return };
+        let mut gift = Gift { amount, ..before.clone() };
+        let written = self.store.save_gift(&mut gift);
+        if self.written(written).is_some() {
+            self.reload_gifts();
+            self.say(t::gift_changed(&currency.format(before.amount), &currency.format(amount)), Some(Undo::GiftBack(before)));
+        }
+    }
+
+    /// Esc: the amount stays what it was.
+    pub fn drop_amount(&mut self) {
+        self.giving.amount = None;
+    }
+
+    /// Runs every frame: a field that lost the keys to something else is left. True when it was.
+    pub fn leave_amount(&mut self) -> bool {
+        let left = self.giving.amount.as_ref().is_some_and(|(_, edit)| !edit.focused);
+        if left {
+            self.finish_amount();
+        }
+        left
+    }
+
+    /// Writes a gift as it was, under the id it had.
+    pub fn put_back_gift(&mut self, mut gift: Gift) {
+        if self.store.save_gift(&mut gift).is_ok() {
+            self.reload_gifts();
         }
     }
 
@@ -420,7 +482,8 @@ impl App {
 
     pub fn add_fund(&mut self) {
         let mut fund = Fund { id: 0, name: t::GIVING_NEW_FUND().to_string(), colour: crate::calendar::next_colour(self.funds.len()) };
-        if self.store.save_fund(&mut fund).is_ok() {
+        let written = self.store.save_fund(&mut fund);
+        if self.written(written).is_some() {
             self.funds = self.store.funds().unwrap_or_default();
             self.pick_fund(fund.id);
             let end = self.giving.rename.text.len();
@@ -499,7 +562,8 @@ impl App {
     pub fn save_account(&mut self) {
         let Some(form) = self.giving.account.as_ref() else { return };
         let account = Account { bank: form.bank.text.trim().to_string(), number: form.number.text.trim().to_string(), holder: form.holder.text.trim().to_string(), note: form.note.text.trim().to_string() };
-        if self.store.set_account(&account).is_ok() {
+        let written = self.store.set_account(&account);
+        if self.written(written).is_some() {
             self.account = account;
             self.giving.account = None;
             self.refresh_decks();
@@ -523,11 +587,12 @@ impl App {
     }
 }
 
-/// The field keeps only its digits.
-fn keep_digits(edit: &mut TextEdit) {
-    if edit.text.chars().any(|c| !c.is_ascii_digit()) {
-        let digits: String = edit.text.chars().filter(char::is_ascii_digit).collect();
-        edit.replace_text(digits);
+/// The field keeps only digits and the marks between them.
+fn keep_figures(edit: &mut TextEdit) {
+    let stays = |c: &char| c.is_ascii_digit() || matches!(c, '.' | ',');
+    if !edit.text.chars().all(|c| stays(&c)) {
+        let kept: String = edit.text.chars().filter(stays).collect();
+        edit.replace_text(kept);
     }
 }
 
@@ -535,7 +600,12 @@ fn keep_digits(edit: &mut TextEdit) {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
-    use artosia_core::giving::{rupiah, total};
+    use artosia_core::giving::total;
+
+    /// An amount of the practice church, which gives in rupiah.
+    fn rupiah(amount: i64) -> String {
+        cldr::currency("IDR").format(amount)
+    }
 
     fn first_fund(app: &App) -> i64 {
         app.funds.first().map(|fund| fund.id).expect("a fund")
@@ -552,7 +622,7 @@ mod tests {
             form.amount = TextEdit::new(amount);
         }
         app.save_gift();
-        app.gifts.iter().find(|gift| gift.date == date && gift.giver == giver && gift.amount == parse_amount(amount)).map(|gift| gift.id).expect("saved")
+        app.gifts.iter().find(|gift| gift.date == date && gift.giver == giver && gift.amount == app.giving.currency.parse(amount)).map(|gift| gift.id).expect("saved")
     }
 
     fn shown(app: &App) -> Vec<i64> {
@@ -647,19 +717,54 @@ mod tests {
     }
 
     #[test]
-    fn an_amount_is_edited_in_its_cell_and_every_key_writes_it() {
+    fn an_amount_in_its_cell_is_written_when_the_field_is_left_and_undo_gives_the_old_one() {
         let mut app = App::practice();
-        let id = app.gifts[0].id;
-        app.begin_amount(id);
+        let (id, before) = (app.gifts[0].id, app.gifts[0].amount);
+        let kept = |app: &App| app.store.gifts().expect("read").iter().find(|gift| gift.id == id).map(|gift| gift.amount);
+        let typed = |app: &mut App, words: &str| {
+            app.begin_amount(id);
+            if let Some((_, edit)) = app.giving.amount.as_mut() {
+                edit.replace_text(words);
+            }
+            app.amount_changed();
+        };
+        // One stray key writes nothing, and Esc leaves the gift as it was.
+        typed(&mut app, "2");
+        assert_eq!(kept(&app), Some(before));
+        app.drop_amount();
+        assert!(app.giving.amount.is_none() && !app.leave_amount());
+        assert_eq!(kept(&app), Some(before));
+        // Left for something else it is written, letters dropped, and Undo gives the old amount back.
+        typed(&mut app, "1.250.000x");
+        assert_eq!(app.giving.amount.as_ref().map(|(_, edit)| edit.text.as_str()), Some("1.250.000"));
         if let Some((_, edit)) = app.giving.amount.as_mut() {
-            edit.replace_text("1.2a3");
+            edit.focused = false;
         }
-        app.amount_changed();
-        assert_eq!(app.giving.amount.as_ref().map(|(_, edit)| edit.text.as_str()), Some("123"), "only digits stay");
-        assert_eq!(app.gifts.iter().find(|gift| gift.id == id).map(|gift| gift.amount), Some(123));
-        assert_eq!(app.store.gifts().expect("read").iter().find(|gift| gift.id == id).map(|gift| gift.amount), Some(123), "written to the library");
+        assert!(app.leave_amount());
+        assert_eq!(kept(&app), Some(1_250_000));
+        app.undo();
+        assert_eq!(kept(&app), Some(before));
+        // An emptied field is no gift of nothing.
+        typed(&mut app, "");
         app.finish_amount();
-        assert!(app.giving.amount.is_none());
+        assert_eq!(kept(&app), Some(before));
+    }
+
+    #[test]
+    fn a_new_church_gives_in_its_countrys_currency_and_one_with_gifts_keeps_its_own() {
+        let mut app = App::practice();
+        app.currency_follows("US");
+        assert_eq!(app.giving.currency.code, "IDR", "the practice church has gifts in rupiah");
+        for gift in app.gifts.clone() {
+            let _ = app.store.delete_gift(gift.id);
+        }
+        app.load_giving();
+        app.currency_follows("US");
+        assert_eq!(app.giving.currency.code, "USD");
+        let id = add(&mut app, "", Date { year: 2026, month: 12, day: 6 }, "1,234.50");
+        assert_eq!(app.gifts.iter().find(|gift| gift.id == id).map(|gift| gift.amount), Some(123_450));
+        let card = Announcement { title: "Offering".into(), fill: Fill::Offerings, seconds: 10, ..Announcement::default() };
+        assert!(app.card_slides(&card)[0].text.ends_with("== Total\t$1,234.50"));
     }
 
     #[test]
@@ -708,7 +813,7 @@ mod tests {
         if let Some((_, edit)) = app.giving.amount.as_mut() {
             edit.replace_text("1");
         }
-        app.amount_changed();
+        app.finish_amount();
         assert_ne!(slide(&app, &offering).expect("still has gifts").text, first.text, "the card follows the edit");
         let account = slide(&app, &transfer).expect("the practice account");
         assert!(account.text.starts_with("Bank Contoh\n"));

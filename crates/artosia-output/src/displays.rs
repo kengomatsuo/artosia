@@ -2,21 +2,24 @@
 //!
 //! Rune lists the screens once at start. On Windows this module lists them again whenever the
 //! system says the layout changed (`WM_DISPLAYCHANGE`, with a slow poll as a safety net) and
-//! publishes the new list; the windows react in `placer.rs`. Other systems keep the start list,
-//! because winit 0.30 has no monitor-changed event and Rune does not expose its monitor list
-//! after start. What they would need is in `docs/output.md`.
+//! publishes the new list; the windows react in `placer.rs`. On a Mac and on Linux the same slow
+//! look is the only one: winit 0.30 has no monitor-changed event and Rune does not expose its
+//! monitor list after start.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
 
-use artosia_slides::frame::trace;
+use artosia_slides::frame::{ScreenPick, trace};
 
 /// One screen, in desktop pixels.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Disp {
-    /// The system's device name, such as `\\.\DISPLAY2`. It outlives a change of order.
+    /// The system's device name, such as `\\.\DISPLAY2`.
     pub name: String,
+    /// The monitor itself, such as `\\?\DISPLAY#ACR0A1B#...`, which a choice is kept by: Windows
+    /// hands the device names out again when screens come and go. The name where there is none.
+    pub id: String,
     pub position: (i32, i32),
     pub size: (u32, u32),
     pub primary: bool,
@@ -26,7 +29,7 @@ pub struct Disp {
     pub rate: u32,
 }
 
-/// What the operator or the command line asked for, by screen name.
+/// What the operator or the command line asked for, by the monitor's id or the screen's name.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Pins {
     pub audience: Option<String>,
@@ -69,7 +72,7 @@ pub struct Plan {
 /// passed over (owner, 2026-11-10: "cant return back to screen 1 as the app only"; on
 /// 2026-11-11 a saved pin on screen 1 covered the owner's main screen at start).
 pub fn plan(displays: &[Disp], pins: &Pins) -> Plan {
-    let find = |name: &Option<String>| name.as_ref().and_then(|name| displays.iter().position(|disp| &disp.name == name)).filter(|index| !displays[*index].primary);
+    let find = |name: &Option<String>| name.as_ref().and_then(|name| displays.iter().position(|disp| &disp.id == name || &disp.name == name)).filter(|index| !displays[*index].primary);
     let mut stage_index = find(&pins.stage);
     let audience_index = if pins.off {
         None
@@ -95,6 +98,23 @@ pub fn plan(displays: &[Disp], pins: &Pins) -> Plan {
         audience_index,
         stage_index,
     }
+}
+
+/// The monitors that two choices stand for. A choice by number is one of a list that may have
+/// held another screen: with either number past the end of this one, neither is believed. A
+/// missing stage screen once made the projector's number the stage's, and the room saw the
+/// band's view.
+pub fn named(displays: &[Disp], audience: Option<ScreenPick>, stage: Option<ScreenPick>) -> (Option<String>, Option<String>) {
+    let believed = [&audience, &stage].into_iter().flatten().all(|pick| match pick {
+        ScreenPick::Number(number) => *number < displays.len(),
+        ScreenPick::Id(_) => true,
+    });
+    let name = |pick: Option<ScreenPick>| match pick? {
+        ScreenPick::Id(id) => Some(id),
+        ScreenPick::Number(number) if believed => displays.get(number).map(|disp| disp.id.clone()),
+        ScreenPick::Number(_) => None,
+    };
+    (name(audience), name(stage))
 }
 
 static PINS: Mutex<Option<Pins>> = Mutex::new(None);
@@ -199,7 +219,7 @@ mod sys {
     use std::ptr::{null, null_mut};
     use std::sync::OnceLock;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
-    use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplayMonitors, EnumDisplaySettingsW, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW};
+    use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, DISPLAY_DEVICEW, ENUM_CURRENT_SETTINGS, EnumDisplayDevicesW, EnumDisplayMonitors, EnumDisplaySettingsW, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW};
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows_sys::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForMonitor, MDT_EFFECTIVE_DPI, SetProcessDpiAwarenessContext};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
@@ -233,6 +253,19 @@ mod sys {
         }
     }
 
+    /// The monitor on `device`, by the name that stays its own: OBS keeps its choice of a
+    /// monitor the same way (`duplicator-monitor-capture.c`).
+    fn monitor_on(device: &[u16; 32]) -> Option<String> {
+        const EDD_GET_DEVICE_INTERFACE_NAME: u32 = 1;
+        let mut found = DISPLAY_DEVICEW { cb: size_of::<DISPLAY_DEVICEW>() as u32, ..Default::default() };
+        // SAFETY: `device` ends with a zero and `found` says its own size.
+        if unsafe { EnumDisplayDevicesW(device.as_ptr(), 0, &mut found, EDD_GET_DEVICE_INTERFACE_NAME) } == 0 {
+            return None;
+        }
+        let end = found.DeviceID.iter().position(|c| *c == 0).unwrap_or(found.DeviceID.len());
+        Some(String::from_utf16_lossy(&found.DeviceID[..end])).filter(|id| !id.is_empty())
+    }
+
     unsafe extern "system" fn collect(monitor: HMONITOR, _dc: HDC, _rect: *mut RECT, data: LPARAM) -> i32 {
         // SAFETY: `data` is the `Vec` that `enumerate` passed in and keeps alive for the call.
         let list = unsafe { &mut *(data as *mut Vec<Disp>) };
@@ -244,8 +277,10 @@ mod sys {
             // SAFETY: plain query with two out values.
             let known = unsafe { GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut dpi_x, &mut dpi_y) } == 0;
             let end = info.szDevice.iter().position(|c| *c == 0).unwrap_or(info.szDevice.len());
+            let name = String::from_utf16_lossy(&info.szDevice[..end]);
             list.push(Disp {
-                name: String::from_utf16_lossy(&info.szDevice[..end]),
+                id: monitor_on(&info.szDevice).unwrap_or_else(|| name.clone()),
+                name,
                 position: (rect.left, rect.top),
                 size: ((rect.right - rect.left).max(0) as u32, (rect.bottom - rect.top).max(0) as u32),
                 primary: info.monitorInfo.dwFlags & MONITORINFOF_PRIMARY != 0,
@@ -384,15 +419,100 @@ mod window_tests {
 
 #[cfg(not(windows))]
 mod sys {
-    use super::Disp;
+    use super::{Disp, rescan, test_mode};
 
+    /// Looks every two seconds, as Windows does behind its message.
+    pub fn watch(wake: fn()) {
+        // Where the screens cannot be listed, the start list stands.
+        if enumerate().is_none() {
+            return;
+        }
+        let looking = std::thread::Builder::new().name("artosia-displays".into()).spawn(move || {
+            loop {
+                std::thread::sleep(std::time::Duration::from_millis(if test_mode() { 200 } else { 2000 }));
+                rescan("poll", wake);
+            }
+        });
+        if looking.is_err() {
+            artosia_slides::frame::trace(|| "display watcher: no thread".to_string());
+        }
+    }
+
+    pub fn hide_from_taskbar(_hwnd: isize) {}
+
+    /// The screens in the numbers winit gives them (`platform_impl/macos/monitor.rs`): points
+    /// times the screen's own scale.
+    #[cfg(target_os = "macos")]
+    pub fn enumerate() -> Option<Vec<Disp>> {
+        use core_graphics::display::CGDisplay;
+        let main = CGDisplay::main().id;
+        let list: Vec<Disp> = CGDisplay::active_displays()
+            .ok()?
+            .into_iter()
+            .map(|id| {
+                let display = CGDisplay::new(id);
+                let bounds = display.bounds();
+                let mode = display.display_mode();
+                let scale = mode.as_ref().map_or(1.0, |mode| mode.pixel_width() as f64 / mode.width().max(1) as f64);
+                Disp {
+                    name: format!("Monitor #{}", display.model_number()),
+                    id: format!("{}-{}-{}", display.vendor_number(), display.model_number(), display.serial_number()),
+                    position: ((bounds.origin.x * scale) as i32, (bounds.origin.y * scale) as i32),
+                    size: ((bounds.size.width * scale) as u32, (bounds.size.height * scale) as u32),
+                    primary: id == main,
+                    scale: scale as f32,
+                    rate: mode.map_or(0, |mode| mode.refresh_rate().round() as u32),
+                }
+            })
+            .collect();
+        (!list.is_empty()).then_some(list)
+    }
+
+    /// X11's monitors. Under Wayland with no X11 server there is nothing to ask.
+    #[cfg(target_os = "linux")]
+    pub fn enumerate() -> Option<Vec<Disp>> {
+        use x11rb::connection::Connection;
+        use x11rb::protocol::randr::ConnectionExt as _;
+        use x11rb::protocol::xproto::ConnectionExt as _;
+        if !super::tells_positions() {
+            return None;
+        }
+        let (conn, screen) = x11rb::connect(None).ok()?;
+        let root = conn.setup().roots.get(screen)?.root;
+        let monitors = conn.randr_get_monitors(root, true).ok()?.reply().ok()?.monitors;
+        let scale = scale_of(&conn);
+        let list: Vec<Disp> = monitors
+            .iter()
+            .map(|monitor| {
+                let name = conn.get_atom_name(monitor.name).ok().and_then(|cookie| cookie.reply().ok()).map(|reply| String::from_utf8_lossy(&reply.name).into_owned()).unwrap_or_default();
+                Disp {
+                    // An X11 output is a plug on the graphics card, the nearest thing to a monitor's own name here.
+                    id: name.clone(),
+                    name,
+                    position: (i32::from(monitor.x), i32::from(monitor.y)),
+                    size: (u32::from(monitor.width), u32::from(monitor.height)),
+                    primary: monitor.primary,
+                    scale,
+                    rate: 0,
+                }
+            })
+            .collect();
+        // A desktop may name no first screen; the one at the corner is then it, or the projector would cover both.
+        let named = list.iter().any(|disp| disp.primary);
+        let list: Vec<Disp> = list.into_iter().map(|disp| Disp { primary: disp.primary || (!named && disp.position == (0, 0)), ..disp }).collect();
+        (!list.is_empty()).then_some(list)
+    }
+
+    /// The desktop's text scale, which winit takes as every screen's own (`Xft.dpi`).
+    #[cfg(target_os = "linux")]
+    fn scale_of(conn: &x11rb::rust_connection::RustConnection) -> f32 {
+        x11rb::resource_manager::new_from_default(conn).ok().and_then(|base| base.get_value::<f32>("Xft.dpi", "").ok().flatten()).map_or(1.0, |dpi| dpi / 96.0)
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     pub fn enumerate() -> Option<Vec<Disp>> {
         None
     }
-
-    pub fn watch(_wake: fn()) {}
-
-    pub fn hide_from_taskbar(_hwnd: isize) {}
 }
 
 /// Whether the display server tells a program where its windows are and lets it move them.
@@ -422,7 +542,7 @@ mod tests {
     use super::*;
 
     fn disp(name: &str, x: i32, primary: bool) -> Disp {
-        Disp { name: name.to_string(), position: (x, 0), size: (1920, 1080), primary, scale: 1.0, rate: 60 }
+        Disp { name: name.to_string(), id: format!("monitor {name}"), position: (x, 0), size: (1920, 1080), primary, scale: 1.0, rate: 60 }
     }
 
     #[test]
@@ -470,6 +590,28 @@ mod tests {
         let gone = Pins { audience: Some("Z".into()), ..Pins::default() };
         assert_eq!(plan(&list[..1], &gone).audience, None);
         assert_eq!(plan(&list, &gone).audience_index, Some(1));
+    }
+
+    #[test]
+    fn a_chosen_monitor_is_found_wherever_it_comes_in_the_list() {
+        let all = [disp("A", 0, true), disp("TV", 1920, false), disp("Projector", 3840, false)];
+        let picks = || (Some(ScreenPick::Id("monitor Projector".into())), Some(ScreenPick::Id("monitor TV".into())));
+        let pins = |list: &[Disp], (audience, stage)| {
+            let (audience, stage) = named(list, audience, stage);
+            Pins { audience, stage, ..Pins::default() }
+        };
+        let whole = plan(&all, &pins(&all, picks()));
+        assert_eq!((whole.audience_index, whole.stage_index), (Some(2), Some(1)));
+        // The stage TV is off this Sunday: the projector keeps the words, and nothing shows the stage view.
+        let few = [all[0].clone(), all[2].clone()];
+        let less = plan(&few, &pins(&few, picks()));
+        assert_eq!((less.audience_index, less.stage_index), (Some(1), None));
+        // The same Sunday with settings from before: the numbers were of three screens.
+        let old = (Some(ScreenPick::Number(2)), Some(ScreenPick::Number(1)));
+        let less = plan(&few, &pins(&few, old.clone()));
+        assert_eq!((less.audience_index, less.stage_index), (Some(1), None), "never the band's view for the room");
+        let whole = plan(&all, &pins(&all, old));
+        assert_eq!((whole.audience_index, whole.stage_index), (Some(2), Some(1)));
     }
 
     #[test]

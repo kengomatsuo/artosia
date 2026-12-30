@@ -4,7 +4,7 @@ use artosia_core::deck::NoticeKind;
 
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, Item, Pic, Pos, R, Sheet, Split, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_step, name_in, paragraph, paragraphs, put_lines, verse};
+use super::{Fits, H, Item, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_step, name_in, paragraph, paragraphs, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -109,7 +109,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let n = rows.len().max(1);
     page(sl, &d.church_kicker(""));
     header(sl, &d.title, Some(&d.week_short));
-    let firsts: Vec<bool> = (0..rows.len()).map(|i| i == 0 || rows[i].day != rows[i - 1].day).collect();
+    let firsts: Vec<bool> = rows.iter().map(|row| row.first).collect();
     let gaps = firsts.iter().filter(|first| **first).count().saturating_sub(1) as f32 * k("group_gap");
     let avail = bottom - top;
     let tile_w = rows.iter().zip(&firsts).filter(|(_, first)| **first).map(|(r, _)| sl.measure("day_name", &r.day, None, None)).fold(0.0, f32::max) + 2.0 * k("day_pad");
@@ -120,7 +120,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let ev_w = x2 - event_x - if tag_w > 0.0 { tag_w + k("tag_gap") } else { 0.0 };
     let hi = if n as f32 <= k("sparse_rows") { k("sparse_size_max") } else { k("size_max") };
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) + gaps <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) + gaps <= avail)?;
     let pitch = (k("ratio_max") * size + extra).min((avail - gaps) / n as f32);
     let (day_cap, date_cap) = (sl.cap(&sl.face_of("day_name"), sl.ty_size("day_name")), sl.cap(&sl.face_of("date_small"), sl.ty_size("date_small")));
     let mut y = top;
@@ -130,10 +130,10 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
                 y += k("group_gap");
             }
             // One dark tile spans the rows of its day.
-            let count = rows[i..].iter().take_while(|next| next.day == r.day).count();
+            let count = 1 + firsts[i + 1..].iter().take_while(|first| !**first).count();
             let (ty, th) = (y + 3.0, count as f32 * pitch - 6.0);
             sl.push(R::new(mx, ty, tile_w, th).fill("brand_dk").rx(rx));
-            let date = (r.date > 0).then(|| format!("{} {}", r.date, r.month.chars().take(3).collect::<String>()));
+            let date = (r.date > 0).then(|| r.when.clone());
             let cx = mx + tile_w / 2.0;
             match date.filter(|_| th >= day_cap + date_cap + 56.0) {
                 Some(date) => {
@@ -142,7 +142,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
                     sl.text("date_small", &date, Tx::c(cx, first + 14.0 + date_cap).maxw(tile_w - 12.0));
                 }
                 None => {
-                    sl.text("day_name", &r.day, Tx::c(cx, ty + th / 2.0).cy().maxw(tile_w - 12.0));
+                    sl.text("day_name", &r.label, Tx::c(cx, ty + th / 2.0).cy().maxw(tile_w - 12.0));
                 }
             }
         }
@@ -176,7 +176,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     if d.highlighted() {
         chip(sl, &d.week_label);
     }
-    let cols = sl.list("s02", "cols").into_iter().find(|row| n as f32 <= row[0]).map(|row| row[1] as usize).ok_or(Split)?;
+    let cols = sl.columns(n)?;
     let per = n.div_ceil(cols);
     let colw = ((x2 - mx) - k("col_gap") * (cols as f32 - 1.0)) / cols as f32;
     let avail = bottom - top;
@@ -243,12 +243,12 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     sl.push(R::new(run, tt, W - run, th).fill("brand"));
     slab(sl, (run, tt), (0.0, H), -1.0, 90.0, 0.0, "brand");
     let (top, avail) = (k("rows_top"), k("rows_bot") - k("rows_top"));
-    let rp_w = sl.measure("rp", "Rp", None, None);
+    let rp_w = sl.measure("rp", &d.symbol, None, None);
     let labels: Vec<&str> = funds.iter().map(|f| f.label.as_str()).collect();
-    let digits_at = |sl: &Sheet, z: f32| funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), Some(z), None)).fold(0.0, f32::max);
+    let digits_at = |sl: &Sheet, z: f32| funds.iter().map(|f| sl.measure("amount", &f.figure, Some(z), None)).fold(0.0, f32::max);
     let label_x = mx + k("no_w") + k("no_gap");
     let lab_at = |z: f32| x2 - (rp_w + k("rp_gap") + digits_at(sl, z)) - k("lab_gap") - label_x;
-    let (size, cells, extra) = fit_cells(sl, "fund", &labels, lab_at, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "fund", &labels, lab_at, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail)?;
     let label_w = lab_at(size);
     let pitch = (k("ratio_max") * size + extra).min(avail / n as f32);
     let tile = k("no_w").min(pitch - 8.0);
@@ -257,10 +257,10 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
         sl.push(R::new(mx, cy - tile / 2.0, tile, tile).fill("brand").rx(rx));
         sl.text("fund_no", &(i + 1).to_string(), Tx::c(mx + tile / 2.0, cy).cy());
         put_lines(sl, "fund", &cells[i], label_x, cy, size, label_w);
-        let amount = fit::digits(f.rupiah);
+        let amount = f.figure.clone();
         let aw = sl.measure("amount", &amount, Some(size), None);
         sl.text("amount", &amount, Tx::r(x2, cy).cy().size(size));
-        sl.text("rp", "Rp", Tx::r(x2 - aw - k("rp_gap"), cy).cy());
+        sl.text("rp", &d.symbol, Tx::r(x2 - aw - k("rp_gap"), cy).cy());
         if i + 1 < funds.len() {
             let w = sl.g("rule_w");
             sl.push(R::new(mx, top + (i + 1) as f32 * pitch - w / 2.0, x2 - mx, w).fill("line"));
@@ -268,9 +268,9 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     }
     let cy = tt + th / 2.0;
     let label = sl.text("total_label", &d.w.total_gifts, Tx::l(run + pad, cy).cy());
-    let (rp, rp_gap) = (sl.measure("total_rp", "Rp", None, None), sl.g("total_rp_gap"));
-    let total = sl.text("total", &fit::digits(d.total()), Tx::r(x2, cy).cy().maxw(x2 - (run + pad + label.w + 48.0) - rp - rp_gap));
-    sl.text("total_rp", "Rp", Tx::r(total.x - rp_gap, cy).cy());
+    let (rp, rp_gap) = (sl.measure("total_rp", &d.symbol, None, None), sl.g("total_rp_gap"));
+    let total = sl.text("total", &d.total_figure(), Tx::r(x2, cy).cy().maxw(x2 - (run + pad + label.w + 48.0) - rp - rp_gap));
+    sl.text("total_rp", &d.symbol, Tx::r(total.x - rp_gap, cy).cy());
     Ok(())
 }
 

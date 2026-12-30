@@ -5,7 +5,7 @@ use artosia_core::deck::NoticeKind;
 use super::largest_step;
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Split, Tx, W, largest, largest_name_size, name_in, paragraph, paragraphs, verse, VerseBox};
+use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Tx, W, largest, largest_name_size, name_in, paragraph, paragraphs, verse, VerseBox};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -60,7 +60,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     if !d.week_short.is_empty() {
         sl.text("sub", &d.week_short, Tx::l(mx, sub_base));
     }
-    let firsts: Vec<bool> = (0..rows.len()).map(|i| i == 0 || rows[i].day != rows[i - 1].day).collect();
+    let firsts: Vec<bool> = rows.iter().map(|row| row.first).collect();
     let breaks = firsts.iter().filter(|first| **first).count().saturating_sub(1) as f32;
     let avail = bottom - top;
     let sparse = n as f32 <= k("sparse_rows");
@@ -73,7 +73,7 @@ fn s01(sl: &mut Sheet, d: &Data) -> Fits {
     let ev_w = card_x + card_w - ev_x - 24.0;
     let hi = if sparse { k("sparse_size_max") } else { k("size_max") };
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, _) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| z * 1.3 + e <= rh).ok_or(Split)?;
+    let (size, cells, _) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| z * 1.3 + e <= rh)?;
     let mut y = y0;
     for (i, r) in rows.iter().enumerate() {
         if firsts[i] && i > 0 {
@@ -135,7 +135,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     if d.days.is_empty() || !(d.highlighted() || d.covers) {
         corner(sl);
     }
-    let cols = sl.list("s02", "cols").into_iter().find(|row| n as f32 <= row[0]).map(|row| row[1] as usize).ok_or(Split)?;
+    let cols = sl.columns(n)?;
     let per = n.div_ceil(cols);
     let sparse = n as f32 <= k("sparse_names");
     let cw = if sparse { k("sparse_w") } else { W - 2.0 * k("mx") };
@@ -148,7 +148,7 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let name_w = colw - k("card_pad") - day_w - k("name_gap") - k("name_pad");
     let list: Vec<&str> = names.iter().map(|x| x.name.as_str()).collect();
     let hi = if sparse { k("sparse_size") } else { grown_size(k("size_max"), k("sparse_size"), avail, per, 1.7) };
-    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, k("size_floor")).ok_or(Split)?;
+    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, k("size_floor"))?;
     for (i, nm) in names.iter().enumerate() {
         let (c, r) = (i / per, i % per);
         let cx = k("mx") + c as f32 * (colw + k("col_gap"));
@@ -178,22 +178,21 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
         sl.text("sub", date, Tx::l(k("mx"), sub_base));
     }
     let avail = bottom - top;
-    let rp_w = sl.measure("rp", "Rp", None, None);
+    let rp_w = sl.measure("rp", &d.symbol, None, None);
     let card_w = k("left_w") - k("mx") - 40.0;
     let face = sl.face_of("fund");
     let lines_at = |z: f32| -> (f32, f32, Vec<Vec<String>>) {
-        let dw = funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), Some(z), None)).fold(0.0, f32::max);
+        let dw = funds.iter().map(|f| sl.measure("amount", &f.figure, Some(z), None)).fold(0.0, f32::max);
         let apw = rp_w + k("rp_gap") + dw;
         let lab_w = card_w - 2.0 * k("card_pad") - apw - 28.0;
         (apw, lab_w, funds.iter().map(|f| paragraph(sl, &f.label, &face, z, lab_w)).collect())
     };
-    let size = largest(k("size_max"), k("size_floor"), |z| {
+    let size = sl.must(largest(k("size_max"), k("size_floor"), |z| {
         let (_, _, lines) = lines_at(z);
         let maxl = lines.iter().map(Vec::len).max().unwrap_or(1);
         let rh = maxl as f32 * z * k("line_h") + 2.0 * k("pad_v");
         maxl <= 2 && n as f32 * (rh + k("row_gap")) <= avail
-    })
-    .ok_or(Split)?;
+    }), k("size_floor"))?;
     let (apw, label_w, lines) = lines_at(size);
     let maxl = lines.iter().map(Vec::len).max().unwrap_or(1);
     let rh = maxl as f32 * size * k("line_h") + 2.0 * k("pad_v");
@@ -205,15 +204,15 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
         for (at, line) in lines[i].iter().enumerate() {
             sl.text("fund", line, Tx::l(k("mx") + k("card_pad"), cy + (at as f32 - (lines[i].len() as f32 - 1.0) / 2.0) * lh).cy().size(size).maxw(label_w));
         }
-        sl.text("amount", &fit::digits(f.rupiah), Tx::r(k("mx") + card_w - k("card_pad"), cy).cy().size(size));
-        sl.text("rp", "Rp", Tx::l(k("mx") + card_w - k("card_pad") - apw, cy).cy());
+        sl.text("amount", &f.figure, Tx::r(k("mx") + card_w - k("card_pad"), cy).cy().size(size));
+        sl.text("rp", &d.symbol, Tx::l(k("mx") + card_w - k("card_pad") - apw, cy).cy());
     }
     let (pw, ix) = (W - k("left_w"), k("left_w") + 52.0);
     let iw = pw - 104.0;
-    let tv = fit::digits(d.total());
+    let tv = d.total_figure();
     let tz = largest(sl.ty_size("total"), 41.0, |z| sl.measure("total", &tv, Some(z), None) <= iw).unwrap_or(41.0);
     sl.text("total_label", &d.w.total_gifts.clone(), Tx::l(ix, H / 2.0 - 120.0).cy().maxw(iw));
-    sl.text("total_rp", "Rp", Tx::l(ix, H / 2.0 - 40.0).cy());
+    sl.text("total_rp", &d.symbol, Tx::l(ix, H / 2.0 - 40.0).cy());
     sl.text("total", &tv, Tx::l(ix, H / 2.0 + 60.0).cy().size(tz).maxw(iw));
     sl.push(R::new(ix, H / 2.0 + 140.0, 140.0, 8.0).fill("yellow").rx(4.0));
     Ok(())

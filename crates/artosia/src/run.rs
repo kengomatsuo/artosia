@@ -9,6 +9,7 @@ use artosia_core::plan::{Clears, Clip, PlanEntry, RunEnd};
 use artosia_slides::frame::{MediaEnd, MediaItem, MediaKind, OutputState};
 use artosia_slides::look::Background;
 use rune::TextEdit;
+use serde::{Deserialize, Serialize};
 
 use crate::state::App;
 use crate::strings as t;
@@ -26,7 +27,7 @@ pub struct Layers {
 }
 
 /// An item on the projector now: which plan item, the id the projector knows it by, and where it is.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Playing {
     pub item: u64,
     pub id: u64,
@@ -35,6 +36,9 @@ pub struct Playing {
     pub ended: bool,
     /// What the scene took away when its video ended.
     pub cleared: Clears,
+    /// It had ended when the projector closed: a new one would play it from the start.
+    #[serde(default)]
+    pub gone: bool,
 }
 
 impl Playing {
@@ -62,7 +66,7 @@ pub struct SceneForm {
 
 #[derive(Default)]
 pub struct Run {
-    serial: u64,
+    pub(crate) serial: u64,
     pub playing: Option<Playing>,
     pub form: Option<SceneForm>,
     /// A file dialog to open at the next poll, which has the window's `Tx`.
@@ -198,7 +202,7 @@ impl App {
         };
         self.run.playing = item.map(|item| {
             self.run.serial += 2;
-            Playing { item, id: self.run.serial, position_ms: 0, length_ms: 0, ended: false, cleared: Clears::default() }
+            Playing { item, id: self.run.serial, position_ms: 0, length_ms: 0, ended: false, cleared: Clears::default(), gone: false }
         });
     }
 
@@ -209,7 +213,10 @@ impl App {
             return Layers::default();
         }
         match self.plan.items.iter().find(|item| item.id == playing.item) {
-            Some(item) => layers(&item.entry, playing.id, playing.cleared),
+            Some(item) => {
+                let whole = layers(&item.entry, playing.id, playing.cleared);
+                Layers { front: whole.front.filter(|_| !playing.gone), ..whole }
+            }
             None => Layers::default(),
         }
     }
@@ -252,13 +259,18 @@ impl App {
         self.run.playing.filter(|playing| playing.item == item).and_then(|playing| playing.fraction())
     }
 
+    /// Whether the projector's program can play video; true until it has said.
+    pub(crate) fn projector_plays(&self) -> bool {
+        let status = self.link.status();
+        !status.connected || status.video
+    }
+
     /// Show on a video or sound with a projector that cannot play it says so and shows nothing.
     pub(crate) fn media_blocked(&mut self) -> bool {
         if !self.open.as_ref().is_some_and(|open| matches!(open.deck.source, DeckSource::Media(_))) {
             return false;
         }
-        let status = self.link.status();
-        if status.connected && !status.video {
+        if !self.projector_plays() {
             self.say(t::MEDIA_ITEM_NONE(), None);
             return true;
         }
@@ -271,6 +283,12 @@ impl App {
         self.load_scene_pictures();
         let (ended, at) = self.link.take_media();
         let mut changed = false;
+        if self.link.is_started()
+            && !self.link.status().connected
+            && let Some(playing) = self.run.playing.as_mut().filter(|playing| playing.ended)
+        {
+            playing.gone = true;
+        }
         if let (Some((id, position_ms, length_ms)), Some(playing)) = (at, self.run.playing.as_mut())
             && playing.id == id
         {
@@ -291,7 +309,7 @@ impl App {
                 playing.cleared = clears;
             }
             if end == RunEnd::Next && self.live.as_ref().is_some_and(|live| live.item == Some(item)) {
-                self.next();
+                self.go_on();
             }
         }
         changed
@@ -478,7 +496,7 @@ mod tests {
 
     #[test]
     fn progress_is_the_position_over_the_length_and_full_once_ended() {
-        let mut playing = Playing { item: 1, id: 2, position_ms: 0, length_ms: 0, ended: false, cleared: Clears::default() };
+        let mut playing = Playing { item: 1, id: 2, position_ms: 0, length_ms: 0, ended: false, cleared: Clears::default(), gone: false };
         assert_eq!(playing.fraction(), None, "the length is not known yet");
         (playing.position_ms, playing.length_ms) = (30_000, 120_000);
         assert_eq!(playing.fraction(), Some(0.25));
@@ -538,6 +556,36 @@ mod tests {
         app.poll_media();
         assert_eq!(live_item(&app), Some(audio), "a Stop item waits");
         assert_eq!(app.media_progress(audio), Some(1.0));
+    }
+
+    #[test]
+    fn a_video_that_ends_leaves_what_a_person_opened_in_preview() {
+        let mut app = App::practice();
+        let (video, audio, _) = app.demo_media();
+        app.open_plan_item(video);
+        app.show(0);
+        // Looked at while the video plays, and never pressed on to the projector.
+        let looked_at = app.songs.len() - 1;
+        app.open_song(looked_at, None);
+        let opened = app.open.as_ref().map(|open| open.deck.source.clone());
+        let id = app.run.playing.expect("playing").id;
+        app.link.inject_media(&[id], None);
+        app.poll_media();
+        assert_eq!(live_item(&app), Some(audio), "the plan went on");
+        assert_eq!(app.open.as_ref().map(|open| open.deck.source.clone()), opened);
+    }
+
+    #[test]
+    fn a_video_that_ended_is_not_handed_to_a_projector_that_starts_again() {
+        let mut app = App::practice();
+        let (video, _, _) = app.demo_media();
+        app.set_run_end(video, RunEnd::Stop);
+        app.show_plan_item(video);
+        assert!(app.output_state().media.is_some());
+        if let Some(playing) = app.run.playing.as_mut() {
+            (playing.ended, playing.gone) = (true, true);
+        }
+        assert_eq!(app.output_state().media, None);
     }
 
     #[test]

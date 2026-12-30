@@ -4,7 +4,7 @@ use artosia_core::deck::NoticeKind;
 
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Split, Tx, W, largest, largest_name_size, largest_step, name_in, paragraph, paragraphs, verse, VerseBox};
+use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Tx, W, largest, largest_name_size, largest_step, name_in, paragraph, paragraphs, verse, VerseBox};
 
 const ROMAN: [&str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
@@ -23,10 +23,11 @@ fn page(sl: &mut Sheet, kicker: &str, kicker_r: Option<&str>) {
     let (frame, fw, mx, x2, ky) = (sl.g("frame"), sl.g("frame_w"), sl.g("mx"), sl.g("x2"), sl.g("kicker_y"));
     sl.push(R::new(0.0, 0.0, W, H).fill("paper"));
     sl.push(R::new(frame, frame, W - 2.0 * frame, H - 2.0 * frame).border(fw, "ink"));
-    let left = sl.text("kicker", kicker, Tx::l(mx, ky).cy().maxw(1180.0 - sl.mark_reserve()));
+    let kept = sl.beside("kicker", kicker_r.unwrap_or(""), 40.0, x2 - mx, 0.4);
+    let left = sl.text("kicker", kicker, Tx::l(mx, ky).cy().maxw(x2 - mx - kept - sl.mark_reserve()));
     sl.mark_after(left.x + left.w);
     if let Some(right) = kicker_r {
-        sl.text("kicker", right, Tx::r(x2, ky).cy().maxw(700.0));
+        sl.text("kicker", right, Tx::r(x2, ky).cy().maxw(kept - 40.0));
     }
 }
 
@@ -39,11 +40,12 @@ fn number(sl: &Sheet, key: &str) -> f32 {
     sl.d[key].as_f64().unwrap_or(0.0) as f32
 }
 
-fn masthead(sl: &mut Sheet, title: &str, sub: Option<&str>) -> super::Tm {
+fn masthead(sl: &mut Sheet, title: &str, sub: Option<&str>, taken: f32) -> super::Tm {
     let (mx, x2, base, ry, rw, rgap, fw) = (sl.g("mx"), sl.g("x2"), sl.g("title_base"), sl.g("rule_y"), sl.g("rule_w"), sl.g("rule_gap"), sl.g("frame_w"));
-    let t = sl.text("title", title, Tx::l(mx, base).maxw(x2 - mx));
+    let kept = sl.beside("subtitle", sub.unwrap_or(""), 40.0, x2 - mx, 0.4);
+    let t = sl.text("title", title, Tx::l(mx, base).maxw(x2 - mx - kept - taken));
     if let Some(sub) = sub {
-        sl.text("subtitle", sub, Tx::r(x2, base).maxw((x2 - mx - t.w - 40.0).max(200.0)));
+        sl.text("subtitle", sub, Tx::r(x2, base).maxw(kept - 40.0));
     }
     sl.push(R::new(mx, ry, x2 - mx, rw).fill("ink"));
     sl.push(R::new(mx, ry + rw + rgap, x2 - mx, fw).fill("ink"));
@@ -56,8 +58,8 @@ fn s01(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let rows = &d.rows;
     let n = rows.len().max(1);
     page(sl, &d.church_kicker(""), Some(d.w.wib.as_str()));
-    masthead(sl, &d.title, (!d.week_short.is_empty()).then_some(d.week_short.as_str()));
-    let firsts: Vec<bool> = (0..rows.len()).map(|i| i == 0 || rows[i].day != rows[i - 1].day).collect();
+    masthead(sl, &d.title, (!d.week_short.is_empty()).then_some(d.week_short.as_str()), 0.0);
+    let firsts: Vec<bool> = rows.iter().map(|row| row.first).collect();
     let breaks = firsts.iter().filter(|first| **first).count().saturating_sub(1) as f32;
     let avail = bottom - top;
     let (event_x, tag_room, day_x, date_x, time_x, group_gap, ratio, ratio_max, band_pad) = (k("event_x"), k("tag_room"), k("day_x"), k("date_x"), k("time_x"), k("group_gap"), k("ratio"), k("ratio_max"), sl.g("band_pad"));
@@ -65,7 +67,7 @@ fn s01(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let sparse = n as f32 <= k("sparse_rows");
     let hi = if sparse { k("sparse_size_max") } else { k("size_max") };
     let events: Vec<&str> = rows.iter().map(|r| r.event.as_str()).collect();
-    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| n as f32 * (ratio * z + e) + breaks * group_gap <= avail).ok_or(Split)?;
+    let (size, cells, extra) = fit_cells(sl, "event_hl", &events, |_| ev_w, hi, k("size_floor"), |z, e| n as f32 * (ratio * z + e) + breaks * group_gap <= avail)?;
     let pitch = (ratio_max * size + extra).min((avail - breaks * group_gap) / n as f32);
     let cap = sl.cap(&sl.face_of("event"), size);
     let mut y = top;
@@ -84,7 +86,7 @@ fn s01(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
         if firsts[i] {
             sl.text("day_name", &r.day, Tx::l(day_x, by).maxw(date_x - day_x - 14.0));
             if r.date > 0 {
-                sl.text("date_small", &format!("{} {}", r.date, r.month.chars().take(3).collect::<String>()), Tx::l(date_x, by).maxw(time_x - 20.0 - date_x));
+                sl.text("date_small", &r.when, Tx::l(date_x, by).maxw(time_x - 20.0 - date_x));
             }
         }
         sl.text("time", &r.time, Tx::l(time_x, by).maxw(event_x - time_x - 20.0));
@@ -114,17 +116,19 @@ fn s02(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let names = &d.names;
     let n = names.len().max(1);
     page(sl, &d.church_kicker(""), None);
-    let mh = masthead(sl, &d.title, None);
-    let sub = sl.text("subtitle", &d.month, Tx::l(mh.x + mh.w + 34.0, base));
-    if d.highlighted() {
-        let week = d.week_label.clone();
-        let rw = sl.measure("ribbon", &week, None, None) + 48.0;
-        let rx = (x2 - rw).max(sub.x + sub.w + 30.0);
-        let cy = base - 0.7 * 96.0 / 2.0;
-        sl.push(R::new(rx, cy - 32.0, rw, 64.0).fill("accent"));
-        sl.text("ribbon", &week, Tx::l(rx + 24.0, cy).cy());
+    // The month and the week's ribbon stand after the title, so it leaves them their room.
+    let month = sl.beside("subtitle", &d.month, 34.0, x2 - mx, 0.3);
+    let ribbon = if d.highlighted() { (sl.measure("ribbon", &d.week_label, None, None) + 48.0).min((x2 - mx) * 0.35) } else { 0.0 };
+    let mh = masthead(sl, &d.title, None, month + if ribbon > 0.0 { ribbon + 30.0 } else { 0.0 });
+    if month > 0.0 {
+        sl.text("subtitle", &d.month, Tx::l(mh.x + mh.w + 34.0, base).maxw(month - 34.0));
     }
-    let cols = sl.list("s02", "cols").into_iter().find(|row| n as f32 <= row[0]).map(|row| row[1] as usize).ok_or(Split)?;
+    if ribbon > 0.0 {
+        let (rx, cy) = (x2 - ribbon, base - 0.7 * 96.0 / 2.0);
+        sl.push(R::new(rx, cy - 32.0, ribbon, 64.0).fill("accent"));
+        sl.text("ribbon", &d.week_label, Tx::l(rx + 24.0, cy).cy().maxw(ribbon - 48.0));
+    }
+    let cols = sl.columns(n)?;
     let per = n.div_ceil(cols);
     let sparse = n as f32 <= k("sparse_names") && have.photo;
     let cw = (x2 - mx) - if sparse { k("photo_w") + 60.0 } else { 0.0 };
@@ -135,7 +139,7 @@ fn s02(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let name_w = colw - day_w - k("name_gap") - k("name_pad");
     let list: Vec<&str> = names.iter().map(|x| x.name.as_str()).collect();
     let hi = if sparse { k("sparse_size_max").min((avail / per as f32 / ratio).floor()) } else { grown_size(k("size_max"), k("sparse_size_max"), avail, per, ratio) };
-    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, k("size_floor")).ok_or(Split)?;
+    let size = largest_name_size(sl, &list, "name_hl", name_w, hi, k("size_floor"))?;
     let pitch = (avail / per as f32).min(1.9 * size);
     let y0 = if sparse { top + (avail - per as f32 * pitch) / 2.0 } else { top };
     // The week's bands go first so the names sit on them.
@@ -177,17 +181,16 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     let funds = &d.funds;
     let n = funds.len().max(1);
     page(sl, &d.church_kicker(""), Some(d.w.offerings.as_str()));
-    masthead(sl, &d.title, d.date_long.as_deref());
-    let total = d.total();
+    masthead(sl, &d.title, d.date_long.as_deref(), 0.0);
     let avail = bottom - top - k("total_h") - k("total_gap");
-    let rp_w = sl.measure("rp", "Rp", None, None);
+    let rp_w = sl.measure("rp", &d.symbol, None, None);
     let labels: Vec<&str> = funds.iter().map(|f| f.label.as_str()).collect();
     let lab_at = |z: f32| {
-        let dw = funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), Some(z), None)).fold(0.0, f32::max);
+        let dw = funds.iter().map(|f| sl.measure("amount", &f.figure, Some(z), None)).fold(0.0, f32::max);
         x2 - mx - k("no_w") - (rp_w + k("rp_gap") + dw) - 40.0
     };
-    let (size, cells, extra) = fit_cells(sl, "fund", &labels, lab_at, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail).ok_or(Split)?;
-    let dw = funds.iter().map(|f| sl.measure("amount", &fit::digits(f.rupiah), Some(size), None)).fold(0.0, f32::max);
+    let (size, cells, extra) = fit_cells(sl, "fund", &labels, lab_at, k("size_max"), k("size_floor"), |z, e| n as f32 * (k("ratio") * z + e) <= avail)?;
+    let dw = funds.iter().map(|f| sl.measure("amount", &f.figure, Some(size), None)).fold(0.0, f32::max);
     let amount_col = rp_w + k("rp_gap") + dw;
     let label_w = x2 - mx - k("no_w") - amount_col - 40.0;
     let pitch = (k("ratio_max") * size + extra).min(avail / n as f32);
@@ -196,8 +199,8 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
         let by = top + i as f32 * pitch + pitch / 2.0 + cap / 2.0;
         sl.text("fund_no", ROMAN.get(i).copied().unwrap_or(""), Tx::l(mx, by).maxw(k("no_w") - 10.0));
         put_lines(sl, "fund", &cells[i], mx + k("no_w"), by - cap / 2.0, size, label_w);
-        sl.text("amount", &fit::digits(f.rupiah), Tx::r(x2, by).size(size));
-        sl.text("rp", "Rp", Tx::l(x2 - amount_col, by));
+        sl.text("amount", &f.figure, Tx::r(x2, by).size(size));
+        sl.text("rp", &d.symbol, Tx::l(x2 - amount_col, by));
         if i + 1 < funds.len() {
             rule(sl, mx, top + (i + 1) as f32 * pitch, x2 - mx, None, Some(0.18));
         }
@@ -207,7 +210,7 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
     rule(sl, mx, ty + 11.0, x2 - mx, None, Some(1.0));
     let tb = ty + 28.0 + sl.cap(&sl.face_of("total"), sl.ty_size("total")) + 12.0;
     sl.text("total_label", &d.w.total_gifts.clone(), Tx::l(mx, tb));
-    sl.text("total", &fit::rupiah(total), Tx::r(x2, tb).maxw(x2 - mx - 420.0));
+    sl.text("total", &format!("{} {}", d.symbol, d.total_figure()), Tx::r(x2, tb).maxw(x2 - mx - 420.0));
     Ok(())
 }
 

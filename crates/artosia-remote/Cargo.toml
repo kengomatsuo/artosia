@@ -10,6 +10,11 @@ qrcode = { version = "0.14.1", default-features = false }
 serde_json = "1"
 getrandom = "0.4"
 if-addrs = "0.15"
+serde = { version = "1", features = ["derive"] }
+# The way over the internet (relay.rs): one WebSocket out, sealed with what ureq's TLS already brings.
+tungstenite = { version = "0.30", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
+ring = "0.17"
+data-encoding = "2"
 
 [lints]
 workspace = true

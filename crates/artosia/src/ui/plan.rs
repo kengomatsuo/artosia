@@ -3,8 +3,8 @@
 use std::rc::Rc;
 
 use artosia_core::plan::{Clears, PlanEntry, PlanItem, RunEnd};
-use rune::{Anim, Color, Cursor, Drag, El, Key, Phase, ScrollSpec, Tx, col, el, icon, row, text};
-use rune_kit::{Kit, Menu, MenuItem, ScrollBar};
+use rune::{Anim, Color, Cursor, Drag, El, Key, Phase, ScrollSpec, TextEdit, Tx, col, el, icon, row, spacer, text};
+use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, TextInput};
 
 use crate::ui::motion::OverWindow;
 use crate::palette::Scope;
@@ -23,6 +23,7 @@ pub(crate) fn entry_icon(entry: &PlanEntry) -> &'static rune::Icon {
         PlanEntry::Video { .. } => &icons::CAMERA,
         PlanEntry::Audio { .. } => &icons::SPEAKER,
         PlanEntry::Scene { .. } => &icons::LAYERS,
+        PlanEntry::Slides { .. } => &icons::SCREEN,
     }
 }
 
@@ -32,6 +33,7 @@ fn kind_ink(entry: &PlanEntry) -> Option<Color> {
         PlanEntry::Video { .. } => 2,
         PlanEntry::Audio { .. } => 3,
         PlanEntry::Scene { .. } => 5,
+        PlanEntry::Slides { .. } => 1,
         _ => return None,
     };
     Some(theme::ink_of(artosia_slides::stage::group_color(group)))
@@ -114,7 +116,7 @@ pub(crate) fn item_row(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
             // it, in the section's colour: beside the title it took the room the name needs.
             let title = text(s.entry_title(&item.entry)).font(if open { type_::BODY_STRONG } else { type_::BODY }).color(ink).truncate();
             match s.entry_start(&item.entry).filter(|_| !missing) {
-                _ if item.entry.media_key().is_some() => rune::col().grow(1.0).min_w(0.0).child(title).child(run_line(k, &item.entry)),
+                _ if item.entry.media_key().is_some() || matches!(item.entry, PlanEntry::Slides { .. }) => rune::col().grow(1.0).min_w(0.0).child(title).child(run_line(k, &item.entry)),
                 Some(tag) => {
                     let color = if tally.is_some() { ink } else { theme::ink_of(artosia_slides::stage::group_color(artosia_core::deck::tag_group(tag))) };
                     let begins = row().gap(3.0).center_y().child(icon(&icons::PLAY, 9.0).color(color).a11y_hidden()).child(text(t::section_label(tag)).font(type_::TINY).color(color).truncate());
@@ -125,7 +127,7 @@ pub(crate) fn item_row(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
         });
     if missing {
         // An entry that cannot be shown says so in words across the row, not by a cursor.
-        let word = if item.entry.media_key().is_some() { t::RUN_MISSING() } else { t::PLAN_MISSING() };
+        let word = if item.entry.media_key().is_some() || matches!(item.entry, PlanEntry::Slides { .. }) { t::RUN_MISSING() } else { t::PLAN_MISSING() };
         return body.child(state_pill(word, theme::warn(), rune::Color::BLACK)).child(menu);
     }
     // A song marked to begin at one of its parts shows that part's chip, as the lists draw it.
@@ -166,9 +168,7 @@ pub(crate) fn item_row(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
         // projector draws it (GESTURES1).
         .on_double_press(move |s: &mut App| {
             if s.settings.double_click_shows {
-                s.open_plan_item(id);
-                let at = s.open.as_ref().map(|open| open.cursor).unwrap_or(0);
-                s.show(at);
+                s.show_plan_item(id);
             }
         })
 }
@@ -183,6 +183,7 @@ fn run_line(k: &Kit, entry: &PlanEntry) -> El {
             }
             layers
         }
+        PlanEntry::Slides { slides, .. } => text(t::slides(slides.len())).font(type_::TINY).color(k.c.text_muted).truncate().min_w(0.0),
         other => text(other.files().first().map(|path| file_name(path)).unwrap_or_default()).font(type_::TINY).color(k.c.text_muted).truncate().min_w(0.0),
     }
 }
@@ -211,8 +212,12 @@ pub(crate) fn run_item(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
             for (to, glyph, words) in [(RunEnd::Stop, &icons::STOP, t::RUN_END_STOP()), (RunEnd::Loop, &icons::LOOP, t::RUN_END_LOOP()), (RunEnd::Next, &icons::ARROW_DOWN, t::RUN_END_NEXT())] {
                 line = line.child(end_toggle(k, id, to, glyph, words, *end == to));
             }
-            stack = stack.child(line.child(el().w(space::S2)).child(volume_slider(k, format!("plan-volume-{id}"), *volume, SLIDER - if inside { INSET } else { 0.0 }, move |s, to| s.set_run_volume(id, to))).child(el().w(space::S1)).child(text(format!("{volume}%")).font(type_::TINY.features("'tnum' 1")).color(k.c.text_muted).w(30.0).a11y_hidden()));
+            // The slider gives way in a narrow column, so the number after it is never cut.
+            let taken = 2.0 * space::S2 + left + space::S3 + 3.0 * 22.0 + 6.0 * 2.0 + space::S2 + space::S1 + 30.0;
+            let slider = (s.plan_width() - taken).clamp(40.0, SLIDER);
+            stack = stack.child(line.child(el().w(space::S2)).child(volume_slider(k, format!("plan-volume-{id}"), *volume, slider, move |s, to| s.set_run_volume(id, to))).child(el().w(space::S1)).child(text(format!("{volume}%")).font(type_::TINY.features("'tnum' 1")).color(k.c.text_muted).w(30.0).a11y_hidden()));
         }
+        PlanEntry::Slides { play, .. } if cfg!(windows) => stack = stack.child(play_switch(k, id, left, *play)),
         PlanEntry::Scene { background, video, music, logo, clears, .. } if open || live => {
             let layer = |glyph: &'static rune::Icon, name: &'static str, value: String| {
                 row().w_full().h(LAYER).pl(left).pr(space::S3).gap(space::S2).center_y().child(icon(glyph, 12.0).color(k.c.text_muted).a11y_hidden()).child(text(name).font(type_::SMALL).color(k.c.text_base)).child(rune::spacer()).child(text(value).font(type_::TINY).color(k.c.text_muted).truncate().min_w(0.0))
@@ -248,6 +253,29 @@ fn clears_line(k: &Kit, left: f32, clears: &Clears) -> El {
         chips = chips.child(text(t::RUN_CLEARS_NONE()).font(type_::TINY).color(k.c.text_muted));
     }
     col().w_full().child(row().w_full().h(CLEARS_LABEL).pl(left).pr(space::S3).center_y().child(text(t::RUN_CLEARS()).font(type_::TINY).color(k.c.text_muted).truncate().min_w(0.0))).child(chips)
+}
+
+/// Whether the installed PowerPoint plays the slides, with their animations and films.
+fn play_switch(k: &Kit, id: u64, left: f32, on: bool) -> El {
+    let ink = if on { theme::on_accent() } else { k.c.text_muted };
+    let chip = row()
+        .key(format!("plan-play-{id}"))
+        .role("checkbox")
+        .label(t::DECK_PLAY())
+        .checked(on)
+        .h(22.0)
+        .px(6.0)
+        .gap(space::S1)
+        .center_y()
+        .radius(k.radius.sm)
+        .fill(if on { theme::accent() } else { k.c.layer_03 })
+        .hover(k.c.hover)
+        .cursor(Cursor::Pointer)
+        .help(t::DECK_PLAY_HELP())
+        .child(icon(&icons::PLAY, 11.0).color(ink).a11y_hidden())
+        .child(text(t::DECK_PLAY()).font(type_::SMALL).color(ink).truncate().min_w(0.0).a11y_hidden())
+        .on_press(move |s: &mut App| s.set_deck_play(id, !on));
+    row().w_full().h(CONTROLS).pl(left).pr(space::S3).center_y().child(chip)
 }
 
 /// One of the three things an item can do at its end, lit when it is the one set.
@@ -309,7 +337,7 @@ const LAYER: f32 = 24.0;
 const CLEARS_LABEL: f32 = 18.0;
 const CLEARS_CHIPS: f32 = 26.0;
 const PAD: f32 = 4.0;
-/// The volume slider's length under a title, which leaves room for the toggles and the number.
+/// The volume slider's longest, under a title.
 const SLIDER: f32 = 84.0;
 /// Points an item under a divider is set in from it.
 const INSET: f32 = 10.0;
@@ -451,8 +479,58 @@ pub(crate) fn row_menu(s: &App, k: &Kit, item: &PlanItem, at: usize, layer: &mut
         }
         menu = menu.separator();
     }
+    if item.entry.is_heading() {
+        menu = menu.item(MenuItem::new(t::PLAN_HEADING_RENAME()).icon(&icons::PENCIL).on_select(move |s: &mut App| s.name_heading(id)));
+    }
     menu.item(MenuItem::new(t::PLAN_REMOVE()).icon(&icons::TRASH).danger(true).on_select(move |s: &mut App| s.remove_plan_item(id)))
         .show(k, layer)
+}
+
+impl App {
+    /// Opens the box that names a heading, with its name picked so typing replaces it.
+    pub fn name_heading(&mut self, id: u64) {
+        let Some(PlanEntry::Heading { title }) = self.plan.items.iter().find(|item| item.id == id).map(|item| &item.entry) else { return };
+        let mut edit = TextEdit::new(title.clone());
+        edit.focused = true;
+        edit.set_selection(0, title.len());
+        self.plan_menu = None;
+        self.heading_edit = Some((id, edit));
+    }
+
+    /// Keeps the name in the box; an empty one leaves the heading as it was.
+    pub fn save_heading(&mut self) {
+        let Some((id, edit)) = self.heading_edit.take() else { return };
+        let name = edit.text.trim();
+        if let Some(PlanEntry::Heading { title }) = self.plan.items.iter_mut().find(|item| item.id == id).map(|item| &mut item.entry)
+            && !name.is_empty()
+            && title != name
+        {
+            *title = name.to_string();
+            self.touch_plan();
+        }
+    }
+}
+
+/// The box a heading of the plan is named in.
+pub(crate) fn heading_box(s: &App, k: &Kit, layer: &mut Vec<El>) {
+    let Some((_, edit)) = s.heading_edit.as_ref() else { return };
+    let save = |s: &mut App, tx: &mut Tx| {
+        s.save_heading();
+        tx.blur();
+    };
+    let name = TextInput::new(edit)
+        .width(None)
+        .label(t::RUN_SCENE_NAME())
+        .on_edit(|s: &mut App| match s.heading_edit.as_mut() {
+            Some((_, edit)) => edit,
+            None => &mut s.spare_edit,
+        })
+        .on_submit(save)
+        .build(k)
+        .key("heading-name");
+    let foot = row().w_full().gap(space::S2).center_y().child(spacer()).child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.heading_edit = None)).child(btn(t::BTN_SAVE()).primary().focusable().build(k, save).key("heading-save"));
+    let body = col().w_full().px(space::S4).pb(space::S4).gap(space::S4).child(super::calendar::field(k, t::RUN_SCENE_NAME(), name)).child(foot);
+    Dialog::new("heading", t::PLAN_ADD_HEADING()).open(true).width(400.0).fit().on_close(|s: &mut App| s.heading_edit = None).child(body).show(k, layer);
 }
 
 pub(crate) fn empty(k: &Kit) -> El {
@@ -493,6 +571,10 @@ pub(crate) fn add_bar(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
             s.add_announcements_to_plan();
             s.add_menu = false;
         }))
+        .item(MenuItem::new("PowerPoint").icon(&icons::SCREEN).on_select(|s: &mut App| {
+            s.add_menu = false;
+            s.want_pptx = true;
+        }))
         .item(MenuItem::new(t::PLAN_ADD_VIDEO()).icon(&icons::CAMERA).on_select(|s: &mut App| {
             s.add_menu = false;
             s.run.pick = Some(Pick::Video);
@@ -516,6 +598,7 @@ fn height_of(s: &App, item: &PlanItem) -> f32 {
     match &item.entry {
         PlanEntry::Heading { .. } => HEADING,
         PlanEntry::Video { .. } | PlanEntry::Audio { .. } => size::ROW + CONTROLS,
+        PlanEntry::Slides { .. } if cfg!(windows) => size::ROW + CONTROLS,
         PlanEntry::Scene { background, video, music, logo, .. } if shown => {
             let layers = [!background.is_empty(), video.is_some(), music.is_some(), *logo].into_iter().filter(|held| *held).count();
             size::ROW + layers as f32 * LAYER + CLEARS_LABEL + CLEARS_CHIPS + PAD
@@ -539,7 +622,7 @@ pub(crate) fn list(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
         inside |= item.entry.is_heading();
         let body = match &item.entry {
             PlanEntry::Heading { .. } => heading_row(s, k, item, menu),
-            PlanEntry::Video { .. } | PlanEntry::Audio { .. } | PlanEntry::Scene { .. } => run_item(s, k, item, menu, inside),
+            PlanEntry::Video { .. } | PlanEntry::Audio { .. } | PlanEntry::Scene { .. } | PlanEntry::Slides { .. } => run_item(s, k, item, menu, inside),
             _ => item_row(s, k, item, menu, inside),
         };
         list = list.child(draggable(s, body, item.id, at, &heights));
@@ -561,6 +644,30 @@ pub(crate) fn start_tool(s: &App, k: &Kit) -> Option<El> {
 #[cfg(test)]
 mod tests {
     use super::drop_place;
+    use crate::state::App;
+    use artosia_core::plan::PlanEntry;
+
+    fn heading_name(app: &App) -> Option<&str> {
+        app.plan.items.last().and_then(|item| match &item.entry {
+            PlanEntry::Heading { title } => Some(title.as_str()),
+            _ => None,
+        })
+    }
+
+    #[test]
+    fn a_heading_is_named_as_it_is_added_and_renamed_later() {
+        let mut app = App::practice();
+        app.add_heading();
+        app.heading_edit.as_mut().expect("the box opens with the heading").1.replace_text("Prayer".to_string());
+        app.save_heading();
+        assert_eq!(heading_name(&app), Some("Prayer"));
+        assert!(app.heading_edit.is_none());
+        let id = app.plan.items.last().expect("a heading").id;
+        app.name_heading(id);
+        app.heading_edit.as_mut().expect("the box").1.replace_text("  ".to_string());
+        app.save_heading();
+        assert_eq!(heading_name(&app), Some("Prayer"), "an empty box changes nothing");
+    }
 
     #[test]
     fn a_carried_row_lands_past_the_rows_whose_middle_it_crossed() {

@@ -40,6 +40,7 @@ pub struct StageInfo {
 
 /// The few words the stage monitor writes itself, in the operator's language.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct StageWords {
     pub clock: String,
     pub timer: String,
@@ -49,6 +50,8 @@ pub struct StageWords {
     pub next: String,
     /// Which slide of how many, with `{index}` and `{count}`.
     pub place: String,
+    /// The live slide's name, `{label}`, while the room does not see its words.
+    pub hidden: String,
 }
 
 impl Default for StageWords {
@@ -60,6 +63,7 @@ impl Default for StageWords {
             nothing: "Nothing on screen".into(),
             next: "Next: {label}".into(),
             place: "Slide {index} of {count}".into(),
+            hidden: "{label} (hidden from the room)".into(),
         }
     }
 }
@@ -134,6 +138,9 @@ pub struct VideoLimit {
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct OutputState {
+    /// The operator window's language, which draws the Han characters of a text that names none.
+    #[serde(default)]
+    pub language: String,
     pub slide: Option<Slide>,
     pub look: Look,
     pub black: bool,
@@ -155,6 +162,32 @@ pub struct OutputState {
     pub music: Option<MediaItem>,
     #[serde(default)]
     pub video: VideoLimit,
+    /// The code the room scans to read along on their phones, in place of the words.
+    #[serde(default)]
+    pub join: Option<JoinCode>,
+}
+
+/// A square code for the whole room, with what it is for and how to use it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct JoinCode {
+    /// The code's rows, true where it is dark, with no quiet zone.
+    pub rows: Vec<Vec<bool>>,
+    pub title: String,
+    pub how: String,
+    /// The address, for a phone that cannot scan.
+    pub address: String,
+}
+
+/// A screen a person chose.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ScreenPick {
+    /// The monitor's own name in the system (`DisplayInfo::id`): the same one whatever else is
+    /// plugged in.
+    Id(String),
+    /// Its place in the list of screens, all that settings held before 2026-12-31. With another
+    /// screen missing it is another monitor's place.
+    Number(usize),
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -167,12 +200,12 @@ pub enum ToOutput {
     /// and with only one screen it shows no window at all unless `here` is set. A pinned screen
     /// that is unplugged falls back to that rule until it returns.
     Place {
-        /// Index into the `displays` of the last `Hello`; None lets the output choose.
+        /// None lets the output choose.
         #[serde(default)]
-        audience: Option<usize>,
-        /// Index of the screen the stage view covers; None shows no stage view on a screen.
+        audience: Option<ScreenPick>,
+        /// The screen the stage view covers; None shows no stage view on a screen.
         #[serde(default)]
-        stage: Option<usize>,
+        stage: Option<ScreenPick>,
         /// Show the stage view in a window when it has no screen.
         #[serde(default)]
         stage_window: bool,
@@ -190,6 +223,10 @@ pub enum ToOutput {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct DisplayInfo {
     pub name: String,
+    /// What the system calls this very monitor, wherever it comes in the list; the name where
+    /// the system has nothing better. Empty from an older projector program.
+    #[serde(default)]
+    pub id: String,
     pub width: u32,
     pub height: u32,
     pub primary: bool,
@@ -253,6 +290,15 @@ mod tests {
         let line = encode(&ToOutput::State(Box::new(state)));
         let Some(ToOutput::State(back)) = decode::<ToOutput>(&line) else { panic!("the line decodes") };
         assert_eq!(back.look, look);
+    }
+
+    #[test]
+    fn a_screen_is_told_by_its_name_or_by_an_old_number() {
+        let place = |audience| ToOutput::Place { audience, stage: None, stage_window: false, here: false, off: false };
+        for pick in [ScreenPick::Id("MONITOR#ACR1".into()), ScreenPick::Number(2)] {
+            assert_eq!(decode::<ToOutput>(&encode(&place(Some(pick.clone())))), Some(place(Some(pick))));
+        }
+        assert_eq!(decode::<ToOutput>(r#"{"Place":{"audience":2}}"#), Some(place(Some(ScreenPick::Number(2)))));
     }
 
     #[test]

@@ -8,10 +8,11 @@ use std::path::{Path, PathBuf};
 use artosia_core::calendar::Date;
 use artosia_core::deck::{Announcement, Fill, LINES_PER_SLIDE, NoticeStyle, Person, announcement_slide, even_chunks};
 use artosia_core::giving::{Fund, Gift, Method};
-use artosia_office::{Money, TableKind};
+use artosia_core::plan::{DeckSlide, PlanEntry};
+use artosia_office::{Drawn, Money, TableKind};
 use artosia_slides::warta::{self, BODY_FLOOR, Field, Pics};
 
-use crate::state::{App, Arrived};
+use crate::state::{App, Arrived, Tab, Undo};
 use crate::strings as t;
 
 /// How wide each slide is drawn: a card shows it full screen.
@@ -30,7 +31,7 @@ pub enum Made {
     /// The worker is drawing; `done` pictures are in the folder.
     Drawing { done: usize },
     /// One picture per visible slide, in order, in the temp folder.
-    Ready(Vec<PathBuf>),
+    Ready(Vec<Drawn>),
     Stopped,
     NoRenderer,
     Failed,
@@ -63,8 +64,14 @@ impl Proposal {
 pub struct PptxImport {
     pub path: PathBuf,
     pub file: String,
-    /// Visible slides.
+    /// Visible slides; 0 while only the program that draws them can tell.
     pub slides: usize,
+    /// The slides as made go into the service plan as one item, and not among the announcements.
+    pub to_plan: bool,
+    /// Visible slides with a chart or a diagram, which only the slides as made show.
+    pub drawings: Vec<usize>,
+    /// The day the offerings are kept under when their table names none.
+    pub given: Date,
     /// The cards a redraw makes, in the default family; a card with a picture holds a marker path.
     pub cards: Vec<Announcement>,
     /// The families that hold every card, the default first; worked out on a worker, empty until it answers.
@@ -95,6 +102,25 @@ impl PptxImport {
     }
 }
 
+/// What an import wrote, for its Undo.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Added {
+    pub cards: Vec<i64>,
+    pub people: Vec<i64>,
+    pub gifts: Vec<i64>,
+    pub funds: Vec<i64>,
+}
+
+/// The days offerings are likely from: the last three Sundays, and today when it is none of them.
+pub fn service_days(today: Date) -> Vec<Date> {
+    let sunday = today.plus_days(-i64::from(today.weekday()));
+    let mut days = vec![sunday.plus_days(-14), sunday.plus_days(-7), sunday];
+    if today != sunday {
+        days.push(today);
+    }
+    days
+}
+
 /// The export function; a test swaps it for one that draws nothing.
 pub type Exporter = fn(&Path, &Path, u32, &artosia_office::Cancel) -> Result<artosia_office::Exported, artosia_office::Error>;
 
@@ -103,11 +129,6 @@ static ROUNDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(
 
 fn folder_of(round: u64) -> PathBuf {
     std::env::temp_dir().join(format!("artosia-pptx-{}-{round}", std::process::id()))
-}
-
-/// How many slides the folder holds so far.
-fn drawn_in(folder: &Path) -> usize {
-    std::fs::read_dir(folder).map_or(0, |entries| entries.flatten().filter(|entry| entry.file_name().to_string_lossy().starts_with("slide-")).filter(|entry| entry.path().extension().is_some_and(|extension| extension == "png")).count())
 }
 
 /// The card a slide of the file makes, in `style`; None for a slide with nothing on it.
@@ -157,27 +178,34 @@ fn families_for(cards: &[Announcement]) -> Vec<NoticeStyle> {
     NoticeStyle::ALL.iter().copied().filter(|style| fits_family(cards, *style)).collect()
 }
 
-/// The gift as the library would hold it, for telling a repeat from a new one: day, giver, amount.
-fn same_gift(known: &Gift, date: Date, giver: &str, amount: i64) -> bool {
-    known.date == date && known.giver.to_lowercase() == giver.to_lowercase() && known.amount == amount
-}
-
 impl App {
-    fn gift_date(&self, date: Option<(u8, u8, u16)>) -> Date {
+    /// The day a gift of a table is kept under: its own, which with no year is the last one gone by, or
+    /// the day the person gave the table.
+    fn gift_date(&self, date: Option<(u8, u8, u16)>, given: Date) -> Date {
         let today = self.civil_today();
         match date {
-            Some((day, month, year)) => Date { year: if year == 0 { today.year } else { i32::from(year) }, month, day },
-            None => today,
+            Some((day, month, 0)) => {
+                let date = Date { year: today.year, month, day };
+                if date > today { Date { year: today.year - 1, ..date } } else { date }
+            }
+            Some((day, month, year)) => Date { year: i32::from(year), month, day },
+            None => given,
         }
     }
 
-    fn is_known_gift(&self, gift: &artosia_office::Gift) -> bool {
-        let date = self.gift_date(gift.date);
-        self.gifts.iter().any(|known| same_gift(known, date, &gift.giver, gift.amount))
+    /// Whether Offerings holds this gift: the same day, giver, fund and amount. One whose table has no
+    /// day is the same as one kept in the days around it, or a file read twice would count twice.
+    fn is_known_gift(&self, gift: &artosia_office::Gift, given: Date) -> bool {
+        let date = self.gift_date(gift.date, given);
+        let apart = if gift.date.is_some() { 0 } else { 6 };
+        let amount = gift.amount.saturating_mul(self.giving.currency.unit());
+        let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
+        let of_fund = |fund: i64| gift.fund.trim().is_empty() || self.funds.iter().any(|own| own.id == fund && same(&own.name, &gift.fund));
+        self.gifts.iter().any(|known| (known.date.days() - date.days()).abs() <= apart && same(&known.giver, &gift.giver) && known.amount == amount && of_fund(known.fund))
     }
 
     /// What the tables of a file offer: the people not yet in Members and each money table.
-    fn proposals_of(&self, deck: &artosia_office::Pptx) -> Vec<Proposal> {
+    fn proposals_of(&self, deck: &artosia_office::Pptx, given: Date) -> Vec<Proposal> {
         let mut found: Vec<artosia_office::Birthday> = Vec::new();
         let mut proposals = Vec::new();
         for mapped in artosia_office::redraw(deck) {
@@ -186,8 +214,9 @@ impl App {
                     found.extend(table.people);
                 }
                 TableKind::Money(money) => {
-                    let new = money.gifts.iter().filter(|gift| !self.is_known_gift(gift)).count();
-                    proposals.push(Proposal { kind: Kind::Offerings { money, new }, on: true });
+                    let new = money.gifts.iter().filter(|gift| !self.is_known_gift(gift, given)).count();
+                    // Money is written only when a person has looked at the rows and said so.
+                    proposals.push(Proposal { kind: Kind::Offerings { money, new }, on: false });
                 }
                 TableKind::Other => {}
             }
@@ -205,10 +234,12 @@ impl App {
 
     /// A PowerPoint was chosen: reads it, shows the dialog and starts drawing its slides on a worker.
     pub fn open_pptx_import(&mut self, path: &Path) {
-        let deck = match artosia_office::Pptx::open(path) {
+        // An old format or another program's can be shown as made, and nothing is read out of it.
+        let read = artosia_office::is_readable(path);
+        let deck = match if read { artosia_office::Pptx::open(path) } else { Ok(artosia_office::Pptx::default()) } {
             Ok(deck) => deck,
-            Err(_) => {
-                self.say(t::could_not_read(t::WHY_UNREADABLE()), None);
+            Err(error) => {
+                self.say(t::could_not_read(&crate::why::office(&error)), None);
                 return;
             }
         };
@@ -216,11 +247,15 @@ impl App {
         let default = Announcement::new().style.unwrap_or(NoticeStyle::SerifItalic);
         let cards: Vec<Announcement> = artosia_office::to_announcements(&deck).iter().filter_map(|draft| card_of(draft, draft.picture.as_ref().map(|_| "picture".to_string()).unwrap_or_default(), default)).collect();
         let slides = deck.slides.iter().filter(|slide| !slide.hidden).count();
-        let proposals = self.proposals_of(&deck);
+        let drawings = deck.slides.iter().filter(|slide| !slide.hidden && slide.drawings > 0).map(|slide| slide.number).collect();
+        let today = self.civil_today();
+        let given = today.plus_days(-i64::from(today.weekday()));
+        let proposals = self.proposals_of(&deck, given);
+        let to_plan = self.tab != Tab::Notices && !self.gallery;
         let round = ROUNDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
         let file = path.file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_default();
         self.gallery = false;
-        self.pptx = Some(PptxImport { path: path.to_path_buf(), file, slides, cards: cards.clone(), families: Vec::new(), sorting: true, proposals, pick: Pick::AsMade, made: Made::Drawing { done: 0 }, round, cancel: artosia_office::Cancel::new() });
+        self.pptx = Some(PptxImport { path: path.to_path_buf(), file, slides, to_plan, drawings, given, cards: cards.clone(), families: Vec::new(), sorting: read, proposals, pick: Pick::AsMade, made: Made::Drawing { done: 0 }, round, cancel: artosia_office::Cancel::new() });
         let cancel = self.pptx.as_ref().map(|import| import.cancel.clone()).unwrap_or_default();
         // Which families hold the cards takes a second on a big file, so it is worked out beside the export.
         let (inbox, waker) = (self.inbox.clone(), self.waker.clone());
@@ -236,7 +271,7 @@ impl App {
         let (inbox, waker, export, from, folder) = (self.inbox.clone(), self.waker.clone(), self.pptx_exporter, path.to_path_buf(), folder_of(round));
         std::thread::spawn(move || {
             let made = match export(&from, &folder, EXPORT_WIDTH, &cancel) {
-                Ok(done) => Made::Ready(done.files),
+                Ok(done) => Made::Ready(done.slides),
                 Err(artosia_office::Error::NoRenderer) => Made::NoRenderer,
                 Err(artosia_office::Error::Cancelled) => Made::Stopped,
                 Err(_) => Made::Failed,
@@ -256,6 +291,9 @@ impl App {
             Some(import) if import.round == round && matches!(import.made, Made::Drawing { .. }) => {
                 if !matches!(made, Made::Ready(_)) {
                     import.pick = import.redraw_pick();
+                }
+                if let Made::Ready(slides) = &made {
+                    import.slides = slides.len();
                 }
                 import.made = made;
             }
@@ -280,9 +318,11 @@ impl App {
         let Some(import) = self.pptx.as_mut() else { return false };
         let Made::Drawing { done } = import.made else { return false };
         *wake = wake.min(0.3);
-        let now = drawn_in(&folder_of(import.round)).min(import.slides);
+        let (now, total) = artosia_office::progress(&folder_of(import.round));
+        let moved = now != done || total.is_some_and(|total| total != import.slides);
+        import.slides = total.unwrap_or(import.slides);
         import.made = Made::Drawing { done: now };
-        now != done
+        moved
     }
 
     /// The bar's Cancel: the answer is no longer waited for, and Redraw is what is left.
@@ -312,6 +352,25 @@ impl App {
         }
     }
 
+    /// Where the slides as made go: into the service, or among the announcements.
+    pub fn pptx_to_plan(&mut self, to_plan: bool) {
+        if let Some(import) = self.pptx.as_mut() {
+            import.to_plan = to_plan;
+        }
+    }
+
+    /// The day the offerings of a table without days are from.
+    pub fn pptx_given(&mut self, given: Date) {
+        let Some(mut import) = self.pptx.take() else { return };
+        import.given = given;
+        for proposal in &mut import.proposals {
+            if let Kind::Offerings { money, new } = &mut proposal.kind {
+                *new = money.gifts.iter().filter(|gift| !self.is_known_gift(gift, given)).count();
+            }
+        }
+        self.pptx = Some(import);
+    }
+
     /// The dialog is left: what was drawn goes, and a worker still drawing is cleaned up after.
     pub fn close_pptx_import(&mut self) {
         let Some(import) = self.pptx.take() else { return };
@@ -329,47 +388,97 @@ impl App {
             self.pptx = Some(import);
             return;
         }
-        let (mut members, mut gifts) = (0, 0);
         let counts = match (&import.pick, &import.made) {
-            (Pick::AsMade, Made::Ready(files)) => Some(self.pictures_as_cards(&import.path, files)),
+            (Pick::AsMade, Made::Ready(slides)) if import.to_plan => {
+                self.slides_to_plan(&import.path, slides);
+                None
+            }
+            (Pick::AsMade, Made::Ready(slides)) => Some(self.pictures_as_cards(&import.path, slides)),
             (Pick::Redraw(style), _) => self.redraw_cards(&import.path, *style),
             _ => None,
         };
+        let _ = std::fs::remove_dir_all(folder_of(import.round));
+        let Some((cards, lost)) = counts else { return };
+        let mut added = Added { cards, ..Added::default() };
         if matches!(import.pick, Pick::Redraw(_)) {
-            for proposal in &import.proposals {
-                match (&proposal.kind, proposal.on) {
-                    (Kind::Members(people), true) => members += self.add_members(people),
-                    (Kind::Offerings { money, .. }, true) => gifts += self.add_gifts(money),
-                    _ => {}
+            for proposal in import.proposals.iter().filter(|proposal| proposal.on) {
+                match &proposal.kind {
+                    Kind::Members(people) => added.people.extend(self.add_members(people)),
+                    Kind::Offerings { money, .. } => self.add_gifts(money, import.given, &mut added),
                 }
             }
         }
-        let _ = std::fs::remove_dir_all(folder_of(import.round));
-        let Some((added, lost)) = counts else { return };
-        let mut said = t::pptx_imported(added, lost);
-        if members + gifts > 0 {
-            said = format!("{said}. {}", t::pptx_also(members, gifts));
+        let mut said = t::pptx_imported(added.cards.len(), lost);
+        if added.people.len() + added.gifts.len() > 0 {
+            said = format!("{said}. {}", t::pptx_also(added.people.len(), added.gifts.len()));
         }
-        self.say(said, None);
+        self.say(said, Some(Undo::Imported(added)));
+    }
+
+    /// Undo of an import: what it added goes, and a fund it made with it unless something else is in it.
+    pub(crate) fn take_out_import(&mut self, added: Added) {
+        self.settle_notice();
+        for id in &added.cards {
+            let _ = self.store.delete_announcement(*id);
+        }
+        for id in &added.people {
+            let _ = self.store.delete_person(*id);
+        }
+        for id in &added.gifts {
+            let _ = self.store.delete_gift(*id);
+        }
+        self.reload_gifts();
+        for id in added.funds.iter().filter(|id| !self.gifts.iter().any(|gift| gift.fund == **id)) {
+            let _ = self.store.delete_fund(*id);
+        }
+        self.load_giving();
+        self.reload_people();
+        self.show_new_cards();
+    }
+
+    /// The name an import gives its pictures: the file's own, and the moment, so the pictures of an
+    /// earlier file of the same name stay as they are.
+    pub(crate) fn import_name(path: &Path) -> String {
+        let stem = path.file_stem().map(|stem| stem.to_string_lossy().to_string()).unwrap_or_else(|| "slides".to_string());
+        let moment = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
+        format!("{stem}-{moment}")
+    }
+
+    /// Puts the slides as made in the plan as one item, with the file for PowerPoint to play.
+    fn slides_to_plan(&mut self, path: &Path, slides: &[Drawn]) {
+        let folder = self.media_folder().join(App::import_name(path));
+        let kept: std::io::Result<Vec<DeckSlide>> = std::fs::create_dir_all(&folder).and_then(|()| {
+            let keep = |slide: &Drawn| {
+                let picture = format!("slide-{:03}.png", slide.number);
+                std::fs::copy(&slide.picture, folder.join(&picture)).map(|_| DeckSlide { number: slide.number, picture, title: slide.title.clone(), note: slide.notes.clone() })
+            };
+            slides.iter().map(keep).collect()
+        });
+        let Ok(slides) = kept else {
+            let _ = std::fs::remove_dir_all(&folder);
+            self.say(t::could_not_read(t::WHY_DISK()), None);
+            return;
+        };
+        let title = path.file_stem().map(|stem| stem.to_string_lossy().into_owned()).unwrap_or_default();
+        self.queue_entry(PlanEntry::Slides { title: title.clone(), folder: folder.to_string_lossy().into_owned(), slides, file: path.to_string_lossy().into_owned(), play: false });
+        self.requeue();
+        self.say(t::added_to_plan(&title), None);
     }
 
     /// Copies each drawn slide into the library's media folder and makes a picture card of it.
-    fn pictures_as_cards(&mut self, path: &Path, files: &[PathBuf]) -> (usize, usize) {
+    fn pictures_as_cards(&mut self, path: &Path, slides: &[Drawn]) -> (Vec<i64>, usize) {
         self.save_notice();
-        let folder = self.media_folder();
-        let stem = path.file_stem().map(|stem| stem.to_string_lossy().to_string()).unwrap_or_else(|| "slides".to_string());
-        // Each import has its own names, so cards of an earlier import keep their pictures.
-        let stamp = crate::state::unix_now() as u64;
-        let (mut added, mut lost) = (0, 0);
-        for (at, file) in files.iter().enumerate() {
-            let kept = folder.join(format!("{stem}-{stamp}-{:03}.png", at + 1));
-            if std::fs::create_dir_all(&folder).is_err() || std::fs::copy(file, &kept).is_err() {
+        let (folder, name) = (self.media_folder(), App::import_name(path));
+        let (mut added, mut lost) = (Vec::new(), 0);
+        for slide in slides {
+            let kept = folder.join(format!("{name}-{:03}.png", slide.number));
+            if std::fs::create_dir_all(&folder).is_err() || std::fs::copy(&slide.picture, &kept).is_err() {
                 lost += 1;
                 continue;
             }
             let mut card = Announcement { seconds: 10, image: kept.to_string_lossy().to_string(), fill: Fill::Nothing, ..Announcement::new() };
             if self.store.save_announcement(&mut card).is_ok() {
-                added += 1;
+                added.push(card.id);
             }
         }
         self.show_new_cards();
@@ -384,15 +493,15 @@ impl App {
         }
     }
 
-    /// People not in Members yet; how many were added.
-    fn add_members(&mut self, people: &[Person]) -> usize {
+    /// Adds the people not in Members yet; the ids they were given.
+    fn add_members(&mut self, people: &[Person]) -> Vec<i64> {
+        let before: std::collections::HashSet<i64> = self.people.iter().map(|person| person.id).collect();
         let fresh: Vec<Person> = people.iter().filter(|person| !self.people.iter().any(|known| crate::people::same(known, person))).cloned().collect();
         if self.store.add_people(&fresh).is_ok() {
             self.members.table.clear_selection();
             self.reload_people();
-            return fresh.len();
         }
-        0
+        self.people.iter().map(|person| person.id).filter(|id| !before.contains(id)).collect()
     }
 
     /// The fund a table's word names: one the church has, the first fund for no word, else a new one.
@@ -409,22 +518,20 @@ impl App {
         fund.id
     }
 
-    /// The gifts of a money table that Offerings does not hold yet; how many were added.
-    fn add_gifts(&mut self, money: &Money) -> usize {
-        let mut added = 0;
-        let fresh: Vec<artosia_office::Gift> = money.gifts.iter().filter(|gift| !self.is_known_gift(gift)).cloned().collect();
+    /// Keeps the gifts of a money table that Offerings does not hold yet.
+    fn add_gifts(&mut self, money: &Money, given: Date, added: &mut Added) {
+        let fresh: Vec<artosia_office::Gift> = money.gifts.iter().filter(|gift| !self.is_known_gift(gift, given)).cloned().collect();
+        let funds = self.funds.len();
         for gift in fresh {
             let lower = gift.method.to_lowercase();
             let method = if ["transfer", "tf", "bank"].iter().any(|word| lower.contains(word)) { Method::Transfer } else { Method::Cash };
-            let mut kept = Gift { id: 0, date: self.gift_date(gift.date), giver: gift.giver.clone(), fund: self.fund_named(&gift.fund), method, amount: gift.amount };
+            let mut kept = Gift { id: 0, date: self.gift_date(gift.date, given), giver: gift.giver.clone(), fund: self.fund_named(&gift.fund), method, amount: gift.amount.saturating_mul(self.giving.currency.unit()) };
             if self.store.save_gift(&mut kept).is_ok() {
-                added += 1;
+                added.gifts.push(kept.id);
             }
         }
-        if added > 0 {
-            self.reload_gifts();
-        }
-        added
+        added.funds.extend(self.funds.iter().skip(funds).map(|fund| fund.id));
+        self.reload_gifts();
     }
 }
 
@@ -435,12 +542,12 @@ impl App {
     pub fn demo_pptx(&mut self, kind: &str) {
         let folder = std::env::temp_dir().join("artosia-pptx-demo");
         let _ = std::fs::create_dir_all(&folder);
-        let files: Vec<PathBuf> = (1..=8u32)
+        let files: Vec<Drawn> = (1..=8u32)
             .map(|n| {
                 let file = folder.join(format!("slide-{n:03}.png"));
                 let tint = |at: u32| (40 + n * 20 + at * 30).min(255) as u8;
                 let _ = image::RgbaImage::from_fn(320, 180, |x, y| image::Rgba([tint(x / 107), tint(y / 60), 150, 255])).save(&file);
-                file
+                Drawn { number: n as usize, picture: file, title: String::new(), notes: String::new() }
             })
             .collect();
         let titles = ["Sunday times", "Youth night", "Birthdays", "Offering report", "Prayer meeting", "Thank you", "Next week", "Church picnic"];
@@ -463,7 +570,7 @@ impl App {
             _ => (Made::Ready(files), Pick::AsMade, vec![Proposal { kind: Kind::Members(people), on: true }, Proposal { kind: Kind::Offerings { money: money(650_000), new: 3 }, on: true }]),
         };
         self.gallery = false;
-        self.pptx = Some(PptxImport { path: PathBuf::from("Bulletin.pptx"), file: "Bulletin.pptx".into(), slides: 8, cards, families, sorting: false, proposals, pick, made, round: 0, cancel: artosia_office::Cancel::new() });
+        self.pptx = Some(PptxImport { path: PathBuf::from("Bulletin.pptx"), file: "Bulletin.pptx".into(), slides: 8, to_plan: false, drawings: if kind == "money" { vec![3, 7] } else { Vec::new() }, given: self.civil_today().plus_days(-i64::from(self.civil_today().weekday())), cards, families, sorting: false, proposals, pick, made, round: 0, cancel: artosia_office::Cancel::new() });
     }
 }
 
@@ -503,14 +610,14 @@ mod tests {
     /// Draws a flat grey picture per slide, as a renderer would, and counts none of the real programs.
     fn fake_export(_: &Path, out: &Path, _: u32, _: &artosia_office::Cancel) -> Result<artosia_office::Exported, artosia_office::Error> {
         std::fs::create_dir_all(out)?;
-        let files: Vec<PathBuf> = (1..=2)
+        let slides: Vec<Drawn> = (1..=2)
             .map(|n| {
                 let file = out.join(format!("slide-{n:03}.png"));
                 image::RgbaImage::from_pixel(32, 18, image::Rgba([40 * n as u8, 90, 160, 255])).save(&file).expect("png");
-                file
+                Drawn { number: n, picture: file, title: String::new(), notes: format!("Say {n}") }
             })
             .collect();
-        Ok(artosia_office::Exported { tool: artosia_office::Tool::PowerPoint, files })
+        Ok(artosia_office::Exported { tool: artosia_office::Tool::PowerPoint, slides })
     }
 
     fn no_renderer(_: &Path, _: &Path, _: u32, _: &artosia_office::Cancel) -> Result<artosia_office::Exported, artosia_office::Error> {
@@ -562,7 +669,7 @@ mod tests {
         assert_eq!((import.slides, import.cards.len()), (2, 2));
         assert_eq!((import.cards[0].title.as_str(), import.cards[0].body.lines().next()), ("", Some("No\tNama\tTanggal Lahir")), "a table slide is one row per line, cells joined by a tab");
         assert_eq!(import.families.first(), Some(&NoticeStyle::SerifItalic), "the default family comes first");
-        assert!(matches!(&import.made, Made::Ready(files) if files.len() == 2));
+        assert!(matches!(&import.made, Made::Ready(slides) if slides.len() == 2));
         let counts: Vec<usize> = import.proposals.iter().map(Proposal::count).collect();
         assert_eq!(counts, vec![2, 2], "two people for Members, two gifts for Offerings");
         assert!(matches!(&import.proposals[1].kind, Kind::Offerings { money, .. } if money.total_matches() == Some(true)));
@@ -592,6 +699,7 @@ mod tests {
         let path = file("made", "Rp 500.000");
         let before = app.announcements.len();
         app.open_pptx_import(&path);
+        app.pptx_to_plan(false);
         wait_for(&mut app);
         let folder = folder_of(app.pptx.as_ref().expect("open").round);
         assert!(folder.is_dir());
@@ -617,16 +725,33 @@ mod tests {
         app.pptx_exporter = fake_export;
         let path = file("redraw", "Rp 500.000");
         let (people, gifts, cards) = (app.people.len(), app.gifts.len(), app.announcements.len());
+        let funds = app.funds.clone();
         app.open_pptx_import(&path);
         wait_for(&mut app);
         app.pptx_pick(Pick::Redraw(NoticeStyle::SerifItalic));
+        app.pptx_tick(1);
         app.apply_pptx_import();
         assert_eq!((app.people.len(), app.gifts.len(), app.announcements.len()), (people + 2, gifts + 2, cards + 2));
         assert!(app.funds.iter().any(|fund| fund.name == "Pembangunan"), "an unknown fund is made");
+        // One Undo takes all of it out again, and the file can come in as before.
+        app.undo();
+        assert_eq!((app.people.len(), app.gifts.len(), app.announcements.len()), (people, gifts, cards));
+        assert_eq!(app.funds, funds);
+        app.open_pptx_import(&path);
+        wait_for(&mut app);
+        app.pptx_pick(Pick::Redraw(NoticeStyle::SerifItalic));
+        app.pptx_tick(1);
+        app.apply_pptx_import();
         // The same file again offers nothing that is already there.
         app.open_pptx_import(&path);
-        let counts: Vec<usize> = app.pptx.as_ref().expect("open").proposals.iter().map(Proposal::count).collect();
-        assert_eq!(counts, vec![0], "only the money table is listed, with none new");
+        let counts = |app: &App| app.pptx.as_ref().expect("open").proposals.iter().map(Proposal::count).collect::<Vec<usize>>();
+        assert_eq!(counts(&app), vec![0], "only the money table is listed, with none new");
+        // The table has no days: another day of the same week is the same offering, last week's is not.
+        let given = app.pptx.as_ref().expect("open").given;
+        app.pptx_given(given.plus_days(3));
+        assert_eq!(counts(&app), vec![0]);
+        app.pptx_given(given.plus_days(-7));
+        assert_eq!(counts(&app), vec![2]);
         wait_for(&mut app);
         app.close_pptx_import();
         let _ = std::fs::remove_file(path);
@@ -641,10 +766,46 @@ mod tests {
         app.open_pptx_import(&path);
         wait_for(&mut app);
         app.pptx_pick(Pick::Redraw(NoticeStyle::SerifItalic));
+        assert!(!app.pptx.as_ref().expect("open").proposals[1].on, "money starts unticked");
         app.pptx_tick(0);
         app.apply_pptx_import();
-        assert_eq!((app.people.len(), app.gifts.len()), (people, gifts + 2));
+        assert_eq!((app.people.len(), app.gifts.len()), (people, gifts));
         let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn the_slides_as_made_go_into_the_plan_as_one_item_with_their_notes() {
+        let mut app = App::practice();
+        app.pptx_exporter = fake_export;
+        app.tab = Tab::Plan;
+        let path = file("plan", "Rp 500.000");
+        let (cards, items) = (app.announcements.len(), app.plan.items.len());
+        app.open_pptx_import(&path);
+        assert!(app.pptx.as_ref().expect("open").to_plan, "brought in beside the plan, it goes into the plan");
+        wait_for(&mut app);
+        app.apply_pptx_import();
+        assert_eq!((app.announcements.len(), app.plan.items.len()), (cards, items + 1));
+        let entry = app.plan.items.iter().map(|item| item.entry.clone()).find(|entry| matches!(entry, PlanEntry::Slides { .. })).expect("the item");
+        let deck = app.deck_for(&entry).expect("its pictures are kept");
+        assert_eq!(deck.slides.iter().map(|slide| slide.note.as_str()).collect::<Vec<_>>(), ["Say 1", "Say 2"]);
+        if let PlanEntry::Slides { folder, .. } = &entry {
+            let _ = std::fs::remove_dir_all(folder);
+        }
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn a_file_of_the_same_name_never_replaces_the_pictures_of_an_earlier_one() {
+        let first = App::import_name(Path::new("a/Warta.pptx"));
+        std::thread::sleep(std::time::Duration::from_millis(3));
+        assert!(first.starts_with("Warta-") && first != App::import_name(Path::new("b/Warta.pptx")));
+    }
+
+    #[test]
+    fn the_days_offered_are_sundays_and_today() {
+        let day = |year, month, day| Date { year, month, day };
+        assert_eq!(service_days(day(2026, 11, 15)), [day(2026, 11, 1), day(2026, 11, 8), day(2026, 11, 15)]);
+        assert_eq!(service_days(day(2026, 11, 18)), [day(2026, 11, 1), day(2026, 11, 8), day(2026, 11, 15), day(2026, 11, 18)]);
     }
 
     #[test]
@@ -755,7 +916,7 @@ mod tests {
         }
         let start = std::time::Instant::now();
         for _ in 0..100 {
-            assert_eq!(drawn_in(&folder), 40);
+            assert_eq!(artosia_office::progress(&folder).0, 40);
         }
         let each = start.elapsed() / 100;
         println!("count of 40 slides: {each:?}");

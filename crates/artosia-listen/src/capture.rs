@@ -13,7 +13,7 @@ use crate::{Device, ListenError};
 pub enum Capture {
     /// Mono samples at the device's own rate.
     Audio(Vec<f32>),
-    /// A stream error worth showing.
+    /// The input ended, and why.
     Error(String),
 }
 
@@ -41,6 +41,12 @@ pub struct Running {
     /// Whether this is the computer's own output being listened to. Such a stream may deliver
     /// nothing while nothing plays, so the listener feeds silence to the meter meanwhile.
     pub loopback: bool,
+}
+
+/// Whether nothing more comes after this error. cpal says of the others that sound goes on: a
+/// glitch, a default device it followed by itself, a thread that got no higher rank.
+fn ends_stream(kind: ErrorKind) -> bool {
+    !matches!(kind, ErrorKind::Xrun | ErrorKind::DeviceChanged | ErrorKind::RealtimeDenied)
 }
 
 /// The source id that listens to what the computer plays, not to a microphone.
@@ -120,11 +126,26 @@ where
                 let _ = data_tx.try_send(Capture::Audio(mono));
             },
             move |err| {
-                if !matches!(err.kind(), ErrorKind::Xrun) {
+                if ends_stream(err.kind()) {
                     let _ = tx.try_send(Capture::Error(err.to_string()));
                 }
             },
             None,
         )
         .map_err(|e| ListenError::Stream(e.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_an_error_that_ends_the_sound_is_told() {
+        for kind in [ErrorKind::Xrun, ErrorKind::DeviceChanged, ErrorKind::RealtimeDenied] {
+            assert!(!ends_stream(kind), "{kind:?}");
+        }
+        for kind in [ErrorKind::DeviceNotAvailable, ErrorKind::StreamInvalidated] {
+            assert!(ends_stream(kind), "{kind:?}");
+        }
+    }
 }

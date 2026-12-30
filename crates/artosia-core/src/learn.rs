@@ -325,21 +325,21 @@ impl Store {
             let rows = statement.query_map([], |row| (0..width).map(|at| row.get::<_, Value>(at)).collect::<rusqlite::Result<Vec<_>>>())?;
             tables.push((table, rows.collect::<rusqlite::Result<Vec<_>>>()?));
         }
-        for table in TABLES {
-            self.db().execute(&format!("delete from {table}"), [])?;
-        }
+        self.whole(|| TABLES.iter().try_for_each(|table| Ok(self.db().execute(&format!("delete from {table}"), []).map(drop)?)))?;
         Ok(History { tables })
     }
 
     /// Puts a forgotten log back.
     pub fn restore_history(&self, history: History) -> Result<()> {
-        for (table, rows) in history.tables {
-            for row in rows {
-                let marks: Vec<String> = (1..=row.len()).map(|at| format!("?{at}")).collect();
-                self.db().execute(&format!("insert or replace into {table} values ({})", marks.join(", ")), rusqlite::params_from_iter(row))?;
+        self.whole(|| {
+            for (table, rows) in history.tables {
+                for row in rows {
+                    let marks: Vec<String> = (1..=row.len()).map(|at| format!("?{at}")).collect();
+                    self.db().execute(&format!("insert or replace into {table} values ({})", marks.join(", ")), rusqlite::params_from_iter(row))?;
+                }
             }
-        }
-        Ok(())
+            Ok(())
+        })
     }
 
     /// Deletes what is older than two years.

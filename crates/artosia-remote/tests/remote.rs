@@ -20,10 +20,14 @@ fn start() -> (RemoteServer, Seen) {
 }
 
 fn http(port: u16, method: &str, path: &str, token: Option<&str>, body: &str) -> (u16, String) {
+    let auth = token.map(|t| format!("Authorization: Bearer {t}\r\n")).unwrap_or_default();
+    http_with(port, method, path, &format!("Host: 127.0.0.1:{port}\r\n{auth}"), body)
+}
+
+fn http_with(port: u16, method: &str, path: &str, headers: &str, body: &str) -> (u16, String) {
     let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
     s.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
-    let auth = token.map(|t| format!("Authorization: Bearer {t}\r\n")).unwrap_or_default();
-    let req = format!("{method} {path} HTTP/1.1\r\nHost: x\r\n{auth}Content-Length: {}\r\n\r\n{body}", body.len());
+    let req = format!("{method} {path} HTTP/1.1\r\n{headers}Content-Length: {}\r\n\r\n{body}", body.len());
     s.write_all(req.as_bytes()).unwrap();
     let mut out = String::new();
     s.read_to_string(&mut out).unwrap();
@@ -79,6 +83,64 @@ fn pin_is_rate_limited() {
     }
     // Locked now: even the right PIN is refused.
     assert_eq!(http(srv.port(), "POST", "/api/pair", None, r#"{"pin":"4321"}"#).0, 429);
+}
+
+fn pair_far(port: u16, guest: &str, pin: &str) -> u16 {
+    http_with(port, "POST", "/api/pair", &format!("Host: 127.0.0.1:{port}\r\nX-Artosia-Guest: {guest}\r\n"), &json!({"pin": pin}).to_string()).0
+}
+
+#[test]
+fn a_phone_that_guesses_keeps_no_other_out() {
+    let (srv, _) = start();
+    let p = srv.port();
+    for _ in 0..5 {
+        assert_eq!(pair_far(p, "guesser", "0000"), 403);
+    }
+    assert_eq!(pair_far(p, "guesser", "4321"), 429);
+    assert_eq!(pair_far(p, "leader", "4321"), 200);
+    assert_eq!(http(p, "POST", "/api/pair", None, r#"{"pin":"4321"}"#).0, 200, "nor one in the building");
+}
+
+#[test]
+fn a_far_phone_that_comes_back_as_another_is_stopped_all_the_same() {
+    let (srv, _) = start();
+    let p = srv.port();
+    let answers: Vec<u16> = (0..31).map(|n| pair_far(p, &format!("guest-{n}"), "0000")).collect();
+    assert!(answers[..30].iter().all(|status| *status == 403), "{answers:?}");
+    assert_eq!(answers[30], 429);
+    assert_eq!(http(p, "POST", "/api/pair", None, r#"{"pin":"4321"}"#).0, 200, "the building pairs on");
+}
+
+#[test]
+fn a_page_of_another_site_reaches_nothing() {
+    let (srv, seen) = start();
+    let p = srv.port();
+    srv.set_follow(Some(words("Baris contoh")));
+    let status = |method: &str, path: &str, headers: &str| http_with(p, method, path, headers, r#"{"pin":"4321"}"#).0;
+    // Its own name pointed at this computer.
+    assert_eq!(status("GET", "/api/follow?since=0", &format!("Host: church.example:{p}\r\n")), 403);
+    assert_eq!(status("POST", "/api/pair", &format!("Host: church.example:{p}\r\nOrigin: http://church.example:{p}\r\n")), 403);
+    // Sent across from where it is.
+    for origin in ["https://church.example", "null", "http://192.0.2.9:4780"] {
+        assert_eq!(status("POST", "/api/pair", &format!("Host: 127.0.0.1:{p}\r\nOrigin: {origin}\r\n")), 403, "{origin}");
+    }
+    assert_eq!(srv.paired_count(), 0);
+    // The page this server served, by its number or by the computer's name.
+    for host in [format!("127.0.0.1:{p}"), format!("localhost:{p}"), format!("church-pc:{p}")] {
+        assert_eq!(status("POST", "/api/pair", &format!("Host: {host}\r\nOrigin: http://{host}\r\n")), 200, "{host}");
+    }
+    assert!(seen.lock().unwrap().is_empty());
+}
+
+#[test]
+fn connections_that_ask_nothing_give_way_to_a_phone_that_does() {
+    let (srv, _) = start();
+    let p = srv.port();
+    let idle: Vec<TcpStream> = (0..420).filter_map(|_| TcpStream::connect(("127.0.0.1", p)).ok()).collect();
+    assert!(idle.len() > 400, "{}", idle.len());
+    let from = Instant::now();
+    pair(p);
+    assert!(from.elapsed() < Duration::from_secs(3), "{:?}", from.elapsed());
 }
 
 #[test]
@@ -152,7 +214,8 @@ fn commands_reach_callback() {
         (json!({"cmd":"prev"}), true),
         (json!({"cmd":"goto","index":1}), true),
         (json!({"cmd":"goto","index":2}), false),
-        (json!({"cmd":"text"}), true),
+        (json!({"cmd":"text","on":true}), true),
+        (json!({"cmd":"black","on":false}), true),
         (json!({"cmd":"black"}), true),
         (json!({"cmd":"explode"}), false),
     ] {
@@ -165,8 +228,9 @@ fn commands_reach_callback() {
             RemoteCommand::Next,
             RemoteCommand::Previous,
             RemoteCommand::GoTo(1),
-            RemoteCommand::ToggleText,
-            RemoteCommand::ToggleBlack
+            RemoteCommand::HideText(true),
+            RemoteCommand::Black(false),
+            RemoteCommand::Black(true)
         ]
     );
 }
@@ -213,7 +277,7 @@ fn drop_stops_server_even_with_a_held_poll() {
 fn pin_and_qr_shape() {
     for _ in 0..50 {
         let p = new_pin();
-        assert_eq!(p.len(), 4);
+        assert_eq!(p.len(), 6);
         assert!(p.chars().all(|c| c.is_ascii_digit()));
     }
     let m = qr_modules("http://192.168.1.20:8080/?pin=1234").unwrap();
@@ -239,6 +303,10 @@ fn a_local_server_has_only_this_computers_address() {
     assert_eq!(srv.urls(), vec![format!("http://127.0.0.1:{}/", srv.port())]);
 }
 
+fn answer(phone: u32, query: &str, id: &str) -> RemoteAnswer {
+    RemoteAnswer { phone, query: query.into(), hits: vec![RemoteHit { id: id.into(), title: "Other".into(), detail: "a line".into(), kind: "song".into() }] }
+}
+
 fn rich() -> RemoteState {
     RemoteState {
         item_title: "Sample".into(),
@@ -257,8 +325,7 @@ fn rich() -> RemoteState {
             RemoteSection { label: "Verse 1".into(), short: "V1".into(), group: 0, slide: 0 },
             RemoteSection { label: "Chorus".into(), short: "C".into(), group: 1, slide: 1 },
         ],
-        hits: vec![RemoteHit { id: "song:3".into(), title: "Other".into(), detail: "a line".into(), kind: "song".into() }],
-        hits_for: "oth".into(),
+        answers: vec![answer(1, "oth", "song:3")],
         message: "Hello".into(),
         countdown_ends_at: Some(1_900_000_000.5),
         ..Default::default()
@@ -324,13 +391,14 @@ fn new_commands_are_validated() {
         &srv,
         &seen,
         vec![
-            (json!({"cmd":"logo"}), Some(RemoteCommand::ToggleLogo)),
+            (json!({"cmd":"logo"}), Some(RemoteCommand::Logo(false))),
+            (json!({"cmd":"live","on":true}), Some(RemoteCommand::Live(true))),
             (json!({"cmd":"plan","id":7}), Some(RemoteCommand::ShowPlanItem(7))),
             (json!({"cmd":"plan","id":8}), None), // a heading cannot be shown
             (json!({"cmd":"plan","id":99}), None),
             (json!({"cmd":"plan","id":"7"}), None),
-            (json!({"cmd":"search","text":"  joh 3 "}), Some(RemoteCommand::Search("joh 3".into()))),
-            (json!({"cmd":"search","text":""}), Some(RemoteCommand::Search(String::new()))),
+            (json!({"cmd":"search","text":"  joh 3 "}), Some(RemoteCommand::Search { phone: 1, text: "joh 3".into() })),
+            (json!({"cmd":"search","text":""}), Some(RemoteCommand::Search { phone: 1, text: String::new() })),
             (json!({"cmd":"search","text":long_search}), None),
             (json!({"cmd":"search"}), None),
             (json!({"cmd":"hit","id":"song:3"}), Some(RemoteCommand::ShowHit("song:3".into()))),
@@ -359,11 +427,47 @@ fn hit_must_be_in_the_last_answer() {
     assert_eq!(http(srv.port(), "POST", "/api/command", Some(&t), &body).0, 204);
     // The operator answers another search: the old hit is gone.
     let mut s = rich();
-    s.hits = vec![];
-    s.hits_for = "zzz".into();
+    s.answers = vec![RemoteAnswer { phone: 1, query: "zzz".into(), hits: vec![] }];
     srv.set_state(s);
     assert_eq!(http(srv.port(), "POST", "/api/command", Some(&t), &body).0, 400);
     assert_eq!(seen.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn two_phones_that_search_each_keep_their_own_answer() {
+    let (srv, seen) = start();
+    let p = srv.port();
+    let (one, two) = (pair(p), pair(p));
+    srv.set_state(RemoteState { answers: vec![answer(1, "grace", "song:3"), answer(2, "river", "song:4")], ..sample() });
+    let (first, second) = (state_of(p, &one), state_of(p, &two));
+    assert_eq!((first["hits_for"].as_str(), first["hits"][0]["id"].as_str()), (Some("grace"), Some("song:3")));
+    assert_eq!((second["hits_for"].as_str(), second["hits"][0]["id"].as_str()), (Some("river"), Some("song:4")));
+    let show = json!({"cmd":"hit","id":"song:3"}).to_string();
+    assert_eq!(http(p, "POST", "/api/command", Some(&two), &show).0, 400, "not in that phone's answer");
+    assert_eq!(http(p, "POST", "/api/command", Some(&one), &show).0, 204);
+    assert_eq!(http(p, "POST", "/api/command", Some(&two), r#"{"cmd":"search","text":"hill"}"#).0, 204);
+    assert_eq!(seen.lock().unwrap().last(), Some(&RemoteCommand::Search { phone: 2, text: "hill".into() }));
+}
+
+#[test]
+fn an_add_sent_again_lands_once_and_another_sheets_add_lands_too() {
+    let (srv, seen, _, editor) = two_phones();
+    let add = |once: &str| json!({"cmd":"edit","kind":"event","once":once,"name":"Rehearsal","date":"2026-11-16","start":600,"end":660}).to_string();
+    for (mark, count) in [("a", 1), ("a", 1), ("b", 2)] {
+        assert_eq!(http(srv.port(), "POST", "/api/command", Some(&editor), &add(mark)).0, 204);
+        assert_eq!(seen.lock().unwrap().len(), count);
+    }
+}
+
+#[test]
+fn an_ipad_is_told_by_its_touch_screen() {
+    let (srv, _) = start();
+    let p = srv.port();
+    let agent = format!("Host: 127.0.0.1:{p}\r\nUser-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari\r\n");
+    for touch in [true, false] {
+        assert_eq!(http_with(p, "POST", "/api/pair", &agent, &json!({"pin":"4321","touch":touch}).to_string()).0, 200);
+    }
+    assert_eq!(srv.phones().iter().map(|phone| phone.agent.clone()).collect::<Vec<_>>(), ["iPad", ""]);
 }
 
 #[test]
@@ -540,4 +644,96 @@ fn a_restarted_server_knows_no_phone_with_edit() {
     drop(srv);
     let (srv, _) = start();
     assert!(srv.phones().is_empty(), "Phone switched off and on again resets every level");
+}
+
+fn words(text: &str) -> FollowState {
+    FollowState {
+        title: "Sample song".into(),
+        label: "Verse 1".into(),
+        voices: vec![FollowVoice { code: "id".into(), name: "Indonesia".into(), text: text.into() }, FollowVoice { code: "en".into(), name: "English".into(), text: "Placeholder".into() }],
+    }
+}
+
+#[test]
+fn the_pews_read_the_words_with_no_pin_and_only_while_the_church_lets_them() {
+    let (srv, seen) = start();
+    let port = srv.port();
+    srv.set_state(rich());
+    assert_eq!(http(port, "GET", "/api/follow?since=0", None, "").0, 403, "closed until it is opened");
+    srv.set_follow(Some(words("Baris contoh")));
+    let (status, body) = http(port, "GET", "/api/follow?since=0&me=7", None, "");
+    assert_eq!(status, 200);
+    let v: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!((v["voices"][0]["text"].as_str(), v["voices"][1]["name"].as_str()), (Some("Baris contoh"), Some("English")));
+    // Nothing but the words of the moment leaves the computer, and nothing can be pressed.
+    let mut keys: Vec<&str> = v.as_object().unwrap().keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    assert_eq!(keys, ["ask_after", "label", "title", "version", "voices"]);
+    assert_eq!(srv.reading(), 1);
+    assert_eq!(srv.paired_count(), 0, "reading along pairs nothing");
+    assert_eq!(http(port, "POST", "/api/command", None, r#"{"cmd":"next"}"#).0, 401);
+    assert_eq!(http(port, "GET", "/api/state?since=0", None, "").0, 401);
+    assert!(seen.lock().unwrap().is_empty());
+    srv.set_follow(None);
+    assert_eq!(http(port, "GET", "/api/follow?since=0", None, "").0, 403);
+    assert_eq!(srv.reading(), 0);
+}
+
+#[test]
+fn a_waiting_reader_gets_the_next_slide_at_once_and_not_the_operators_other_changes() {
+    let (srv, _) = start();
+    let port = srv.port();
+    srv.set_follow(Some(words("satu")));
+    let v: Value = serde_json::from_str(&http(port, "GET", "/api/follow?since=0", None, "").1).unwrap();
+    let since = v["version"].as_u64().unwrap();
+    let wait = std::thread::spawn(move || {
+        let from = Instant::now();
+        let (_, body) = http(port, "GET", &format!("/api/follow?since={since}"), None, "");
+        (from.elapsed(), body)
+    });
+    std::thread::sleep(Duration::from_millis(150));
+    srv.set_state(sample());
+    std::thread::sleep(Duration::from_millis(150));
+    srv.set_follow(Some(words("dua")));
+    let (took, body) = wait.join().unwrap();
+    assert!(took >= Duration::from_millis(280) && took < Duration::from_secs(3), "{took:?}");
+    assert!(body.contains("dua"));
+}
+
+#[test]
+fn a_full_church_reads_along_and_the_phone_in_control_still_answers() {
+    let (srv, _) = start();
+    let port = srv.port();
+    srv.set_state(sample());
+    let token = pair(port);
+    srv.set_follow(Some(words("satu")));
+    let since = 1;
+    let readers: Vec<_> = (0..330u64).map(|me| std::thread::spawn(move || http(port, "GET", &format!("/api/follow?since={since}&me={me}"), None, "").0)).collect();
+    std::thread::sleep(Duration::from_millis(600));
+    let from = Instant::now();
+    assert_eq!(http(port, "POST", "/api/command", Some(&token), r#"{"cmd":"next"}"#).0, 204);
+    assert!(from.elapsed() < Duration::from_secs(1), "{:?}", from.elapsed());
+    srv.set_follow(Some(words("dua")));
+    let answered = readers.into_iter().filter_map(|reader| reader.join().ok()).filter(|status| *status == 200).count();
+    assert_eq!(answered, 330, "the ones that found no room were answered at once");
+}
+
+#[test]
+fn the_phone_in_control_picks_a_language_the_live_song_has() {
+    let (srv, seen) = start();
+    let language = |code: &str| RemoteLanguage { code: code.into(), name: code.into() };
+    srv.set_state(RemoteState { languages: vec![language("id"), language("en")], only_language: Some("en".into()), ..sample() });
+    let token = pair(srv.port());
+    let v = state_of(srv.port(), &token);
+    assert_eq!((v["languages"][1]["code"].as_str(), v["only_language"].as_str()), (Some("en"), Some("en")));
+    send_all(
+        &srv,
+        &seen,
+        vec![
+            (json!({"cmd": "language", "code": "id"}), Some(RemoteCommand::Language(Some("id".into())))),
+            (json!({"cmd": "language", "code": null}), Some(RemoteCommand::Language(None))),
+            (json!({"cmd": "language", "code": "fr"}), None),
+            (json!({"cmd": "language"}), None),
+        ],
+    );
 }

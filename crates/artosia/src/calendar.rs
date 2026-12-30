@@ -8,8 +8,6 @@ use rune::TextEdit;
 use crate::state::{App, Undo};
 use crate::strings as t;
 
-/// The place of the template whose title a schedule card starts with, among `ANNOUNCEMENT_TEMPLATES`, in every language.
-pub const SCHEDULE_TEMPLATE: usize = 2;
 /// Minutes between two entries of a time list.
 pub const STEP: u16 = 15;
 /// The last entry of a time list, 23.45.
@@ -538,6 +536,20 @@ impl App {
         let base = self.form_base()?;
         let target = form.target?;
         let edited = form.event();
+        // The dialog opened on what this date holds, which an earlier change may have made its own.
+        // What a person left as it opened says nothing about the other dates.
+        let (held_date, held_start, held_end, held_name) = held(base, target);
+        let moved = form.date != held_date;
+        let times = if (form.start, form.end) == (held_start, held_end) { (base.start, base.end) } else { (form.start, form.end) };
+        let name = if held_name.as_ref() == Some(&edited.name) { base.name.clone() } else { edited.name.clone() };
+        // A date carried to another day takes the rule with it, unless the rule was changed by hand; the
+        // last date goes along unless that was.
+        let carried = moved && edited.repeat == base.repeat;
+        let carry = |event: Event| {
+            let until = event.until;
+            let moved = event.shifted(target, form.date);
+            Event { until: if until == base.until { moved.until } else { until }, ..moved }
+        };
         match scope {
             Scope::This => {
                 let mut event = base.clone();
@@ -553,19 +565,31 @@ impl App {
                 let (mut old, mut new) = base.split_at(target);
                 old.overrides = form.overrides.iter().filter(|item| item.original < target).cloned().collect();
                 new.overrides = form.overrides.iter().filter(|item| item.original >= target).cloned().collect();
-                new.name = edited.name;
+                new.name = name;
                 new.calendar = edited.calendar;
-                new.start = form.start;
-                new.end = form.end;
+                (new.start, new.end) = times;
                 new.repeat = edited.repeat;
                 new.until = edited.until;
-                new.date = form.date;
-                new.set_change(target, None);
+                if moved {
+                    new.set_change(target, None);
+                }
+                if carried {
+                    new = carry(new);
+                } else if moved {
+                    new.date = form.date;
+                }
                 Some((old, Some(new)))
             }
             Scope::All => {
-                let mut event = edited;
-                event.date = form.first.plus_days(form.date.days() - target.days());
+                let mut event = Event { name, start: times.0, end: times.1, ..edited };
+                if moved {
+                    event.set_change(target, None);
+                }
+                if carried {
+                    event = carry(event);
+                } else {
+                    event.date = form.first.plus_days(form.date.days() - held_date.days());
+                }
                 Some((event, None))
             }
         }
@@ -625,7 +649,8 @@ impl App {
     /// Writes the event and, for a split, its new half; the id of that half comes back.
     fn finish_save(&mut self, mut event: Event, new: Option<Event>) -> Option<i64> {
         let mut added = None;
-        if self.store.save_event(&mut event).is_ok() {
+        let written = self.store.save_event(&mut event);
+        if self.written(written).is_some() {
             if let Some(mut new) = new
                 && self.store.save_event(&mut new).is_ok()
             {
@@ -863,9 +888,8 @@ impl App {
         }
     }
 
-    pub fn restore_calendar(&mut self, mut calendar: Calendar, events: Vec<Event>) {
-        calendar.id = 0;
-        if self.store.save_calendar(&mut calendar).is_ok() {
+    pub fn restore_calendar(&mut self, calendar: Calendar, events: Vec<Event>) {
+        if self.store.restore_calendar(&calendar).is_ok() {
             for mut event in events {
                 event.id = 0;
                 event.calendar = calendar.id;
@@ -1107,6 +1131,56 @@ mod tests {
         app.undo();
         let back = app.events.iter().find(|event| event.id == id).expect("event");
         assert_eq!((back.repeat, back.overrides.len()), (Repeat::Weekly(1, 1), 2));
+    }
+
+    #[test]
+    fn a_date_carried_to_another_weekday_takes_the_dates_it_is_saved_for_with_it() {
+        let mut app = App::practice();
+        let (nov15, tuesday) = (date(2026, 11, 15), date(2026, 11, 17));
+        let carried = |app: &mut App, id: i64, scope: Scope| {
+            app.edit_date(id, nov15);
+            app.event_open(Part::First);
+            app.event_pick_date(tuesday);
+            app.save_event();
+            app.save_scope(scope);
+        };
+        // This and following: Sundays until the 8th, Tuesdays from the 17th, and no week without one.
+        let id = weekly_sunday(&mut app, "Choir");
+        app.cancel_date(id, date(2026, 11, 29));
+        carried(&mut app, id, Scope::Following);
+        let new = app.events.iter().find(|event| event.name == "Choir" && event.id != id).map(|event| event.id).expect("new half");
+        let days = |app: &App, id: i64| found(app, id, date(2026, 11, 1), date(2026, 12, 10)).into_iter().map(|(day, _)| (day.month, day.day)).collect::<Vec<_>>();
+        assert_eq!(days(&app, id), [(11, 1), (11, 8)]);
+        assert_eq!(days(&app, new), [(11, 17), (11, 24), (12, 8)], "the cancelled week stays cancelled");
+        // A date moved on its own before says nothing about the others: a new name for all of them moves none.
+        let id = weekly_sunday(&mut app, "Youth");
+        carried(&mut app, id, Scope::This);
+        app.edit_date(id, nov15);
+        if let Some(form) = app.calendar.form.as_mut() {
+            form.name = TextEdit::new("Young people");
+        }
+        app.save_event();
+        app.save_scope(Scope::All);
+        assert_eq!(app.events.iter().find(|event| event.id == id).map(|event| event.name.as_str()), Some("Young people"));
+        assert_eq!(days(&app, id), [(11, 1), (11, 8), (11, 17), (11, 22), (11, 29), (12, 6)]);
+        // All events: every one of them is on Tuesday, the first included.
+        let id = weekly_sunday(&mut app, "Prayer");
+        carried(&mut app, id, Scope::All);
+        assert_eq!(days(&app, id), [(11, 3), (11, 10), (11, 17), (11, 24), (12, 1), (12, 8)]);
+    }
+
+    #[test]
+    fn a_calendar_brought_back_is_still_the_one_a_card_reads() {
+        let mut app = App::practice();
+        let first = app.calendars[0].id;
+        let card = Announcement { title: "Services".into(), fill: Fill::Schedule, calendars: vec![first], ..Announcement::default() };
+        let before = app.card_slides(&card).len();
+        assert!(before > 0);
+        app.pick_calendar(first);
+        app.delete_calendar();
+        assert!(app.card_slides(&card).is_empty());
+        app.undo();
+        assert_eq!(app.card_slides(&card).len(), before);
     }
 
     #[test]

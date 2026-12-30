@@ -101,7 +101,7 @@ Each also has a `_with` form taking `&TrustedKeys`, which the tests use with a t
 2. A staged update: re-verifies the signature and every staged file's hash, writes a journal, renames each file being replaced to `<name>.artosia-old`, renames the staged file into place. A failure part way puts everything back.
 3. It returns `Applied::Updated { relaunch }`. This process still runs the old code, so the caller starts `relaunch` (the install folder path of the running exe, taken before any rename) and exits.
 4. The new build calls `apply_on_start` again (counts one start), and `confirm_started` once its window is up. That deletes the `.artosia-old` files. Any file Windows still holds locked (the old projector exe still running) is retried on every later start.
-5. If the new build starts twice without confirming, its third start rolls back. If the power failed during the swap, the next start undoes it. A rolled-back version is remembered, so `download` returns `Rejected` for it and the app does not loop.
+5. If the new build starts twice without confirming, its third start rolls back. If the power failed during the swap, the next start undoes it and the version may be tried again; programs are swapped last, so until then the old one is there to do it. A version rolled back because it never came up is remembered, so `download` returns `Rejected` for it and the app does not loop. A first install is never rolled back for that: there is nothing to go back to.
 
 ## What was proven (tests, this PC, no internet)
 
@@ -122,4 +122,5 @@ Not tried: a start that fails after the swap on a real release (the rollback is 
 - **A backup of the signing key.** See above.
 - **No certificate (owner's decision, 2026-11-12).** The direct download stays unsigned, and the Microsoft Store edition is the download Windows does not warn about ([docs/store.md](../../docs/store.md)).
 - **Install folder.** The app must be able to write to its own folder, so not `Program Files` unless it runs as administrator.
-- **Limit.** If the new exe cannot start at all (a missing DLL, before `main`), nothing can roll it back; a tiny separate launcher would be needed for that. Not built.
+- **Limit.** If the new exe cannot start at all (a missing DLL, before `main`), nothing can roll it back; running `Artosia-setup.exe` again fetches what is missing or wrong.
+- **Limit.** The signed list has no end date: a host that keeps serving an old one hides new versions, though it can never bring an older one back.

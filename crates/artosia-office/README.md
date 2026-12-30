@@ -12,7 +12,8 @@ dependency (`zip` and `quick-xml` only). Both formats are zips of XML.
 | `guess`, `read` | rows of a table | which column is name, date, day, month or year (`Mapping`), and the people under a mapping |
 | `to_announcements` | a read `Pptx` | `Vec<Draft { title, body, picture, .. }>` for Artosia's announcements |
 | `Picture::drawable` | any picture | PNG or JPEG bytes Artosia can draw |
-| `slides_as_pictures` | a .pptx | each visible slide as a PNG (`Exported { tool, files }`), drawn by the installed PowerPoint, else LibreOffice (one `soffice` run per slide, untested here); `Error::NoRenderer` when neither is installed, `Error::Export` on failure or a time limit; a `Cancel` given to it, signalled from another thread, ends the program it started (never a PowerPoint the person had open) and gives `Error::Cancelled` |
+| `slides_as_pictures` | a .pptx, .ppt, .odp or a sibling | each visible slide as a PNG with its number, title and notes (`Exported { tool, slides }`), drawn by the installed PowerPoint, else LibreOffice; `Error::NoRenderer` when neither is installed |
+| `Show` | the same files | the deck played by the installed PowerPoint, with its animations, films and sound |
 | `redraw`, `classify` | a bulletin's tables | per table `Birthdays(Found)`, `Money { gifts: Vec<Gift>, printed_total }` or `Other`; a money table needs a header naming an amount and a giver or fund column; `parse_rupiah` reads `Rp 2.500.000`, `2.500.000,-`, `Rp2,500,000` |
 
 ```bash
@@ -29,8 +30,8 @@ real congregation's files.
 - **Paragraphs**: runs (`a:r`) are joined, so a word split over several runs is one word. A soft
   break (`a:br`) becomes `\n`. Empty paragraphs are dropped. Footer, date and slide-number
   placeholders are dropped.
-- **Reading order**: shapes sorted top to bottom in bands of 2% of the slide height, then left to
-  right. A placeholder with no box of its own takes its layout's box, then its master's. Shapes
+- **Reading order**: shapes whose tops fall in the upper half of the same shape read left to right,
+  and such rows top to bottom. A placeholder with no box of its own takes its layout's box, then its master's. Shapes
   inside groups are placed through the group's transform. Shapes with no position keep their XML
   order, after the rest.
 - **Tables** (`a:tbl`): rows of cell text; a merged cell leaves its continuation cells empty so
@@ -66,9 +67,10 @@ Artosia's announcements hold a title and lines. `to_announcements` makes one `Dr
 - a slide with no text becomes a draft with its first picture
 
 **Lost on purpose**: fonts, colours, sizes, bold, bullets and list levels, exact positions,
-animations, transitions, backgrounds, shapes without text, charts and diagrams, speaker notes. A
+animations, transitions, backgrounds, shapes without text, charts and diagrams (counted in
+`Slide::drawings`). Hidden slides make no draft, and notes are read into `Slide::notes`. A
 picture on a slide that also has text is not carried (counted in `dropped_pictures`). To show a
-deck exactly as drawn, use the PowerPoint route below.
+deck exactly as drawn, use `slides_as_pictures`.
 
 ## EMF and WMF pictures (decision)
 
@@ -93,30 +95,23 @@ crate. Other pure-Rust names found: `emfsdk`, `betteroffice-metafile`; not tried
 Checked on the real file: the PNG shows a numbered table of budget lines with currency amounts
 and a bold total row, on a faint spreadsheet grid.
 
-## PowerPoint on this PC and exact slides through COM
+## The slides as made (`slides_as_pictures`)
 
-Researched, nothing automated.
+- **PowerPoint** (Windows): `export.ps1` opens an untitled copy with no window, writes each visible
+  slide as a PNG and its title and notes beside it, and closes that copy alone. After a cancel or a
+  stall, `tidy.ps1` closes the copy by its mark; a PowerPoint that does not answer is left running,
+  because the person's unsaved work may be in it.
+- **LibreOffice**: its picture export draws the first slide whatever page it is asked for
+  (`SdGRFFilter::Export`; seen with 26.8: slide 3 asked for, slide 1 drawn). `single.rs` writes each
+  slide as a file of its own, without what only the other slides use, and one run of `soffice`
+  draws them all. .ppt and .odp are turned into .pptx first.
 
-- PowerPoint is installed: `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\POWERPNT.EXE`
-  points to `C:\Program Files\Microsoft Office\Root\Office16\POWERPNT.EXE`, the file exists, and
-  the `PowerPoint.Application` COM class is registered. File version 16.0.20527.20150; Click-to-Run
-  release `HomeStudent2021Retail`. A church PC may not have it, so the feature must test for it.
-- The route: start PowerPoint through COM (`PowerPoint.Application`), open the file, export, close.
-  Microsoft's own pages (fetched in this session):
-  - [`Presentations.Open`](https://learn.microsoft.com/en-us/office/vba/api/powerpoint.presentations.open):
-    `Open(FileName, ReadOnly, Untitled, WithWindow)`. `ReadOnly:=msoTrue` leaves the file alone;
-    `WithWindow:=msoFalse` hides the opened presentation.
-  - [`Slide.Export`](https://learn.microsoft.com/en-us/office/vba/api/powerpoint.slide.export):
-    `Export(FileName, FilterName, ScaleWidth, ScaleHeight)`; `FilterName` is a registered
-    extension such as `"PNG"`; the scale arguments are pixels.
-  - [`Presentation.Export`](https://learn.microsoft.com/en-us/office/vba/api/powerpoint.presentation.export):
-    `Export(Path, FilterName, ScaleWidth, ScaleHeight)` does every slide into a folder, named by
-    PowerPoint itself (typically `Slide1.png`, `Slide2.png`).
-  - Exporting does not mark the presentation as changed.
-- Example, for the later task (Microsoft's `Slide.Export` shape, in PowerShell):
-  `$p = (New-Object -ComObject PowerPoint.Application).Presentations.Open($path, -1, 0, 0)`
-  then `$p.Export($folder, 'PNG', 1920, 1080)`, `$p.Close()`.
-- Unverified: whether a hidden window (`WithWindow` false) is honoured by this build; that the
-  export keeps fonts the deck needs when they are missing; and how long a first start takes.
-  PowerPoint also shows a window on first run or when licensing needs attention, so the app must
-  time out and fall back to `to_announcements`.
+## A show in PowerPoint (`Show`)
+
+One PowerShell process (`show.ps1`) holds the show. It takes `next`, `previous`, `goto 5`, `black 1`
+and `end`, a line each, and says `starting <process>`, `ready`, `at 5`, `past end`, `past start`,
+`failed` and `ended`. Measured with PowerPoint 2021: 1.5 to 7 s until the first slide, 10 to 90 ms
+from an order to `at`. PowerPoint keeps "Use Presenter View" as the person's own choice, so it is
+put back after the show starts. The `DisplayMonitor` value in the registry did not choose the
+screen here, whenever it was set, so `artosia/src/slideshow.rs` moves the window.
+LibreOffice Impress is not driven: it needs a second helper in LibreOffice's own Python.

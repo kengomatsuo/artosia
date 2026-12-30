@@ -9,7 +9,7 @@ use std::io;
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
-use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VS_FIXEDFILEINFO, VerQueryValueW};
+use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetFileVersionInfoSizeW, GetFileVersionInfoW, VS_FIXEDFILEINFO, VerQueryValueW};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoTaskMemFree, CoUninitialize};
 use windows::Win32::UI::Shell::{KNOWN_FOLDER_FLAG, SHGetKnownFolderPath};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -32,6 +32,17 @@ pub fn known_folder(id: &GUID) -> io::Result<PathBuf> {
         CoTaskMemFree(Some(text.0 as *const _));
         Ok(path)
     }
+}
+
+/// The bytes this person may still write on the drive of `folder`, which need not exist yet. None
+/// when Windows does not say.
+pub fn free_space(folder: &Path) -> Option<u64> {
+    let there = folder.ancestors().find(|folder| folder.is_dir())?;
+    let name = wide(there.as_os_str());
+    let mut free = 0u64;
+    // SAFETY: the path is null-ended and `free` outlives the call.
+    unsafe { GetDiskFreeSpaceExW(PCWSTR(name.as_ptr()), Some(&mut free), None, None) }.ok()?;
+    Some(free)
 }
 
 /// `major.minor.patch` from a program's version resource.

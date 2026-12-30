@@ -284,6 +284,48 @@ fn running_again_on_an_installed_copy_downloads_nothing_and_rewrites_the_shortcu
 }
 
 #[test]
+fn running_again_mends_a_copy_that_lost_a_file_and_fetches_nothing_else() {
+    let root = Root::new("mend", 0);
+    let (keys, setup) = (test_keys(), fake_setup(&root));
+    let server = Server::start(make_feed(&root, "2.0.0", 3));
+    let install = || install::install(&root.places, &server.url(), &keys, &setup, &|_| {}).unwrap();
+    install();
+    // An antivirus took one program away and a bad disk changed a library.
+    let (output, data) = (root.places.install.join("artosia-output.exe"), root.places.install.join("lib").join("data.bin"));
+    fs::remove_file(&output).unwrap();
+    fs::write(&data, b"damaged").unwrap();
+    let before = server.request_count();
+    assert!(install().downloaded);
+    // The list, its signature and the two files.
+    assert_eq!(server.request_count() - before, 4);
+    assert_eq!((fs::metadata(&output).unwrap().len(), fs::metadata(&data).unwrap().len()), (200_000, 100_000));
+    assert!(!install().downloaded, "a whole copy fetches nothing");
+    install::uninstall(&root.places, &setup).unwrap();
+    assert_clean(&root);
+}
+
+#[test]
+fn an_install_the_power_cut_short_is_finished_by_running_the_setup_again() {
+    let root = Root::new("power", 0);
+    let (keys, setup) = (test_keys(), fake_setup(&root));
+    let server = Server::start(make_feed(&root, "2.0.0", 3));
+    install::install(&root.places, &server.url(), &keys, &setup, &|_| {}).unwrap();
+    // The journal as it stands in the middle of the swap, with the program not yet in place or already there.
+    let state = staging_dir(&root.places.install).join("state.json");
+    for program_there in [false, true] {
+        let text = fs::read_to_string(&state).unwrap().replace("\"Trial\"", "\"Applying\"");
+        fs::write(&state, text).unwrap();
+        if !program_there {
+            fs::remove_file(root.places.app_exe()).unwrap();
+        }
+        install::install(&root.places, &server.url(), &keys, &setup, &|_| {}).unwrap();
+        assert!(root.places.app_exe().is_file() && root.places.install.join("lib").join("data.bin").is_file());
+    }
+    install::uninstall(&root.places, &setup).unwrap();
+    assert_clean(&root);
+}
+
+#[test]
 fn a_file_that_will_not_delete_stops_the_uninstall_and_keeps_the_entry_for_a_second_run() {
     use std::os::windows::fs::OpenOptionsExt;
     let root = Root::new("locked", 0);

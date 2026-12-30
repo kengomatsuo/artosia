@@ -5022,16 +5022,6 @@
   "back": "Pick one and its words show here just as they will be put up",
   "why": "띄우다 is the table's word for showing"
  },
- "WEB_INDEX_LOADING": {
-  "text": "Gema SABDA의 곡 목록을 읽는 중이에요. 끝날 때까지 LRCLIB만 검색해요",
-  "back": "Reading the song list of Gema SABDA. Until it ends only LRCLIB is searched",
-  "why": "site names stay"
- },
- "WEB_INDEX_FAILED": {
-  "text": "Gema SABDA 목록을 못 읽었어요. LRCLIB만 검색해요",
-  "back": "Could not read the list of Gema SABDA. Only LRCLIB is searched",
-  "why": "fact then consequence"
- },
  "WEB_BROWSER": {
   "text": "인터넷 창에서 찾기",
   "back": "Look in an internet window",
@@ -5238,9 +5228,9 @@
   "why": "Two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "휴대폰에 페이지가 열리면 이 화면에 보이는 네 자리 번호를 입력하세요. 그러면 바로 슬라이드를 넘길 수 있어요.",
-  "back": "When a page opens on the phone, type the four-digit number seen on this screen. Then you can turn slides right away.",
-  "why": "Steps in order"
+  "text": "휴대폰에 페이지가 열리면 이 화면에 보이는 번호를 입력하세요. 그러면 바로 슬라이드를 넘길 수 있어요.",
+  "back": "When the page opens on the phone, enter the number on this screen. Then you can change slides at once.",
+  "why": "Number of digits removed"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "창 아래쪽의 ‘마이크’를 누르세요",
@@ -5711,11 +5701,6 @@
   "text": "편집용 추가 PIN",
   "back": "Extra PIN for editing",
   "why": "PIN is the existing label"
- },
- "PHONE_EDIT_PIN_HINT": {
-  "text": "휴대폰이 연결할 때 기본 PIN 대신 입력해요",
-  "back": "Type this when the phone connects, in place of the basic PIN",
-  "why": "says where it is used; 해요 register"
  },
  "PHONE_EDIT_RULE": {
   "text": "여기서 허용하기 전에는 휴대폰이 글자를 못 바꿔요. 리모컨을 끄면 허용이 모두 취소돼요.",
@@ -6565,5 +6550,364 @@
   },
   "back": "none: There are {total} things to learn in all. some: You have learned {done} of {total}",
   "why": "Counts lessons"
+ },
+ "STATE_CODE": {
+  "text": "프로젝터에 QR 코드 띄움",
+  "back": "QR code up on the projector",
+  "why": "Same form as the logo state"
+ },
+ "PHONE_WATCH": {
+  "text": "읽기만",
+  "back": "Reading only",
+  "why": "Parallel to 조작만 and 편집까지"
+ },
+ "PHONE_CODE_FOR": {
+  "text": "QR 코드를 찍은 휴대폰의 권한",
+  "back": "Rights of the phone that scanned the QR code",
+  "why": "찍다 is the table's verb for scanning"
+ },
+ "PHONE_WATCH_SWITCH": {
+  "text": "모두가 자기 휴대폰으로 가사와 말씀 읽기",
+  "back": "Everyone reads lyrics and scripture on their own phone",
+  "why": "말씀 is the church word for scripture"
+ },
+ "PHONE_WATCH_HINT": {
+  "text": "PIN은 필요 없어요. 읽을 언어는 각자 골라요.",
+  "back": "No PIN needed. Each person picks the reading language.",
+  "why": "Table's 해요 style"
+ },
+ "PHONE_SHOW_CODE": {
+  "text": "프로젝터에 QR 코드 띄우기",
+  "back": "Put the QR code up on the projector",
+  "why": "The table's verb 띄우다"
+ },
+ "PHONE_HIDE_CODE": {
+  "text": "프로젝터의 QR 코드 숨기기",
+  "back": "Hide the QR code on the projector",
+  "why": "숨기기 as for messages"
+ },
+ "watchers": {
+  "text": {
+   "zero": "아직 읽는 휴대폰이 없어요",
+   "other": "휴대폰 {count}대로 읽는 중"
+  },
+  "back": "No phone is reading yet / Reading on {count} phones",
+  "why": "Same order as phones"
+ },
+ "JOIN_TITLE": {
+  "text": "휴대폰으로 함께 읽어요",
+  "back": "Let's read together on our phones",
+  "why": "Warm, for all ages"
+ },
+ "JOIN_WIFI": {
+  "text": "교회 Wi-Fi에 연결한 뒤 카메라로 QR 코드를 찍어 주세요",
+  "back": "After connecting to the church Wi-Fi, please scan the QR code with the camera",
+  "why": "Two steps in order"
+ },
+ "PHONE_FAR": {
+  "text": "교회 Wi-Fi가 아니어도 휴대폰 연결하기",
+  "back": "Connect phones even when not on the church Wi-Fi",
+  "why": "Names the freedom"
+ },
+ "PHONE_FAR_HINT": {
+  "text": "이 컴퓨터가 인터넷에 연결돼 있어야 해요. 보내는 내용은 잠겨 있어 QR 코드를 찍은 휴대폰만 열 수 있어요.",
+  "back": "This computer has to be connected to the internet. What is sent is locked, so only a phone that scanned the QR code can open it.",
+  "why": "잠겨 있다 is an everyday word"
+ },
+ "PHONE_FAR_WAITING": {
+  "text": "인터넷 연결을 준비하고 있어요",
+  "back": "Preparing the internet connection",
+  "why": "Passing state"
+ },
+ "PHONE_FAR_LOST": {
+  "text": "컴퓨터가 인터넷에 연결돼 있지 않아요. 지금은 교회 Wi-Fi를 쓰는 휴대폰만 돼요. 다시 시도하고 있어요.",
+  "back": "The computer is not connected to the internet. For now only phones using the church Wi-Fi work. Trying again.",
+  "why": "Table phrases, calm"
+ },
+ "JOIN_FAR": {
+  "text": "휴대폰 카메라로 QR 코드를 찍어 주세요",
+  "back": "Please scan the QR code with the phone camera",
+  "why": "Same phrase as the first round"
+ },
+ "PEOPLE_COL_SURNAME": {
+  "text": "성",
+  "back": "Family name",
+  "why": "Usual column word"
+ },
+ "PEOPLE_DATE_ORDER": {
+  "text": "3/5를 읽는 방법",
+  "back": "How to read 3/5",
+  "why": "Label before the two dates"
+ },
+ "GIVING_CURRENCY": {
+  "text": "화폐 단위",
+  "back": "Money unit",
+  "why": "통화 also means a phone call"
+ },
+ "gift_changed": {
+  "text": "헌금 금액을 바꿨어요. 이전 {before}, 지금 {after}",
+  "back": "Changed the offering amount. Before {before}, now {after}",
+  "why": "No particle that depends on the figure"
+ },
+ "SAVE_FAILED": {
+  "text": "저장하지 못했어요. 저장 공간이 가득 찼을 수 있어요.",
+  "back": "Could not save. The storage may be full.",
+  "why": "Table's 해요 style"
+ },
+ "WHY_FILE_IN_USE": {
+  "text": "파일이 없거나 Excel 같은 다른 프로그램에서 열려 있어요",
+  "back": "the file is missing or open in another program such as Excel",
+  "why": "Reads on after the colon"
+ },
+ "WHY_PLACE_TAKEN": {
+  "text": "다른 프로그램이 막고 있어요. 컴퓨터를 다시 켜 보세요",
+  "back": "another program is blocking it. Try restarting the computer",
+  "why": "Reason, then the way out"
+ },
+ "WHY_NO_NETWORK": {
+  "text": "컴퓨터가 네트워크 연결을 거부했어요",
+  "back": "the computer refused the network connection",
+  "why": "Reads on after the colon"
+ },
+ "PLAN_HEADING_RENAME": {
+  "text": "이름 바꾸기",
+  "back": "Change name",
+  "why": "Usual menu words"
+ },
+ "CMD_MESSAGE": {
+  "text": "안내 문구를 회중에게",
+  "back": "Notice to the congregation",
+  "why": "안내 문구 is the table's word"
+ },
+ "CMD_STAGE_MESSAGE": {
+  "text": "안내 문구를 찬양팀에게",
+  "back": "Notice to the praise team",
+  "why": "찬양팀 as on the Screens page"
+ },
+ "ORDER_UNSUNG": {
+  "text": "진행에 빠진 부분",
+  "back": "Parts missing from the order",
+  "why": "진행 as in the empty line"
+ },
+ "EDITOR_WORDS_CHANGED": {
+  "text": "가사를 바꿨어요",
+  "back": "Changed the lyrics",
+  "why": "Table's 해요 style"
+ },
+ "WEB_IMPORT": {
+  "text": "저장",
+  "back": "Save",
+  "why": "One word, no file implied"
+ },
+ "STREAM_LOCKED": {
+  "text": "화질과 녹화는 방송을 멈춘 동안에만 바꿀 수 있어요",
+  "back": "Quality and recording can be changed only while the broadcast is stopped",
+  "why": "States the condition"
+ },
+ "BACKUPS": {
+  "text": "백업",
+  "back": "Backup",
+  "why": "Everyday PC word"
+ },
+ "BACKUPS_HINT": {
+  "text": "날마다 저절로 만들어져 이 컴퓨터에 저장돼요. 최근 14일 치가 남아 있어요.",
+  "back": "Made by itself every day and saved on this computer. The latest 14 days remain.",
+  "why": "Two facts"
+ },
+ "BACKUP_RESTORE": {
+  "text": "이날로 되돌리기",
+  "back": "Return to this day",
+  "why": "되돌리다 is the table's verb"
+ },
+ "backup_waits": {
+  "text": "Artosia를 닫았다가 다시 열면 {day} 자료로 돌아가요",
+  "back": "When you close and reopen Artosia it returns to the data of {day}",
+  "why": "자료 covers songs, plans and people"
+ },
+ "backup_back": {
+  "text": "{day} 자료로 돌아왔어요. 바로 전까지 쓰던 자료도 백업으로 남겨 두었어요.",
+  "back": "Returned to the data of {day}. The data used until just before is kept as a backup too.",
+  "why": "Calm fact"
+ },
+ "backup_mended": {
+  "text": "자료가 손상되어 {day} 백업을 쓰고 있어요. 손상된 파일도 지우지 않고 남겨 두었어요.",
+  "back": "The data was damaged, so the backup of {day} is in use. The damaged file is kept, not deleted.",
+  "why": "Says what is in use"
+ },
+ "BACKUP_EMPTY": {
+  "text": "아직 백업이 없어요. 첫 백업은 오늘 만들어져요",
+  "back": "No backup yet. The first is made today",
+  "why": "One line"
+ },
+ "SONGS_SAVE_ALL": {
+  "text": "모든 곡을 파일로 저장",
+  "back": "Save all songs as a file",
+  "why": "Table words 곡 and 저장"
+ },
+ "songs_saved_all": {
+  "text": {
+   "other": "{count}곡을 파일로 저장했어요"
+  },
+  "back": "Saved {count} songs as a file",
+  "why": "Same shape as the saved song"
+ },
+ "library_unread": {
+  "text": {
+   "other": "보관함의 {count}개 항목을 읽지 못했어요. 지우지 않고 그대로 두었어요."
+  },
+  "back": "Could not read {count} entries of the library. Left as they are, not deleted.",
+  "why": "보관함 is the table's word"
+ },
+ "STREAM_ONLY_RECORDING": {
+  "text": "방송은 끊기고 녹화만 하는 중",
+  "back": "Broadcast cut off, only recording",
+  "why": "Short state for the status bar"
+ },
+ "STREAM_DIED": {
+  "text": "방송이 저절로 끊겼어요. ‘방송 시작’을 누르면 다시 방송해요",
+  "back": "The broadcast cut off by itself. Press Start broadcast to broadcast again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_NO_ENCODER": {
+  "text": "이 컴퓨터가 영상을 준비하지 못해서 방송이 안 되고 있어요",
+  "back": "This computer could not prepare the video, so there is no broadcast",
+  "why": "Plain words, no technical term"
+ },
+ "STREAM_ENCODER_FAILED": {
+  "text": "컴퓨터가 영상을 더 만들지 못해요. ‘방송 시작’을 누르면 다시 시도해요",
+  "back": "The computer can no longer make the video. Press Start broadcast to try again",
+  "why": "Names the start button as printed"
+ },
+ "STREAM_BAD_ADDRESS": {
+  "text": "쓸 수 없는 방송 주소예요. 잘못 입력한 곳이 없는지 확인하세요",
+  "back": "This broadcast address cannot be used. Check for typing mistakes",
+  "why": "The table's word for the address"
+ },
+ "STREAM_UNREACHABLE": {
+  "text": "영상 사이트가 응답하지 않아요. 자동으로 다시 연결해요",
+  "back": "The video site does not respond. Reconnecting automatically",
+  "why": "Same wording as the reconnecting line"
+ },
+ "STREAM_REFUSED": {
+  "text": "영상 사이트가 방송을 매번 끊어요. 방송 키를 확인하세요",
+  "back": "The video site cuts the broadcast every time. Check the broadcast key",
+  "why": "The table's word for the key"
+ },
+ "STREAM_SLOW": {
+  "text": "인터넷이 방송하기에는 느려서 시청자 화면이 군데군데 끊겨요",
+  "back": "The internet is slow for broadcasting, so viewers' picture breaks here and there",
+  "why": "Cause, then what viewers notice"
+ },
+ "RECORDING_STOPPED": {
+  "text": "녹화가 멈췄어요. 컴퓨터에 남은 저장 공간을 확인하세요",
+  "back": "The recording stopped. Check the storage left on the computer",
+  "why": "Fact, then the one thing to check"
+ },
+ "RECORDING_UNCLEAN": {
+  "text": "녹화의 마지막 1초쯤은 저장되지 않았을 수 있어요",
+  "back": "About the last second of the recording may not have been saved",
+  "why": "States a possibility, asks nothing"
+ },
+ "STREAM_NO_PICTURE": {
+  "text": "프로젝터에 나오는 것이 없어 집에서는 마지막 화면이 그대로 보여요",
+  "back": "Nothing is on the projector, so at home the last picture stays",
+  "why": "The table's word for the projector"
+ },
+ "STREAM_SCREEN_REFUSED": {
+  "text": "화면이 공유되지 않았어요. ‘방송 종료’를 누르고 ‘방송 시작’을 다시 누른 뒤, 창이 뜨면 프로젝터 화면을 고르세요",
+  "back": "The screen was not shared. Press End broadcast, then Start broadcast again, and choose the projector screen when the window appears",
+  "why": "Steps in order, buttons as printed"
+ },
+ "STREAM_SCREEN_FORBIDDEN": {
+  "text": "Mac이 아직 화면 기록을 허용하지 않았어요. 시스템 설정의 ‘개인정보 보호 및 보안’에서 Artosia를 허용하세요",
+  "back": "The Mac has not allowed screen recording yet. Allow Artosia under Privacy & Security in System Settings",
+  "why": "Settings names as macOS prints them"
+ },
+ "STREAM_NO_SOUND": {
+  "text": "마이크를 찾지 못해서 집에서는 아무 소리도 안 들려요",
+  "back": "No microphone was found, so nothing is heard at home",
+  "why": "Fact, then what people at home notice"
+ },
+ "STREAM_QUIET": {
+  "text": "소리가 전혀 안 들어와요. 마이크나 믹서를 확인하세요",
+  "back": "No sound comes in at all. Check the microphone or the mixer",
+  "why": "The word church sound people use for the desk"
+ },
+ "SCREENS_SAME_PICTURE": {
+  "text": "프로젝터에도 이 창이 보이나요? Windows 키 + P를 누르고 ‘확장’을 고르세요",
+  "back": "Does the projector show this window too? Press Windows key + P and choose Extend",
+  "why": "Extend as Windows prints it"
+ },
+ "stage_hidden": {
+  "text": "{label} (회중에게 안 보임)",
+  "back": "{label} (not visible to the congregation)",
+  "why": "Part name first, remark in brackets"
+ },
+ "WEB_LIST_LOADING": {
+  "text": "곡 목록을 모으고 있어요. 처음 한 번만 1, 2분쯤 걸려요",
+  "back": "Collecting the list of songs. Only this first time takes about 1 or 2 minutes",
+  "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_OTHERS": {
+  "text": "다른 사이트",
+  "back": "Other sites",
+  "why": "Reads on into the names on the buttons"
+ },
+ "PPTX_TO": {
+  "text": "넣을 곳",
+  "back": "Place to put them",
+  "why": "Label that the two choices finish"
+ },
+ "PPTX_GIVEN": {
+  "text": "헌금한 날",
+  "back": "Day of the offering",
+  "why": "Label that the dates finish"
+ },
+ "DECK_PLAY": {
+  "text": "PowerPoint로 띄우기",
+  "back": "Show with PowerPoint",
+  "why": "The table's verb for showing on the projector"
+ },
+ "DECK_PLAY_HELP": {
+  "text": "켜면 움직임, 영상, 소리까지 PowerPoint가 보여 줘요. 끄면 슬라이드가 멈춘 그림으로 나와요.",
+  "back": "On: PowerPoint shows movement, video and sound too. Off: slides appear as still pictures.",
+  "why": "On first, then off"
+ },
+ "DECK_PLAY_MISSING": {
+  "text": "이 컴퓨터에 PowerPoint가 없어서 슬라이드를 멈춘 그림으로 띄웠어요",
+  "back": "PowerPoint is not on this computer, so the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "DECK_PLAY_FAILED": {
+  "text": "PowerPoint가 파일을 열지 못해서 슬라이드를 멈춘 그림으로 띄웠어요",
+  "back": "PowerPoint could not open the file, so the slides are shown as still pictures",
+  "why": "Reason, then what the room sees"
+ },
+ "pptx_more": {
+  "text": {
+   "other": "그 밖에 {count}건"
+  },
+  "back": "{count} besides",
+  "why": "Short end of a list"
+ },
+ "pptx_drawings": {
+  "text": "차트와 도형 그림은 슬라이드를 원본 그대로 가져올 때만 들어와요. 해당 슬라이드: {slides}",
+  "back": "Charts and diagrams come only when slides are taken as the original. Slides concerned: {slides}",
+  "why": "Condition, then the slide numbers"
+ },
+ "WHY_LOCKED": {
+  "text": "암호로 잠겨 있어요",
+  "back": "it is locked with a password",
+  "why": "Clause that follows a colon"
+ },
+ "NOTICE_KIND": {
+  "text": "공지 종류",
+  "back": "Kind of announcement",
+  "why": "Table's word for an announcement; cannot be read as the days it shows"
+ },
+ "only_language_missing": {
+  "text": "이 곡에는 {language} 가사가 없어요",
+  "back": "This song has no {language} lyrics",
+  "why": "Plain fact, with the song and lyrics words of the table"
  }
 }

@@ -7,13 +7,14 @@
 use std::borrow::Cow;
 
 use artosia_core::calendar::Date;
+use artosia_core::cldr::{self, Currency};
 use artosia_core::deck::{Announcement, Fill};
-use artosia_core::giving::{Filter, Fund, Method, fund_sum, rupiah, total};
+use artosia_core::giving::{Filter, Fund, Method, fund_sum, total};
 use artosia_slides::look::rgb;
 use rune::{Align, Cursor, Cx, El, KeyEvent, ScrollSpec, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Cell, Dialog, Kit, Placement, Popover, ScrollBar, Select, SelectAppearance, Table, TableColumn, TableStyle, TextInput};
 
-use super::calendar::{cap, dot, field, label, month_grid, picker, short, tick};
+use super::calendar::{cap, dot, field, label, month_grid, picker, tick};
 use super::colour::ColourFor;
 use super::widgets::{btn, divider, enter_key, section_label};
 use crate::ui::motion::OverWindow;
@@ -38,18 +39,15 @@ const HEAD: f32 = 32.0;
 const DATES_W: f32 = 210.0;
 const FUND_W: f32 = 180.0;
 const METHOD_W: f32 = 150.0;
+const CURRENCY_W: f32 = 130.0;
 /// The width of the amount's cell field and of the total beside the table's foot.
 const AMOUNT_W: f32 = 170.0;
 /// The field an amount becomes in its cell, as the mock's edited cell.
 const FIELD_W: f32 = 140.0;
 
-fn month_short(month: u8) -> String {
-    short(t::MONTHS()[usize::from(month.clamp(1, 12)) - 1])
-}
-
 /// A day with its month shortened, as the table and the date filter write it.
 fn date_short(date: Date) -> String {
-    t::date_long(date.day, &month_short(date.month), date.year)
+    t::date_long(date.day, t::month_short(date.month), date.year)
 }
 
 fn method_name(method: Method) -> &'static str {
@@ -57,6 +55,18 @@ fn method_name(method: Method) -> &'static str {
         Method::Cash => t::GIVING_CASH(),
         Method::Transfer => t::GIVING_TRANSFER(),
     }
+}
+
+/// The funds' names for a list a name is picked from: a name given twice gets its number.
+fn told_apart(funds: &[Fund]) -> Vec<String> {
+    funds
+        .iter()
+        .enumerate()
+        .map(|(at, fund)| match funds[..at].iter().filter(|other| other.name == fund.name).count() {
+            0 => fund.name.clone(),
+            before => format!("{} ({})", fund.name, before + 1),
+        })
+        .collect()
 }
 
 /// A fund as a plate in its own colour, as a song's section is.
@@ -79,10 +89,10 @@ fn edit_amount(s: &mut App) -> &mut rune::TextEdit {
     }
 }
 
-/// Esc leaves the field; the amount is already written.
+/// Esc leaves the field and the amount as it was.
 fn amount_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if ev.key == rune::Key::Escape {
-        s.finish_amount();
+        s.drop_amount();
         tx.blur();
         return true;
     }
@@ -92,7 +102,7 @@ fn amount_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
 /// An amount as figures to read, which a press turns into a field holding its digits.
 fn amount_cell(s: &App, k: &Kit, id: i64, amount: i64) -> Cell {
     let editing = s.giving.amount.as_ref().filter(|(at, edit)| *at == id && edit.focused);
-    let words = rupiah(amount);
+    let words = s.giving.currency.format(amount);
     let body = match editing {
         Some((_, edit)) => TextInput::new(edit)
             .width(Some(FIELD_W))
@@ -269,7 +279,7 @@ fn list(s: &App, k: &Kit, choice: Choice, layer: &mut Vec<El>) -> El {
 fn filters(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
     let w = &s.giving;
     let mut funds: Vec<String> = vec![t::GIVING_ALL_FUNDS().to_string()];
-    funds.extend(s.funds.iter().map(|fund| fund.name.clone()));
+    funds.extend(told_apart(&s.funds));
     let at_fund = w.filter.fund.and_then(|id| s.funds.iter().position(|fund| fund.id == id)).map_or(0, |at| at + 1);
     let on_fund: fn(&mut App, usize) = |s, at| s.giving_fund_filter(at.checked_sub(1).and_then(|at| s.funds.get(at)).map(|fund| fund.id));
     let fund = list(s, k, Choice { key: "giving-fund", name: t::GIVING_COL_FUND(), width: FUND_W, part: Part::Fund, options: &funds, current: at_fund, on_pick: on_fund }, layer);
@@ -290,7 +300,7 @@ fn filters(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
         .child(spacer())
         .child(big(k, count.to_string(), t::giving_count(count), "giving-count"))
         .child(el().w(space::S5))
-        .child(big(k, rupiah(sum), t::GIVING_TOTAL().to_lowercase(), "giving-sum"))
+        .child(big(k, s.giving.currency.format(sum), t::GIVING_TOTAL().to_lowercase(), "giving-sum"))
 }
 
 /// The table's foot: Add gift and the total, which is summed from the rows shown every time.
@@ -309,12 +319,31 @@ fn summary(s: &App, k: &Kit) -> El {
         .child(crate::ui::tour::help_mark(s, k, crate::guide::lessons::Feature::Giving))
         .child(spacer())
         .child(cap(k, t::GIVING_TOTAL()))
-        .child(text(rupiah(sum)).key("giving-total").font(type_::HEADING.features("'tnum' 1")).color(k.c.text_base).w(AMOUNT_W).align(Align::End))
+        .child(text(s.giving.currency.format(sum)).key("giving-total").font(type_::HEADING.features("'tnum' 1")).color(k.c.text_base).w(AMOUNT_W).align(Align::End))
         .child(el().w(62.0))
 }
 
 fn latest_words(s: &App) -> Option<String> {
     artosia_core::giving::latest(&s.gifts).map(|date| t::giving_latest(&date_words(date)))
+}
+
+/// What the church gives in: the currency of its country first, then every other by its code.
+fn currency(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
+    let word = |currency: &Currency| if currency.symbol == currency.code { currency.code.clone() } else { format!("{} {}", currency.code, currency.symbol) };
+    let open = s.giving.open == Part::Currency;
+    let own = cldr::currency_of(&s.settings.country);
+    let list: Vec<&'static Currency> = if open { own.into_iter().chain(cldr::currencies().iter().filter(|each| own != Some(*each))).collect() } else { vec![s.giving.currency] };
+    let options: Vec<String> = list.iter().map(|each| word(each)).collect();
+    Select::new("giving-currency", &options)
+        .label(t::GIVING_CURRENCY())
+        .appearance(SelectAppearance::Field)
+        .width(CURRENCY_W)
+        .current(Some(word(s.giving.currency).as_str()))
+        .open(open)
+        .on_toggle(|s: &mut App| s.giving_open(Part::Currency))
+        .on_close(|s: &mut App| s.giving_close_part())
+        .on_choose(|s: &mut App, picked: &str, _: &mut Tx| s.set_currency(picked.split(' ').next().unwrap_or(picked)))
+        .show(k, layer)
 }
 
 fn main_column(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
@@ -326,6 +355,7 @@ fn main_column(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
         .child(text(t::TAB_GIVING()).font(type_::HEADING).color(k.c.text_base))
         .children(latest_words(s).map(|words| text(words).key("giving-latest").font(type_::BODY).color(k.c.text_muted)))
         .child(spacer())
+        .child(currency(s, k, layer))
         .child(btn(t::GIVING_FUNDS()).icon(&icons::COIN).small().build(k, |s, _| s.open_funds()).key("giving-funds"));
     let body = if s.giving.view.is_empty() {
         nothing(s, k)
@@ -348,7 +378,7 @@ fn main_column(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
 /// The money slide as the card reads the table, the sum per fund, and the transfer account.
 fn side(s: &App, k: &Kit) -> El {
     let sf = theme::surf();
-    let card = s.money_card(Fill::Offerings).cloned().unwrap_or(Announcement { title: t::ANNOUNCEMENT_TEMPLATES()[4].0.to_string(), fill: Fill::Offerings, seconds: 10, ..Announcement::default() });
+    let card = s.money_card(Fill::Offerings).cloned().unwrap_or(Announcement { title: crate::templates::name(artosia_core::deck::Template::Offerings).to_string(), fill: Fill::Offerings, seconds: 10, ..Announcement::default() });
     let width = SIDE - 2.0 * space::S4;
     let frame = el().key("giving-slide").size(width, s.slide_height(width)).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base);
     let picture = match s.card_slides(&card).into_iter().next() {
@@ -358,7 +388,7 @@ fn side(s: &App, k: &Kit) -> El {
     let shown: Vec<_> = s.giving.view.iter().filter_map(|at| s.gifts.get(*at)).cloned().collect();
     let mut funds = col().key("giving-per-fund").w_full().gap(6.0);
     for fund in &s.funds {
-        funds = funds.child(row().w_full().gap(space::S2).center_y().child(dot(fund.colour, 10.0)).child(text(fund.name.clone()).font(type_::SMALL).color(k.c.text_base).truncate().grow(1.0).min_w(0.0)).child(text(rupiah(fund_sum(&shown, fund.id))).font(type_::SMALL_STRONG.features("'tnum' 1")).color(k.c.text_base)));
+        funds = funds.child(row().w_full().gap(space::S2).center_y().child(dot(fund.colour, 10.0)).child(text(fund.name.clone()).font(type_::SMALL).color(k.c.text_base).truncate().grow(1.0).min_w(0.0)).child(text(s.giving.currency.format(fund_sum(&shown, fund.id))).font(type_::SMALL_STRONG.features("'tnum' 1")).color(k.c.text_base)));
     }
     let account = &s.account;
     let mut lines = col().key("giving-account").w_full().gap(2.0);
@@ -467,8 +497,8 @@ fn gift_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .on_submit(|s: &mut App, _: &mut Tx| s.save_gift())
         .build(k);
 
-    let fund_names: Vec<String> = s.funds.iter().map(|fund| fund.name.clone()).collect();
-    let current_fund = s.fund_of(form.fund).map(|fund| fund.name.clone()).unwrap_or_default();
+    let fund_names = told_apart(&s.funds);
+    let current_fund = s.funds.iter().position(|fund| fund.id == form.fund).map(|at| fund_names[at].clone()).unwrap_or_default();
     let by_name = fund_names.clone();
     let fund = Select::new("gift-fund", &fund_names)
         .label(t::GIVING_COL_FUND())
@@ -508,7 +538,7 @@ fn gift_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .on_change(|s: &mut App, _: &mut Tx| s.gift_amount_changed())
         .on_submit(|s: &mut App, _: &mut Tx| s.save_gift())
         .build(k);
-    let written = text(rupiah(artosia_core::giving::parse_amount(&form.amount.text))).key("gift-amount-words").font(type_::SMALL.features("'tnum' 1")).color(k.c.text_muted);
+    let written = text(s.giving.currency.format(s.giving.currency.parse(&form.amount.text))).key("gift-amount-words").font(type_::SMALL.features("'tnum' 1")).color(k.c.text_muted);
 
     let mut body = col()
         .key("gift-form")
@@ -538,7 +568,7 @@ fn gift_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .children((id != 0).then(|| btn(t::BTN_DELETE()).icon(&icons::TRASH).ghost().focusable().build(k, move |s, _| s.delete_gift(id)).key("gift-delete")))
         .child(spacer())
         .child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.close_gift()))
-        .child(btn(t::BTN_SAVE()).primary().disabled(!form.ready()).focusable().build(k, |s, _| s.save_gift()).key("gift-save"));
+        .child(btn(t::BTN_SAVE()).primary().disabled(!form.ready(s.giving.currency)).focusable().build(k, |s, _| s.save_gift()).key("gift-save"));
     let title = if id == 0 { t::GIVING_ADD() } else { t::GIVING_EDIT() };
     Dialog::new("gift", title).open(true).width(DIALOG).fit().on_close(|s: &mut App| s.close_gift()).child(col().w_full().child(scrolling).child(divider(k)).child(foot)).show(k, layer);
     layer.extend(popups);

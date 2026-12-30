@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use artosia_slides::frame::{DisplayInfo, FromOutput, PORT, ToOutput, decode, encode, trace};
+use artosia_slides::frame::{DisplayInfo, FromOutput, PORT, ScreenPick, ToOutput, decode, encode, trace};
 use artosia_slides::look::Look;
 use rune::{Pixels, Waker};
 
@@ -44,12 +44,27 @@ pub struct LinkStatus {
     pub waiting_since: Option<Instant>,
 }
 
+impl LinkStatus {
+    /// The screen at `index` as a choice that stays the same monitor.
+    pub fn pick(&self, index: usize) -> ScreenPick {
+        self.displays.get(index).filter(|display| !display.id.is_empty()).map_or(ScreenPick::Number(index), |display| ScreenPick::Id(display.id.clone()))
+    }
+
+    /// Where a chosen screen comes in the list now, or nowhere when it is not plugged in.
+    pub fn number_of(&self, pick: &ScreenPick) -> Option<usize> {
+        match pick {
+            ScreenPick::Id(id) => self.displays.iter().position(|display| &display.id == id),
+            ScreenPick::Number(number) => Some(*number).filter(|number| *number < self.displays.len()),
+        }
+    }
+}
+
 /// Where the projector and the stage view go.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct OutputOptions {
     /// The screen the projector uses; None takes the first screen that is not this one.
-    pub audience: Option<usize>,
-    pub stage: Option<usize>,
+    pub audience: Option<ScreenPick>,
+    pub stage: Option<ScreenPick>,
     /// Show the stage screen in a window when no screen is assigned to it.
     pub stage_window: bool,
     /// With one screen only: show the projector on it, until Escape there.
@@ -60,7 +75,7 @@ pub struct OutputOptions {
 
 impl OutputOptions {
     fn place(&self) -> ToOutput {
-        ToOutput::Place { audience: self.audience, stage: self.stage, stage_window: self.stage_window, here: self.here, off: self.off }
+        ToOutput::Place { audience: self.audience.clone(), stage: self.stage.clone(), stage_window: self.stage_window, here: self.here, off: self.off }
     }
 }
 
@@ -309,6 +324,10 @@ fn serve(stream: TcpStream, rx: &Receiver<ToOutput>, last: &mut Last, options: &
             batch.push(more);
         }
         let newest_state = batch.iter().rposition(|message| matches!(message, ToOutput::State(_)));
+        // Kept before it is written: a projector that died meanwhile is told it when it is back.
+        if let Some(at) = newest_state {
+            last.state = Some(batch[at].clone());
+        }
         for (i, message) in batch.iter().enumerate() {
             if matches!(message, ToOutput::State(_)) && Some(i) != newest_state {
                 continue;
@@ -316,10 +335,8 @@ fn serve(stream: TcpStream, rx: &Receiver<ToOutput>, last: &mut Last, options: &
             if stream.write_all(encode(message).as_bytes()).is_err() {
                 return false;
             }
-            match message {
-                ToOutput::State(_) => last.state = Some(message.clone()),
-                ToOutput::Quit => return true,
-                ToOutput::Identify(_) | ToOutput::Place { .. } => {}
+            if matches!(message, ToOutput::Quit) {
+                return true;
             }
         }
     }
@@ -471,6 +488,29 @@ mod tests {
 
     fn look(background: Background) -> Look {
         Look { background, ..Look::default() }
+    }
+
+    /// Writes a state to an output that is gone. This computer only, on a port the system picks.
+    #[test]
+    fn a_state_the_projector_died_on_is_told_to_the_next_one() {
+        use artosia_slides::frame::OutputState;
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap_or_else(|error| panic!("{error}"));
+        let address = listener.local_addr().unwrap_or_else(|error| panic!("{error}"));
+        let stream = TcpStream::connect(address).unwrap_or_else(|error| panic!("{error}"));
+        // It is told where to show, and dies.
+        std::thread::spawn(move || {
+            let mut place = String::new();
+            if let Ok((output, _)) = listener.accept() {
+                let _ = BufReader::new(output).read_line(&mut place);
+            }
+        });
+        let (tx, rx) = channel();
+        // More than any socket holds, so the write cannot end before the other side has gone.
+        let _ = tx.send(ToOutput::State(Box::new(OutputState { black: true, message: "x".repeat(32 << 20), ..OutputState::default() })));
+        let waker: Waker = Arc::new(|| {});
+        let mut last = Last::default();
+        assert!(!serve(stream, &rx, &mut last, &Arc::default(), &Arc::default(), &Arc::default(), &waker));
+        assert!(matches!(last.state, Some(ToOutput::State(state)) if state.black));
     }
 
     #[test]

@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 
 use crate::song::{Song, Tag};
-use crate::text::{INFIX_MIN, WordMatch, highlight_ranges, match_quality, match_word, words};
+use crate::text::{INFIX_MIN, WordMatch, highlight_ranges, match_quality, match_word, normalize, words};
 
 /// In a table of ranks: this token did not match this entry.
 const NO_MATCH: u8 = u8::MAX;
@@ -299,6 +299,8 @@ struct Entry {
 struct Facts {
     /// The query is this song's number.
     numbered: Reverse<bool>,
+    /// The query is this song's whole title, which a song in the plan does not outrank.
+    titled: Reverse<bool>,
     /// Query words found anywhere in the song.
     covered: Reverse<u8>,
     preferred: Reverse<bool>,
@@ -328,6 +330,8 @@ pub struct SongIndex {
     index: TextIndex,
     entries: Vec<Entry>,
     numbers: Vec<u32>,
+    /// Each song's folded titles, for a title typed out.
+    titles: Vec<[String; 2]>,
     songs: usize,
     /// Each song's language codes, the first language first.
     codes: Vec<Vec<String>>,
@@ -344,17 +348,11 @@ impl SongIndex {
                 format!("{} {}", song.title, song.alt_title)
             };
             entries.push(Entry { song: i as u32, section: None, tag: verse, text: title.into_boxed_str(), lang: 0 });
-            let written = song.sections();
+            let parsed = song.parsed();
+            let written = &parsed[0];
             // Every language's lines are searched; a translation's section is the written
             // section with the same tag, so a hit opens the right place whichever language matched.
-            for (language, (_, words)) in song.texts().enumerate() {
-                let translated;
-                let sections = if language == 0 {
-                    &written
-                } else {
-                    translated = crate::song::parse_lyrics(words);
-                    &translated
-                };
+            for (language, sections) in parsed.iter().enumerate() {
                 for (at, section) in sections.iter().enumerate() {
                     let place = if language == 0 { at } else { written.iter().position(|first| first.tag == section.tag).unwrap_or(0) };
                     for line in &section.lines {
@@ -371,7 +369,8 @@ impl SongIndex {
         }
         let index = TextIndex::build(entries.iter().map(|entry| &*entry.text));
         let codes = songs.iter().map(|song| song.texts().map(|(code, _)| code.to_string()).collect()).collect();
-        SongIndex { index, entries, numbers: songs.iter().map(|song| song.number).collect(), songs: songs.len(), codes }
+        let titles = songs.iter().map(|song| [normalize(&song.title), normalize(&song.alt_title)]).collect();
+        SongIndex { index, entries, numbers: songs.iter().map(|song| song.number).collect(), titles, songs: songs.len(), codes }
     }
 
     pub fn len(&self) -> usize {
@@ -405,6 +404,7 @@ impl SongIndex {
         let count = tokens.len();
         let table = self.index.ranks(&tokens);
         let number: Option<u32> = query.trim().parse().ok().filter(|number| *number != 0);
+        let typed = normalize(query);
         let mut found: Vec<Found> = Vec::new();
         let mut at = 0;
         while at < self.entries.len() {
@@ -444,6 +444,7 @@ impl SongIndex {
                 if numbered {
                     let facts = Facts {
                         numbered: Reverse(true),
+                        titled: Reverse(false),
                         covered: Reverse(0),
                         preferred: Reverse(preferred(song as usize)),
                         together: Reverse(0),
@@ -460,6 +461,7 @@ impl SongIndex {
             let matched = per_token[..count].iter().filter(|rank| **rank != NO_MATCH);
             let facts = Facts {
                 numbered: Reverse(numbered),
+                titled: Reverse(self.titles[song as usize].contains(&typed)),
                 covered: Reverse(matched.clone().count() as u8),
                 preferred: Reverse(preferred(song as usize)),
                 together: Reverse(together),
@@ -665,6 +667,17 @@ mod tests {
         // A planned song that holds one word of two does not pass a song that holds both.
         let hits = index.search_with("river mercy", 10, &|song| song == 0);
         assert_eq!(hits[0].song, 1);
+    }
+
+    #[test]
+    fn a_whole_title_typed_out_goes_before_a_song_of_the_plan_that_holds_its_words() {
+        let mut songs = library();
+        songs.push(Song { number: 8, title: "Evening".into(), lyrics: "[1]\nA harbour, a quiet evening\n".into(), ..Song::default() });
+        let index = SongIndex::build(&songs);
+        let hits = index.search_with("quiet harbour", 10, &|song| song == 4);
+        assert_eq!((hits[0].song, hits[1].song), (3, 4));
+        // Not yet typed out, the plan's song leads as before.
+        assert_eq!(index.search_with("quiet har", 10, &|song| song == 4)[0].song, 4);
     }
 
     #[test]

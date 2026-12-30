@@ -28,6 +28,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button { border: 0; background: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; padding: 0; }
 button:focus-visible, input:focus-visible, .prow:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
 button:disabled { opacity: 0.45; cursor: default; }
+/* With the line lost nothing is pressed (send refuses it); what a button knew about itself is left alone. */
+#remote.lost button:not([data-keep]) { opacity: 0.45; pointer-events: none; }
 svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* A pressed control moves a hair; the look never waits on the network. */
 .press { transition: transform 80ms, filter 80ms; }
@@ -58,8 +60,8 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 #pair { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 28px 24px; max-width: 420px; margin: 0 auto; background: var(--field); }
 #pair h1 { margin: 0; font-size: 2.25rem; line-height: 1.05; font-weight: 700; text-align: center; }
 #pair p.lead { margin: 0; color: var(--muted); text-align: center; }
-.cells { position: relative; display: grid; grid-template-columns: repeat(4, 64px); justify-content: center; gap: 8px; }
-.cells .cell { height: 84px; border-radius: 3px; background: var(--deep); display: grid; place-items: center; font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--pill); }
+.cells { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 54px)); justify-content: center; gap: 6px; }
+.cells .cell { height: 72px; border-radius: 3px; background: var(--deep); display: grid; place-items: center; font-size: 2.25rem; font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--pill); }
 .cells:focus-within .cell.at { border-color: var(--go); }
 #pin { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; background: none; }
 #pair-error { margin: 0; min-height: 1.3em; color: var(--warn); font-weight: 600; font-size: 0.875rem; text-align: center; }
@@ -69,7 +71,8 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .seg-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: 3px; color: var(--muted); font-weight: 600; font-size: 0.9375rem; line-height: 1.15; overflow-wrap: anywhere; }
 .seg-btn.on { background: var(--go); color: var(--on-go); }
 
-#remote { height: 100dvh; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--field); }
+/* 100vh stands first for a phone from before 2022, which does not know dvh. */
+#remote { height: 100vh; height: 100dvh; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--field); }
 /* top bar: grouped round-rect buttons, a two-segment pill between them */
 #top { flex: 0 0 auto; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 10px; background: var(--bar); }
 .grp { display: flex; align-items: center; background: var(--deep); border-radius: 3px; height: 48px; padding: 0 2px; grid-column: 3; }
@@ -123,6 +126,11 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 #steps button { min-height: 84px; border-radius: 3px; background: var(--pill); font-weight: 700; font-size: 1.125rem; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
 #steps button span { overflow-wrap: anywhere; }
 #steps button.go { background: var(--go); color: var(--on-go); font-size: 1.5rem; }
+/* The languages of the song that is showing: one alone, or all of them. */
+#langs { flex: 0 0 auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 4px 0; background: #000; }
+#langs::-webkit-scrollbar { display: none; }
+.lang { flex: 1 0 auto; min-height: 44px; padding: 0 14px; border-radius: 3px; background: #262626; color: var(--text); font-weight: 600; font-size: 0.9375rem; white-space: nowrap; }
+.lang[aria-pressed="true"] { background: var(--go); color: var(--on-go); }
 #flags { flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); background: #000; padding: 4px; gap: 4px; }
 .flag { min-height: 60px; background: #262626; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.875rem; font-weight: 600; color: var(--text); padding: 2px; text-align: center; line-height: 1.1; min-width: 0; }
 .flag span { max-width: 100%; overflow-wrap: anywhere; }
@@ -228,7 +236,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .erow .t { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
 .erow .d { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
 .erow svg.ic { color: var(--muted); transform: rotate(180deg); }
-#sheet { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 20; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--field); border-radius: 0; overflow: hidden; }
+#sheet { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; z-index: 20; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--field); border-radius: 0; overflow: hidden; }
 #sheet-head { flex: 0 0 auto; display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr) minmax(84px, auto); align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: var(--bar); }
 #sheet-title { text-align: center; font-weight: 700; font-size: 1.0625rem; overflow-wrap: anywhere; line-height: 1.15; }
 .hbtn { min-height: 44px; padding: 0 16px; border-radius: 3px; background: var(--deep); font-weight: 600; font-size: 1.0625rem; }
@@ -259,6 +267,20 @@ select.field { appearance: none; -webkit-appearance: none; }
 #confirm .card { width: 100%; background: var(--bar); border-radius: 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
 #confirm p { margin: 0; font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
 
+/* The page for the pews: the words of the moment and nothing to press but this phone's own language and size. */
+#follow { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #000; }
+#follow-title { flex: 0 0 auto; margin: 0; padding: max(14px, env(safe-area-inset-top)) 20px 10px; font-size: 0.9375rem; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 2.6rem; }
+#follow-lost { flex: 0 0 auto; margin: 0 20px 8px; color: var(--warn); font-weight: 600; font-size: 0.9375rem; }
+#follow-words { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 8px 20px 24px; display: flex; flex-direction: column; }
+#follow-words p { margin: auto 0; font-size: calc(1.75rem * var(--size, 1)); font-weight: 600; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+#follow-words p.quiet { font-size: 1.125rem; font-weight: 500; color: var(--muted); text-align: center; text-wrap: balance; }
+#follow-foot { flex: 0 0 auto; display: flex; gap: 4px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--bar); }
+#follow-langs { flex: 1 1 0; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+#follow-langs::-webkit-scrollbar { display: none; }
+#follow-foot .lang, #follow-foot .size { min-height: 52px; font-size: 1.0625rem; }
+.size { flex: 0 0 52px; border-radius: 3px; background: var(--pill); font-weight: 700; }
+#follow-foot #size-up { font-size: 1.5rem; }
+
 /* A short phone: the slide gives up height before the buttons do. */
 @media (max-height: 700px) { #steps button { min-height: 60px; } .flag { min-height: 52px; } #slide { max-height: 34vh; overflow: hidden; } }
 /* A phone on its side: the slide at the left, the keys at the right under the thumb. */
@@ -269,6 +291,7 @@ select.field { appearance: none; -webkit-appearance: none; }
   #now { grid-column: 1 / 3; min-height: 0; padding: 4px 14px; }
   #slide { grid-area: 2 / 1 / 4 / 2; height: 100%; max-height: none; aspect-ratio: auto; overflow: hidden; }
   #upnext, #logo-note { display: none; }
+  #langs { display: none; }
   #flags { grid-area: 2 / 2; } #steps { grid-area: 3 / 2; }
   #slide p, #slide .voices { font-size: 1.05rem; }
   .flag { min-height: 0; }
@@ -302,12 +325,23 @@ select.field { appearance: none; -webkit-appearance: none; }
 <main id="pair" hidden>
   <h1 data-i="pair_title">Artosia remote</h1>
   <p class="lead" id="pair-lead" data-i="pin_hint"></p>
-  <div class="cells" id="cells"><div class="cell at"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
-    <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" data-i-aria="pin"></div>
+  <div class="cells" id="cells"><div class="cell at"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+    <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" data-i-aria="pin"></div>
   <p id="pair-error" role="alert"></p>
   <button id="pair-btn" class="cta press" type="button" data-i="connect">Connect</button>
   <button id="pin-switch" class="linkbtn" type="button" data-keep></button>
   <div data-lang-switch></div>
+</main>
+
+<main id="follow" hidden>
+  <h1 id="follow-title"></h1>
+  <p id="follow-lost" role="status" hidden data-i="lost"></p>
+  <div id="follow-words" aria-live="polite"></div>
+  <div id="follow-foot">
+    <div id="follow-langs" role="group" data-i-aria="follow_language"></div>
+    <button id="size-down" class="size press" type="button" data-i-aria="follow_smaller">A</button>
+    <button id="size-up" class="size press" type="button" data-i-aria="follow_bigger">A</button>
+  </div>
 </main>
 
 <main id="remote" hidden>
@@ -332,6 +366,7 @@ select.field { appearance: none; -webkit-appearance: none; }
         <div id="slide"><div id="live-text" class="voices"></div></div>
         <button id="upnext" type="button" data-act="next" hidden><span class="cap"><span data-i="next_btn"></span><span class="plate" id="next-tag"></span></span><span class="words" id="next-text"></span></button>
         <p id="logo-note" class="note" style="padding:0 16px" hidden data-i="logo_needs"></p>
+        <div id="langs" role="group" data-i-aria="live_language" hidden></div>
         <div id="flags">
           <button class="flag hides press" type="button" data-toggle="text" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg><span data-i="clear_text"></span></button>
           <button class="flag hides press" type="button" data-toggle="black" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-black"/></svg><span data-i="black"></span></button>
@@ -453,13 +488,17 @@ const STR = {
     field_title: "Title", field_body: "Body", after_done: "The room sees this after Done",
     changed: "Changed on the computer", use_theirs: "Use theirs", keep_mine: "Keep mine",
     on_computer: "On the computer", yours: "Your text",
-    busy: "Being edited on the computer. Try again in a moment.", gone: "Removed on the computer",
+    busy: "Being edited on the computer. Try again in a moment.", too_long: "Too long to change on a phone. Change it on the computer.", gone: "Removed on the computer",
     edit_cards: "Announcements", edit_birthdays: "Birthdays", edit_week: "This week", edit_none: "Nothing here yet",
     edit_person: "Birthday", edit_event: "Event", name: "Name", day: "Day", month: "Month",
     date: "Date", starts: "Start", ends: "End", this_date: "Changes this date only",
-    delete: "Delete", ask_delete_person: "Delete {0}?", ask_delete_event: "Delete {0} on this date?"
+    delete: "Delete", ask_delete_person: "Delete {0}?", ask_delete_event: "Delete {0} on this date?",
+    live_language: "Language on the screen", all_languages: "All", kind_song: "Song", kind_passage: "Bible passage", kind_item: "Other",
+    follow_wait: "The words show up here by themselves", follow_off: "The church has closed this page for now",
+    follow_language: "The language you read in", follow_bigger: "Larger text", follow_smaller: "Smaller text"
   },
   id: {
+    too_long: "Teksnya terlalu panjang untuk ponsel. Ubah di komputer saja.",
     pair_title: "Remote Artosia",
     pin_hint: "Nomor PIN ada di komputer, di jendela Remote ponsel.",
     pin: "PIN",
@@ -546,7 +585,17 @@ const STR = {
     this_date: "Hanya tanggal ini, yang lain tetap",
     delete: "Hapus",
     ask_delete_person: "Hapus {0} dari daftar ulang tahun?",
-    ask_delete_event: "Hapus {0} hanya di tanggal ini?"
+    ask_delete_event: "Hapus {0} hanya di tanggal ini?",
+    live_language: "Bahasa lirik yang tayang",
+    all_languages: "Semua",
+    kind_song: "Lagu",
+    kind_passage: "Ayat Alkitab",
+    kind_item: "Lainnya",
+    follow_wait: "Lirik dan ayat akan muncul sendiri di sini saat ditayangkan",
+    follow_off: "Halaman ini sedang ditutup",
+    follow_language: "Bahasa bacaan di ponsel ini",
+    follow_bigger: "Perbesar teks",
+    follow_smaller: "Perkecil teks"
   }
 };
 /* Names the operator sends in English, shown in the volunteer's own words. */
@@ -582,7 +631,7 @@ function labelRules(table) {
 }
 /*EXTRA_LANGUAGES*/
 
-const KEY = "artosia-remote-token";
+let KEY = "artosia-remote-token";
 const LANG_KEY = "artosia-remote-lang";
 const $ = (id) => document.getElementById(id);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -709,14 +758,9 @@ function paintScreens() {
 function setLost(v) {
   lost = v;
   $("lost").hidden = !v;
-  $$("#remote button:not([data-keep])").forEach((b) => {
-    if (v) { b.dataset.wasDisabled = b.disabled ? "1" : ""; b.disabled = true; }
-    else if (b.dataset.wasDisabled !== undefined) { b.disabled = b.dataset.wasDisabled === "1"; delete b.dataset.wasDisabled; }
-  });
-  $("search").disabled = v;
-  $("msg").disabled = v;
-  $("minutes").disabled = v;
-  if (!v && state) render();
+  $("remote").classList.toggle("lost", v);
+  /* A search whose answer went with the line is asked again when the line is back. */
+  if (v) sentSearch = ""; else askSearch();
 }
 
 /* wake lock: only exists in secure contexts, so plain http on a LAN usually has none */
@@ -728,12 +772,133 @@ async function keepAwake() {
     }
   } catch (e) { wake = null; }
 }
-document.addEventListener("visibilitychange", () => { if (token) keepAwake(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (token) keepAwake();
+  askAfresh();
+});
+window.addEventListener("online", () => askAfresh());
 
-async function pair(pin) {
+/* The question that waits for the next change. What it waits on may be a line that died while the phone
+   was in a pocket, so it is let go and asked again from nothing, which the computer answers at once. */
+let asking = null;
+function askAfresh() {
+  version = 0;
+  if (asking) { asking.afresh = true; asking.abort(); }
+}
+/* A question that waits is held 20 s by the computer; any other is answered at once or not at all. */
+function question(waits) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), waits ? 30000 : 8000);
+  return { ctl, over: () => clearTimeout(timer) };
+}
+
+/* ---------- without the same Wi-Fi ---------- */
+/* True only in the copy the relay serves (relay/): the same page, whose questions then go sealed over one
+   WebSocket to the church's computer. The key is made from the code after the address's #, which the browser
+   sends to nobody (relay.rs has the other half). */
+const RELAY = false;
+const bytesOf = (text) => new TextEncoder().encode(text);
+const toBase64 = (bytes) => { let out = ""; for (const b of bytes) out += String.fromCharCode(b); return btoa(out); };
+const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+let line = null; /* the open line: { room, key, socket, ready, say, count, waiting, onWords, onHost } */
+/* What the address asks for: the pews' code, or a controlling phone's code with its PIN. */
+function farCode() {
+  const m = /^#(?:([ce])-)?([0-9a-z-]{12,})$/i.exec(decodeURIComponent(location.hash).replace(/\s/g, ""));
+  if (!m) return null;
+  const letters = m[2].toUpperCase().replace(/-/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  const code = letters.slice(0, 12), pin = letters.slice(12);
+  return code.length === 12 ? { code, pin, kind: (m[1] || "").toLowerCase() } : null;
+}
+async function farOpen(code, two, onWords) {
+  const base = await crypto.subtle.importKey("raw", bytesOf(code), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytesOf("artosia relay 1"), iterations: 600000 }, base, 384));
+  line = {
+    room: Array.from(bits.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join(""),
+    key: await crypto.subtle.importKey("raw", bits.slice(16), "AES-GCM", false, ["encrypt", "decrypt"]),
+    two, onWords, onHost: null, socket: null, say: null, count: 0, waiting: new Map(), host: false, wait: 500, alive: 0, sent: Promise.resolve(),
+  };
+  farDial();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !line.socket) farDial(); });
+}
+async function farSeal(text) {
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, additionalData: bytesOf("phone") }, line.key, bytesOf(text)));
+  const all = new Uint8Array(12 + data.length); all.set(nonce); all.set(data, 12);
+  return toBase64(all);
+}
+async function farUnseal(text) {
+  const all = fromBase64(text);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12), additionalData: bytesOf("host") }, line.key, all.slice(12))));
+}
+function farDrop(socket) {
+  if (line.socket !== socket) return;
+  line.socket = null; line.say = null; line.host = false;
+  for (const one of line.waiting.values()) one.no(new Error("the line is lost"));
+  line.waiting.clear();
+  if (line.onHost) line.onHost(false);
+  if (document.visibilityState === "visible") setTimeout(() => { if (!line.socket) farDial(); }, line.wait + Math.random() * 500);
+  line.wait = Math.min(line.wait * 2, 15000);
+}
+function farDial() {
+  if (line.socket) return;
+  const socket = new WebSocket(location.origin.replace(/^http/, "ws") + "/ws/" + line.room + (line.two ? "?two=1" : ""));
+  line.socket = socket; line.alive = Date.now();
+  /* A phone that changes from Wi-Fi to mobile data keeps a dead line open for minutes: it is asked, and let go. */
+  const beat = setInterval(() => {
+    if (line.socket !== socket) return clearInterval(beat);
+    if (Date.now() - line.alive > 45000) { socket.close(); return farDrop(socket); }
+    if (socket.readyState === 1) socket.send("ping");
+  }, 15000);
+  const hello = String(crypto.getRandomValues(new Uint32Array(2)).join("-"));
+  const greet = async () => { if (line.two && line.host && line.socket === socket) socket.send(await farSeal(JSON.stringify({ hello }))); };
+  socket.onclose = () => farDrop(socket);
+  socket.onmessage = async (event) => {
+    line.alive = Date.now();
+    if (event.data === "pong") return;
+    const said = JSON.parse(event.data);
+    if ("host" in said) {
+      line.host = said.host; line.say = null; line.wait = 500;
+      if (line.onHost) line.onHost(said.host);
+      return greet();
+    }
+    let told;
+    try { told = await farUnseal(said.m); } catch (e) { return; }
+    if (!line.two) return line.onWords(told);
+    if (told.hello === hello) {
+      line.say = told.say; line.count = 0;
+      for (const one of [...line.waiting.values()]) one.go();
+      return;
+    }
+    const one = line.waiting.get(told.n);
+    if (one) { line.waiting.delete(told.n); one.yes({ ok: told.status >= 200 && told.status < 300, status: told.status, json: async () => told.body }); }
+  };
+}
+/* As fetch, for the page's own questions: in the building it is fetch. */
+function ask(path, options) {
+  if (!RELAY) return fetch(path, options);
+  return new Promise((yes, no) => {
+    let key = Symbol("not sent yet");
+    const one = { yes, no, go: () => {
+      line.waiting.delete(key); key = ++line.count; line.waiting.set(key, one);
+      const auth = ((options.headers || {}).Authorization || "").replace(/^Bearer /, "");
+      const socket = line.socket;
+      const text = JSON.stringify({ n: key, say: line.say, method: options.method || "GET", path, auth, body: options.body || "", agent: navigator.userAgent });
+      /* One after the other: the computer refuses a number lower than one it has seen, and sealing takes its own time. */
+      line.sent = line.sent.then(() => farSeal(text)).then((sealed) => { if (socket.readyState !== 1) throw new Error("closed"); socket.send(sealed); }).catch(() => { line.waiting.delete(key); no(new Error("the line is lost")); });
+    } };
+    if (options.signal) options.signal.addEventListener("abort", () => { line.waiting.delete(key); no(new Error("too late")); });
+    line.waiting.set(key, one);
+    if (line.say) one.go();
+  });
+}
+
+async function pair(pin, edits) {
+  if (edits) second = true;
   $("pair-error").textContent = "";
   try {
-    const r = await fetch("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, edit: second }) });
+    /* An iPad calls itself a Macintosh; only its touch screen tells it apart. */
+    const r = await ask("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, edit: second, touch: navigator.maxTouchPoints > 1 }) });
     if (r.ok) {
       token = (await r.json()).token;
       store(KEY, false, token);
@@ -757,7 +922,7 @@ function start() {
 }
 
 function unpair() {
-  token = null; version = 0; state = null;
+  token = null; version = 0; state = null; sentSearch = "";
   store(KEY, false, null);
   $("pin").value = "";
   paintCells("");
@@ -766,11 +931,11 @@ function unpair() {
 
 async function poll() {
   while (token) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 30000);
+    const { ctl, over } = question(version > 0), mine = token;
+    asking = ctl;
     try {
-      const r = await fetch("/api/state?since=" + version, { headers: { Authorization: "Bearer " + token }, signal: ctl.signal, cache: "no-store" });
-      if (r.status === 401) { unpair(); break; }
+      const r = await ask("/api/state?since=" + version, { headers: { Authorization: "Bearer " + mine }, signal: ctl.signal, cache: "no-store" });
+      if (r.status === 401) { if (token === mine) unpair(); continue; }
       if (!r.ok) throw new Error("status " + r.status);
       const s = await r.json();
       if (lost) setLost(false);
@@ -780,10 +945,12 @@ async function poll() {
         render();
       }
     } catch (e) {
+      if (ctl.afresh) continue;
+      version = 0;
       setLost(true);
       await new Promise((res) => setTimeout(res, 1500));
     } finally {
-      clearTimeout(timer);
+      over();
     }
   }
   polling = false;
@@ -792,12 +959,17 @@ async function poll() {
 async function send(cmd, quiet) {
   if (!token || lost) return;
   if (!quiet && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* ignore */ } }
+  const { ctl, over } = question(false), mine = token;
   try {
-    const r = await fetch("/api/command", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(cmd) });
-    if (r.status === 401) unpair();
-    else if (!r.ok && r.status !== 400) setLost(true);
+    const r = await ask("/api/command", { method: "POST", headers: { Authorization: "Bearer " + mine, "Content-Type": "application/json" }, body: JSON.stringify(cmd), signal: ctl.signal });
+    if (r.status === 401) { if (token === mine) unpair(); return; }
+    if (!r.ok && r.status !== 400) throw new Error("status " + r.status);
   } catch (e) {
+    /* Whether the press arrived is not known: what the computer says next shows it, and ends this. */
     setLost(true);
+    askAfresh();
+  } finally {
+    over();
   }
 }
 
@@ -831,7 +1003,7 @@ function icon(name) {
 }
 const groupClass = (group) => " g" + Math.min(Math.max(group | 0, 0), 5);
 const kindIcon = (kind) => (["song", "passage", "announcements"].includes(kind) ? kind : "item");
-const KINDS = { song: "Song", passage: "Bible passage", announcements: "Announcements", item: "Item" };
+const KINDS = { song: "kind_song", passage: "kind_passage", announcements: "edit_cards", item: "kind_item" };
 
 /* What the room sees: red while it sees the slide, yellow for what keeps it away. */
 function view(s) {
@@ -884,12 +1056,12 @@ function render() {
   renderSections(s, v);
   renderSlides(s, v);
   renderToggles(s);
+  renderLanguages(s);
   renderPlan(s);
   renderHits(s);
   renderMessage(s);
   renderEdit(s);
   tickClock();
-  if (lost) setLost(true);
 }
 
 function renderSections(s, v) {
@@ -945,16 +1117,29 @@ function renderSlides(s, v) {
 }
 
 function renderToggles(s) {
-  const on = { text: s.hidden, black: s.black, logo: s.logo, live: !s.off };
+  const on = toggles(s);
   $$("[data-toggle]").forEach((b) => {
     const lit = on[b.dataset.toggle];
     b.classList.toggle("on", lit); b.setAttribute("aria-pressed", String(lit));
   });
   const logo = document.querySelector("[data-toggle=logo]");
-  logo.disabled = !s.logo_ready || lost;
+  logo.disabled = !s.logo_ready;
   $("logo-note").hidden = s.logo_ready;
 }
 
+function renderLanguages(s) {
+  const box = $("langs");
+  box.hidden = !s.languages || s.languages.length < 2;
+  if (!box.hidden && changed("langs", [s.languages, s.only_language, lang])) {
+    const one = (code, name) => {
+      const b = el("button", "lang press", name);
+      b.type = "button"; b.setAttribute("aria-pressed", String(s.only_language === code));
+      b.addEventListener("click", () => send({ cmd: "language", code }));
+      return b;
+    };
+    box.replaceChildren(one(null, t("all_languages")), ...s.languages.map((x) => one(x.code, x.name)));
+  }
+}
 function renderPlan(s) {
   if (picked !== null && !s.plan.some((p) => p.id === picked && p.kind !== "heading")) picked = null;
   const list = $("plan-list");
@@ -968,7 +1153,7 @@ function renderPlan(s) {
       row.tabIndex = 0; row.setAttribute("role", "button"); row.dataset.id = p.id;
       const th = el("div", "th"); th.append(icon(kindIcon(p.kind)));
       if (p.live) th.append(el("span", "pill live", t("plan_live")));
-      const meta = el("div", "meta"); meta.append(el("div", "t", p.title), el("div", "d", KINDS[kindIcon(p.kind)]));
+      const meta = el("div", "meta"); meta.append(el("div", "t", p.title), el("div", "d", t(KINDS[kindIcon(p.kind)])));
       const stack = el("div", "stack");
       const go = el("button", "sp go press", t("show")); go.type = "button";
       go.setAttribute("aria-label", t("plan_show", p.title));
@@ -1005,6 +1190,12 @@ function showPicked() {
 }
 
 function typedSearch() { return $("search").value.trim(); }
+function askSearch() {
+  const q = typedSearch();
+  if (!token || lost || !q || q === sentSearch) return;
+  sentSearch = q;
+  send({ cmd: "search", text: q }, true);
+}
 function resultsReady(s) { return typedSearch() !== "" && s && s.hits_for.trim().toLowerCase() === typedSearch().toLowerCase(); }
 
 function renderHits(s) {
@@ -1025,7 +1216,7 @@ function renderHits(s) {
       add.addEventListener("click", () => {
         send({ cmd: "add", id: h.id });
         add.textContent = t("added"); add.disabled = true;
-        setTimeout(() => { add.textContent = t("add"); add.disabled = lost; }, 1500);
+        setTimeout(() => { add.textContent = t("add"); add.disabled = false; }, 1500);
       });
       stack.append(showBtn, add);
       row.append(th, meta, stack);
@@ -1046,12 +1237,12 @@ function refreshSearchHint() {
 function renderMessage(s) {
   $("msg-state").textContent = s.message ? t("message_showing", s.message) : "";
   $("msg-hide").classList.toggle("on", !!s.message);
-  $("msg-hide").disabled = !s.message || lost;
+  $("msg-hide").disabled = !s.message;
   if (changed("message", s.message)) { msgDirty = false; }
   if (!msgDirty && document.activeElement !== $("msg")) $("msg").value = s.message;
   refreshMsgShow();
 }
-function refreshMsgShow() { $("msg-show").disabled = !$("msg").value.trim() || lost; }
+function refreshMsgShow() { $("msg-show").disabled = !$("msg").value.trim(); }
 
 /* the countdown ticks on the phone; the computer's clock is the reference */
 function secondsLeft() {
@@ -1063,7 +1254,7 @@ function tickClock() {
   const left = secondsLeft();
   $$("[data-clock-pill]").forEach((e) => { e.hidden = left === null; });
   $$("[data-clock]").forEach((e) => { e.textContent = left === null ? "" : fmt(left); });
-  $("cd-stop").disabled = left === null || lost;
+  $("cd-stop").disabled = left === null;
   if (left !== null && !clockTimer) clockTimer = setInterval(tickClock, 250);
   if (left === null && clockTimer) { clearInterval(clockTimer); clockTimer = null; }
 }
@@ -1073,13 +1264,15 @@ function minutesValue() {
 }
 function nudge(by) {
   $("minutes").value = Math.min(180, Math.max(1, (parseInt($("minutes").value, 10) || 1) + by));
-  $("cd-start").disabled = lost;
+  $("cd-start").disabled = false;
 }
 
 /* ---------- editing (PHONEEDIT1) ---------- */
 
 /* A phone sees the Edit controls only when the computer says its level is edit; the server checks it again on every edit. */
-let sheet = null; /* the open sheet: { kind, id, rev, fields, original, field, conflict, note, busy } */
+let sheet = null; /* the open sheet: { kind, id, rev, once, fields, original, field, conflict, note, busy } */
+/* An add carries a mark of its sheet, so one whose answer was lost and is sent again lands once. */
+const mark = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 function renderEdit(s) {
   const on = s.level === "edit";
@@ -1157,12 +1350,12 @@ function openPerson(id) {
   if (id && !p) return;
   const today = todayCode().split("-").map(Number);
   const f = p ? { name: p.name, day: p.day, month: p.month } : { name: "", day: today[2], month: today[1] };
-  sheet = { kind: "person", id, rev: p ? p.rev : 0, fields: { ...f }, original: { ...f }, conflict: null, note: "", busy: false };
+  sheet = { kind: "person", id, rev: p ? p.rev : 0, once: mark(), fields: { ...f }, original: { ...f }, conflict: null, note: "", busy: false };
   paintSheet(true);
 }
 function openEvent(e) {
   const f = e ? { name: e.name, date: e.date, start: e.start, end: e.end } : { name: "", date: todayCode(), start: 600, end: 660 };
-  sheet = { kind: "event", id: e ? e.id : 0, rev: e ? e.rev : 0, when: e ? e.original : "", repeats: !!(e && e.repeats), fields: { ...f }, original: { ...f }, conflict: null, note: "", busy: false };
+  sheet = { kind: "event", id: e ? e.id : 0, rev: e ? e.rev : 0, once: mark(), when: e ? e.original : "", repeats: !!(e && e.repeats), fields: { ...f }, original: { ...f }, conflict: null, note: "", busy: false };
   paintSheet(true);
 }
 
@@ -1290,26 +1483,30 @@ function sheetCommand() {
     return "title" in c || "body" in c ? c : null;
   }
   if (sheet.id && !sheetDirty()) return null;
-  if (sheet.kind === "person") return { cmd: "edit", kind: "person", id: sheet.id, rev: sheet.rev, name: f.name, day: f.day, month: f.month };
-  return { cmd: "edit", kind: "event", id: sheet.id, original: sheet.when, rev: sheet.rev, name: f.name, date: f.date, start: f.start, end: f.end };
+  if (sheet.kind === "person") return { cmd: "edit", kind: "person", id: sheet.id, rev: sheet.rev, once: sheet.once, name: f.name, day: f.day, month: f.month };
+  return { cmd: "edit", kind: "event", id: sheet.id, original: sheet.when, rev: sheet.rev, once: sheet.once, name: f.name, date: f.date, start: f.start, end: f.end };
 }
 
 /* One edit, sent once: the sheet closes on the computer's yes and keeps the draft on any refusal. */
 async function sendEdit(cmd) {
   if (!sheet || sheet.busy) return;
   sheet.busy = true; sheet.note = ""; refreshDone();
+  const { ctl, over } = question(false);
   try {
-    const r = await fetch("/api/command", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(cmd) });
+    const r = await ask("/api/command", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(cmd), signal: ctl.signal });
     if (r.status === 204) { closeSheet(); return; }
     if (r.status === 401) { closeSheet(); unpair(); return; }
     if (r.status === 403) { closeSheet(); return; }
     const info = await r.json().catch(() => ({}));
     $("confirm").hidden = true;
     if (r.status === 409 && info.error === "stale") sheet.conflict = { current: info.current };
-    else sheet.note = t("busy");
+    else sheet.note = t(r.status === 409 ? "busy" : "too_long");
   } catch (e) {
-    sheet.note = t("unreachable");
+    if (sheet) sheet.note = t("unreachable");
+  } finally {
+    over();
   }
+  if (!sheet) return;
   sheet.busy = false;
   paintSheet(false);
 }
@@ -1360,7 +1557,10 @@ const next = () => send({ cmd: "next" });
 const back = () => send({ cmd: "prev" });
 $$("[data-act=next]").forEach((b) => b.addEventListener("click", next));
 $$("[data-act=prev]").forEach((b) => b.addEventListener("click", back));
-$$("[data-toggle]").forEach((b) => b.addEventListener("click", () => send({ cmd: b.dataset.toggle })));
+/* What is wanted is said, not "the other way", so two phones or two presses at once never undo each other. */
+const toggles = (s) => ({ text: s.hidden, black: s.black, logo: s.logo, live: !s.off });
+const toggle = (name) => { if (state) send({ cmd: name, on: !toggles(state)[name] }); };
+$$("[data-toggle]").forEach((b) => b.addEventListener("click", () => toggle(b.dataset.toggle)));
 $$("#seg2 button").forEach((b) => b.addEventListener("click", () => setScreen(b.dataset.screen)));
 $("back").addEventListener("click", () => setScreen("live"));
 $("go-search").addEventListener("click", () => setScreen("search"));
@@ -1374,13 +1574,13 @@ $("handle").addEventListener("click", () => {
   $("handle").setAttribute("aria-expanded", String(open));
 });
 $("msg").addEventListener("input", () => { msgDirty = true; refreshMsgShow(); });
-$("msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("msg-show").disabled) $("msg-show").click(); });
+$("msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && !lost && !$("msg-show").disabled) $("msg-show").click(); });
 $("msg-show").addEventListener("click", () => { send({ cmd: "message", text: $("msg").value }); msgDirty = false; });
 $("msg-hide").addEventListener("click", () => { send({ cmd: "message", text: "" }); $("msg").value = ""; msgDirty = false; refreshMsgShow(); });
 $("minutes").addEventListener("input", () => {
   const v = $("minutes").value.replace(/\D/g, "").slice(0, 3);
   if (v !== $("minutes").value) $("minutes").value = v;
-  $("cd-start").disabled = minutesValue() === null || lost;
+  $("cd-start").disabled = minutesValue() === null;
 });
 $("m-less").addEventListener("click", () => nudge(-1));
 $("m-more").addEventListener("click", () => nudge(1));
@@ -1391,13 +1591,10 @@ $("search").addEventListener("input", () => {
   clearTimeout(searchTimer);
   refreshSearchHint();
   if (state) renderHits(state);
-  searchTimer = setTimeout(() => {
-    const q = typedSearch();
-    if (q && q !== sentSearch) { sentSearch = q; send({ cmd: "search", text: q }, true); }
-  }, 300);
+  searchTimer = setTimeout(askSearch, 300);
 });
 $("search").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { clearTimeout(searchTimer); const q = typedSearch(); if (q) { sentSearch = q; send({ cmd: "search", text: q }, true); } e.target.blur(); }
+  if (e.key === "Enter") { clearTimeout(searchTimer); sentSearch = ""; askSearch(); e.target.blur(); }
 });
 
 /* a mouse click must not leave focus on a button: Space would press it again */
@@ -1434,10 +1631,10 @@ document.addEventListener("keydown", (e) => {
   if (k === " " || k === "ArrowDown" || k === "ArrowRight" || k === "PageDown") { if (!e.repeat) next(); }
   else if (k === "ArrowUp" || k === "ArrowLeft" || k === "PageUp") { if (!e.repeat) back(); }
   else if (k === "/") { setScreen("search"); }
-  else if (k === "F1") send({ cmd: "text" });
-  else if (k === "F2") send({ cmd: "black" });
-  else if (k === "F6") send({ cmd: "live" });
-  else if (k === "F3") { if (state && state.logo_ready) send({ cmd: "logo" }); }
+  else if (k === "F1") toggle("text");
+  else if (k === "F2") toggle("black");
+  else if (k === "F6") toggle("live");
+  else if (k === "F3") { if (state && state.logo_ready) toggle("logo"); }
   else if (k.length === 1 && /[a-z0-9]/i.test(k) && !e.repeat) jumpTo(k);
   else handled = false;
   if (handled) e.preventDefault();
@@ -1447,9 +1644,10 @@ document.addEventListener("keyup", (e) => {
   if (e.key === " " && token && e.target && e.target.tagName === "BUTTON") e.preventDefault();
 });
 
-/* The PIN is typed into a hidden box; four cells show it. */
+/* The PIN is typed into a hidden box; a cell shows each figure. */
+const PIN_LONG = $$("#cells .cell").length;
 function paintCells(v) {
-  $$("#cells .cell").forEach((c, i) => { c.textContent = v[i] || ""; c.classList.toggle("at", i === Math.min(v.length, 3)); });
+  $$("#cells .cell").forEach((c, i) => { c.textContent = v[i] || ""; c.classList.toggle("at", i === Math.min(v.length, PIN_LONG - 1)); });
 }
 /* The second PIN is typed instead of the first when the computer offers one for editing. */
 function paintPair() {
@@ -1464,20 +1662,124 @@ $("pin-switch").addEventListener("click", () => {
 });
 $("pair-btn").addEventListener("click", () => pair($("pin").value.trim()));
 $("pin").addEventListener("input", () => {
-  const v = $("pin").value.replace(/\D/g, "").slice(0, 4);
+  const v = $("pin").value.replace(/\D/g, "").slice(0, PIN_LONG);
   if (v !== $("pin").value) $("pin").value = v;
   paintCells(v);
-  if (v.length === 4) pair(v);
+  if (v.length === PIN_LONG) pair(v);
 });
 $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") pair($("pin").value.trim()); });
+
+/* ---------- reading along from the pews ---------- */
+const VOICE_KEY = "artosia-reads", SIZE_KEY = "artosia-size", SIZES = [0.7, 0.85, 1, 1.2, 1.45, 1.75];
+let words = null, readsIn = null, sizeAt = 2;
+function followStart() {
+  show("follow");
+  $("follow").hidden = false;
+  readsIn = store(VOICE_KEY, true);
+  const kept = parseInt(store(SIZE_KEY, true), 10);
+  if (SIZES[kept]) sizeAt = kept;
+  const resize = (by) => { sizeAt = Math.min(SIZES.length - 1, Math.max(0, sizeAt + by)); store(SIZE_KEY, false, String(sizeAt)); paintFollow(); };
+  $("size-down").addEventListener("click", () => resize(-1));
+  $("size-up").addEventListener("click", () => resize(1));
+  paintFollow();
+  if (!RELAY) { followPoll(Math.floor(Math.random() * 1e15)); return; }
+  line.onWords = (told) => { words = told; paintFollow(); };
+  line.onHost = (there) => { if (!there) { words = null; paintFollow(); } $("follow-lost").hidden = !!line.socket; };
+}
+/* The language this person picked, else the phone's own when the words have it, else what the room reads first. */
+function voiceOf(list) {
+  const same = (tag) => list.find((v) => v.code && tag && v.code.toLowerCase() === tag.toLowerCase())
+    || list.find((v) => v.code && tag && v.code.split("-")[0].toLowerCase() === tag.split("-")[0].toLowerCase());
+  return same(readsIn) || (readsIn ? null : (navigator.languages || [navigator.language]).map(same).find(Boolean)) || list[0];
+}
+function paintFollow() {
+  const list = words && words.voices ? words.voices : [];
+  const mine = list.length ? voiceOf(list) : null;
+  $("follow").style.setProperty("--size", SIZES[sizeAt]);
+  $("follow-title").textContent = mine ? [words.title, nice(words.label)].filter((x, i, all) => x && all.indexOf(x) === i).join(", ") : "";
+  const box = $("follow-words");
+  const text = mine ? mine.text : t(words && words.off ? "follow_off" : "follow_wait");
+  if (changed("follow", [text, !!mine])) {
+    const p = el("p", mine ? "" : "quiet", text);
+    if (mine && /^[a-z]{2,3}(-|$)/i.test(mine.code)) p.lang = mine.code;
+    box.replaceChildren(p); box.scrollTop = 0;
+  }
+  $("size-down").disabled = sizeAt === 0; $("size-up").disabled = sizeAt === SIZES.length - 1;
+  const langs = $("follow-langs");
+  if (changed("followLangs", [list.map((v) => [v.code, v.name]), mine && mine.code])) {
+    langs.replaceChildren(...(list.length < 2 ? [] : list.map((v) => {
+      const b = el("button", "lang press", v.name);
+      b.type = "button"; b.setAttribute("aria-pressed", String(v === mine));
+      b.addEventListener("click", () => { readsIn = v.code; store(VOICE_KEY, false, v.code); paintFollow(); });
+      return b;
+    })));
+  }
+}
+async function followPoll(me) {
+  const rest = (ms) => new Promise((done) => setTimeout(done, ms));
+  let since = 0;
+  for (;;) {
+    /* A phone in a pocket asks nothing: the battery is its owner's. */
+    if (document.visibilityState === "hidden") {
+      await new Promise((done) => document.addEventListener("visibilitychange", done, { once: true }));
+      since = 0;
+      continue;
+    }
+    const { ctl, over } = question(since > 0);
+    asking = ctl;
+    try {
+      const r = await fetch("/api/follow?since=" + since + "&me=" + me, { signal: ctl.signal, cache: "no-store" });
+      $("follow-lost").hidden = true;
+      if (r.status === 403) {
+        words = { off: true }; since = 0; paintFollow();
+        await rest(5000);
+        continue;
+      }
+      if (!r.ok) throw new Error("status " + r.status);
+      words = await r.json();
+      since = words.version;
+      paintFollow();
+      if (words.ask_after) await rest(words.ask_after * 1000);
+    } catch (e) {
+      /* The computer may come back with its count of slides started over. */
+      since = 0;
+      if (ctl.afresh) continue;
+      $("follow-lost").hidden = false;
+      await rest(1500 + Math.random() * 1500);
+    } finally {
+      over();
+    }
+  }
+}
+
+async function farStart() {
+  window.addEventListener("hashchange", () => location.reload());
+  const asked = farCode();
+  if (!asked) { show("follow"); $("follow").hidden = false; words = { off: true }; paintFollow(); return; }
+  if (!asked.kind) {
+    await farOpen(asked.code, false, () => {});
+    followStart();
+    return;
+  }
+  /* The PIN leaves the address once it is used; the code stays, so the page can be opened again. */
+  try { history.replaceState(null, "", "#c-" + asked.code); } catch (e) { /* ignore */ }
+  KEY = KEY + "-" + asked.code.slice(0, 4);
+  await farOpen(asked.code, true, null);
+  if (asked.pin) { pair(asked.pin, asked.kind === "e"); return; }
+  token = store(KEY, true);
+  if (token) start(); else { show("pair"); $("pin").focus(); }
+}
 
 (function init() {
   lang = pickLang();
   applyLang();
-  const q = new URLSearchParams(location.search).get("pin");
+  if (RELAY) { farStart(); return; }
+  if (location.pathname === "/follow") { followStart(); return; }
+  const asked = new URLSearchParams(location.search), edits = asked.get("edit");
+  const q = edits || asked.get("pin");
   if (q) {
     try { history.replaceState(null, "", location.pathname); } catch (e) { /* ignore */ }
-    pair(q.trim());
+    pair(q.trim(), !!edits);
     return;
   }
   token = store(KEY, true);

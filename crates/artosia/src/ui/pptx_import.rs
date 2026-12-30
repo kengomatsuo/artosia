@@ -3,7 +3,7 @@
 //! found under it, and Import. Nothing is written until Import.
 
 use rune::{Cursor, El, Key, KeyEvent, ScrollSpec, Tx, col, el, icon, row, spacer, text};
-use rune_kit::{Dialog, Kit, Progress, ScrollBar};
+use rune_kit::{Dialog, Kit, Progress, ScrollBar, SegmentedControl};
 
 use super::calendar::tick;
 use super::widgets::{btn, divider, enter_key, section_label, wrapped};
@@ -65,19 +65,24 @@ fn tile(k: &Kit, key: String, pick: Pick, on: bool, usable: bool, picture: El, n
 fn placeholder(k: &Kit, import: &PptxImport) -> El {
     let frame = el().w(TILE_W).h(TILE_H).radius(k.radius.lg).fill(k.c.layer_03).border(1.0, k.c.border_base).center().a11y_hidden();
     match import.made {
-        Made::Drawing { done } => frame.child(text(t::pptx_progress(done, import.slides)).font(type_::SMALL).color(k.c.text_muted).truncate().min_w(0.0)),
+        Made::Drawing { done } if import.slides > 0 => frame.child(text(t::pptx_progress(done, import.slides)).font(type_::SMALL).color(k.c.text_muted).truncate().min_w(0.0)),
         _ => frame,
     }
+}
+
+/// How many slides the file has, once anything knows.
+fn slide_count(import: &PptxImport) -> String {
+    if import.slides == 0 { String::new() } else { t::slides(import.slides) }
 }
 
 /// The file as made: its first picture once the worker has it.
 fn made_tile(s: &App, k: &Kit, import: &PptxImport) -> El {
     let picture = match (&import.made, s.images.as_ref()) {
-        (Made::Ready(files), Some(images)) if !files.is_empty() => el().w(TILE_W).h(TILE_H).radius(k.radius.lg).clip_rounded(k.radius.lg).border(1.0, k.c.border_base).pixels_fit(images.file(&files[0], TILE_W, 1.0).pixels(), rune::SurfaceFit::Fill),
+        (Made::Ready(files), Some(images)) if !files.is_empty() => el().w(TILE_W).h(TILE_H).radius(k.radius.lg).clip_rounded(k.radius.lg).border(1.0, k.c.border_base).pixels_fit(images.file(&files[0].picture, TILE_W, 1.0).pixels(), rune::SurfaceFit::Fill),
         _ => placeholder(k, import),
     };
     let usable = matches!(import.made, Made::Ready(_) | Made::Drawing { .. });
-    tile(k, "pptx-tile-made".into(), Pick::AsMade, import.pick == Pick::AsMade, usable, picture, t::PPTX_AS_MADE(), t::slides(import.slides))
+    tile(k, "pptx-tile-made".into(), Pick::AsMade, import.pick == Pick::AsMade, usable, picture, t::PPTX_AS_MADE(), slide_count(import))
 }
 
 /// A template family drawn with the first redrawn card in its first colourway.
@@ -109,7 +114,37 @@ fn made_note(k: &Kit, import: &PptxImport) -> Option<El> {
     }
 }
 
-fn proposals(k: &Kit, import: &PptxImport) -> El {
+/// Where the slides as made go: one item of the service, or a card each among the announcements.
+fn place(k: &Kit, import: &PptxImport) -> El {
+    let choice = SegmentedControl::new(&[t::TAB_PLAN(), t::CMD_ANNOUNCEMENTS()], Some(usize::from(!import.to_plan))).label(t::PPTX_TO()).fit().on_pick(|s: &mut App, picked, _: &mut Tx| s.pptx_to_plan(picked == 0)).build(k).key("pptx-place");
+    row().w_full().gap(space::S3).center_y().child(text(t::PPTX_TO()).font(type_::BODY).color(k.c.text_base)).child(choice)
+}
+
+/// The rows of a money table shown under its tick.
+const ROWS: usize = 5;
+
+/// What a money table holds, as it would be kept: its first rows and, when it names no days, the day they are from.
+fn money_rows(s: &App, k: &Kit, import: &PptxImport, money: &artosia_office::Money, written: &dyn Fn(i64) -> String) -> El {
+    let line = |words: String, amount: String| row().w_full().pl(space::S5).gap(space::S3).child(text(words).font(type_::SMALL).color(k.c.text_muted).truncate().min_w(0.0).grow(1.0)).child(text(amount).font(type_::SMALL.features("'tnum' 1")).color(k.c.text_base));
+    let mut rows = col().w_full().gap(2.0);
+    for gift in money.gifts.iter().take(ROWS) {
+        let words: Vec<&str> = [gift.giver.as_str(), gift.fund.as_str()].into_iter().filter(|part| !part.trim().is_empty()).collect();
+        rows = rows.child(line(words.join(", "), written(gift.amount)));
+    }
+    if money.gifts.len() > ROWS {
+        rows = rows.child(line(t::pptx_more(money.gifts.len() - ROWS), String::new()));
+    }
+    if money.gifts.iter().any(|gift| gift.date.is_none()) {
+        let days = crate::pptx_import::service_days(s.civil_today());
+        let names: Vec<String> = days.iter().map(|day| t::day_month(day.day, t::MONTHS()[usize::from(day.month - 1)])).collect();
+        let at = days.iter().position(|day| *day == import.given);
+        let pick = SegmentedControl::new(&names, at).label(t::PPTX_GIVEN()).fit().on_pick(move |s: &mut App, picked, _: &mut Tx| s.pptx_given(days[picked.min(days.len() - 1)])).build(k);
+        rows = rows.child(row().w_full().pl(space::S5).pt(space::S1).gap(space::S3).center_y().child(text(t::PPTX_GIVEN()).font(type_::SMALL).color(k.c.text_base)).child(pick));
+    }
+    rows
+}
+
+fn proposals(s: &App, k: &Kit, import: &PptxImport) -> El {
     let mut list = col().w_full().gap(space::S2).child(section_label(k, t::PPTX_FOUND()));
     for (at, proposal) in import.proposals.iter().enumerate() {
         let on = proposal.on;
@@ -137,11 +172,16 @@ fn proposals(k: &Kit, import: &PptxImport) -> El {
                 .child(text(words).font(type_::BODY).color(k.c.text_base).truncate().min_w(0.0).a11y_hidden())
                 .on_press(move |s: &mut App| s.pptx_tick(at)),
         );
+        // The slides' figures are whole, whatever the currency has below one.
+        let money_words = |whole: i64| s.giving.currency.format(whole.saturating_mul(s.giving.currency.unit()));
+        if let Kind::Offerings { money, .. } = &proposal.kind {
+            block = block.child(money_rows(s, k, import, money, &money_words));
+        }
         if let Kind::Offerings { money, .. } = &proposal.kind
             && money.total_matches() == Some(false)
             && let Some(printed) = money.printed_total
         {
-            let said = t::pptx_total_differs(&artosia_core::giving::rupiah(printed), &artosia_core::giving::rupiah(money.sum()));
+            let said = t::pptx_total_differs(&money_words(printed), &money_words(money.sum()));
             block = block.child(wrapped(said).key(format!("pptx-differs-{at}")).font(type_::SMALL).color(theme::warn_ink()).wrap());
         }
         list = list.child(block);
@@ -156,18 +196,25 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     for &style in &import.families {
         gallery = gallery.child(family_tile(s, k, import, style));
     }
-    let top = row().w_full().gap(space::S3).center_y().child(icon(&icons::ANNOUNCE, 16.0).color(k.c.text_muted).a11y_hidden()).child(text(import.file.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate().min_w(0.0).grow(1.0)).child(text(t::slides(import.slides)).font(type_::SMALL).color(k.c.text_muted));
+    let top = row().w_full().gap(space::S3).center_y().child(icon(&icons::ANNOUNCE, 16.0).color(k.c.text_muted).a11y_hidden()).child(text(import.file.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate().min_w(0.0).grow(1.0)).child(text(slide_count(import)).font(type_::SMALL).color(k.c.text_muted));
     let mut body = col().key("pptx-form").w_full().px(space::S4).pb(space::S3).gap(space::S3).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Pptx)).child(top);
     // The bar and the reason come before the tiles, so Cancel is never below six rows of them.
     if let Some(note) = made_note(k, import) {
         body = body.child(note);
     }
     body = body.child(section_label(k, t::PPTX_PICK())).child(gallery);
-    if import.families.is_empty() && !import.sorting {
+    if !import.drawings.is_empty() {
+        let numbers: Vec<String> = import.drawings.iter().map(usize::to_string).collect();
+        body = body.child(wrapped(t::pptx_drawings(&numbers.join(", "))).key("pptx-drawings").font(type_::SMALL).color(k.c.text_muted).wrap());
+    }
+    if import.pick == Pick::AsMade {
+        body = body.child(place(k, import));
+    }
+    if import.families.is_empty() && !import.sorting && !import.cards.is_empty() {
         body = body.child(wrapped(t::PPTX_NO_FAMILY()).key("pptx-no-family").font(type_::SMALL).color(k.c.text_muted).wrap());
     }
     if matches!(import.pick, Pick::Redraw(_)) && !import.proposals.is_empty() {
-        body = body.child(proposals(k, import));
+        body = body.child(proposals(s, k, import));
     }
     let scrolling = col().w_full().max_h((tall - 84.0 - 60.0).max(240.0)).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(body).scroll_bar(k);
     let go = btn(t::PEOPLE_IMPORT()).icon(&icons::IMPORT).primary().hint(t::KEY_IMPORT()).disabled(!import.ready()).focusable().build(k, |s, _| s.apply_pptx_import()).key("pptx-go");

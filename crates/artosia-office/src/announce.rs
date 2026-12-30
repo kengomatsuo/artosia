@@ -52,11 +52,11 @@ fn lines(slide: &Slide) -> Vec<String> {
     out
 }
 
-/// One draft per slide that has text, a table or a picture, in presentation order. Hidden slides
-/// are included: the operator can drop them, but the bulletin's author may still want them.
+/// One draft per slide that has text, a table or a picture, in presentation order. A slide its
+/// author hid stays hidden: it is there because the room should not see it.
 pub fn to_announcements(deck: &Pptx) -> Vec<Draft> {
     let mut drafts = Vec::new();
-    for slide in &deck.slides {
+    for slide in deck.slides.iter().filter(|slide| !slide.hidden) {
         let mut title = slide.title.as_deref().map(one_line).unwrap_or_default();
         let mut body = lines(slide);
         if title.is_empty()
@@ -95,6 +95,13 @@ Time	Event
 08.00	Service one
 Joint
 Bottom box");
+    }
+
+    #[test]
+    fn a_hidden_slide_makes_no_card_and_a_diagram_is_counted_with_its_notes_read() {
+        let deck = Pptx::from_bytes(&crate::test_files::noted_bytes()).unwrap();
+        assert!(deck.slides[0].hidden && to_announcements(&deck).is_empty());
+        assert_eq!((deck.slides[1].drawings, deck.slides[1].notes.as_str()), (1, "Hold up a seed\nThen wait"));
     }
 
     #[test]
