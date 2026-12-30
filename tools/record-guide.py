@@ -36,6 +36,7 @@ PLAN_AND_PREVIEW, PREVIEW, LIVE_PANE = (100, 44, 762), (361, 223, 500), (866, 22
 TAB = (0, 40, 1000)  # a page of the window, with the rail its plate is in
 DIALOG = (170, 0, 1010)  # what opens in the middle of the window
 START = (100, 0, 1130)  # the service's page, with what it opens
+WINDOW = (0, 0, W)  # a dialog as tall as the window, whose title and last button both belong in the picture
 
 
 def tap(key, dx=0.5, dy=0.5):
@@ -99,16 +100,16 @@ CLIPS = {
     "web-open": ("start", [], [tap("anchor-WebSongs-Panel-0", 0.2)], START, None),
     "web-find": ("web-songs", [], [tap("web-result-1"), tap("web-result-2")], (223, 84, 920), None),
     "web-browser": ("web-songs", [], [tap("web-browser")], (223, 168, 920), None),
-    "web-import": ("web-songs", [], [tap("web-go")], DIALOG, None),
+    "web-import": ("web-songs", [], [tap("web-go")], WINDOW, None),
     # Announcements.
     "notices-tab": ("start", [], [tap("tab-notices")], TAB, None),
     "notices-new": ("tab-notices", [], [tap("notice-add")], DIALOG, None),
     "templates-use": ("gallery", [], [tap("tpl-use")], DIALOG, None),
     "notices-style": ("tab-notices", [], [tap("notice-style-warm"), tap("notice-style-serif"), tap("notice-apply-all")], (297, 44, 1069), None),
     "notices-show": ("tab-notices", [tap("notice-style-warm")], [tap("notice-show-now")], (297, 44, 720), FOOT),
-    "pptx-open": ("gallery", [], [tap("anchor-ImportPptx-Panel-0")], DIALOG, None),
+    "pptx-open": ("gallery", [], [tap("anchor-ImportPptx-Panel-0")], WINDOW, None),
     "pptx-way": ("pptx-import", [], [tap("pptx-tile-serif"), tap("pptx-tile-warm"), tap("pptx-tile-made")], (243, 18, 880), None),
-    "pptx-import": ("pptx-import", [], [tap("pptx-go")], DIALOG, None),
+    "pptx-import": ("pptx-import", [], [tap("pptx-go")], WINDOW, None),
     # The church's pages.
     "calendar-tab": ("start", [], [tap("tab-calendar")], TAB, None),
     "calendar-new": ("tab-calendar", [], [tap("cal-new")], (320, 44, 1046), None),
@@ -295,8 +296,8 @@ def room(picture):
     return view.resize((WALL, CH), Image.LANCZOS)
 
 
-def follow(start, size, whole, spots, edge=24):
-    """Where a view of `size` begins so that every spot is in it, moved from `start` no more than that takes."""
+def follow(start, size, whole, spots, edge):
+    """Where a view of `size` begins so that every spot is in it, with `edge` around it, moved from `start` no more than that takes."""
     start = min(start, min(spots) - edge)
     start = max(start, max(spots) + edge - size)
     return max(0, min(start, whole - size))
@@ -323,7 +324,7 @@ def record(step, language):
         # Longer words move a control, so the view goes with it as far as the last press needs.
         spots = [pointer_at(player.path, press) for press in player.presses]
         if spots:
-            x, y = follow(x, w, W, [spot[0] for spot in spots]), follow(y, h, H, [spot[1] for spot in spots])
+            x, y = follow(x, w, W, [spot[0] for spot in spots], 24), follow(y, h, H, [spot[1] for spot in spots], 60)
         outside = [spot for spot in spots if not (x <= spot[0] <= x + w and y <= spot[1] <= y + h)]
         if outside:
             raise SystemExit(f"{step} in {language}: a press falls outside the part of the window its clip shows")
