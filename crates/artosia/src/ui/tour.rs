@@ -10,6 +10,7 @@ use rune::{Align, Cx, El, Key, Side, Tx, col, el, icon, row, spacer, text};
 use rune_kit::Kit;
 
 use crate::ui::motion::{OverWindow, placed, travels};
+use crate::guide::clip::Clip;
 use crate::guide::lessons::Feature;
 use crate::guide::window::{Action, Window};
 use crate::guide::{Goal, Lesson, Runner, Show, Step};
@@ -18,9 +19,10 @@ use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
 use crate::ui::widgets::btn;
 
-/// The card's width.
-/// The card is wide enough for three buttons of one size in every language.
-const CARD: f32 = 432.0;
+/// How wide a clip is shown, everywhere: 0.8 of the window's own size (`tools/record-guide.py`).
+const CLIP: f32 = 480.0;
+/// The card is wide enough for its clip and for three buttons of one size in every language.
+const CARD: f32 = CLIP + 2.0 * space::S3;
 /// Every button of the card has this width, so a longer word never changes the card. It holds
 /// an icon and the nine letters a button's brief allows ("Siguiente" was cut at 100).
 const BUTTON: f32 = 124.0;
@@ -380,7 +382,7 @@ fn lesson_view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
 /// part's height, right first, so the card never covers the dialog it explains. None when the
 /// window has no room on either side.
 /// The card's height before it was ever drawn: its clip, three lines and the buttons.
-const CARD_TALL: f32 = 400.0;
+const CARD_TALL: f32 = 430.0;
 
 /// The side of a ringed part that has room for the whole card, so it never lies over what it talks about:
 /// under it, over it, then beside it. A part that fills the window has none.
@@ -462,22 +464,29 @@ pub(crate) fn reveal_ring(lesson_on: bool, tx: &mut Tx) -> bool {
 }
 
 thread_local! {
-    /// The clip of the step on screen, decoded once: the window's image cache plays its frames.
-    static CLIPS: std::cell::RefCell<std::collections::HashMap<String, rune::Image>> = std::cell::RefCell::new(std::collections::HashMap::new());
+    /// The clip of the step on screen. Only that one plays: letting go of it ends its thread.
+    static PLAYING: std::cell::RefCell<Option<(String, Clip)>> = const { std::cell::RefCell::new(None) };
 }
 
-/// The step's recorded clip, when it has one and the window can draw pictures.
-fn clip_of(s: &App, id: &str) -> Option<rune::Image> {
-    let bytes = crate::guide::lessons::clip(id)?;
-    let images = s.images.as_ref()?;
-    // Only the clip on screen is kept: a decoded clip is about 6 MB of frames, and a budget PC
-    // walking through every lesson must not hold them all.
-    Some(CLIPS.with(|clips| {
-        let mut clips = clips.borrow_mut();
+/// The step's recorded clip, playing, when it has one and the window can draw pictures.
+fn clip_of(s: &App, id: &str) -> Option<rune::Pixels> {
+    s.images.as_ref()?;
+    let (pictures, path) = crate::guide::lessons::clip(id)?;
+    PLAYING.with(|playing| {
+        let mut playing = playing.borrow_mut();
         let name = format!("{} {id}", t::language_code());
-        clips.retain(|kept, _| *kept == name);
-        clips.entry(name).or_insert_with(|| images.load(bytes)).clone()
-    }))
+        if playing.as_ref().is_none_or(|(kept, _)| *kept != name) {
+            *playing = Clip::play(pictures, path).map(|clip| (name, clip));
+        }
+        playing.as_ref().map(|(_, clip)| clip.pixels().clone())
+    })
+}
+
+/// Lets go of the clip once no card is open.
+fn stop_clip(s: &App) {
+    if s.tour.is_none() && s.lesson.is_none() && s.news.is_none() && s.lessons.is_none() {
+        PLAYING.with(|playing| playing.borrow_mut().take());
+    }
 }
 
 /// The step's bubble: where it is in the lesson, its words, its clip of the move, Skip, and the
@@ -511,7 +520,12 @@ fn bubble(s: &App, k: &Kit, id: &str, step: usize, total: usize, search: Option<
     teaching(s, k, "lesson-card", id, place, main, more, buttons)
 }
 
-/// A card that teaches: the clip of what it talks about over its whole width, playing, then what to do,
+/// A clip in a frame of its own, so the window it shows is not taken for the window behind the card.
+fn framed(k: &Kit, key: &str, clip: &rune::Pixels) -> El {
+    el().key(key).size(CLIP, (CLIP * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_strong).pixels_fit(clip, rune::SurfaceFit::Fill).a11y_hidden()
+}
+
+/// A card that teaches: the clip of what it talks about on top, playing, then what to do,
 /// then what that does. Gamma, Trello and Reddit lay theirs out so; words alone are skipped.
 fn teaching(s: &App, k: &Kit, key: &str, clip: &str, place: El, main: &str, more: &str, buttons: El) -> El {
     col()
@@ -523,7 +537,7 @@ fn teaching(s: &App, k: &Kit, key: &str, clip: &str, place: El, main: &str, more
         .fill(k.c.layer_04)
         .border(1.0, k.c.border_strong)
         .shadow(8.0, 24.0, rune::Color::BLACK.alpha(0.4))
-        .children(clip_of(s, clip).map(|clip| el().key("lesson-clip").size(CARD, (CARD * 9.0 / 16.0).round()).pixels_fit(clip.pixels(), rune::SurfaceFit::Fill).a11y_hidden()))
+        .children(clip_of(s, clip).map(|clip| row().w_full().px(space::S3).pt(space::S3).child(framed(k, "lesson-clip", &clip))))
         .child(
             col()
                 .w_full()
@@ -683,7 +697,7 @@ fn features_card(s: &App, k: &Kit, layer: &mut Vec<El>, of: FeatureList<'_>) {
     }
     let mut detail = col().key("news-detail").grow(1.0).min_w(0.0).gap(space::S3);
     detail = match clip_of(s, current.clip_step()) {
-        Some(clip) => detail.child(el().key("news-clip").size(NEWS_CLIP_W, (NEWS_CLIP_W * 9.0 / 16.0).round()).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base).pixels_fit(clip.pixels(), rune::SurfaceFit::Fill).a11y_hidden()),
+        Some(clip) => detail.child(framed(k, "news-clip", &clip)),
         None => detail,
     };
     detail = detail
@@ -729,13 +743,13 @@ fn update_card(s: &App, k: &Kit, layer: &mut Vec<El>) {
     rune_kit::Dialog::new("update", t::update_ready(version)).open(true).width(440.0).fit().on_close(|s: &mut App| s.update_card = false).child(body).show(k, layer);
 }
 
-/// What's new's width, its list's width and the picked entry's clip.
+/// What's new's width and its list's.
 const NEWS_W: f32 = 760.0;
 const NEWS_LIST_W: f32 = 220.0;
-const NEWS_CLIP_W: f32 = 480.0;
 
 /// The dim around the part a stop points at, the ring, and the card.
 pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
+    stop_clip(s);
     update_card(s, k, layer);
     news_view(s, k, layer);
     lessons_view(s, k, layer);

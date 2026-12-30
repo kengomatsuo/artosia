@@ -264,11 +264,20 @@ mod clips {
     include!(concat!(env!("OUT_DIR"), "/guide_clips.rs"));
 }
 
-/// The recorded clip of a step, in the window's language: the real window, the pointer moving to the
-/// control and pressing it, and what that causes, on the wall of a drawn room where it reaches one. Made
-/// by `tools/record-guide.py`; the window plays it by itself.
-pub fn clip(step: &str) -> Option<&'static [u8]> {
+/// The recorded clip of a step, in the window's language: the part of the real window it shows, and
+/// where the view and the pointer go over it. Made by `tools/record-guide.py`, played by `clip.rs`.
+pub fn clip(step: &str) -> Option<(&'static [u8], &'static str)> {
+    let step = recorded(step);
     clips::bytes(t::language_code(), step).or_else(|| clips::bytes("en", step))
+}
+
+/// The clip a step plays: two of the tour's stops show what the service's own steps do.
+fn recorded(step: &str) -> &str {
+    match step {
+        "tour-preview" => "service-preview",
+        "tour-show" => "service-show",
+        own => own,
+    }
 }
 
 /// The headline and the line under it for a step.
@@ -342,7 +351,9 @@ mod tests {
         let stops = crate::ui::tour::BASICS.steps.iter().map(|step| crate::ui::tour::clip_name(step.id));
         for step in ALL.iter().flat_map(|lesson| lesson.steps).map(|step| step.id.to_string()).chain(stops) {
             for language in crate::languages::LANGUAGES.iter().filter(|language| language.listed) {
-                assert!(clips::bytes(language.code, &step).is_some(), "{step} has no clip in {}", language.code);
+                let found = clips::bytes(language.code, recorded(&step));
+                let (_, path) = found.unwrap_or_else(|| panic!("{step} has no clip in {}", language.code));
+                assert!(crate::guide::clip::Path::read(path).is_some(), "{step} in {} has no path", language.code);
             }
         }
     }
