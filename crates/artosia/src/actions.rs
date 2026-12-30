@@ -1719,7 +1719,10 @@ impl App {
     /// rule is there. A Windows box nobody asked for while the room is being set up is worse
     /// than a warning line in the Phone dialog.
     pub fn resume_remote(&mut self) {
-        self.remote_pin = artosia_remote::new_pin();
+        // After a crash the PIN of before still holds (`resume.rs`).
+        if self.remote_pin.is_empty() {
+            self.remote_pin = crate::phone_code::first_pin();
+        }
         self.start_remote();
         if self.firewall_applies() {
             self.remote_round += 1;
@@ -1765,6 +1768,7 @@ impl App {
         match started {
             Ok(server) => {
                 server.set_edit_pin(self.remote_edit_pin.clone());
+                server.pair_again(std::mem::take(&mut self.phones_again));
                 // A new server counts its phones from one again.
                 self.remote_answers.clear();
                 self.remote = Some(server);

@@ -941,6 +941,9 @@ fn codes(s: &App, k: &Kit, server: &artosia_remote::RemoteServer) -> El {
         t::phones(server.paired_count())
     };
     words = words.child(text(count).font(type_::SMALL).color(k.c.text_muted));
+    if let Some(address) = s.wifi_address(who) {
+        words = words.child(el().h(space::S1)).child(section_label(k, t::PHONE_ON_WIFI())).child(text(address).font(type_::BODY).color(k.c.text_base).selectable(true).wrap_anywhere());
+    }
     part = part.child(card.child(words));
     if who == For::Watch {
         let shown = s.join.is_some();

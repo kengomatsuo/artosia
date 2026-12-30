@@ -64,6 +64,15 @@ impl App {
         Some(plain.trim_start_matches("https://").to_string())
     }
 
+    /// The address on the church's own Wi-Fi, for a code that goes over the internet: a leader's phone
+    /// keeps its control there when the internet dies. None while the code itself is that address.
+    pub fn wifi_address(&self, who: For) -> Option<String> {
+        if !self.settings.phones_far || (who == For::Watch && !self.settings.follow_on) || (who == For::Edit && self.remote_edit_pin.is_none()) {
+            return None;
+        }
+        self.remote_address().map(|address| if who == For::Watch { format!("{address}follow") } else { address })
+    }
+
     /// Lets phones join from any network, or only from the church's again. The codes on screen change with it.
     pub fn set_phones_far(&mut self, on: bool) {
         self.settings.phones_far = on;

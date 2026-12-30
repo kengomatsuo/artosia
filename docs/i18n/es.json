@@ -6953,5 +6953,10 @@
   "text": "Esta canción no tiene letra en {language}",
   "back": "This song has no {language} lyrics",
   "why": "Plain fact, with the song and lyrics words of the table"
+ },
+ "PHONE_ON_WIFI": {
+  "text": "En el Wi-Fi de la iglesia, también sin internet",
+  "back": "On the church's Wi-Fi, also without internet",
+  "why": "Label over the second address"
  }
 }

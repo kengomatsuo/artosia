@@ -193,21 +193,24 @@ impl App {
     }
 }
 
-/// The show's window: put over the projector's screen, kept there, and moved behind the projector's
-/// own window while that shows the logo or an empty background.
+/// The show's window: put over the projector's screen and kept there, with the projector's own window
+/// moved behind it, and in front again while that shows the logo or an empty background.
 #[cfg(windows)]
 mod window {
     use windows::Win32::Foundation::{HWND, LPARAM, RECT};
     use windows::Win32::Graphics::Gdi::{DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplaySettingsW};
     use windows::Win32::System::Threading::GetCurrentProcessId;
     use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GWL_EXSTYLE, GetClassNameW, GetForegroundWindow, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId, HWND_NOTOPMOST, HWND_TOPMOST, LSFW_LOCK, LSFW_UNLOCK, LockSetForegroundWindow, SWP_NOACTIVATE, SetForegroundWindow, SetWindowPos,
+        EnumWindows, FindWindowExW, GW_HWNDNEXT, GWL_EXSTYLE, GetClassNameW, GetForegroundWindow, GetWindow, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId, HWND_TOP, HWND_TOPMOST, LSFW_LOCK, LSFW_UNLOCK, LockSetForegroundWindow, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetForegroundWindow, SetWindowPos,
         WS_EX_TOPMOST,
     };
-    use windows::core::{BOOL, HSTRING};
+    use windows::core::{BOOL, HSTRING, PCWSTR, w};
 
     /// The class of a full-screen slide show's window.
     const SHOW: &str = "screenClass";
+
+    /// The title of the projector's window (`artosia-output`).
+    const PROJECTOR: PCWSTR = w!("Artosia projector");
 
     pub struct Front {
         /// The projector's screen by the system's name; None leaves the show in the window PowerPoint made.
@@ -292,31 +295,59 @@ mod window {
             }
         }
 
-        /// Puts the show where it belongs when it is not there: PowerPoint moves its own window when
-        /// a screen comes or goes.
+        /// Puts the show where it belongs when it is not there, since PowerPoint moves its own window
+        /// when a screen comes or goes, and the right one of the two windows in front. PowerPoint
+        /// takes "always on top" off its show at once, so the projector's window gives its own up.
         pub fn keep(&mut self, covered: bool) {
             let (Some(show), Some(place)) = (self.show.map(handle), self.screen.as_deref().and_then(place_of)) else { return };
             let mut now = RECT::default();
-            // SAFETY: plain calls on a window that may be gone by now, which then do nothing.
+            // SAFETY: plain calls on windows that may be gone by now, which then do nothing.
             unsafe {
                 if GetWindowRect(show, &mut now).is_err() {
                     return;
                 }
-                let on_top = GetWindowLongW(show, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST.0 != 0;
-                if now != place || on_top == covered {
-                    // The projector's window is always on top, so one that is not lies behind it.
-                    let level = if covered { HWND_NOTOPMOST } else { HWND_TOPMOST };
-                    let _ = SetWindowPos(show, Some(level), place.left, place.top, place.right - place.left, place.bottom - place.top, SWP_NOACTIVATE);
+                if now != place {
+                    let _ = SetWindowPos(show, Some(HWND_TOP), place.left, place.top, place.right - place.left, place.bottom - place.top, SWP_NOACTIVATE);
+                }
+                if let Some(projector) = projector_at(&place).filter(|projector| lies_over(*projector, show) != covered) {
+                    let _ = SetWindowPos(projector, Some(if covered { HWND_TOPMOST } else { show }), 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
                 }
             }
         }
     }
 
+    /// The projector's window on that screen.
+    fn projector_at(place: &RECT) -> Option<HWND> {
+        let mut last = None;
+        loop {
+            // SAFETY: plain calls; a window that is gone ends the search.
+            let window = unsafe { FindWindowExW(None, last, None, PROJECTOR) }.ok()?;
+            let mut at = RECT::default();
+            // SAFETY: only writes to the local.
+            if unsafe { GetWindowRect(window, &mut at) }.is_ok() && at == *place {
+                return Some(window);
+            }
+            last = Some(window);
+        }
+    }
+
+    fn lies_over(window: HWND, other: HWND) -> bool {
+        // SAFETY: plain calls that end at the lowest window.
+        std::iter::successors(Some(window), |above| unsafe { GetWindow(*above, GW_HWNDNEXT) }.ok()).any(|below| below == other)
+    }
+
     impl Drop for Front {
         fn drop(&mut self) {
-            // A show that never came must not leave the keyboard locked to one window.
-            // SAFETY: a plain call.
-            let _ = unsafe { LockSetForegroundWindow(LSFW_UNLOCK) };
+            // SAFETY: plain calls. A show that never came must not leave the keyboard locked to one
+            // window, and the projector's window is always on top again.
+            unsafe {
+                let _ = LockSetForegroundWindow(LSFW_UNLOCK);
+                if let Some(projector) = self.screen.as_deref().and_then(place_of).and_then(|place| projector_at(&place))
+                    && GetWindowLongW(projector, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST.0 == 0
+                {
+                    let _ = SetWindowPos(projector, Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+                }
+            }
         }
     }
 }

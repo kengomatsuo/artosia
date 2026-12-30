@@ -1400,6 +1400,7 @@ pub fn library_unread(count: usize) -> String {
     say("library_unread", None, Some(count), &[]).unwrap_or_else(|| if count == 1 { "1 item in your library can't be read. It was left as it is.".to_string() } else { format!("{count} items in your library can't be read. They were left as they are.") })
 }
 
+text!(PHONE_ON_WIFI, "On the church's Wi-Fi, also without internet", "On the church's Wi-Fi, also without internet");
 text!(PHONE_WATCH, "Watch", "Watch");
 text!(PHONE_CODE_FOR, "This code lets a phone", "This code lets a phone");
 text!(PHONE_WATCH_SWITCH, "Everyone here can follow the words", "Everyone here can follow the words");

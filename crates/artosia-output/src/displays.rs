@@ -341,14 +341,27 @@ mod sys {
 
     unsafe extern "system" fn keep_off(hwnd: HWND, message: u32, wparam: usize, lparam: isize, id: usize, _: usize) -> isize {
         use windows_sys::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass};
-        use windows_sys::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, STYLESTRUCT, WM_NCDESTROY, WM_STYLECHANGING};
-        // SAFETY: Windows calls this on the window's own thread, and `lparam` of
-        // WM_STYLECHANGING points to a STYLESTRUCT that the receiver may change.
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GetForegroundWindow, STYLESTRUCT, SWP_SHOWWINDOW, SetForegroundWindow, WINDOWPOS, WM_NCDESTROY, WM_SHOWWINDOW, WM_STYLECHANGING, WM_WINDOWPOSCHANGED};
+        /// The window that had the keyboard when one of these was about to come on screen.
+        static BEFORE: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+        use std::sync::atomic::Ordering::Relaxed;
+        // SAFETY: Windows calls this on the window's own thread, and `lparam` of WM_STYLECHANGING
+        // points to a STYLESTRUCT, that the receiver may change, and of WM_WINDOWPOSCHANGED to a WINDOWPOS.
         unsafe {
+            if message == WM_SHOWWINDOW && wparam != 0 {
+                BEFORE.store(GetForegroundWindow() as isize, Relaxed);
+            }
             let done = DefSubclassProc(hwnd, message, wparam, lparam);
             if message == WM_STYLECHANGING && wparam as i32 == GWL_EXSTYLE && lparam != 0 {
                 let styles = &mut *(lparam as *mut STYLESTRUCT);
                 styles.styleNew = off_taskbar(styles.styleNew);
+            } else if message == WM_WINDOWPOSCHANGED && lparam != 0 && (*(lparam as *const WINDOWPOS)).flags & SWP_SHOWWINDOW != 0 {
+                // Coming on screen takes the keyboard, and no flag of a show stops that: the keys go
+                // back to the window that had them, the operator's as a rule.
+                let before = BEFORE.swap(0, Relaxed) as HWND;
+                if !before.is_null() && before != hwnd && GetForegroundWindow() == hwnd {
+                    SetForegroundWindow(before);
+                }
             } else if message == WM_NCDESTROY {
                 RemoveWindowSubclass(hwnd, Some(keep_off), id);
             }
@@ -395,6 +408,29 @@ mod window_tests {
         CreateWindowExW, DestroyWindow, GWL_EXSTYLE, GetWindowLongPtrW, SW_HIDE, SW_SHOWNOACTIVATE, SetWindowLongW, ShowWindow, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
         WS_POPUP,
     };
+
+    #[test]
+    fn a_window_that_comes_on_screen_leaves_the_keyboard_where_it_is() {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetActiveWindow;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SW_SHOW};
+        let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
+        // SAFETY: small windows of this thread, made and destroyed here.
+        unsafe {
+            let make = || CreateWindowExW(WS_EX_TOOLWINDOW, class.as_ptr(), class.as_ptr(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), null_mut(), null());
+            let (plain, quiet) = (make(), make());
+            hide_from_taskbar(quiet as isize);
+            ShowWindow(plain, SW_SHOW);
+            // Windows may refuse a test run in the background the keyboard; then there is nothing to hand back.
+            let mine = GetForegroundWindow() == plain;
+            for _ in 0..2 {
+                ShowWindow(quiet, SW_SHOW);
+                assert!(!mine || GetActiveWindow() == plain);
+                ShowWindow(quiet, SW_HIDE);
+            }
+            DestroyWindow(quiet);
+            DestroyWindow(plain);
+        }
+    }
 
     /// winit shows a window and then writes its whole style, taskbar button included.
     #[test]

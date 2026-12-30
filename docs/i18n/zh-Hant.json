@@ -6909,5 +6909,10 @@
   "text": "這首詩歌沒有{language}歌詞",
   "back": "This song has no {language} lyrics",
   "why": "Plain fact, with the song and lyrics words of the table"
+ },
+ "PHONE_ON_WIFI": {
+  "text": "連教會 Wi-Fi 時，沒有網路也能用",
+  "back": "On the church's Wi-Fi, also without internet",
+  "why": "Label over the second address"
  }
 }

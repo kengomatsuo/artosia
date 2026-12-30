@@ -246,6 +246,17 @@ mod tests {
         assert!(t::set_language("xx"));
     }
 
+    /// An entry of another shape is passed over in silence, and the window shows English.
+    #[test]
+    fn every_entry_of_every_table_holds_its_text() {
+        for language in LANGUAGES.iter() {
+            let Some(json) = language.table else { continue };
+            let table: serde_json::Map<String, Value> = serde_json::from_str(json).expect("a table");
+            let bare: Vec<&String> = table.iter().filter(|(_, entry)| entry.get("text").is_none()).map(|(key, _)| key).collect();
+            assert!(bare.is_empty(), "{}: {bare:?}", language.code);
+        }
+    }
+
     #[test]
     fn a_third_language_reaches_a_text_key_and_falls_back_to_english_for_a_missing_one() {
         pseudo();

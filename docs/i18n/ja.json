@@ -6909,5 +6909,10 @@
   "text": "この曲に{language}の歌詞はありません",
   "back": "This song has no {language} lyrics",
   "why": "Plain fact, with the song and lyrics words of the table"
+ },
+ "PHONE_ON_WIFI": {
+  "text": "教会のWi-Fiなら、ネットなしでも",
+  "back": "On the church's Wi-Fi, also without internet",
+  "why": "Label over the second address"
  }
 }

@@ -6922,5 +6922,10 @@
   "text": "Bài này không có lời {language}",
   "back": "This song has no {language} lyrics",
   "why": "Plain fact, with the song and lyrics words of the table"
+ },
+ "PHONE_ON_WIFI": {
+  "text": "Qua Wi-Fi nhà thờ, không cần internet",
+  "back": "On the church's Wi-Fi, also without internet",
+  "why": "Label over the second address"
  }
 }

@@ -856,6 +856,8 @@ pub struct App {
     pub link: Link,
     pub remote: Option<RemoteServer>,
     pub remote_pin: String,
+    /// The phones to let in again when the remote starts after a crash.
+    pub phones_again: Vec<artosia_remote::Paired>,
     /// The second PIN that gives a phone the Edit level when it pairs with it; None while it is off.
     pub remote_edit_pin: Option<String>,
     /// The phones the Phone dialog last drew, so a phone that joins or leaves redraws it.
@@ -1155,6 +1157,7 @@ impl App {
             link: Link::default(),
             remote: None,
             remote_pin: String::new(),
+            phones_again: Vec::new(),
             remote_edit_pin: None,
             remote_phones: Vec::new(),
             remote_problem: None,
@@ -1368,10 +1371,6 @@ impl App {
 
     pub fn bible(&self) -> Option<&Arc<Bible>> {
         self.bibles.get(&self.settings.bible)
-    }
-
-    pub fn second_bible(&self) -> Option<&Arc<Bible>> {
-        if self.settings.second_bible.is_empty() { None } else { self.bibles.get(&self.settings.second_bible) }
     }
 
     pub fn bible_is_loading(&self) -> bool {

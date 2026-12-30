@@ -203,3 +203,29 @@ The server's copy takes an accepted edit at once, so a second phone with the old
 computer answers, and a Done sent twice lands once. The computer checks the revision again (`phone_edit.rs`).
 A repeating event's edit is an override of that date (`Change::Moved`); a once-only event is changed itself.
 Run a practice window with `--practice --remote-local` to try it: the server then listens on this computer only.
+
+## Three codes, and the words in each person's language (2026-12-30)
+
+The Phone page shows one code at a time, for whom it is picked for (`phone_code.rs`):
+
+| Code | Opens | Asks for |
+|---|---|---|
+| Watch | `/follow`: the words on the projector, in a language each phone picks | nothing |
+| Control | slides, Black, No text, Logo, one language or all | the PIN, inside the code |
+| Edit | Control, and the words and lists | the second PIN, inside the code |
+
+- The Watch code can stand on the projector (`OutputState.join`), with its address under it.
+- A language a phone picks is its own; the language Control picks changes the projector, mid-song too.
+- What the room must not see (Black, No text, Live off) empties the Watch page as well.
+- A PIN is six digits. PINs and paired phones outlive a crash for three hours (`resume.rs`), and end when Artosia is closed.
+
+## Without the same Wi-Fi (2026-12-30)
+
+Off until its switch is pressed. The computer and the phones each open a connection outward to a relay
+(`relay/`, a Cloudflare Worker with one Durable Object per room), so nothing in the church's network is opened.
+
+- Two rooms: the pews' (sent once by the computer, passed on to every phone) and the leaders' (a tunnel to this computer's own server, whose PINs still hold).
+- A room's code is 12 letters after the `#`, which a browser never sends. PBKDF2-SHA256 (600,000 rounds) makes the room's name and an AES-256-GCM key from it, so the relay passes on what it cannot read.
+- The code is kept in the settings, so a printed one works next week.
+- The page also names the address on the church's Wi-Fi: that one works when the internet dies.
+- `tools/publish-relay.sh` puts it online; `examples/page.rs` writes its page from this checkout. For a test: `bunx wrangler dev --port 8787` in `relay/`, and `ARTOSIA_RELAY=ws://127.0.0.1:8787`.

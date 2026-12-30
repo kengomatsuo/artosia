@@ -9345,6 +9345,21 @@
   "notes": "Two short sentences. No technical words such as server or encryption."
  },
  {
+  "key": "PHONE_ON_WIFI",
+  "kind": "const",
+  "screen": "Phone remote dialog, a grey line under that switch while it is on.",
+  "moment": "Phones may join from any network, and the person wonders what happens when the internet stops.",
+  "role": "label",
+  "does": "Names the second address, shown right under it, which works inside the building and does not need the internet.",
+  "budget": 60,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [],
+  "notes": "A short label above an address, not a sentence."
+ },
+ {
   "key": "PHONE_FAR_WAITING",
   "kind": "const",
   "screen": "Phone remote dialog, a grey line in place of the count of phones.",

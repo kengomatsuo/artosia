@@ -166,6 +166,15 @@ pub struct PhoneInfo {
     pub active: bool,
 }
 
+/// A paired phone as a program that died and came back takes it up again. The token lets it in.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Paired {
+    pub token: String,
+    pub id: u32,
+    pub agent: String,
+    pub level: Level,
+}
+
 pub struct RemoteConfig {
     /// 0 picks a free port.
     pub port: u16,
@@ -241,6 +250,24 @@ impl RemoteServer {
     /// The phones paired in the last 45 seconds, oldest first, with their levels.
     pub fn phones(&self) -> Vec<PhoneInfo> {
         server::phones(&self.shared)
+    }
+
+    /// Every phone that may come back without a PIN, in the order they paired.
+    pub fn paired(&self) -> Vec<Paired> {
+        let g = self.shared.lock();
+        let mut list: Vec<Paired> = g.tokens.iter().map(|(token, p)| Paired { token: token.clone(), id: p.id, agent: p.agent.clone(), level: p.level }).collect();
+        list.sort_by_key(|p| p.id);
+        list
+    }
+
+    /// Lets the phones of a server that is gone in again, as they were.
+    pub fn pair_again(&self, phones: Vec<Paired>) {
+        let now = std::time::Instant::now();
+        let mut g = self.shared.lock();
+        for Paired { token, id, agent, level } in phones {
+            g.next_phone = g.next_phone.max(id);
+            g.tokens.insert(token, server::Phone { seen: now, level, id, agent });
+        }
     }
 
     /// Gives a phone the level; false when no phone has that id. Its page follows at once.

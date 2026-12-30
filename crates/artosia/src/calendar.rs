@@ -1113,7 +1113,7 @@ mod tests {
         app.event_start(18 * 60);
         app.save_event();
         app.save_scope(Scope::Following);
-        let old = app.events.iter().find(|event| event.id == id).expect("old half");
+        assert!(app.events.iter().any(|event| event.id == id), "the old half stays");
         let new = app.events.iter().find(|event| event.name == "Evening choir").expect("new half");
         assert_eq!(found(&app, new.id, nov22, date(2026, 12, 6)), vec![(nov22, 18 * 60), (date(2026, 11, 29), 18 * 60), (date(2026, 12, 6), 18 * 60)]);
         // All events: a changed rule drops the changes it no longer gives, and says how many first.

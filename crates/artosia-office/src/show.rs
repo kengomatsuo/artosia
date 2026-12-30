@@ -145,8 +145,10 @@ mod tests {
         assert_eq!(next(), Heard::PastStart);
         show.tell(Order::Next);
         assert_eq!(next(), Heard::At(2));
-        // Two animations, then the next slide, then past the hidden one.
+        // Two animations, then the next slide, then past the hidden one. At a person's pace: a press
+        // while an animation runs only finishes it.
         for _ in 0..3 {
+            std::thread::sleep(std::time::Duration::from_millis(900));
             show.tell(Order::Next);
         }
         assert_eq!(next(), Heard::At(3));

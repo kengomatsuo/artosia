@@ -76,6 +76,20 @@ fn pairing_right_and_wrong_pin() {
 }
 
 #[test]
+fn a_phone_goes_on_with_the_server_that_took_its_place() {
+    let (first, _) = start();
+    let token = pair(first.port());
+    let phones = first.paired();
+    drop(first);
+    let (second, _) = start();
+    assert_eq!(http(second.port(), "GET", "/api/state?since=0", Some(&token), "").0, 401);
+    second.pair_again(phones.clone());
+    assert_eq!(http(second.port(), "GET", "/api/state?since=0", Some(&token), "").0, 200);
+    pair(second.port());
+    assert_eq!(second.paired().iter().map(|phone| phone.id).collect::<Vec<_>>(), [phones[0].id, phones[0].id + 1]);
+}
+
+#[test]
 fn pin_is_rate_limited() {
     let (srv, _) = start();
     for _ in 0..5 {
