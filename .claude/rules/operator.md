@@ -8,7 +8,7 @@ paths:
 - A click in preview, on a plan row or on a search result never reaches the projector, and an offer or a dropped file only fills preview or the library (`state.rs` `select_at`, `suggest.rs`).
 - Main-window buttons never take keyboard focus, because Rune presses the focused control on Space and Space means next slide; dialogs ask for focus with `.focusable()` (`ui/widgets.rs` `Btn`).
 - Every menu action is also a command in search (`palette.rs`).
-- A text field's `on_edit` accessor never creates state: a field hears its own blur after its screen closed, and a fresh editor there reopens an empty "New song" (`ui/editor.rs` `edit_of`).
+- A text field's `on_edit` accessor never creates state: a field hears its own blur after its screen closed, and a fresh editor there reopens an empty "New song" (`ui/announcements.rs` `edit_of`).
 - Every screen reads `App::look()` and `App::song_languages()`, never the settings, because a plan can carry its own (`plans.rs`).
 - A volunteer-facing string has its English in `strings.rs` and a brief in `docs/i18n/brief.json`; every other language (`docs/i18n/<lang>.json`) is written from the briefs, never translated from the English (`tools/check-brief.py`).
 - Strings name keys as a Windows keyboard prints them; `ui/widgets.rs` `printed_key` turns them into Mac caps.

@@ -203,7 +203,6 @@ copy_from_mac() {
                 continue 2
             fi
             echo "Part $name of the Mac edition came home damaged or not at all (try $try of 5)."
-            sleep 5
         done
         return 1
     done < "$parts/sums"
