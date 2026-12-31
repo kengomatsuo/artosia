@@ -181,6 +181,8 @@ fn why(stanza: &Stanza) -> String {
         Basis::Marked => t::section_label(stanza.tag),
         Basis::Named => t::MARKS_WHY_NAMED().to_string(),
         Basis::Repeat => t::MARKS_WHY_REPEAT().to_string(),
+        Basis::Title => t::MARKS_WHY_TITLE().to_string(),
+        Basis::Shape => t::MARKS_WHY_SHAPE().to_string(),
         Basis::Bridge => t::MARKS_WHY_BRIDGE().to_string(),
         Basis::Order => t::MARKS_WHY_ORDER().to_string(),
     }

@@ -20,10 +20,18 @@ A general lyrics database filled the results with pop songs, so every source her
 | 2 | Gema SABDA (`gema.sabda.org`) | `/daftar_lirik_kidung_jemaat` and `/daftar_lirik?page=`, about 40 pages at one a second | the page, first `div.field--name-body` | 2,394, with Kidung Jemaat | `/search/` disallowed and never asked; "All Rights Reserved" |
 | 3 | Songbase (`songbase.life`) | `/api/v2/app_data?language=&updated_at=` | the same answer, kept as one file a language | 9,412 in 19 languages; English 1.25 MB with gzip | no rules; its README invites use of the API; no licence for the songs found |
 | 4 | Thánh Ca Tin Lành (`thanhca.httlvn.org`) | `/thanh-ca?page=1` to `19` | the page, `#lyric-content` | 903, Vietnamese | only `/manage` disallowed; copyright of the church |
+| 5 | Kidung.web.id | one page a book, 22 books | the page, `.syair-line` | the church hymn books, among them Batak Toba (BE), Nias (BZ), Toraja (NK), Dayak Ngaju (UKP), Javanese (KPJ, KPK, KPKA), Sundanese (KKB), Balinese (KP) and Manado Malay (KLIK) | `/nyanyian/cari` disallowed and never asked |
+| 6 | Blogs: Soul Spiritual Song, Christian Song Lyric, Artikel Kasih | Blogger's own feed | the post | 5,780 | Blogger's `/search` disallowed and never asked |
+| 7 | Regional blogs: Toraja, Dawan, Simalungun, Sangihe, Biak, Lani, Ambai | the feed, or the blog's pages | the post | 900 | as above |
+| 8 | Karo (Kitab Ende-Enden GBKP) and Pakpak (Ende GKPPD) | one page or file a book | the same page or file | 222 and 577 | none found |
+
+Twelve books of Kidung.web.id show titles without words (DSL, KPP, KPS, KSM, MB, MZ, MK, STB, BLP, KMM, PS, BBT) and are left out.
 
 Titles tried by title alone, exact match, 10 Indonesian and 10 English worship songs: LirikLaguKristen.ID 8 and 9, Gema SABDA 6 and 3, Songbase 0 and 5. Not in any: "Kunyanyikan Kasih SetiaMu", "Way Maker". Twenty pop titles found no pop song in them, only Christian songs of the same name.
 
 `assets/blocked.txt` names the few secular and holiday songs LirikLaguKristen.ID holds. Add a line when another turns up.
+
+Measured 2026-12-31 on 24,712 titles and 11,435 pages: 6,000 titles typed without accents, with a letter missing or behind "lirik lagu rohani" gave the right song first 5,872 times. Of 253 regional titles found by a browser search, in 23 languages and dialects, 238 are found and read. Rote, Sabu and Kupang Malay have no source; a pasted address is read.
 
 There is no Japanese source, and none for modern worship in Spanish, Portuguese, French, Korean or Chinese.
 
@@ -62,5 +70,8 @@ The words match through `artosia-core`'s `SongIndex`, as the library's own searc
 2. A table of sites first, each with its lyric selector, the nodes to drop, where the song ends, and its own title and artist rule.
 3. Then the page's JSON-LD `lyrics.text`, then the shape finder run per candidate container, with Readability's class words and link density as tie-breaks.
 4. `lines.rs` drops chord lines by ChordPro's two tests (spaces against letters, more than 40% of words chords), `N.C.`, `(2x)`, tablature and `Intro : G D` lines, keeps section labels as `[Reff]` style lines, and drops hymn verse numbers and a trailing credit only when a check proves them.
+
+5. `lines.rs` also reads lone verse numbers, "Back to Reff" lines, mistyped labels, words cut in syllables, and a translation printed under the last verse. A chorus the page does not name is found by `artosia_core::marks`: when a page's own names were hidden from it, 95 of 100 choruses it named were right, and it names none when unsure.
+6. `artosia_core::spelling` mends Indonesian and English spelling, tells each change, and leaves regional languages as written.
 
 Letras answers 403 to a program, so its selector is tested on a made-up page only. Tests use made-up words in each site's shape; no page is kept in the repository.

@@ -6272,7 +6272,7 @@
   "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
   "moment": "The person opened the dialog for the first time on this computer and the program is still collecting the names of songs from several websites. It happens once; later the list is already on the computer.",
   "role": "waiting state",
-  "does": "Says the list of songs is being collected and that this first time takes one or two minutes.",
+  "does": "Says song names are being collected and that this happens once and needs one or two minutes.",
   "budget": 80,
   "variables": [],
   "cases": [],
@@ -6391,6 +6391,42 @@
    "song"
   ],
   "notes": "Grey second line under the address, one line, no full stop."
+ },
+ {
+  "key": "WEB_AS_WRITTEN",
+  "kind": "const",
+  "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
+  "moment": "The words shown had wrong spelling put right, and a line lists each change.",
+  "role": "button",
+  "does": "Shows the words again exactly as the website typed them.",
+  "budget": 22,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "lyrics_service"
+  ],
+  "notes": "Small grey text at the start of a line, followed by buttons such as Gema SABDA and Songbase. No colon, no full stop."
+ },
+ {
+  "key": "WEB_MEND_SPELLING",
+  "kind": "const",
+  "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
+  "moment": "The words are shown exactly as the website typed them, after the button beside the list of changes was pressed.",
+  "role": "button",
+  "does": "Puts the right spelling back.",
+  "budget": 22,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "lyrics_service"
+  ],
+  "notes": "Small grey text at the start of a line, followed by buttons such as Gema SABDA and Songbase. No colon, no full stop."
  },
  {
   "key": "WEB_OTHERS",
@@ -14454,6 +14490,42 @@
   "role": "tooltip",
   "does": "Says the chip's section is suggested because that part of the words is sung again with exactly the same words, as a chorus is.",
   "budget": 36,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "section",
+   "song"
+  ],
+  "notes": "No full stop."
+ },
+ {
+  "key": "MARKS_WHY_TITLE",
+  "kind": "const",
+  "screen": "The song editor: the lyrics field in the middle, and above it a quiet strip that proposes section names for the parts of the song that have none, drawn as the row of small coloured section chips the song would get. Tooltip on a section chip.",
+  "moment": "Hover over a chip for the one later part whose words hold the name of the song.",
+  "role": "tooltip",
+  "does": "Says the chip is suggested as a chorus because this part, and no other, sings the name of the song.",
+  "budget": 44,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "section",
+   "song"
+  ],
+  "notes": "No full stop."
+ },
+ {
+  "key": "MARKS_WHY_SHAPE",
+  "kind": "const",
+  "screen": "The song editor: the lyrics field in the middle, and above it a quiet strip that proposes section names for the parts of the song that have none, drawn as the row of small coloured section chips the song would get. Tooltip on a section chip.",
+  "moment": "Hover over a chip for a part whose lines are longer or shorter to sing than those of the verses, which are all alike.",
+  "role": "tooltip",
+  "does": "Says the chip is suggested as a chorus because the part is sung to a different pattern from the verses.",
+  "budget": 44,
   "variables": [],
   "cases": [],
   "counts": "",

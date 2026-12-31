@@ -7,6 +7,8 @@
 
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 
+mod blogs;
+mod books;
 mod http;
 mod index;
 mod lines;
@@ -75,10 +77,18 @@ pub enum LyricsError {
 /// The words of one pick. Songbase's come from its file in `dir`, where [`read_titles`] keeps it;
 /// any other song's page is read, five seconds at most.
 pub fn words(dir: &Path, found: &Found) -> Result<Fetched, LyricsError> {
-    if page::site_of(&found.url) == songbase::HOST {
-        return songbase::words(dir, &found.url);
+    let read = |copy: &Found| {
+        if page::site_of(&copy.url) == songbase::HOST { songbase::words(dir, &copy.url) } else { page::from_page(&copy.url) }
+    };
+    let mut fetched = read(found);
+    // A page that lost its words says nothing about the same song at another source.
+    for copy in found.others.iter().filter(|copy| copy.lang == found.lang || copy.lang.is_empty() || found.lang.is_empty()) {
+        if !matches!(fetched, Err(LyricsError::NotFound | LyricsError::BadAnswer(_) | LyricsError::RateLimited(_))) {
+            break;
+        }
+        fetched = read(copy).or(fetched);
     }
-    let mut fetched = page::from_page(&found.url)?;
+    let mut fetched = fetched?;
     if found.source != PASTED {
         // The list names the song alone; a page's heading may add the book or the site.
         fetched.title = found.title.clone();

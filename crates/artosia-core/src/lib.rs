@@ -25,6 +25,7 @@ pub mod plan;
 pub mod practice;
 pub mod search;
 pub mod song;
+pub mod spelling;
 pub mod store;
 pub mod text;
 pub mod window;

@@ -287,7 +287,9 @@ fn kind_from_word(word: &str) -> Option<SectionKind> {
 fn built_in_kind(word: &str) -> Option<SectionKind> {
     Some(match word {
         "verse" | "v" | "vers" | "stanza" | "bait" | "ayat" => SectionKind::Verse,
-        "chorus" | "c" | "refrain" | "ref" | "reff" | "koor" | "chor" => SectionKind::Chorus,
+        "chorus" | "c" | "refrain" | "refrein" | "reffrain" | "ref" | "refr" | "reff" | "kor" | "koor" | "chor"
+        // As they are mistyped on the web.
+        | "reef" | "reefrain" | "reefrein" | "reffren" | "refren" | "rff" | "chours" | "chrous" | "corus" => SectionKind::Chorus,
         "prechorus" | "pre" | "p" | "prareff" | "pra" | "プレサビ" | "프리코러스" | "預副歌" => SectionKind::PreChorus,
         "bridge" | "b" | "jembatan" => SectionKind::Bridge,
         "intro" | "i" | "イントロ" | "pembuka" => SectionKind::Intro,
@@ -366,6 +368,8 @@ fn times_of(note: &str, bracketed: bool) -> Option<u8> {
 /// of a line that is only a note.
 fn split_repeat(line: &str) -> (&str, Option<u8>) {
     let line = line.trim();
+    // "amen (2x)." ends the sentence after the note.
+    let line = line.strip_suffix('.').filter(|rest| rest.ends_with(')')).unwrap_or(line);
     if let Some(times) = times_of(line, false) {
         return ("", Some(times));
     }
@@ -376,9 +380,17 @@ fn split_repeat(line: &str) -> (&str, Option<u8>) {
             return (line[..at].trim_end(), Some(times));
         }
     }
-    match line.rsplit_once(char::is_whitespace) {
-        Some((before, last)) if times_of(last, false).is_some() => (before.trim_end(), times_of(last, false)),
-        _ => (line, None),
+    let Some((before, last)) = line.rsplit_once(char::is_whitespace) else { return (line, None) };
+    // "words 5 X" has its number apart.
+    if last.eq_ignore_ascii_case("x")
+        && let Some((words, number)) = before.trim_end().rsplit_once(char::is_whitespace)
+        && let Some(times) = times_of(&format!("{number}x"), false)
+    {
+        return (words.trim_end(), Some(times));
+    }
+    match times_of(last, false) {
+        Some(times) => (before.trim_end(), Some(times)),
+        None => (line, None),
     }
 }
 

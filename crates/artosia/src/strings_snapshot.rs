@@ -386,6 +386,8 @@ pub fn dump() -> String {
     line(out, "MARKS_THIS", MARKS_THIS());
     line(out, "MARKS_WHY_NAMED", MARKS_WHY_NAMED());
     line(out, "MARKS_WHY_REPEAT", MARKS_WHY_REPEAT());
+    line(out, "MARKS_WHY_TITLE", MARKS_WHY_TITLE());
+    line(out, "MARKS_WHY_SHAPE", MARKS_WHY_SHAPE());
     line(out, "MARKS_WHY_BRIDGE", MARKS_WHY_BRIDGE());
     line(out, "MARKS_WHY_ORDER", MARKS_WHY_ORDER());
     line(out, "BTN_SAVE", BTN_SAVE());

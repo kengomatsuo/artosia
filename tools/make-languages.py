@@ -38,6 +38,10 @@ LOCALES = {"en": "en", "id": "id", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant", "
 MEMBERS = {"zsm": "ms", "zlm": "ms", "msa": "ms", "cmn": "zh-Hans", "zho": "zh-Hans", "arb": "ar", "ara": "ar"}
 
 
+# Languages of Indonesia with hymn books of their own, which CLDR's territory data leaves out.
+HYMN_BOOKS = {"btx": "Batak Karo", "bts": "Batak Simalungun", "btd": "Batak Pakpak", "nia": "Nias", "sda": "Toraja", "nij": "Ngaju", "sxn": "Sangir", "bhw": "Biak", "dnw": "Lani", "amk": "Ambai", "aoz": "Uab Meto"}
+
+
 def read(folder, name):
     with open(os.path.join(folder, name), encoding="utf-8") as f:
         return json.load(f)
@@ -64,6 +68,7 @@ def main():
                 scripts = read(folder, "cldr-scripts-%s.json" % locale)["main"][locale]["localeDisplayNames"]["scripts"]
                 pattern = read(folder, "cldr-localeDisplayNames-%s.json" % locale)["main"][locale]["localeDisplayNames"]["localeDisplayPattern"]["localePattern"]
                 names[window][code] = pattern.replace("{0}", raw["zh"]).replace("{1}", scripts[script])
+    names["en"].update(HYMN_BOOKS)
     iso3 = {}
     for long, entry in read(folder, "cldr-aliases.json")["supplemental"]["metadata"]["alias"]["languageAlias"].items():
         replacement = entry.get("_replacement", "")

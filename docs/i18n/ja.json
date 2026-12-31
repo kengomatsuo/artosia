@@ -3128,6 +3128,16 @@
   "back": "Because the same words come back",
   "why": "No full stop"
  },
+ "MARKS_WHY_TITLE": {
+  "text": "曲名を歌っている部分",
+  "back": "The part that sings the song’s title",
+  "why": "No full stop"
+ },
+ "MARKS_WHY_SHAPE": {
+  "text": "節とは歌の調子が違う部分",
+  "back": "Sung differently from the verses",
+  "why": "No full stop"
+ },
  "MARKS_WHY_BRIDGE": {
   "text": "短く、1回だけ、終盤に出るためブリッジ",
   "back": "Bridge because it is short, comes once and comes late",
@@ -6847,6 +6857,16 @@
   "text": "曲の一覧を集めています。初回だけ1、2分ほどかかります",
   "back": "Collecting the list of songs. Only the first time takes a minute or two",
   "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_AS_WRITTEN": {
+  "text": "ページの表記に戻す",
+  "back": "As the page has it",
+  "why": "No full stop"
+ },
+ "WEB_MEND_SPELLING": {
+  "text": "表記を直す",
+  "back": "Correct the spelling",
+  "why": "No full stop"
  },
  "WEB_OTHERS": {
   "text": "他のサイト",

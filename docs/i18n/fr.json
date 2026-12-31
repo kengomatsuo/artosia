@@ -3159,6 +3159,16 @@
   "back": "Same text sung several times",
   "why": "no full stop"
  },
+ "MARKS_WHY_TITLE": {
+  "text": "La partie qui chante le titre",
+  "back": "The part that sings the song’s title",
+  "why": "No full stop"
+ },
+ "MARKS_WHY_SHAPE": {
+  "text": "Se chante autrement que les couplets",
+  "back": "Sung differently from the verses",
+  "why": "No full stop"
+ },
  "MARKS_WHY_BRIDGE": {
   "text": "Partie courte, unique, vers la fin",
   "back": "Short part, only once, near the end",
@@ -6909,6 +6919,16 @@
   "text": "La liste des chants se prépare. Cette première fois prend une ou deux minutes",
   "back": "The list of songs is being prepared. This first time takes one or two minutes",
   "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_AS_WRITTEN": {
+  "text": "Comme sur la page",
+  "back": "As the page has it",
+  "why": "No full stop"
+ },
+ "WEB_MEND_SPELLING": {
+  "text": "Corriger l’orthographe",
+  "back": "Correct the spelling",
+  "why": "No full stop"
  },
  "WEB_OTHERS": {
   "text": "Aussi sur",

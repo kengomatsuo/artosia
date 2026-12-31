@@ -8,7 +8,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use artosia_core::marks;
 use artosia_core::song::{Section, Song, song_from_paste};
+use artosia_core::spelling::{Fix, mend, mend_title};
 use artosia_lyrics::{Fetched, Found, Index, PASTED, Reading};
 use rune::TextEdit;
 
@@ -48,12 +50,21 @@ pub struct Ready {
     pub song: Song,
     /// The song's sections, read once when the words arrive and never again per frame.
     pub sections: Vec<Section>,
+    /// What was spelt anew, or would be when the page's own spelling is shown.
+    pub fixes: Vec<Fix>,
+    /// The words stand as the page has them.
+    pub as_written: bool,
 }
 
 impl Ready {
     fn of(fetched: Fetched) -> Box<Ready> {
-        let song = song_of(&fetched);
-        Box::new(Ready { sections: song.sections(), song, fetched })
+        Ready::spelt(fetched, false)
+    }
+
+    fn spelt(fetched: Fetched, as_written: bool) -> Box<Ready> {
+        let (text, fixes) = mend(&fetched.text);
+        let song = if as_written { song_of(&fetched) } else { song_of(&Fetched { title: mend_title(&fetched.title, &text), text, ..fetched.clone() }) };
+        Box::new(Ready { sections: song.sections(), song, fetched, fixes, as_written })
     }
 }
 
@@ -118,6 +129,8 @@ pub fn song_of(fetched: &Fetched) -> Song {
     let title = fetched.title.trim();
     let text = if title.is_empty() { fetched.text.clone() } else { format!("{title}\n\n{}", fetched.text) };
     let mut song = song_from_paste(&text);
+    // A page seldom names its parts: they get their marks here, where the preview shows them.
+    song.lyrics = marks::apply(&song.lyrics, &marks::propose(&song.lyrics, &song.title).changes());
     song.author = fetched.artist.trim().to_string();
     // The page it came from is what the song is known by, and what its credit is read from.
     song.source = fetched.url.clone();
@@ -317,7 +330,15 @@ impl App {
             return;
         }
         web.words = match fetched {
-            Ok(fetched) => Words::Ready(Ready::of(fetched)),
+            Ok(fetched) => {
+                // The page may have lost its words, and another source's copy had them.
+                if let Some(at) = web.picked
+                    && let Some(copy) = web.found[at].others.iter().position(|other| other.url == fetched.url && web.found[at].url != fetched.url)
+                {
+                    web.found[at] = web.found[at].clone().turned_to(copy);
+                }
+                Words::Ready(Ready::of(fetched))
+            }
             Err(why) => Words::Failed(why),
         };
     }
@@ -344,6 +365,14 @@ impl App {
         let Some(at) = web.picked.take() else { return };
         web.found[at] = web.found[at].clone().turned_to(copy);
         self.web_choose(at);
+    }
+
+    /// Turns between the mended spelling and the page's own.
+    pub fn web_spelling(&mut self) {
+        let Some(web) = self.web.as_mut() else { return };
+        if let Words::Ready(ready) = &web.words {
+            web.words = Words::Ready(Ready::spelt(ready.fetched.clone(), !ready.as_written));
+        }
     }
 
     /// Down and Up in the field walk the results.

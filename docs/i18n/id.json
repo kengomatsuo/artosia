@@ -2841,6 +2841,16 @@
   "back": "Repeated exactly, like a chorus",
   "why": "No full stop"
  },
+ "MARKS_WHY_TITLE": {
+  "text": "Bagian yang menyanyikan judul lagu",
+  "back": "The part that sings the song’s title",
+  "why": "No full stop"
+ },
+ "MARKS_WHY_SHAPE": {
+  "text": "Pola lagunya beda dari bait-baitnya",
+  "back": "Sung differently from the verses",
+  "why": "No full stop"
+ },
  "MARKS_WHY_BRIDGE": {
   "text": "Pendek, hanya sekali, dan di akhir lagu",
   "back": "Short, only once, and near the end of the song",
@@ -6815,6 +6825,16 @@
   "text": "Daftar lagu sedang dikumpulkan. Cuma sekali ini, sekitar satu dua menit",
   "back": "The song list is being collected. Just this once, about a minute or two",
   "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_AS_WRITTEN": {
+  "text": "Ejaan asli halaman",
+  "back": "As the page has it",
+  "why": "No full stop"
+ },
+ "WEB_MEND_SPELLING": {
+  "text": "Perbaiki ejaan",
+  "back": "Correct the spelling",
+  "why": "No full stop"
  },
  "WEB_OTHERS": {
   "text": "Juga ada di",
