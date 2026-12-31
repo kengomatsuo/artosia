@@ -984,6 +984,7 @@ fn main() {
     if let Some(at) = std::env::args().position(|arg| arg == "--check-media") {
         std::process::exit(check_media(std::env::args().skip(at + 1)));
     }
+    artosia_warp::shaders::install();
     let headless = rune::is_headless();
     #[cfg(target_os = "linux")]
     if !headless {

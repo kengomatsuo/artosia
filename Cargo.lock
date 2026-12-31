@@ -379,7 +379,9 @@ name = "artosia-warp"
 version = "0.0.1"
 dependencies = [
  "artosia-slides",
+ "blake3",
  "naga",
+ "pollster 0.4.0",
  "rune",
  "rune-fx",
  "wgpu",
@@ -3549,6 +3551,12 @@ dependencies = [
 
 [[package]]
 name = "pollster"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
+
+[[package]]
+name = "pollster"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bc6355899e1c9462875b6757c79f3caa011a1fdae12bbb1a2e72dd1f234f8336"
@@ -3946,7 +3954,7 @@ dependencies = [
  "parking_lot",
  "parley",
  "png 0.18.1",
- "pollster",
+ "pollster 1.0.1",
  "portable-atomic",
  "raw-window-handle",
  "raw-window-metal",
@@ -5460,8 +5468,6 @@ dependencies = [
 [[package]]
 name = "wgpu-hal"
 version = "30.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b6b7fb58561a792bc237628ba0792e332de418fefe145f13b5ed8201e6d52f58"
 dependencies = [
  "android_system_properties",
  "arrayvec",

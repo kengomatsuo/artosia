@@ -14,6 +14,7 @@
 mod compositor;
 mod handle;
 mod live;
+pub mod shaders;
 mod video;
 pub mod homography;
 

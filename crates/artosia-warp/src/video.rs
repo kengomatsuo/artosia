@@ -179,15 +179,10 @@ impl Painter {
         self.loaded[which as usize] = None;
     }
 
-    /// Draws the loaded frame of `which` into `rect` of the pass.
-    #[allow(clippy::too_many_arguments)]
-    pub fn draw(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, pass: &mut wgpu::RenderPass<'_>, format: wgpu::TextureFormat, which: Which, fill: bool, rect: [f32; 4], origin: [f32; 2], srgb: bool) {
-        let Some(loaded) = &self.loaded[which as usize] else { return };
-        let values = uniforms(&loaded.frame.frame, rect, fill, origin, srgb);
-        let bytes: Vec<u8> = values.iter().flat_map(|v| v.to_ne_bytes()).collect();
-        queue.write_buffer(&loaded.uniforms, 0, &bytes);
+    /// Makes the pipeline for a target of `format` when it is not there yet.
+    pub(crate) fn make(&mut self, device: &wgpu::Device, format: wgpu::TextureFormat) {
         let (layout, module) = (&self.layout, &self.module);
-        let pipeline = self.pipelines.entry(format).or_insert_with(|| {
+        self.pipelines.entry(format).or_insert_with(|| {
             let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("artosia video"), bind_group_layouts: &[Some(layout)], immediate_size: 0 });
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some("artosia video"),
@@ -201,7 +196,17 @@ impl Painter {
                 cache: None,
             })
         });
-        pass.set_pipeline(pipeline);
+    }
+
+    /// Draws the loaded frame of `which` into `rect` of the pass.
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, pass: &mut wgpu::RenderPass<'_>, format: wgpu::TextureFormat, which: Which, fill: bool, rect: [f32; 4], origin: [f32; 2], srgb: bool) {
+        self.make(device, format);
+        let Some(loaded) = &self.loaded[which as usize] else { return };
+        let values = uniforms(&loaded.frame.frame, rect, fill, origin, srgb);
+        let bytes: Vec<u8> = values.iter().flat_map(|v| v.to_ne_bytes()).collect();
+        queue.write_buffer(&loaded.uniforms, 0, &bytes);
+        pass.set_pipeline(&self.pipelines[&format]);
         pass.set_bind_group(0, &loaded.group, &[]);
         pass.draw(0..3, 0..1);
     }

@@ -1457,6 +1457,7 @@ fn claim_instance(handed: &[std::path::PathBuf]) -> Instance {
 }
 
 fn main() {
+    artosia_warp::shaders::install();
     // Before the claim on the library and any window: a check that runs inside a package.
     if store::report_if_asked() {
         return;

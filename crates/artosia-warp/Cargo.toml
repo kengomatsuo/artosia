@@ -12,7 +12,11 @@ rune-fx.workspace = true
 # Same version and features as Rune's own, so the two unify into one wgpu.
 wgpu = { version = "~30.0.1", default-features = false, features = ["std", "wgsl"] }
 
+# Names a shader in the table of ready ones.
+blake3 = "1"
+
 [dev-dependencies]
+pollster = "0.4"
 # The one wgpu holds: a test reads every shader with it.
 naga = { version = "~30.0.1", features = ["wgsl-in"] }
 
