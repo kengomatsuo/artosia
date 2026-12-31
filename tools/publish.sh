@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds, signs and publishes one release to GitHub, so every installed copy updates itself.
 #
+#   tools/publish.sh 0.1.1            what changed is read from docs/releases/0.1.1.md
 #   tools/publish.sh 0.1.1 "What changed, in a line or two"
 #
 # Before running: set the version in crates/artosia/Cargo.toml, commit, and be signed in to
@@ -20,9 +21,12 @@ version="${1:?Give the version, such as 0.1.1}"
 # session ended or the PC went off, or that went out while the Mac was off: it builds and
 # uploads only what the release still lacks.
 finish=0
-if [ "${2:-}" = "--finish" ]; then finish=1; notes=""; else notes="${2:-}"; fi
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
+if [ "${2:-}" = "--finish" ]; then finish=1; notes=""; else notes="${2:-$(cat "docs/releases/$version.md")}"; fi
+# uv's Python, before Windows' stub that only opens the Store.
+export PATH="$HOME/.local/bin:$PATH"
+python -c '' || { echo "No Python: uv python install 3.12 --default"; exit 1; }
 # Everything this release builds goes under the temp folder tools/build-dir.sh names, never the repo.
 builds="$(tools/build-dir.sh)"
 echo "This release is built in $builds/$version."
@@ -55,10 +59,11 @@ if [ "$finish" = 0 ]; then
     gst="${GSTREAMER_1_0_ROOT_MSVC_X86_64:-C:/Program Files/gstreamer/1.0/msvc_x86_64}"
     export PKG_CONFIG="$gst/bin/pkg-config.exe" PKG_CONFIG_PATH="$gst/lib/pkgconfig"
 
-    # Speech recognition needs CMake and libclang to build; with both the operator carries it, and
-    # without them the release is built (and says so) with no recogniser.
+    # Speech recognition needs CMake and libclang to build. A release without it would take Listen
+    # away from every church that updates, so it goes out that way only when asked.
     # shellcheck source=speech-env.sh
     . "$root/tools/speech-env.sh"
+    [ "${ARTOSIA_SPEECH:-0}" = "1" ] || [ "${ARTOSIA_NO_SPEECH:-0}" = "1" ] || { echo "Stopped: no speech recognition (ARTOSIA_NO_SPEECH=1 releases without it)."; exit 1; }
     features="artosia-output/video"
     if [ "${ARTOSIA_SPEECH:-0}" = "1" ]; then
         features="$features,artosia/speech"
@@ -214,7 +219,8 @@ if [ -f "$builds/$version/macos.md" ] && has_asset Artosia-macos-aarch64.dmg && 
     echo "The release already carries the Mac edition."
 elif ssh -o BatchMode=yes mac true 2>/dev/null; then
     # The Mac's own build folder, from main's tools/build-dir.sh: the tag built below may predate it.
-    mac_builds="$(ssh -o BatchMode=yes mac "cd ~/Repositories/artosia && git fetch -q origin && git show origin/main:tools/build-dir.sh | bash")"
+    # GitHub is the remote `github` there; its `origin` is GitLab.
+    mac_builds="$(ssh -o BatchMode=yes mac "cd ~/Repositories/artosia && git fetch -q github && git show github/main:tools/build-dir.sh | bash")"
     remote="$mac_builds/$version/macos"
     echo "The Mac builds in $remote."
     # Built every time: a tool left from an older release may lack a command used below.
@@ -226,17 +232,17 @@ elif ssh -o BatchMode=yes mac true 2>/dev/null; then
         echo "The Mac already holds the $version build; copying it home."
     fi
     if { [ "$reuse" = 1 ] || { ssh -o BatchMode=yes mac "mkdir -p '$mac_builds'" && scp -q "$builds/$version/notes.txt" "mac:$mac_builds/notes-$version.txt" \
-        && ssh -o BatchMode=yes mac "export PATH=\$HOME/.cargo/bin:\$HOME/.bun/bin:/opt/homebrew/bin:\$PATH
+        && ssh -o BatchMode=yes mac "export PATH=\$HOME/.cargo/bin:\$(echo \$HOME/.rustup/toolchains/*-aarch64-apple-darwin/bin | tr ' ' ':'):\$HOME/.bun/bin:/opt/homebrew/bin:\$PATH
             cd ~/Repositories/artosia || exit 1
             git diff --quiet HEAD || { echo The clone on the Mac has changes that are not committed: a release is built from what is committed; exit 1; }
-            git fetch -q origin --tags --force && git checkout -q --detach v$version \
-                && git show origin/main:tools/package-macos.sh > tools/package-macos.sh \
+            git fetch -q github --tags --force && git checkout -q --detach v$version \
+                && git show github/main:tools/package-macos.sh > tools/package-macos.sh \
                 && nice -n 19 bash tools/package-macos.sh $version --out '$remote' \
                 && cargo build --release -q -p artosia-update --bin artosia-release \
                 && rm -f /tmp/artosia-throwaway.key && target/release/artosia-release keygen /tmp/artosia-throwaway.key >/dev/null \
                 && rm -rf '$remote/feed' \
                 && target/release/artosia-release build --dir '$remote/Artosia.app/Contents' --version $version --platform macos-aarch64 --out '$remote/feed' --notes-file '$mac_builds/notes-$version.txt' --key-file /tmp/artosia-throwaway.key
-            built=\$?; rm -f /tmp/artosia-throwaway.key; git checkout -q -- tools/package-macos.sh; git checkout -q main && git merge -q --ff-only origin/main; exit \$built"; }; } \
+            built=\$?; rm -f /tmp/artosia-throwaway.key; git checkout -q -- tools/package-macos.sh; git checkout -q main && git merge -q --ff-only github/main; exit \$built"; }; } \
         && copy_from_mac \
         && target/release-tool/release/artosia-release.exe sign --dir "$mac/feed" --platform macos-aarch64 --key-file "$key"; then
         gh release upload "v$version" "$mac/Artosia-macos-aarch64.dmg" --clobber
@@ -246,16 +252,9 @@ elif ssh -o BatchMode=yes mac true 2>/dev/null; then
             gh release delete-asset "v$version" "$junk" -y
         done
         mac_megabytes=$(( ($(stat -c %s "$mac/Artosia-macos-aarch64.dmg") + 524288) / 1048576 ))
-        # The notes say what the app really carries, read from its signature on the Mac.
-        if ssh -o BatchMode=yes mac "codesign -dv '$remote/Artosia.app' 2>&1 | grep -q 'Authority=Developer ID Application'"; then
-            mac_signed="It is signed with a Developer ID and notarized by Apple."
-        else
-            mac_signed="It is not notarized yet: macOS refuses its first open, and System Settings, Privacy & Security, Open Anyway opens it."
-            echo "The Mac app is signed ad hoc: nobody was signed in at the Mac to open its keychain."
-        fi
         {
             echo
-            echo "**Mac (Apple silicon):** [Artosia-macos-aarch64.dmg]($files/Artosia-macos-aarch64.dmg) ($mac_megabytes MB). Drag Artosia to Applications. $mac_signed"
+            echo "**Mac (Apple silicon):** [Artosia-macos-aarch64.dmg]($files/Artosia-macos-aarch64.dmg) ($mac_megabytes MB). Drag Artosia to Applications. It is signed with a Developer ID and notarized by Apple."
         } > "$builds/$version/macos.md"
         write_body
         gh release edit "v$version" --notes-file "$body"

@@ -5,6 +5,7 @@
 # <version>/Artosia-<version>-x64.msix in the temp folder tools/build-dir.sh names, beside the
 # release's programs. STORE_DIST=<folder> replaces that folder (for trials).
 set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
 
 version="${1:-}"
 [ -n "$version" ] || { echo "usage: tools/store-package.sh <version>" >&2; exit 2; }

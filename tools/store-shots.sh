@@ -4,7 +4,7 @@
 #   STORE_LANGS="ko ja" tools/store-shots.sh renders only those languages.
 # Each picture is a headless render of a scene at 1366 by 768 points (2732 by 1536 pixels: the
 # Store asks for at least 1366 by 768). The order is the order of the captions in
-# tools/store/listing/<code>.json: window, search, design, screens, notices, first run.
+# tools/store/listing/<code>.json: window, search, design, screens, notices, phone.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -29,6 +29,6 @@ for lang in $langs; do
   shot look 3-design
   shot screens-two 4-screens
   shot announcements 5-notices
-  shot onboard-language 6-first-run
+  shot remote-far 6-phone
   echo "$lang: $(ls "$out/$lang" | wc -l) pictures"
 done

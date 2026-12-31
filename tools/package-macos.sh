@@ -16,8 +16,8 @@
 # by ARTOSIA_GSTREAMER_ROOT or found at ~/artosia-gst/root. The signing is tools/macos/sign.sh,
 # after Cutling's `deploy.sh dist`; it needs the login keychain, which a shell that came in
 # over SSH cannot use, so tools/macos/in-login-session.sh hands it to a Terminal of the person
-# signed in. A Mac with no Developer ID in its keychain (or ARTOSIA_MAC_ADHOC=1) signs ad hoc:
-# that app runs, and macOS refuses its first open until the person presses Open Anyway.
+# signed in. A Mac with no Developer ID in its keychain stops here; ARTOSIA_MAC_ADHOC=1 signs ad hoc,
+# for a trial: macOS refuses that app's first open until the person presses Open Anyway.
 set -euo pipefail
 
 version="${1:?Give the version, such as 0.1.23}"
@@ -38,6 +38,12 @@ cd "$root"
 grep -q "^version = \"$version\"" crates/artosia/Cargo.toml || { echo "crates/artosia/Cargo.toml is not at $version"; exit 1; }
 out="${out:-$("$root/tools/build-dir.sh")/$version/macos}"
 echo "Building into $out"
+# An SSH shell cannot check a certificate's trust, so `find-identity -v` lists none there; the
+# login keychain is asked by its path, without -v, for the identity the signing Terminal uses.
+if [ "${ARTOSIA_MAC_ADHOC:-}" != 1 ]; then
+    security find-identity -p codesigning "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null | grep -q "Developer ID Application" \
+        || { echo "Stopped: no Developer ID in this Mac's login keychain (ARTOSIA_MAC_ADHOC=1 signs ad hoc, for a trial)."; exit 1; }
+fi
 platform="macos-aarch64"
 
 gst="${ARTOSIA_GSTREAMER_ROOT:-$HOME/artosia-gst/root}"
@@ -60,7 +66,8 @@ if command -v cmake >/dev/null 2>&1 && [ -f "$libclang/libclang.dylib" ]; then
     features="$features,artosia/speech"
     echo "This build is WITH speech recognition."
 else
-    echo "This build is WITHOUT speech recognition (CMake or Xcode's libclang is missing)."
+    [ "${ARTOSIA_NO_SPEECH:-0}" = 1 ] || { echo "Stopped: no CMake or no libclang of Xcode's, so no speech recognition (ARTOSIA_NO_SPEECH=1 builds without it)."; exit 1; }
+    echo "This build is WITHOUT speech recognition."
 fi
 cargo build --release -p artosia -p artosia-output -p artosia-stream --features "$features"
 
@@ -90,9 +97,7 @@ python3 tools/macos/info-strings.py "$contents/Resources"
 python3 tools/gstreamer-subset.py --thin arm64 --copy "$contents/Resources/gstreamer"
 
 image="$out/Artosia-$platform.dmg"
-# An SSH shell cannot check a certificate's trust, so `find-identity -v` lists none there; the
-# login keychain is asked by its path, without -v, for the identity the signing Terminal uses.
-if [ "${ARTOSIA_MAC_ADHOC:-}" != 1 ] && security find-identity -p codesigning "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null | grep -q "Developer ID Application"; then
+if [ "${ARTOSIA_MAC_ADHOC:-}" != 1 ]; then
     bash tools/macos/in-login-session.sh tools/macos/sign.sh "$app" "$image"
     echo "App: $app ($(du -sh "$app" | awk '{print $1}'), $(find "$app" -type f | wc -l | tr -d ' ') files, signed with the Developer ID and notarized)"
 else

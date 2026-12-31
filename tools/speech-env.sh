@@ -6,7 +6,7 @@
 #
 # Override the places with ARTOSIA_CMAKE_BIN and ARTOSIA_LIBCLANG_DIR.
 
-cmake_bin="${ARTOSIA_CMAKE_BIN:-/f/Programs/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin}"
+cmake_bin="${ARTOSIA_CMAKE_BIN:-/c/Program Files/CMake/bin}"
 libclang_dir="${ARTOSIA_LIBCLANG_DIR:-$HOME/.artosia-tools/llvm-23.1.5/bin}"
 
 missing=""

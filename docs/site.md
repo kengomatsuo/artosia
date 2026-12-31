@@ -26,16 +26,10 @@ by hand: wrangler's own sign-in may not write DNS records, and Cloudflare's page
 domains says it "will create DNS records and issue certificates". Requests for static files
 are free and unlimited (both pages read 2026-11-12).
 
-wrangler deploys from the Mac. Run on the Mac, `tools/publish-site.sh` builds the page and deploys it
-from a temporary folder there (`SITE_DRY_RUN=1` stops at wrangler's `--dry-run`); run on the release PC,
-it sends the built folder to `~/artosia-site` on the Mac over ssh (Tailscale, `Host mac` in the PC's
-`~/.ssh/config`) and runs `wrangler deploy` there. wrangler takes `CLOUDFLARE_API_TOKEN` from the
-environment or from the Mac's `~/Repositories/artosia/.env` (gitignored), else its own sign-in.
-Until 2026-11-14 that ssh
-went through WSL, whose network could not reach the Mac, and every release since 0.1.28 left the
-page behind; 0.1.31 was deployed from WSL's own signed-in wrangler once, before the owner put
-WSL off limits. When the Mac cannot be reached the script says so and the site keeps its last
-deploy; the page's own script still shows the newest version and sizes, read from GitHub.
+`tools/publish-site.sh` builds the page and deploys it from a temporary folder on the computer it runs on, the
+release PC as a rule (`SITE_DRY_RUN=1` stops at wrangler's `--dry-run`). wrangler takes `CLOUDFLARE_API_TOKEN` or
+that computer's own sign-in, and runs under bun because it refuses an older Node. When it cannot deploy, the site
+keeps its last deploy; the page's own script still shows the newest version and sizes, read from GitHub.
 
 GitHub Pages served the first copy for a day (2026-11-11) from a `gh-pages` branch, waiting
 for a DNS record at Cloudflare. It was switched off and the branch deleted on 2026-11-12,
