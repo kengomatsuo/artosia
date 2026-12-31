@@ -22,13 +22,7 @@ fn poster_scales_and_keeps_aspect() {
 fn missing_file_is_a_clean_error() {
     let err = artosia_video::poster(Path::new("does-not-exist.mp4"), 64).err().expect("error");
     assert!(matches!(err, artosia_video::VideoError::NotFound(_)));
-    let err = artosia_video::VideoLoop::start(
-        Path::new("does-not-exist.mp4"),
-        artosia_slides::feed::Feed::new(),
-        artosia_video::VideoOptions::default(),
-    )
-    .err()
-    .expect("error");
+    let err = artosia_video::VideoLoop::start(Path::new("does-not-exist.mp4"), artosia_slides::feed::Feed::new(), artosia_video::VideoOptions::default()).err().expect("error");
     assert!(err.to_string().contains("not found"));
 }
 

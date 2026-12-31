@@ -300,8 +300,41 @@ impl Command {
             Command::Giving => &["offerings", "offering", "giving", "gifts", "tithe", "money", "collection", "persembahan", "persepuluhan", "kolekte", "uang"],
             Command::AddGift => &["add gift", "new gift", "add offering", "new offering", "record offering", "tithe", "persembahan baru", "tambah persembahan", "catat persembahan", "kolekte"],
             Command::Looks => &[
-                "look", "theme", "background", "font", "text size", "colour", "color", "text colour", "text color", "yellow", "white", "outline", "shadow", "words", "lines", "position", "tampilan", "desain", "tema", "latar", "ukuran teks", "warna", "warna teks", "kuning", "putih",
-                "huruf", "garis tepi", "baris", "posisi teks", "line", "logo", "camera", "kamera", "darken", "gelapkan",
+                "look",
+                "theme",
+                "background",
+                "font",
+                "text size",
+                "colour",
+                "color",
+                "text colour",
+                "text color",
+                "yellow",
+                "white",
+                "outline",
+                "shadow",
+                "words",
+                "lines",
+                "position",
+                "tampilan",
+                "desain",
+                "tema",
+                "latar",
+                "ukuran teks",
+                "warna",
+                "warna teks",
+                "kuning",
+                "putih",
+                "huruf",
+                "garis tepi",
+                "baris",
+                "posisi teks",
+                "line",
+                "logo",
+                "camera",
+                "kamera",
+                "darken",
+                "gelapkan",
             ],
             Command::Backdrops => &["backdrop", "backgrounds", "stock", "pictures", "videos", "wallpaper", "nature", "latar", "gambar", "video", "pemandangan"],
             Command::Settings => &["settings", "preferences", "options", "language", "dark", "light", "pengaturan", "setelan", "bahasa"],
@@ -316,7 +349,9 @@ impl Command {
             Command::PlanDelete => &["delete plan", "remove plan", "hapus rundown", "buang rundown"],
             Command::Earlier => &["back", "go back", "earlier", "shown before", "previous song", "last song", "kembali", "balik", "tadi", "lagu tadi", "sebelumnya"],
             Command::StartHere => &["start at", "start from", "begin at", "medley", "start at chorus", "start here", "mulai dari", "mulai dari reff", "medley", "sambung"],
-            Command::NewAnnouncement => &["new announcement", "notice", "verse of the week", "birthday", "welcome", "schedule", "offering", "pengumuman baru", "warta", "ayat minggu ini", "ayat hafalan", "ulang tahun", "selamat datang", "jadwal", "persembahan"],
+            Command::NewAnnouncement => {
+                &["new announcement", "notice", "verse of the week", "birthday", "welcome", "schedule", "offering", "pengumuman baru", "warta", "ayat minggu ini", "ayat hafalan", "ulang tahun", "selamat datang", "jadwal", "persembahan"]
+            }
             Command::NewPlan => &["new service", "reset plan", "rencana baru", "susunan baru", "ibadah baru"],
             Command::Keys => &["shortcuts", "help", "hotkeys", "pintasan", "tombol", "bantuan"],
             Command::Tour => &["tutorial", "help", "guide", "walkthrough", "intro", "onboarding", "panduan", "bantuan", "tur", "pengenalan", "cara pakai"],
@@ -405,23 +440,60 @@ pub enum Group {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Hit {
-    Song { song: usize, title_ranges: Vec<Range<usize>>, line: Option<LineHit>, planned: bool, reason: Option<Reason> },
+    Song {
+        song: usize,
+        title_ranges: Vec<Range<usize>>,
+        line: Option<LineHit>,
+        planned: bool,
+        reason: Option<Reason>,
+    },
     Group(Group),
     /// A section of the attached song, at its place in the sung order.
-    Section { song: usize, slide: usize, tag: Tag, label: String, text: String },
+    Section {
+        song: usize,
+        slide: usize,
+        tag: Tag,
+        label: String,
+        text: String,
+    },
     /// A reference read from the query, or a book or chapter to step into.
-    Passage { reference: Reference, title: String, text: String, ranges: Vec<Range<usize>>, step: Option<String> },
+    Passage {
+        reference: Reference,
+        title: String,
+        text: String,
+        ranges: Vec<Range<usize>>,
+        step: Option<String>,
+    },
     /// Something in today's plan that is not a song.
-    PlanItem { id: u64, title: String },
-    Announcement { index: usize, title: String, body: String },
+    PlanItem {
+        id: u64,
+        title: String,
+    },
+    Announcement {
+        index: usize,
+        title: String,
+        body: String,
+    },
     /// Another of the church's plans, which opens in place of this one.
-    Plan { id: i64, name: String },
+    Plan {
+        id: i64,
+        name: String,
+    },
     /// A look Artosia ships, by its place in the presets.
-    Look { index: usize, name: String },
-    Bible { code: String, name: String },
+    Look {
+        index: usize,
+        name: String,
+    },
+    Bible {
+        code: String,
+        name: String,
+    },
     Command(Command),
     /// Show one of the live song's languages alone.
-    OnlyLanguage { code: String, name: String },
+    OnlyLanguage {
+        code: String,
+        name: String,
+    },
     Countdown(u32),
     Message(String),
     /// A message for the musicians, on the stage screen only.
@@ -846,7 +918,20 @@ impl App {
         for row in self.switcher.rows.iter().filter(|row| row.id != self.plan.id) {
             let name = row.label();
             let slot = crate::plans::slot_words(row.day, row.time).unwrap_or_default();
-            let doc = Doc::new(format!("planfile:{}", row.id), "plans", name.clone()).detail(t::KIND_PLAN()).aliases(&["plan", "plans", "service", "services", "other service", "rundown", "semua rundown", "rencana", "acara", "ibadah", "ibadah lain", slot.as_str()]);
+            let doc = Doc::new(format!("planfile:{}", row.id), "plans", name.clone()).detail(t::KIND_PLAN()).aliases(&[
+                "plan",
+                "plans",
+                "service",
+                "services",
+                "other service",
+                "rundown",
+                "semua rundown",
+                "rencana",
+                "acara",
+                "ibadah",
+                "ibadah lain",
+                slot.as_str(),
+            ]);
             out.push((doc, Hit::Plan { id: row.id, name }));
         }
         for command in Command::ALL {
@@ -864,9 +949,7 @@ impl App {
                 Fill::Transfer => self.account.bank.clone(),
                 Fill::Birthdays => t::names_today(artosia_core::deck::birthdays(&self.people, &item.window, &self.today()).len()),
             };
-            let mut doc = Doc::new(format!("announcement:{}", item.id), "announcement", item.title.clone())
-                .detail(body.clone())
-                .aliases(&["announcement", "show announcement", "notice", "pengumuman", "tampilkan pengumuman", "warta"]);
+            let mut doc = Doc::new(format!("announcement:{}", item.id), "announcement", item.title.clone()).detail(body.clone()).aliases(&["announcement", "show announcement", "notice", "pengumuman", "tampilkan pengumuman", "warta"]);
             doc = match item.fill {
                 Fill::Birthdays => doc.aliases(&["birthday", "birthdays", "show birthdays", "ulang tahun", "ultah", "tampilkan ulang tahun"]),
                 Fill::Passage => doc.aliases(&["verse of the week", "bible verse", "verse", "ayat", "ayat minggu ini"]),
@@ -975,25 +1058,13 @@ impl App {
                     });
                 }
             } else if best.whole_chapter {
-                hits.push(Hit::Passage {
-                    reference: best.reference,
-                    title: bible.format(&best.reference),
-                    text: t::verses(usize::from(best.reference.end_verse)),
-                    ranges: Vec::new(),
-                    step: None,
-                });
+                hits.push(Hit::Passage { reference: best.reference, title: bible.format(&best.reference), text: t::verses(usize::from(best.reference.end_verse)), ranges: Vec::new(), step: None });
                 for verse in bible.verses(&best.reference) {
                     let reference = Reference::single(verse.book, verse.chapter, verse.verse);
                     hits.push(Hit::Passage { reference, title: bible.format(&reference), text: verse.text.to_string(), ranges: Vec::new(), step: None });
                 }
             } else {
-                hits.push(Hit::Passage {
-                    reference: best.reference,
-                    title: bible.format(&best.reference),
-                    text: passage_text(self, &best.reference, 240),
-                    ranges: Vec::new(),
-                    step: None,
-                });
+                hits.push(Hit::Passage { reference: best.reference, title: bible.format(&best.reference), text: passage_text(self, &best.reference, 240), ranges: Vec::new(), step: None });
             }
             // Other books the name could mean, such as Joshua for "jo".
             for other in guesses.iter().skip(1).take(3) {
@@ -1298,7 +1369,7 @@ mod tests {
     fn words_that_name_a_command_find_it_first() {
         let mut app = app();
         search(&mut app, "new plan");
-        assert!(matches!(app.palette.hits.first(), Some(Hit::Command(Command::NewPlan))), "{:?}", app.palette.hits.first().map(|hit| std::mem::discriminant(hit)));
+        assert!(matches!(app.palette.hits.first(), Some(Hit::Command(Command::NewPlan))), "{:?}", app.palette.hits.first().map(std::mem::discriminant));
         search(&mut app, "copy plan");
         assert!(matches!(app.palette.hits.first(), Some(Hit::Command(Command::PlanDuplicate))));
     }
@@ -1383,10 +1454,7 @@ mod tests {
     fn an_installed_bible_is_found_by_its_short_code_and_its_own_name() {
         use crate::state::BibleFile;
         let mut app = app();
-        app.bible_files = vec![
-            BibleFile { code: "MADEUP".into(), short: "MADEUP".into(), name: "Made up".into(), path: None },
-            BibleFile { code: "INDONESIAN".into(), short: "TB".into(), name: "Indonesian".into(), path: None },
-        ];
+        app.bible_files = vec![BibleFile { code: "MADEUP".into(), short: "MADEUP".into(), name: "Made up".into(), path: None }, BibleFile { code: "INDONESIAN".into(), short: "TB".into(), name: "Indonesian".into(), path: None }];
         for typed in ["tb", "terjemahan baru", "indonesian"] {
             search(&mut app, typed);
             let found = app.palette.hits.iter().any(|hit| matches!(hit, Hit::Bible { code, .. } if code == "INDONESIAN"));

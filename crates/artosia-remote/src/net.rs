@@ -15,12 +15,7 @@ fn default_route_ip() -> Option<Ipv4Addr> {
 
 fn looks_virtual(name: &str) -> bool {
     let n = name.to_ascii_lowercase();
-    [
-        "vethernet", "virtual", "vmware", "vbox", "docker", "wsl", "hyper-v", "tailscale", "zerotier", "vpn",
-        "tap", "tun", "utun", "br-", "veth", "loopback",
-    ]
-    .iter()
-    .any(|t| n.contains(t))
+    ["vethernet", "virtual", "vmware", "vbox", "docker", "wsl", "hyper-v", "tailscale", "zerotier", "vpn", "tap", "tun", "utun", "br-", "veth", "loopback"].iter().any(|t| n.contains(t))
 }
 
 /// Usable IPv4 addresses, best guess first: the default route, then private ranges on

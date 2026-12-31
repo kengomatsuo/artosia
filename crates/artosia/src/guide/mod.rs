@@ -191,13 +191,7 @@ mod tests {
 
     #[test]
     fn a_step_rings_the_control_a_person_would_think_of_first() {
-        let world = Table {
-            anchors: vec![
-                (Cmd::OpenCalendar, anchor("menu-calendar", Place::Menu, false)),
-                (Cmd::OpenCalendar, anchor("tab-calendar", Place::Bar, true)),
-            ],
-            ..Table::default()
-        };
+        let world = Table { anchors: vec![(Cmd::OpenCalendar, anchor("menu-calendar", Place::Menu, false)), (Cmd::OpenCalendar, anchor("tab-calendar", Place::Bar, true))], ..Table::default() };
         assert_eq!(Runner::new(LESSON).advance(&world), Show::At { step: 0, key: "tab-calendar".to_string() });
     }
 
@@ -209,13 +203,7 @@ mod tests {
 
     #[test]
     fn a_done_step_is_passed_and_a_lost_need_steps_back() {
-        let world = Table {
-            anchors: vec![
-                (Cmd::OpenCalendar, anchor("tab-calendar", Place::Bar, true)),
-                (Cmd::AddEvent, anchor("calendar-add", Place::Panel, true)),
-            ],
-            ..Table::default()
-        };
+        let world = Table { anchors: vec![(Cmd::OpenCalendar, anchor("tab-calendar", Place::Bar, true)), (Cmd::AddEvent, anchor("calendar-add", Place::Panel, true))], ..Table::default() };
         let mut runner = Runner::new(LESSON);
         assert_eq!(runner.advance(&world), Show::At { step: 0, key: "tab-calendar".to_string() });
         // The person opens the calendar: the lesson moves to its second step by itself.
@@ -230,10 +218,7 @@ mod tests {
 
     #[test]
     fn an_explanation_points_at_its_part_or_centres_when_the_part_is_gone() {
-        const POINTS: &[Step<Cmd>] = &[
-            Step { id: "plan", goal: Goal::Point("plan"), needs: None, done: None, restore: None },
-            Step { id: "gone", goal: Goal::Point("not-drawn"), needs: None, done: None, restore: None },
-        ];
+        const POINTS: &[Step<Cmd>] = &[Step { id: "plan", goal: Goal::Point("plan"), needs: None, done: None, restore: None }, Step { id: "gone", goal: Goal::Point("not-drawn"), needs: None, done: None, restore: None }];
         let lesson = Lesson { id: "points", steps: POINTS };
         let world = Table::default();
         assert_eq!(Runner::starting_at(lesson, 0).advance(&world), Show::At { step: 0, key: "plan".to_string() });

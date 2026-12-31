@@ -7,11 +7,11 @@ use rune_kit::{Dialog, Kit, Progress, ScrollBar, SegmentedControl};
 
 use super::calendar::tick;
 use super::widgets::{btn, divider, enter_key, section_label, wrapped};
-use crate::ui::motion::OverWindow;
 use crate::pptx_import::{Kind, Made, Pick, PptxImport};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 
 const WIDTH: f32 = 880.0;
 const COLUMNS: usize = 4;
@@ -32,7 +32,8 @@ fn import_key(s: &mut App, ev: &KeyEvent, _: &mut Tx) -> bool {
 
 /// One tile of the gallery: its picture, ringed while picked, and its name under it. A press picks it,
 /// and the arrows of the group move the pick as they move the focus.
-fn tile(k: &Kit, key: String, pick: Pick, on: bool, usable: bool, picture: El, name: &str, sub: String) -> El {
+fn tile(k: &Kit, import: &PptxImport, key: String, pick: Pick, usable: bool, picture: El, (name, sub): (&str, String)) -> El {
+    let on = import.pick == pick;
     let mut frame = el().w(TILE_W).h(TILE_H).radius(k.radius.lg).child(picture);
     if on {
         frame = frame.child(el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).radius(k.radius.lg).border(2.5, theme::accent()).a11y_hidden());
@@ -78,11 +79,13 @@ fn slide_count(import: &PptxImport) -> String {
 /// The file as made: its first picture once the worker has it.
 fn made_tile(s: &App, k: &Kit, import: &PptxImport) -> El {
     let picture = match (&import.made, s.images.as_ref()) {
-        (Made::Ready(files), Some(images)) if !files.is_empty() => el().w(TILE_W).h(TILE_H).radius(k.radius.lg).clip_rounded(k.radius.lg).border(1.0, k.c.border_base).pixels_fit(images.file(&files[0].picture, TILE_W, 1.0).pixels(), rune::SurfaceFit::Fill),
+        (Made::Ready(files), Some(images)) if !files.is_empty() => {
+            el().w(TILE_W).h(TILE_H).radius(k.radius.lg).clip_rounded(k.radius.lg).border(1.0, k.c.border_base).pixels_fit(images.file(&files[0].picture, TILE_W, 1.0).pixels(), rune::SurfaceFit::Fill)
+        }
         _ => placeholder(k, import),
     };
     let usable = matches!(import.made, Made::Ready(_) | Made::Drawing { .. });
-    tile(k, "pptx-tile-made".into(), Pick::AsMade, import.pick == Pick::AsMade, usable, picture, t::PPTX_AS_MADE(), slide_count(import))
+    tile(k, import, "pptx-tile-made".into(), Pick::AsMade, usable, picture, (t::PPTX_AS_MADE(), slide_count(import)))
 }
 
 /// A template family drawn with the first redrawn card in its first colourway.
@@ -90,7 +93,7 @@ fn family_tile(s: &App, k: &Kit, import: &PptxImport, style: artosia_core::deck:
     let first = import.cards.iter().find(|card| !card.title.trim().is_empty() || !card.body.trim().is_empty()).or(import.cards.first());
     let card = first.map(|card| artosia_core::deck::Announcement { style: Some(style), colourway: String::new(), image: String::new(), ..card.clone() }).unwrap_or_default();
     let picture = super::gallery::slide_or_note(s, k, &card, TILE_W);
-    tile(k, format!("pptx-tile-{}", style.code()), Pick::Redraw(style), import.pick == Pick::Redraw(style), true, picture, super::gallery::style_name(style), t::PPTX_REDRAW().to_string())
+    tile(k, import, format!("pptx-tile-{}", style.code()), Pick::Redraw(style), true, picture, (super::gallery::style_name(style), t::PPTX_REDRAW().to_string()))
 }
 
 /// What stands under the gallery while As made is not ready or cannot be: a bar and Cancel, or the reason.
@@ -116,7 +119,8 @@ fn made_note(k: &Kit, import: &PptxImport) -> Option<El> {
 
 /// Where the slides as made go: one item of the service, or a card each among the announcements.
 fn place(k: &Kit, import: &PptxImport) -> El {
-    let choice = SegmentedControl::new(&[t::TAB_PLAN(), t::CMD_ANNOUNCEMENTS()], Some(usize::from(!import.to_plan))).label(t::PPTX_TO()).fit().on_pick(|s: &mut App, picked, _: &mut Tx| s.pptx_to_plan(picked == 0)).build(k).key("pptx-place");
+    let choice =
+        SegmentedControl::new(&[t::TAB_PLAN(), t::CMD_ANNOUNCEMENTS()], Some(usize::from(!import.to_plan))).label(t::PPTX_TO()).fit().on_pick(|s: &mut App, picked, _: &mut Tx| s.pptx_to_plan(picked == 0)).build(k).key("pptx-place");
     row().w_full().gap(space::S3).center_y().child(text(t::PPTX_TO()).font(type_::BODY).color(k.c.text_base)).child(choice)
 }
 
@@ -125,7 +129,9 @@ const ROWS: usize = 5;
 
 /// What a money table holds, as it would be kept: its first rows and, when it names no days, the day they are from.
 fn money_rows(s: &App, k: &Kit, import: &PptxImport, money: &artosia_office::Money, written: &dyn Fn(i64) -> String) -> El {
-    let line = |words: String, amount: String| row().w_full().pl(space::S5).gap(space::S3).child(text(words).font(type_::SMALL).color(k.c.text_muted).truncate().min_w(0.0).grow(1.0)).child(text(amount).font(type_::SMALL.features("'tnum' 1")).color(k.c.text_base));
+    let line = |words: String, amount: String| {
+        row().w_full().pl(space::S5).gap(space::S3).child(text(words).font(type_::SMALL).color(k.c.text_muted).truncate().min_w(0.0).grow(1.0)).child(text(amount).font(type_::SMALL.features("'tnum' 1")).color(k.c.text_base))
+    };
     let mut rows = col().w_full().gap(2.0);
     for gift in money.gifts.iter().take(ROWS) {
         let words: Vec<&str> = [gift.giver.as_str(), gift.fund.as_str()].into_iter().filter(|part| !part.trim().is_empty()).collect();
@@ -196,7 +202,13 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     for &style in &import.families {
         gallery = gallery.child(family_tile(s, k, import, style));
     }
-    let top = row().w_full().gap(space::S3).center_y().child(icon(&icons::ANNOUNCE, 16.0).color(k.c.text_muted).a11y_hidden()).child(text(import.file.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate().min_w(0.0).grow(1.0)).child(text(slide_count(import)).font(type_::SMALL).color(k.c.text_muted));
+    let top = row()
+        .w_full()
+        .gap(space::S3)
+        .center_y()
+        .child(icon(&icons::ANNOUNCE, 16.0).color(k.c.text_muted).a11y_hidden())
+        .child(text(import.file.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate().min_w(0.0).grow(1.0))
+        .child(text(slide_count(import)).font(type_::SMALL).color(k.c.text_muted));
     let mut body = col().key("pptx-form").w_full().px(space::S4).pb(space::S3).gap(space::S3).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Pptx)).child(top);
     // The bar and the reason come before the tiles, so Cancel is never below six rows of them.
     if let Some(note) = made_note(k, import) {

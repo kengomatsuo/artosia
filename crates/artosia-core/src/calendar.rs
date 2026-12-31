@@ -134,7 +134,14 @@ impl Repeat {
         match self {
             Repeat::Once => "once".to_string(),
             Repeat::Weekly(mask, n) => format!("w{mask}{}", every(n)),
-            Repeat::Monthly(position, weekday, n) => format!("m{}-{weekday}{}", match position { Position::Nth(n) => n, Position::Last => 5 }, every(n)),
+            Repeat::Monthly(position, weekday, n) => format!(
+                "m{}-{weekday}{}",
+                match position {
+                    Position::Nth(n) => n,
+                    Position::Last => 5,
+                },
+                every(n)
+            ),
         }
     }
 
@@ -179,7 +186,12 @@ pub struct Calendar {
 pub enum Change {
     Cancelled,
     /// Held on another date or hour, under its own name when it has one.
-    Moved { date: Date, start: u16, end: u16, name: Option<String> },
+    Moved {
+        date: Date,
+        start: u16,
+        end: u16,
+        name: Option<String>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -518,7 +530,10 @@ mod tests {
         moved(&mut service, date(2026, 11, 15), date(2026, 11, 17), 19 * 60);
         // The week after Sunday the 15th holds the Tuesday it moved to, though the Sunday is outside it.
         let found = occurrences(&service, date(2026, 11, 16), date(2026, 11, 22));
-        assert_eq!(found.iter().map(|found| (found.date, found.original, found.start, found.moved)).collect::<Vec<_>>(), vec![(date(2026, 11, 17), date(2026, 11, 15), 19 * 60, true), (date(2026, 11, 22), date(2026, 11, 22), 9 * 60, false)]);
+        assert_eq!(
+            found.iter().map(|found| (found.date, found.original, found.start, found.moved)).collect::<Vec<_>>(),
+            vec![(date(2026, 11, 17), date(2026, 11, 15), 19 * 60, true), (date(2026, 11, 22), date(2026, 11, 22), 9 * 60, false)]
+        );
         // The week that held the Sunday does not.
         assert_eq!(happen(&service, date(2026, 11, 8), date(2026, 11, 15)), vec![date(2026, 11, 8)]);
         // A later date moved back into an earlier range, and a rename travelling with it.
@@ -621,7 +636,16 @@ mod tests {
 
     #[test]
     fn a_rule_is_kept_as_a_word_and_read_back() {
-        for repeat in [Repeat::Weekly(65, 2), Repeat::Monthly(Position::Last, 3, 6), Repeat::Once, Repeat::Weekly(65, 1), Repeat::Weekly(127, 1), Repeat::Monthly(Position::Nth(1), 0, 1), Repeat::Monthly(Position::Nth(4), 6, 1), Repeat::Monthly(Position::Last, 3, 1)] {
+        for repeat in [
+            Repeat::Weekly(65, 2),
+            Repeat::Monthly(Position::Last, 3, 6),
+            Repeat::Once,
+            Repeat::Weekly(65, 1),
+            Repeat::Weekly(127, 1),
+            Repeat::Monthly(Position::Nth(1), 0, 1),
+            Repeat::Monthly(Position::Nth(4), 6, 1),
+            Repeat::Monthly(Position::Last, 3, 1),
+        ] {
             assert_eq!(Repeat::from_code(&repeat.code()), repeat);
         }
         assert_eq!(Repeat::from_code("nonsense"), Repeat::Once);

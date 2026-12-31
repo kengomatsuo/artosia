@@ -53,7 +53,8 @@ pub const FUNDS: [(&str, i64); 6] = [
     ("Sekolah Minggu dan Remaja", 12500000),
     ("Misi dan Penginjilan", 8450000),
 ];
-pub const ACCOUNT: [&str; 4] = ["Bank Central Asia", "831-2745-906", "Yayasan Gereja Bethel Kasih Nusantara", "Tulis kode angka di akhir nomor: 5\u{a0}Minggu, 7\u{a0}Syukur, 8\u{a0}Perpuluhan, 10\u{a0}Natal.\nKonfirmasi ke bendahara lewat WhatsApp 0812-3456-7890."];
+pub const ACCOUNT: [&str; 4] =
+    ["Bank Central Asia", "831-2745-906", "Yayasan Gereja Bethel Kasih Nusantara", "Tulis kode angka di akhir nomor: 5\u{a0}Minggu, 7\u{a0}Syukur, 8\u{a0}Perpuluhan, 10\u{a0}Natal.\nKonfirmasi ke bendahara lewat WhatsApp 0812-3456-7890."];
 pub const REFERENCE: &str = "Yesaya 43:1–2";
 pub const VERSES: [(u32, &str); 3] = [
     (1, "Beginilah firman TUHAN yang menciptakan engkau, hai Yakub: Janganlah takut, sebab Aku telah menebus engkau, Aku telah memanggil engkau dengan namamu, engkau ini kepunyaan-Ku."),

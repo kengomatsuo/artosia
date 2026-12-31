@@ -8,11 +8,11 @@ use rune_kit::{Checkbox, Dialog, Kit, ScrollBar, TextInput};
 use super::calendar::field;
 use super::plan::volume_slider;
 use super::widgets::{btn, divider};
-use crate::ui::motion::OverWindow;
 use crate::run::{Layer, Pick};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 
 const WIDTH: f32 = 480.0;
 /// The slider's length under a layer: the dialog less its padding and the layer's own indent.
@@ -31,7 +31,15 @@ fn layer_row(k: &Kit, key: &str, glyph: &'static rune::Icon, words: &'static str
         Some(path) => text(name_of(path)).font(type_::SMALL).color(k.c.text_base),
         None => text(t::LOOK_NO_FILE()).font(type_::SMALL).color(k.c.text_muted),
     };
-    let head = row().w_full().gap(space::S2).center_y().child(icon(glyph, 14.0).color(k.c.text_muted).a11y_hidden()).child(text(words).font(type_::BODY_STRONG).color(k.c.text_base).w(92.0)).child(col().grow(1.0).min_w(0.0).child(value.truncate().min_w(0.0))).child(choose).child(remove);
+    let head = row()
+        .w_full()
+        .gap(space::S2)
+        .center_y()
+        .child(icon(glyph, 14.0).color(k.c.text_muted).a11y_hidden())
+        .child(text(words).font(type_::BODY_STRONG).color(k.c.text_base).w(92.0))
+        .child(col().grow(1.0).min_w(0.0).child(value.truncate().min_w(0.0)))
+        .child(choose)
+        .child(remove);
     let mut block = col().key(key.to_string()).w_full().gap(space::S1).child(head);
     if let (Some(volume), Some(_)) = (volume, file) {
         let slider = volume_slider(k, format!("{key}-volume"), volume, SLIDER, move |s, to| s.scene_volume(layer, to));
@@ -59,7 +67,8 @@ pub fn dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         }
     });
     let takes = |on: bool, layer: Layer, words: &'static str| Checkbox::new(on).label(words).on_toggle(move |s: &mut App| s.scene_clears(layer, !on)).build(k);
-    let clears = col().w_full().gap(space::S1).child(takes(form.clears.video, Layer::Video, t::RUN_LAYER_VIDEO())).child(takes(form.clears.music, Layer::Music, t::RUN_LAYER_MUSIC())).child(takes(form.clears.logo, Layer::Logo, t::RUN_LAYER_LOGO()));
+    let clears =
+        col().w_full().gap(space::S1).child(takes(form.clears.video, Layer::Video, t::RUN_LAYER_VIDEO())).child(takes(form.clears.music, Layer::Music, t::RUN_LAYER_MUSIC())).child(takes(form.clears.logo, Layer::Logo, t::RUN_LAYER_LOGO()));
     let body = col()
         .key("scene-form")
         .w_full()

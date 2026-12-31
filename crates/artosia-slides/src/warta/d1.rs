@@ -4,7 +4,7 @@ use artosia_core::deck::NoticeKind;
 
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Tx, W, largest, largest_name_size, largest_step, name_in, paragraph, paragraphs, verse, VerseBox};
+use super::{Fits, H, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_name_size, largest_step, name_in, paragraph, paragraphs, put_lines, verse};
 
 const ROMAN: [&str; 10] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
@@ -335,5 +335,3 @@ fn s06(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     }
     Ok(())
 }
-
-

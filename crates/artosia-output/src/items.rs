@@ -107,11 +107,7 @@ impl Items {
     fn open(&self, item: &MediaItem, front: bool, level: f64, software: bool, from: Duration) -> Result<VideoLoop, VideoError> {
         let options = VideoOptions { volume: level, muted: level == 0.0, looping: at_end(item.end) == AtEnd::Again, prefer_hardware: !software, from, ..VideoOptions::default() };
         let path = Path::new(&item.path);
-        if front && item.kind == MediaKind::Video {
-            VideoLoop::start(path, shared().feeds.item.clone(), options)
-        } else {
-            VideoLoop::start_audio(path, options)
-        }
+        if front && item.kind == MediaKind::Video { VideoLoop::start(path, shared().feeds.item.clone(), options) } else { VideoLoop::start_audio(path, options) }
     }
 
     fn start(&mut self, item: MediaItem, front: bool) -> Slot {
@@ -158,7 +154,10 @@ impl Items {
                 None
             }
             (Some(mut slot), Some(new)) if slot.item.id == new.id => {
-                if front && new.volume != slot.item.volume && let Some(video) = &slot.playing {
+                if front
+                    && new.volume != slot.item.volume
+                    && let Some(video) = &slot.playing
+                {
                     video.set_volume(gain(new.volume));
                 }
                 slot.item = new;

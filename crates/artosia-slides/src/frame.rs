@@ -278,6 +278,25 @@ pub enum FromOutput {
     },
 }
 
+/// Prints a line to stderr when `ARTOSIA_TRACE` is set, for following the two processes.
+pub fn trace(line: impl FnOnce() -> String) {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if *ON.get_or_init(|| std::env::var_os("ARTOSIA_TRACE").is_some()) {
+        eprintln!("[artosia {}] {}", std::process::id(), line());
+    }
+}
+
+/// One message as a line of JSON, newline included.
+pub fn encode<T: Serialize>(message: &T) -> String {
+    let mut line = serde_json::to_string(message).unwrap_or_default();
+    line.push('\n');
+    line
+}
+
+pub fn decode<'a, T: Deserialize<'a>>(line: &'a str) -> Option<T> {
+    serde_json::from_str(line.trim()).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -324,23 +343,4 @@ mod tests {
         let old = r#"{"MediaPlaying":{"id":7,"position_ms":1500}}"#;
         assert_eq!(decode::<FromOutput>(old), Some(FromOutput::MediaPlaying { id: 7, position_ms: 1500, length_ms: 0 }));
     }
-}
-
-/// Prints a line to stderr when `ARTOSIA_TRACE` is set, for following the two processes.
-pub fn trace(line: impl FnOnce() -> String) {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *ON.get_or_init(|| std::env::var_os("ARTOSIA_TRACE").is_some()) {
-        eprintln!("[artosia {}] {}", std::process::id(), line());
-    }
-}
-
-/// One message as a line of JSON, newline included.
-pub fn encode<T: Serialize>(message: &T) -> String {
-    let mut line = serde_json::to_string(message).unwrap_or_default();
-    line.push('\n');
-    line
-}
-
-pub fn decode<'a, T: Deserialize<'a>>(line: &'a str) -> Option<T> {
-    serde_json::from_str(line.trim()).ok()
 }

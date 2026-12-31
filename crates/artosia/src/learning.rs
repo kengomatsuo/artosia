@@ -137,10 +137,7 @@ impl App {
     pub(crate) fn read_starts(&mut self) {
         self.learn.starts = if self.settings.learn {
             let found = self.store.start_habits(self.now as i64).unwrap_or_default();
-            found
-                .into_iter()
-                .filter_map(|(id, habit)| Some((self.song_position(id)?, (learn::parse_tag(&habit.tag)?, habit.times, habit.of))))
-                .collect()
+            found.into_iter().filter_map(|(id, habit)| Some((self.song_position(id)?, (learn::parse_tag(&habit.tag)?, habit.times, habit.of)))).collect()
         } else {
             HashMap::new()
         };

@@ -159,7 +159,19 @@ impl<'a> Tool<'a> {
         } else {
             (k.c.layer_01, k.c.text_base, Some(k.c.border_base))
         };
-        let mut e = row().key(self.key).role("button").label(self.label.to_string()).h(if self.tall { 32.0 } else { CTRL }).px(if self.shown.is_some() { 11.0 } else { 6.0 }).gap(space::S2).center().radius(6.0).fill(fill).cursor(Cursor::Pointer).focusable(enabled).on_key(enter_key);
+        let mut e = row()
+            .key(self.key)
+            .role("button")
+            .label(self.label.to_string())
+            .h(if self.tall { 32.0 } else { CTRL })
+            .px(if self.shown.is_some() { 11.0 } else { 6.0 })
+            .gap(space::S2)
+            .center()
+            .radius(6.0)
+            .fill(fill)
+            .cursor(Cursor::Pointer)
+            .focusable(enabled)
+            .on_key(enter_key);
         if let Some(edge) = edge.filter(|_| !self.lit) {
             e = e.border(1.0, edge);
         }
@@ -169,11 +181,7 @@ impl<'a> Tool<'a> {
         if let Some(word) = self.shown {
             e = e.child(text(word.to_string()).font(type_::BODY_STRONG).color(ink).a11y_hidden());
         }
-        if enabled {
-            e.hover(k.c.hover).on_press(move |s: &mut App| press(s))
-        } else {
-            e.layer_opacity(0.45).disabled(true)
-        }
+        if enabled { e.hover(k.c.hover).on_press(move |s: &mut App| press(s)) } else { e.layer_opacity(0.45).disabled(true) }
     }
 }
 
@@ -192,20 +200,15 @@ fn strip(k: &Kit, form: &Notices, stage: &Stage, width: f32) -> El {
     let face = if field == Field::Body { form.body_face } else { form.title_face };
     let undoable = !form.slide.undo.is_empty() || form.slide.editing;
     let mut bar = row().key("notice-strip").w(width).h(STRIP).gap(space::S2).center_y();
-    bar = bar
-        .child(tool("strip-undo", t::BTN_UNDO()).icon(&icons::UNDO_STEP).quiet().build(k, undoable, |s| s.notice_undo()))
-        .child(tool("strip-redo", t::EDIT_REDO()).icon(&icons::REDO).quiet().build(k, !form.slide.redo.is_empty(), |s| s.notice_redo()));
+    bar =
+        bar.child(tool("strip-undo", t::BTN_UNDO()).icon(&icons::UNDO_STEP).quiet().build(k, undoable, |s| s.notice_undo()))
+            .child(tool("strip-redo", t::EDIT_REDO()).icon(&icons::REDO).quiet().build(k, !form.slide.redo.is_empty(), |s| s.notice_redo()));
     if !tools {
         return bar;
     }
     bar = bar.child(thin_divider(k));
     let role = role_name(field);
-    bar = bar.child(
-        tool("strip-role", role)
-            .word(role)
-            .lit(true)
-            .build(k, layout.is_some_and(|layout| layout.of(Field::Body).is_some()), move |s| s.notice_select(Some(if field == Field::Title { Field::Body } else { Field::Title }))),
-    );
+    bar = bar.child(tool("strip-role", role).word(role).lit(true).build(k, layout.is_some_and(|layout| layout.of(Field::Body).is_some()), move |s| s.notice_select(Some(if field == Field::Title { Field::Body } else { Field::Title }))));
     bar = bar.child(thin_divider(k)).child(text(t::EDIT_SIZE()).font(type_::BODY).color(k.c.text_muted));
     let shown = fit.map(|fit| format!("{}", fit.size.round() as i32)).unwrap_or_else(|| "-".to_string());
     let stepper = row()
@@ -228,10 +231,27 @@ fn strip(k: &Kit, form: &Notices, stage: &Stage, width: f32) -> El {
     let aligns = row().key("strip-align").role("radiogroup").label(t::EDIT_ALIGN_LEFT()).h(CTRL).gap(0.0).padding(2.0).radius(k.radius.md).fill(k.c.layer_01).border(1.0, k.c.border_base).center_y();
     let place = |key: &str, label: &str, glyph: &'static rune::Icon, align: Face| {
         let on = face.align == align;
-        let e = row().key(key.to_string()).role("radio").label(label.to_string()).checked(on).w(28.0).h(22.0).center().radius(k.radius.sm).cursor(Cursor::Pointer).focusable(true).on_key(enter_key).child(icon(glyph, 14.0).color(if on { k.c.text_base } else { k.c.text_muted }).a11y_hidden());
+        let e = row()
+            .key(key.to_string())
+            .role("radio")
+            .label(label.to_string())
+            .checked(on)
+            .w(28.0)
+            .h(22.0)
+            .center()
+            .radius(k.radius.sm)
+            .cursor(Cursor::Pointer)
+            .focusable(true)
+            .on_key(enter_key)
+            .child(icon(glyph, 14.0).color(if on { k.c.text_base } else { k.c.text_muted }).a11y_hidden());
         e.fill(if on { theme::accent().alpha(0.2) } else { Color::TRANSPARENT }).hover(k.c.hover).on_press(move |s: &mut App| s.notice_align(align))
     };
-    bar = bar.child(aligns.child(place("strip-left", t::EDIT_ALIGN_LEFT(), &icons::ALIGN_L, Face::Start)).child(place("strip-centre", t::EDIT_ALIGN_CENTRE(), &icons::ALIGN_C, Face::Centre)).child(place("strip-right", t::EDIT_ALIGN_RIGHT(), &icons::ALIGN_R, Face::End)));
+    bar = bar.child(aligns.child(place("strip-left", t::EDIT_ALIGN_LEFT(), &icons::ALIGN_L, Face::Start)).child(place("strip-centre", t::EDIT_ALIGN_CENTRE(), &icons::ALIGN_C, Face::Centre)).child(place(
+        "strip-right",
+        t::EDIT_ALIGN_RIGHT(),
+        &icons::ALIGN_R,
+        Face::End,
+    )));
     bar
 }
 
@@ -263,7 +283,22 @@ fn handles(w: f32, h: f32) -> Vec<El> {
 /// The small bar over a picked box: Edit, Fit and more, or for a data part Edit and its window.
 fn float_bar(k: &Kit, field: Field, b: &TextBox, u: f32, fits_to: Option<Fit>) -> El {
     let part = |key: &str, glyph: &'static rune::Icon, word: &str, press: Box<dyn Fn(&mut App)>| {
-        row().key(key.to_string()).role("button").label(word.to_string()).h(30.0).px(space::S2).gap(6.0).center_y().cursor(Cursor::Pointer).focusable(true).on_key(enter_key).hover(k.c.hover).radius(k.radius.md).child(icon(glyph, 14.0).color(k.c.text_base).a11y_hidden()).child(text(word.to_string()).font(type_::SMALL_STRONG).color(k.c.text_base).a11y_hidden()).on_press(move |s: &mut App| press(s))
+        row()
+            .key(key.to_string())
+            .role("button")
+            .label(word.to_string())
+            .h(30.0)
+            .px(space::S2)
+            .gap(6.0)
+            .center_y()
+            .cursor(Cursor::Pointer)
+            .focusable(true)
+            .on_key(enter_key)
+            .hover(k.c.hover)
+            .radius(k.radius.md)
+            .child(icon(glyph, 14.0).color(k.c.text_base).a11y_hidden())
+            .child(text(word.to_string()).font(type_::SMALL_STRONG).color(k.c.text_base).a11y_hidden())
+            .on_press(move |s: &mut App| press(s))
     };
     let sep = || el().w(1.0).h(16.0).fill(k.c.border_base).a11y_hidden();
     let mut bar = row().key("slide-bar").h(30.0).radius(k.radius.md).fill(theme::surf().raised).border(1.0, k.c.border_base).center_y().shadow(2.0, 8.0, Color::BLACK.alpha(0.3));
@@ -274,11 +309,16 @@ fn float_bar(k: &Kit, field: Field, b: &TextBox, u: f32, fits_to: Option<Fit>) -
         }
     } else {
         let tab = source_tab(field);
-        bar = bar.child(sep()).child(part("bar-source", &icons::EXTERNAL, match tab {
-            Tab::Calendar => t::TAB_CALENDAR(),
-            Tab::People => t::TAB_PEOPLE(),
-            _ => t::TAB_GIVING(),
-        }, Box::new(move |s| s.open_tab(tab))));
+        bar = bar.child(sep()).child(part(
+            "bar-source",
+            &icons::EXTERNAL,
+            match tab {
+                Tab::Calendar => t::TAB_CALENDAR(),
+                Tab::People => t::TAB_PEOPLE(),
+                _ => t::TAB_GIVING(),
+            },
+            Box::new(move |s| s.open_tab(tab)),
+        ));
     }
     let (x, w) = (b.x * u, b.w * u);
     // Six points over the box, and under it when the box is at the slide's top edge.
@@ -383,7 +423,15 @@ fn canvas(s: &App, k: &Kit, form: &Notices, stage: &Stage, overflow: Overflow, s
         let field = b.field;
         let (x, y, bw, bh) = (b.x * u, b.y * u, b.w * u, b.h * u);
         let on = picked == Some(field);
-        let mut e = el().key(format!("slide-box-{field:?}")).role("button").label(role_name(field)).absolute(x, y).size(bw, bh).cursor(if on && field.typed() { Cursor::Text } else { Cursor::Pointer }).on_press(move |s: &mut App| s.notice_press_box(field)).on_hover_change(move |s: &mut App, inside: bool, _: &mut Tx| s.notice_hover(field, inside));
+        let mut e = el()
+            .key(format!("slide-box-{field:?}"))
+            .role("button")
+            .label(role_name(field))
+            .absolute(x, y)
+            .size(bw, bh)
+            .cursor(if on && field.typed() { Cursor::Text } else { Cursor::Pointer })
+            .on_press(move |s: &mut App| s.notice_press_box(field))
+            .on_hover_change(move |s: &mut App, inside: bool, _: &mut Tx| s.notice_hover(field, inside));
         let warn = on && field == Field::Body && overflow == Overflow::Body || on && field == Field::Title && overflow == Overflow::Title;
         if warn {
             e = e.border(OUTLINE, theme::warn()).border_dash(5.0, 4.0);
@@ -398,7 +446,16 @@ fn canvas(s: &App, k: &Kit, form: &Notices, stage: &Stage, overflow: Overflow, s
         layer = layer.child(e);
         if !field.typed() && on {
             // The label that names what a data part reads, over its top edge.
-            let label = row().key("read-label").h(22.0).px(space::S3).gap(6.0).center_y().radius(11.0).fill(theme::pick()).child(icon(&icons::CALENDAR, 13.0).color(Color::WHITE).a11y_hidden()).child(text(source_label(field)).font(type_::SMALL_STRONG).color(Color::WHITE).a11y_hidden());
+            let label = row()
+                .key("read-label")
+                .h(22.0)
+                .px(space::S3)
+                .gap(6.0)
+                .center_y()
+                .radius(11.0)
+                .fill(theme::pick())
+                .child(icon(&icons::CALENDAR, 13.0).color(Color::WHITE).a11y_hidden())
+                .child(text(source_label(field)).font(type_::SMALL_STRONG).color(Color::WHITE).a11y_hidden());
             layer = layer.child(row().key("read-label-row").absolute(x, y - 26.0).w(bw).child(label));
         }
     }
@@ -416,26 +473,30 @@ fn canvas(s: &App, k: &Kit, form: &Notices, stage: &Stage, overflow: Overflow, s
         }
         if let Some(y) = layout.split_y {
             let warn = theme::warn();
-            layer = layer
-                .child(el().key("split-line").absolute((body.x - 4.0) * u, y * u).size((body.w + 8.0) * u + 36.0, 1.5).fill(warn).a11y_hidden())
-                .child(
-                    row()
-                        .key("split-tag")
-                        .absolute((body.x + body.w) * u + 36.0, y * u - 10.0)
-                        .h(20.0)
-                        .px(space::S2)
-                        .center()
-                        .radius(5.0)
-                        .fill(warn)
-                        .child(text(t::EDIT_NEXT_STARTS()).font(type_::SMALL_STRONG).color(Color::BLACK).a11y_hidden()),
-                );
+            layer = layer.child(el().key("split-line").absolute((body.x - 4.0) * u, y * u).size((body.w + 8.0) * u + 36.0, 1.5).fill(warn).a11y_hidden()).child(
+                row()
+                    .key("split-tag")
+                    .absolute((body.x + body.w) * u + 36.0, y * u - 10.0)
+                    .h(20.0)
+                    .px(space::S2)
+                    .center()
+                    .radius(5.0)
+                    .fill(warn)
+                    .child(text(t::EDIT_NEXT_STARTS()).font(type_::SMALL_STRONG).color(Color::BLACK).a11y_hidden()),
+            );
         }
     }
     // The shrink pill and the picked box's bar come last, over everything.
     if let Some(field) = picked.filter(|_| editing || true)
         && let Some(b) = layout.of(field)
     {
-        let fit = if field == Field::Body { layout.body } else if field == Field::Title { layout.title } else { None };
+        let fit = if field == Field::Body {
+            layout.body
+        } else if field == Field::Title {
+            layout.title
+        } else {
+            None
+        };
         if editing && field.typed() {
             layer = layer.child(edit_field(k, field, b, u, form));
         }
@@ -456,13 +517,7 @@ pub(super) fn words(k: &Kit, form: &Notices, missing: (bool, bool)) -> Vec<El> {
         super::sheets::field(
             k,
             t::FIELD_TITLE(),
-            rune_kit::TextInput::new(&form.title)
-                .width(None)
-                .label(t::FIELD_TITLE())
-                .placeholder(t::ANNOUNCEMENT_TITLE_HINT())
-                .on_edit(|s: &mut App| edit_of(s, |form| &mut form.title))
-                .on_key(escape_closes)
-                .build(k),
+            rune_kit::TextInput::new(&form.title).width(None).label(t::FIELD_TITLE()).placeholder(t::ANNOUNCEMENT_TITLE_HINT()).on_edit(|s: &mut App| edit_of(s, |form| &mut form.title)).on_key(escape_closes).build(k),
         )
     };
     let body = || {
@@ -488,15 +543,7 @@ fn offer_card(k: &Kit, overflow: Overflow, width: f32) -> El {
     let warn = theme::warn();
     let mut actions = row().gap(space::S2).center_y();
     if overflow == Overflow::Body {
-        actions = actions.child(
-            tool("offer-continue", t::EDIT_CONTINUE())
-                .icon(&icons::SPLIT)
-                .word(t::EDIT_CONTINUE())
-                .solid()
-                .tall()
-                .build(k, true, |s| s.notice_continue())
-                .focus_ring(2.0, 3.0, theme::accent()),
-        );
+        actions = actions.child(tool("offer-continue", t::EDIT_CONTINUE()).icon(&icons::SPLIT).word(t::EDIT_CONTINUE()).solid().tall().build(k, true, |s| s.notice_continue()).focus_ring(2.0, 3.0, theme::accent()));
     }
     actions = actions.child(tool("offer-undo", t::BTN_UNDO()).icon(&icons::UNDO_STEP).word(t::BTN_UNDO()).tall().build(k, true, |s| s.notice_undo()));
     if overflow == Overflow::Body {

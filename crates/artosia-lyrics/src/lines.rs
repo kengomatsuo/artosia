@@ -42,20 +42,70 @@ pub(crate) struct Stanza {
 
 /// Section words that mark sung parts.
 const SUNG_LABELS: &[&str] = &[
-    "verse", "ayat", "bait", "couplet", "bridge", "chorus", "reff", "reffrain", "refrain", "refrein", "refr", "ref", "kor", "koor", "tag", "hook",
-    "reef", "reefrain", "reefrein", "reffren", "refren", "rff", "chours", "chrous", "corus", "vers", "bride",
+    "verse", "ayat", "bait", "couplet", "bridge", "chorus", "reff", "reffrain", "refrain", "refrein", "refr", "ref", "kor", "koor", "tag", "hook", "reef", "reefrain", "reefrein", "reffren", "refren", "rff", "chours", "chrous", "corus",
+    "vers", "bride",
 ];
 /// Section words that mark parts nobody sings the words of.
 const PLAIN_LABELS: &[&str] = &["intro", "interlude", "instrumental", "instrumentals", "outro", "coda", "ending", "solo", "musik", "int", "breakdown"];
 const CHORUS_WORDS: &[&str] = &["chorus", "reff", "reffrain", "refrain", "refrein", "refr", "ref", "kor", "koor", "reef", "reefrain", "reefrein", "reffren", "refren", "rff", "chours", "chrous", "corus"];
 /// Starts of lines that end a song on an unknown page.
 const ASIDES: &[&str] = &[
-    "foto:", "sumber:", "baca juga", "lihat juga", "gambar:", "image:", "source:", "iklan", "advertisement", "postingan serupa", "ikuti kami", "lirik lagu", "lirik & video", "download lagu", "download midi", "memuat data", "bagikan ini", "share this",
+    "foto:",
+    "sumber:",
+    "baca juga",
+    "lihat juga",
+    "gambar:",
+    "image:",
+    "source:",
+    "iklan",
+    "advertisement",
+    "postingan serupa",
+    "ikuti kami",
+    "lirik lagu",
+    "lirik & video",
+    "download lagu",
+    "download midi",
+    "memuat data",
+    "bagikan ini",
+    "share this",
 ];
 /// Starts of a credit or source line, dropped only at the end of the words.
 const CREDITS: &[&str] = &[
-    "©", "(c)", "copyright", "cipt", "pencipta", "lirik oleh", "lagu oleh", "lyrics by", "words and music", "words by", "music by",
-    "written by", "composed", "sumber", "source", "ccli", "songwriter", "ciptaan", "judul:", "judul :", "vocal", "vokal", "artis:", "artist:", "penyanyi", "album:", "album :", "info:", "info :", "gbu", "syair:", "syair dan lagu", "lagu dan syair", "lagu:", "catatan:",
+    "©",
+    "(c)",
+    "copyright",
+    "cipt",
+    "pencipta",
+    "lirik oleh",
+    "lagu oleh",
+    "lyrics by",
+    "words and music",
+    "words by",
+    "music by",
+    "written by",
+    "composed",
+    "sumber",
+    "source",
+    "ccli",
+    "songwriter",
+    "ciptaan",
+    "judul:",
+    "judul :",
+    "vocal",
+    "vokal",
+    "artis:",
+    "artist:",
+    "penyanyi",
+    "album:",
+    "album :",
+    "info:",
+    "info :",
+    "gbu",
+    "syair:",
+    "syair dan lagu",
+    "lagu dan syair",
+    "lagu:",
+    "catatan:",
 ];
 /// Starts of a line about how to play, not about what is sung.
 const META: &[&str] = &["capo", "kunci dasar", "kunci:", "nada dasar", "tempo", "bpm", "tuning", "key:", "pentatonik"];
@@ -99,14 +149,7 @@ pub(crate) fn classify(raw: &str, trusted: bool, out: &mut Vec<Line>) {
         return;
     }
     let starts = |list: &[&str]| list.iter().any(|word| lower.starts_with(word));
-    if is_underline(line)
-        || is_tab(line)
-        || is_chord_line(raw)
-        || starts(META)
-        || is_reference(line)
-        || is_key(&lower)
-        || !line.chars().any(char::is_alphabetic)
-    {
+    if is_underline(line) || is_tab(line) || is_chord_line(raw) || starts(META) || is_reference(line) || is_key(&lower) || !line.chars().any(char::is_alphabetic) {
         out.push(Line::Drop);
     } else if starts(ASIDES) || ["klik di", "klick di"].iter().any(|press| line.to_lowercase().contains(press)) || line.contains("://") || line.contains('©') {
         out.push(if trusted { Line::Drop } else { Line::Break });
@@ -446,13 +489,7 @@ fn stanzas(lines: &[Line]) -> Vec<Stanza> {
         match line {
             Line::Blank => open = out.last().is_some_and(|s| s.lines.is_empty() && s.label.is_some() && !s.again),
             // Right under a verse and with nothing under itself, it asks for the chorus again.
-            Line::Label(text)
-                if is_chorus(text)
-                    && at > 0
-                    && matches!(lines[at - 1], Line::Sung(_))
-                    && !matches!(lines.get(at + 1), Some(Line::Sung(_)))
-                    && chorus_came(&out) =>
-            {
+            Line::Label(text) if is_chorus(text) && at > 0 && matches!(lines[at - 1], Line::Sung(_)) && !matches!(lines.get(at + 1), Some(Line::Sung(_))) && chorus_came(&out) => {
                 out.push(Stanza { label: Some(text.clone()), lines: Vec::new(), again: true });
                 open = false;
             }
@@ -538,9 +575,7 @@ pub(crate) fn without_title(mut stanzas: Vec<Stanza>, title: &str) -> Vec<Stanza
 fn cut_at_numbers(mut stanzas: Vec<Stanza>) -> Vec<Stanza> {
     let marked = |line: &String| verse_number(line).filter(|(_, marked, _)| *marked).map(|(number, ..)| number);
     // "85. Judul" over the first verse is the song's own number and name.
-    if stanzas.first().and_then(|first| first.lines.first()).and_then(marked).is_some()
-        && stanzas.iter().flat_map(|stanza| &stanza.lines).skip(1).take(2).any(|line| marked(line) == Some(1))
-    {
+    if stanzas.first().and_then(|first| first.lines.first()).and_then(marked).is_some() && stanzas.iter().flat_map(|stanza| &stanza.lines).skip(1).take(2).any(|line| marked(line) == Some(1)) {
         stanzas[0].lines.remove(0);
     }
     let numbers: Vec<u32> = stanzas.iter().flat_map(|stanza| &stanza.lines).filter_map(marked).collect();
@@ -641,11 +676,7 @@ fn verse_number(line: &str) -> Option<(u32, bool, usize)> {
 /// The number is the stanza's name where another stanza has one, or where all are numbered: a
 /// verse with none under `Reff` reads as more of the chorus.
 fn strip_verse_numbers(stanzas: &mut [Stanza]) {
-    let found: Vec<(usize, u32, bool, usize)> = stanzas
-        .iter()
-        .enumerate()
-        .filter_map(|(at, s)| s.lines.first().and_then(|l| verse_number(l)).filter(|(n, ..)| *n < 100).map(|(n, marked, gap)| (at, n, marked, gap)))
-        .collect();
+    let found: Vec<(usize, u32, bool, usize)> = stanzas.iter().enumerate().filter_map(|(at, s)| s.lines.first().and_then(|l| verse_number(l)).filter(|(n, ..)| *n < 100).map(|(n, marked, gap)| (at, n, marked, gap))).collect();
     let counted = found.iter().enumerate().all(|(i, (_, n, _, _))| *n as usize == i + 1);
     let rising = found.iter().all(|(_, _, marked, _)| *marked) && found.windows(2).all(|pair| pair[0].1 < pair[1].1);
     let proven = !found.is_empty() && ((counted && (found.len() > 1 || found[0].2)) || (rising && found.len() > 1));
@@ -747,24 +778,18 @@ mod tests {
         let lines = kinds("Intro : G D Am C\nReff:\n[Verse 1: Someone]\nBait 2\n-----\ne|--3--0--|\nCapo 2nd fret\n[ Mzm 104:1-7 ]\nBait pertama kali\nSumber: situs\nIntro", false);
         assert_eq!(
             lines,
-            [
-                Line::Blank,
-                Line::Label("Reff".into()),
-                Line::Label("Verse 1".into()),
-                Line::Label("Bait 2".into()),
-                Line::Drop,
-                Line::Drop,
-                Line::Drop,
-                Line::Drop,
-                Line::Sung("Bait pertama kali".into()),
-                Line::Break,
-                Line::Blank,
-            ]
+            [Line::Blank, Line::Label("Reff".into()), Line::Label("Verse 1".into()), Line::Label("Bait 2".into()), Line::Drop, Line::Drop, Line::Drop, Line::Drop, Line::Sung("Bait pertama kali".into()), Line::Break, Line::Blank,]
         );
-        assert_eq!(kinds("((Chorus)) 3x
+        assert_eq!(
+            kinds(
+                "((Chorus)) 3x
 [Post-Chorus]
 [Instrumentals]
-(kata kata)", true), [Line::Label("Chorus".into()), Line::Label("Post-Chorus".into()), Line::Blank, Line::Sung("(kata kata)".into())]);
+(kata kata)",
+                true
+            ),
+            [Line::Label("Chorus".into()), Line::Label("Post-Chorus".into()), Line::Blank, Line::Sung("(kata kata)".into())]
+        );
         assert_eq!(kinds("Reff: kata kata", true), [Line::Label("Reff".into()), Line::Sung("kata kata".into())]);
     }
 

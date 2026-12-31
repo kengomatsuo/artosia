@@ -81,7 +81,7 @@ mod tests {
     #[test]
     fn the_page_online_is_the_one_in_this_program() {
         let online = include_str!("../../../docs/index.html").replace("\r\n", "\n");
-        assert!(online == relay_page(crate::RELAYS).replace("\r\n", "\n"), "write it again: cargo run -p artosia-remote --example page");
+        assert!(online == relay_page(crate::RELAYS).replace("\r\n", "\n"), "write it again: cargo run -p artosia-remote --example phone_page");
     }
 
     #[test]

@@ -29,7 +29,9 @@ pub enum Pick {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Made {
     /// The worker is drawing; `done` pictures are in the folder.
-    Drawing { done: usize },
+    Drawing {
+        done: usize,
+    },
     /// One picture per visible slide, in order, in the temp folder.
     Ready(Vec<Drawn>),
     Stopped,
@@ -255,7 +257,22 @@ impl App {
         let round = ROUNDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
         let file = path.file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_default();
         self.gallery = false;
-        self.pptx = Some(PptxImport { path: path.to_path_buf(), file, slides, to_plan, drawings, given, cards: cards.clone(), families: Vec::new(), sorting: read, proposals, pick: Pick::AsMade, made: Made::Drawing { done: 0 }, round, cancel: artosia_office::Cancel::new() });
+        self.pptx = Some(PptxImport {
+            path: path.to_path_buf(),
+            file,
+            slides,
+            to_plan,
+            drawings,
+            given,
+            cards: cards.clone(),
+            families: Vec::new(),
+            sorting: read,
+            proposals,
+            pick: Pick::AsMade,
+            made: Made::Drawing { done: 0 },
+            round,
+            cancel: artosia_office::Cancel::new(),
+        });
         let cancel = self.pptx.as_ref().map(|import| import.cancel.clone()).unwrap_or_default();
         // Which families hold the cards takes a second on a big file, so it is worked out beside the export.
         let (inbox, waker) = (self.inbox.clone(), self.waker.clone());
@@ -570,7 +587,22 @@ impl App {
             _ => (Made::Ready(files), Pick::AsMade, vec![Proposal { kind: Kind::Members(people), on: true }, Proposal { kind: Kind::Offerings { money: money(650_000), new: 3 }, on: true }]),
         };
         self.gallery = false;
-        self.pptx = Some(PptxImport { path: PathBuf::from("Bulletin.pptx"), file: "Bulletin.pptx".into(), slides: 8, to_plan: false, drawings: if kind == "money" { vec![3, 7] } else { Vec::new() }, given: self.civil_today().plus_days(-i64::from(self.civil_today().weekday())), cards, families, sorting: false, proposals, pick, made, round: 0, cancel: artosia_office::Cancel::new() });
+        self.pptx = Some(PptxImport {
+            path: PathBuf::from("Bulletin.pptx"),
+            file: "Bulletin.pptx".into(),
+            slides: 8,
+            to_plan: false,
+            drawings: if kind == "money" { vec![3, 7] } else { Vec::new() },
+            given: self.civil_today().plus_days(-i64::from(self.civil_today().weekday())),
+            cards,
+            families,
+            sorting: false,
+            proposals,
+            pick,
+            made,
+            round: 0,
+            cancel: artosia_office::Cancel::new(),
+        });
     }
 }
 
@@ -584,7 +616,11 @@ mod tests {
     fn deck(path: &Path, total: &str) {
         let cell = |text: &str| format!("<a:tc><a:txBody><a:p><a:r><a:t>{text}</a:t></a:r></a:p></a:txBody></a:tc>");
         let row = |cells: &[&str]| format!("<a:tr>{}</a:tr>", cells.iter().map(|text| cell(text)).collect::<String>());
-        let table = |rows: String| format!(r#"<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="2" name="t"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="0" y="0"/><a:ext cx="8000000" cy="1500000"/></p:xfrm><a:graphic><a:graphicData><a:tbl>{rows}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>"#);
+        let table = |rows: String| {
+            format!(
+                r#"<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="2" name="t"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="0" y="0"/><a:ext cx="8000000" cy="1500000"/></p:xfrm><a:graphic><a:graphicData><a:tbl>{rows}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>"#
+            )
+        };
         let slide = |tree: String| format!(r#"<?xml version="1.0"?><p:sld xmlns:a="a" xmlns:p="p" xmlns:r="r"><p:cSld><p:spTree>{tree}</p:spTree></p:cSld></p:sld>"#);
         let birthdays = slide(table([row(&["No", "Nama", "Tanggal Lahir"]), row(&["1", "Sample Alpha", "5 Januari"]), row(&["2", "Sample Beta", "17 Maret"])].concat()));
         let money = slide(table([row(&["Nama", "Persembahan", "Jumlah"]), row(&["Sample Gamma", "Persembahan Umum", "Rp 200.000"]), row(&["Sample Delta", "Pembangunan", "Rp 300.000"]), row(&["Total", "", total])].concat()));

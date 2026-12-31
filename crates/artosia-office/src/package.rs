@@ -85,12 +85,7 @@ impl Package {
             .filter_map(|r| {
                 let target = r.attr("Target")?;
                 let external = r.attr("TargetMode").is_some_and(|m| m.eq_ignore_ascii_case("External"));
-                Some(Rel {
-                    id: r.attr("Id")?.to_string(),
-                    kind: r.attr("Type")?.rsplit('/').next().unwrap_or("").to_string(),
-                    target: if external { target.to_string() } else { resolve(part, target) },
-                    external,
-                })
+                Some(Rel { id: r.attr("Id")?.to_string(), kind: r.attr("Type")?.rsplit('/').next().unwrap_or("").to_string(), target: if external { target.to_string() } else { resolve(part, target) }, external })
             })
             .collect()
     }

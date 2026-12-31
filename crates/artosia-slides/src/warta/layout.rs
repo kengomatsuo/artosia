@@ -171,7 +171,27 @@ impl Sheet {
                 Item::Rect(r) if r.fill.as_deref().is_some_and(|fill| fill.starts_with('#')) && r.op >= 0.9 && cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h => r.fill.as_deref().map(bytes),
                 _ => None,
             });
-            boxes.push(TextBox { field, x: t.x, y: top, w: t.w, h: bottom - top, size: t.size, lines: 1, ground, ink: bytes(&t.fill), family: rune::Family::Named(t.family), weight: t.weight, italic: t.italic, tracking: t.ls, align: match t.at { At::Left => artosia_core::deck::Align::Start, At::Centre => artosia_core::deck::Align::Centre, At::Right => artosia_core::deck::Align::End }, pad: 0.0 });
+            boxes.push(TextBox {
+                field,
+                x: t.x,
+                y: top,
+                w: t.w,
+                h: bottom - top,
+                size: t.size,
+                lines: 1,
+                ground,
+                ink: bytes(&t.fill),
+                family: rune::Family::Named(t.family),
+                weight: t.weight,
+                italic: t.italic,
+                tracking: t.ls,
+                align: match t.at {
+                    At::Left => artosia_core::deck::Align::Start,
+                    At::Centre => artosia_core::deck::Align::Centre,
+                    At::Right => artosia_core::deck::Align::End,
+                },
+                pad: 0.0,
+            });
         }
         for found in &mut boxes {
             let pad = pad_of(found.field);
@@ -325,7 +345,26 @@ mod tests {
     use artosia_core::deck::{Align, Face};
 
     const WORDS: &str = "Pendaftaran di meja informasi sampai 6 Desember Biaya Rp 350.000 per orang anak di bawah lima tahun gratis Bawa perlengkapan tidur alat mandi dan Alkitab sendiri Bus berangkat Sabtu pukul 06.00 dari halaman gereja dan kembali Minggu sore";
-    const POSTERS: &[NoticeStyle] = &[NoticeStyle::Diagonal, NoticeStyle::Glow,NoticeStyle::Liturgy,NoticeStyle::Figures,NoticeStyle::Glass, NoticeStyle::Block,NoticeStyle::QuietTint, NoticeStyle::Warm,NoticeStyle::Magazine, NoticeStyle::CivicBoard,NoticeStyle::Greige, NoticeStyle::Pill, NoticeStyle::Neon, NoticeStyle::Split, NoticeStyle::Simple, NoticeStyle::SimpleDark, NoticeStyle::SwissNumerals, NoticeStyle::SerifItalic];
+    const POSTERS: &[NoticeStyle] = &[
+        NoticeStyle::Diagonal,
+        NoticeStyle::Glow,
+        NoticeStyle::Liturgy,
+        NoticeStyle::Figures,
+        NoticeStyle::Glass,
+        NoticeStyle::Block,
+        NoticeStyle::QuietTint,
+        NoticeStyle::Warm,
+        NoticeStyle::Magazine,
+        NoticeStyle::CivicBoard,
+        NoticeStyle::Greige,
+        NoticeStyle::Pill,
+        NoticeStyle::Neon,
+        NoticeStyle::Split,
+        NoticeStyle::Simple,
+        NoticeStyle::SimpleDark,
+        NoticeStyle::SwissNumerals,
+        NoticeStyle::SerifItalic,
+    ];
 
     fn card(title: &str, body: &str) -> Slide {
         Slide { notice: NoticeKind::Plain, heading: title.into(), text: body.into(), ..Slide::default() }
@@ -349,7 +388,7 @@ mod tests {
         let body = "Kebaktian\tPukul\tTempat\nUmum\t07.00\tGedung\nPemuda dan remaja\t17.00\tAula";
         for style in [NoticeStyle::SerifItalic, NoticeStyle::Neon, NoticeStyle::Liturgy, NoticeStyle::Simple] {
             let slide = card("Jadwal", body);
-            let sheet = sheet(&slide, style, have_of(&slide, &Pics::default())).ok().expect("holds");
+            let sheet = sheet(&slide, style, have_of(&slide, &Pics::default())).unwrap_or_else(|_| panic!("holds"));
             let place = |word: &str| {
                 sheet.items.iter().find_map(|item| match item {
                     super::super::Item::Text(t) if t.s.to_lowercase() == word.to_lowercase() => Some((t.x, t.y)),
@@ -405,8 +444,11 @@ mod tests {
     #[test]
     fn bold_and_italic_take_the_heavier_and_slanted_cut_of_the_same_family() {
         // The first line of a body is already heavy; the second is the plain cut.
-        let plain = card("Retret", "Sabtu 12 Desember
-Pendaftaran di meja informasi sampai 6 Desember");
+        let plain = card(
+            "Retret",
+            "Sabtu 12 Desember
+Pendaftaran di meja informasi sampai 6 Desember",
+        );
         let width = |slide: &Slide| layout(slide, NoticeStyle::Greige, &Pics::default()).of(Field::Body).map_or(0.0, |each| each.w);
         let bold = Slide { body_face: Face { bold: true, ..Face::default() }, ..plain.clone() };
         let italic = Slide { body_face: Face { italic: true, ..Face::default() }, ..plain.clone() };
@@ -446,8 +488,11 @@ Pendaftaran di meja informasi sampai 6 Desember");
         let _ = layout(&slide, NoticeStyle::Split, &Pics::default());
         let hit = started.elapsed().as_secs_f64() * 10.0;
         // The usual key: a card that fits, one letter longer each time.
-        let typing = card("Retret keluarga jemaat", "Sabtu 12 Desember
-Pendaftaran di meja informasi sampai 6 Desember");
+        let typing = card(
+            "Retret keluarga jemaat",
+            "Sabtu 12 Desember
+Pendaftaran di meja informasi sampai 6 Desember",
+        );
         let started = std::time::Instant::now();
         for n in 0..20 {
             let _ = layout(&Slide { heading: format!("Retret keluarga jemaat {}", "x".repeat(n)), ..typing.clone() }, NoticeStyle::Greige, &Pics::default());

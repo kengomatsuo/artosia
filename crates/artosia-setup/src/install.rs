@@ -92,9 +92,7 @@ impl From<UpdateError> for Failed {
     fn from(error: UpdateError) -> Failed {
         let kind = match error {
             UpdateError::Offline | UpdateError::Slow | UpdateError::NotPublished | UpdateError::Server(_) => Kind::Network,
-            UpdateError::BadList(_) | UpdateError::BadSignature | UpdateError::WrongPlatform | UpdateError::BadFile(_) | UpdateError::BadVersion(_) => {
-                Kind::Damaged
-            }
+            UpdateError::BadList(_) | UpdateError::BadSignature | UpdateError::WrongPlatform | UpdateError::BadFile(_) | UpdateError::BadVersion(_) => Kind::Damaged,
             UpdateError::Disk(_) | UpdateError::InstallFailed(_) | UpdateError::RestoreFailed(_) => Kind::Disk,
             UpdateError::NotSetUp | UpdateError::NothingStaged | UpdateError::StaleStaged | UpdateError::Rejected => Kind::Other,
         };
@@ -166,10 +164,7 @@ pub fn refresh_entry(places: &Places, version: Option<&str>) -> Result<bool, Fai
     if entry::read(places, "DisplayName").is_none() || !places.app_exe().is_file() {
         return Ok(false);
     }
-    let version = version
-        .map(str::to_string)
-        .or_else(|| crate::installed_version(places))
-        .ok_or_else(|| Failed::new(Kind::Other, "no version to write"))?;
+    let version = version.map(str::to_string).or_else(|| crate::installed_version(places)).ok_or_else(|| Failed::new(Kind::Other, "no version to write"))?;
     entry::write(places, &entry::uninstall_values(places, &version, dir_size(&places.install))).map_err(|e| Failed::new(Kind::Disk, e))?;
     Ok(true)
 }
@@ -223,9 +218,7 @@ pub fn running_programs(places: &Places, self_exe: &Path) -> Vec<String> {
     entries
         .flatten()
         .filter(|entry| entry.path().extension().is_some_and(|ext| ext.eq_ignore_ascii_case("exe")) && !same_file(&entry.path(), self_exe))
-        .filter(|entry| {
-            fs::OpenOptions::new().write(true).open(entry.path()).is_err_and(|error| error.raw_os_error() == Some(SHARING_VIOLATION))
-        })
+        .filter(|entry| fs::OpenOptions::new().write(true).open(entry.path()).is_err_and(|error| error.raw_os_error() == Some(SHARING_VIOLATION)))
         .map(|entry| entry.file_name().to_string_lossy().into_owned())
         .collect()
 }
@@ -321,10 +314,5 @@ pub fn self_delete(places: &Places, self_exe: &Path) -> io::Result<()> {
     }
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let script = format!("/C ping -n 4 127.0.0.1 >nul & del /f /q \"{}\" & rmdir \"{}\"", self_exe.display(), places.install.display());
-    std::process::Command::new("cmd.exe")
-        .raw_arg(script)
-        .current_dir(std::env::temp_dir())
-        .creation_flags(CREATE_NO_WINDOW)
-        .spawn()
-        .map(|_| ())
+    std::process::Command::new("cmd.exe").raw_arg(script).current_dir(std::env::temp_dir()).creation_flags(CREATE_NO_WINDOW).spawn().map(|_| ())
 }

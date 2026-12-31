@@ -8,9 +8,9 @@ use std::hash::{Hash, Hasher};
 use artosia_core::deck::{Slide, SlideKind};
 use rune::{Align, Color, El, Pixels, Spring, SpringPair, SurfaceFit, TextStyle, Transition, col, el, row, text};
 
-use crate::frame::{Countdown, JoinCode, OutputState};
 use crate::feed::{self, Which};
 use crate::fonts;
+use crate::frame::{Countdown, JoinCode, OutputState};
 use crate::look::{Background, Look, Outline, Place, rgb};
 use crate::notice;
 use crate::voices;
@@ -279,7 +279,23 @@ pub fn plain_boxes(slide: &Slide, look: &Look, w: f32, h: f32, under_picture: bo
     let mut boxes = Vec::new();
     let mut put = |field: Field, y: f32, height: f32, style: TextStyle| {
         let lines = (height / style.line_height.max(1.0)).round().max(1.0) as usize;
-        boxes.push(TextBox { field, x: mx, y, w: box_w, h: height, size: style.size, lines, ground: Some(ground), ink: look.ink, family: style.family, weight: style.weight, italic: false, tracking: style.tracking, align: if look.centered { artosia_core::deck::Align::Centre } else { artosia_core::deck::Align::Start }, pad: 0.0 });
+        boxes.push(TextBox {
+            field,
+            x: mx,
+            y,
+            w: box_w,
+            h: height,
+            size: style.size,
+            lines,
+            ground: Some(ground),
+            ink: look.ink,
+            family: style.family,
+            weight: style.weight,
+            italic: false,
+            tracking: style.tracking,
+            align: if look.centered { artosia_core::deck::Align::Centre } else { artosia_core::deck::Align::Start },
+            pad: 0.0,
+        });
     };
     if head_h > 0.0 {
         put(Field::Title, top, head_h, s.heading);
@@ -358,31 +374,11 @@ fn slide_text(slide: &Slide, look: &Look, w: f32, h: f32, detail: Detail, under_
     let mut layer = el().key("text-layer").absolute(0.0, 0.0).size(w, h).transition(words()).child(block);
     if !slide.caption.is_empty() {
         let style = TextStyle::new((30.0 * u).round().max(3.0), 500.0).family(fonts::family_for(&look.font, &slide.lang, &slide.caption));
-        layer = layer.child(
-            text(slide.caption.clone())
-                .key(format!("{}-caption", key_of(slide)))
-                .font(style)
-                .color(ink.alpha(0.7))
-                .align(Align::Center)
-                .w(box_w)
-                .truncate()
-                .absolute(mx, h - my - (38.0 * u).round())
-                .transition(words()),
-        );
+        layer = layer.child(text(slide.caption.clone()).key(format!("{}-caption", key_of(slide))).font(style).color(ink.alpha(0.7)).align(Align::Center).w(box_w).truncate().absolute(mx, h - my - (38.0 * u).round()).transition(words()));
     }
     if let Some((at, of)) = slide.part {
         let style = TextStyle::new((30.0 * u).round().max(3.0), 500.0).family(fonts::family(&look.font));
-        layer = layer.child(
-            text(format!("{at}/{of}"))
-                .key(format!("{}-part", key_of(slide)))
-                .font(style)
-                .color(ink.alpha(0.7))
-                .align(Align::End)
-                .w(box_w)
-                .truncate()
-                .absolute(mx, h - my - (38.0 * u).round())
-                .transition(words()),
-        );
+        layer = layer.child(text(format!("{at}/{of}")).key(format!("{}-part", key_of(slide))).font(style).color(ink.alpha(0.7)).align(Align::End).w(box_w).truncate().absolute(mx, h - my - (38.0 * u).round()).transition(words()));
     }
     layer
 }
@@ -479,13 +475,7 @@ pub fn audience_over(state: &OutputState, w: f32, h: f32, media: Media, item: bo
         root = root.child(join(code, w, h));
     } else if let Some(logo) = logo {
         let (lw, lh) = ((w * 0.5).round(), (h * 0.5).round());
-        root = root.child(
-            el().key("logo")
-                .absolute(((w - lw) / 2.0).round(), ((h - lh) / 2.0).round())
-                .size(lw, lh)
-                .pixels_fit(logo, SurfaceFit::Fit)
-                .transition(whole()),
-        );
+        root = root.child(el().key("logo").absolute(((w - lw) / 2.0).round(), ((h - lh) / 2.0).round()).size(lw, lh).pixels_fit(logo, SurfaceFit::Fit).transition(whole()));
     } else {
         match state.slide.as_ref().filter(|_| !state.text_hidden && !state.logo_on) {
             Some(slide) if notice::draws_notice(slide, look) => {
@@ -520,9 +510,7 @@ pub fn thumbnail(state: &OutputState, shape: (f32, f32), width: f32, media: Medi
     let (w, h) = (1080.0 * shape.0 / shape.1, 1080.0);
     let scale = width / w;
     let height = (width / shape.0 * shape.1).round();
-    el().key("thumbnail")
-        .size(width, height)
-        .child(audience(state, w, h, media, if width < TILE_WIDTH { Detail::Tile } else { Detail::Preview }, now).absolute(0.0, 0.0).origin(0.0, 0.0).scale(scale).inert())
+    el().key("thumbnail").size(width, height).child(audience(state, w, h, media, if width < TILE_WIDTH { Detail::Tile } else { Detail::Preview }, now).absolute(0.0, 0.0).origin(0.0, 0.0).scale(scale).inert())
 }
 
 #[cfg(test)]

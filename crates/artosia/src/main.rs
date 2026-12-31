@@ -22,6 +22,8 @@ mod giving;
 #[allow(dead_code)]
 mod guide;
 mod handed;
+#[cfg(all(test, feature = "speech"))]
+mod heard_test;
 mod languages;
 mod learning;
 mod link;
@@ -36,21 +38,19 @@ mod pptx_import;
 mod recordings;
 mod resume;
 mod run;
-mod starts;
-mod templates;
+mod shortcut_icon;
 mod slideshow;
 mod song_languages;
-mod shortcut_icon;
 mod speech_model;
+mod starts;
 mod state;
 mod store;
 mod stream;
 mod strings;
-#[cfg(all(test, feature = "speech"))]
-mod heard_test;
 #[cfg(test)]
 mod strings_snapshot;
 mod suggest;
+mod templates;
 mod theme;
 mod ui;
 mod update;
@@ -273,7 +273,11 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
             return true;
         }
         Key::Command(',') => {
-            if s.sheet == Sheet::Settings { s.close_sheet() } else { s.open_settings(tx) }
+            if s.sheet == Sheet::Settings {
+                s.close_sheet()
+            } else {
+                s.open_settings(tx)
+            }
             return true;
         }
         Key::Command('/') => {
@@ -340,7 +344,11 @@ fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
         // A presenter's clicker sends Page Down and Page Up, and what the room sees is on every page:
         // the slides went on turning a deaf ear while the calendar was open.
         Key::PageDown | Key::PageUp if s.live.is_some() && ev.mods == Default::default() && !s.palette.open => {
-            if ev.key == Key::PageDown { s.next() } else { s.previous() }
+            if ev.key == Key::PageDown {
+                s.next()
+            } else {
+                s.previous()
+            }
             follow(s, tx);
             return true;
         }
@@ -579,12 +587,14 @@ const SCENES: &[Scene] = &[
     }),
     // LYRICSEDIT1: a line too long for the screen, marked in its card with Split beside it.
     ("editor-long-line", |s| {
-        s.song_from_clipboard("Lantern Song
+        s.song_from_clipboard(
+            "Lantern Song
 
 [1]
 We will keep on walking together through every valley however dark the night becomes
 Until we reach the house
-");
+",
+        );
     }),
     ("new-song", |s| {
         s.song_from_clipboard("Lantern Song\n\nVerse 1\nCarry the lantern through the night\nKeep the small flame burning bright\n\nChorus\nShine, shine on the road ahead\nShine till the morning comes\n");
@@ -751,7 +761,12 @@ Until we reach the house
         s.set_remote(true);
         s.relay_reach = Some(artosia_remote::Reach::Open);
         if let Some(server) = &s.remote {
-            let phone = |id: u32| artosia_remote::Paired { token: format!("drawn-{id}"), id, agent: ["iPhone", "Android", ""][id as usize % 3].into(), level: if id % 2 == 0 { artosia_remote::Level::Control } else { artosia_remote::Level::Edit } };
+            let phone = |id: u32| artosia_remote::Paired {
+                token: format!("drawn-{id}"),
+                id,
+                agent: ["iPhone", "Android", ""][id as usize % 3].into(),
+                level: if id.is_multiple_of(2) { artosia_remote::Level::Control } else { artosia_remote::Level::Edit },
+            };
             server.pair_again((1..=12).map(phone).collect());
         }
         s.toggle_join();
@@ -934,8 +949,13 @@ Until we reach the house
     ("people-import", |s| {
         let path = std::env::temp_dir().join("artosia-people-import.csv");
         let rows = ["Nama;Tgl;Bulan;Tahun", "Alfa Beta;5;Januari;1991", "Gamma Delta;17;2;", "Epsilon Zeta;30;2;1980", "Eta Teta;9;11;2012", "Iota Kapa;21;6;1975", "Alfa Gamma;3;9;"];
-        let _ = std::fs::write(&path, rows.join("
-"));
+        let _ = std::fs::write(
+            &path,
+            rows.join(
+                "
+",
+            ),
+        );
         s.open_import(&path);
         let _ = std::fs::remove_file(path);
     }),
@@ -1478,22 +1498,21 @@ fn main() {
     }
     // The mark on the window, the taskbar and Alt+Tab (docs/brand.md).
     let _ = rune::set_app_icon(include_bytes!("../../../assets/brand/artosia-icon-256.png").to_vec());
-    let spec = AppSpec {
-        min_size: Some((1120.0, 640.0)),
-        scenes: SCENES,
-        setup: Some(setup),
-        poll: Some(poll),
-        on_key: Some(on_key),
-        fonts: artosia_slides::fonts::bundled(),
-        ..AppSpec::new("Artosia", (1366.0, 768.0), App::load, ui::view)
-    };
+    let spec =
+        AppSpec { min_size: Some((1120.0, 640.0)), scenes: SCENES, setup: Some(setup), poll: Some(poll), on_key: Some(on_key), fonts: artosia_slides::fonts::bundled(), ..AppSpec::new("Artosia", (1366.0, 768.0), App::load, ui::view) };
     // The window opens filling its screen. At its own size Windows placed it 128 points in from
     // the corner, and its foot hung under the taskbar of a 1080 point screen and off a 768
     // point one, where the status bar and the lowest tiles could not be pressed (owner,
     // 2026-11-11: "summoning the window partly out of bounds").
     // The compositor paints live backgrounds in previews, samples and tiles (LIVEBG1); with
     // none on screen the frame is Rune's own.
-    let app = rune::App::new(spec).compositor(artosia_warp::LiveCompositor::new()).titlebar(Titlebar::new(theme::size::TOPBAR)).maximized(true).modifier_keys().on_quit(|s: &mut App, _: &mut Tx| s.close_down(false)).on_close(|s: &mut App, _: &mut Tx| s.close_down(true));
+    let app = rune::App::new(spec)
+        .compositor(artosia_warp::LiveCompositor::new())
+        .titlebar(Titlebar::new(theme::size::TOPBAR))
+        .maximized(true)
+        .modifier_keys()
+        .on_quit(|s: &mut App, _: &mut Tx| s.close_down(false))
+        .on_close(|s: &mut App, _: &mut Tx| s.close_down(true));
     handed::hand(handed);
     if let Instance::First(listener) = instance {
         let handle = app.handle();

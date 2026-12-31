@@ -5,17 +5,17 @@ use std::sync::Arc;
 use artosia_core::bible::Reference;
 use artosia_core::calendar::Date;
 use artosia_core::deck::{Announcement, DeckSource, Fill, NoticeStyle, Person, Template};
-use artosia_core::window::{Range, Window};
-use artosia_core::plan::PlanEntry;
 use artosia_core::marks;
+use artosia_core::plan::PlanEntry;
 use artosia_core::song::{SectionKind, Song, Tag, parse_order, song_from_paste, tidy_lyrics, write_order};
+use artosia_core::window::{Range, Window};
 use artosia_remote::{RemoteAnswer, RemoteCommand, RemoteConfig, RemoteHit, RemotePlanItem, RemoteSection, RemoteServer, RemoteSlide, RemoteState};
 use artosia_slides::frame::ToOutput;
 use artosia_slides::look::{Background, Look};
 use rune::{TextEdit, Tx};
 
-use crate::link::OutputOptions;
 use crate::firewall::{self, Standing};
+use crate::link::OutputOptions;
 use crate::state::{App, Arrived, Edge, Editor, HeardHit, Notices, OpenDeck, Sheet, Suggestion, Tab, TempoCount, Undo, entry_matches, section_starts, unix_now};
 use crate::strings as t;
 use crate::templates;
@@ -37,7 +37,7 @@ pub(crate) fn qr_picture(text: &str, frame: f32) -> Option<(rune::Pixels, f32)> 
     let unit = (frame as usize / (modules.len() + 8)).max(1);
     let side = modules.len() * unit;
     let mut rgba = vec![255u8; side * side * 4];
-    for (at, point) in rgba.chunks_exact_mut(4).enumerate() {
+    for (at, point) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         if modules[at / side / unit][at % side / unit] {
             point[..3].fill(0);
         }
@@ -83,9 +83,7 @@ impl App {
         let Some(open) = self.open.as_ref() else { return };
         let entry = match &open.deck.source {
             DeckSource::Song(id) => PlanEntry::song(*id, open.deck.title.clone()),
-            DeckSource::Passage { reference, bible, second } => {
-                PlanEntry::Passage { reference: *reference, bible: bible.clone(), second: second.clone(), title: open.deck.title.clone() }
-            }
+            DeckSource::Passage { reference, bible, second } => PlanEntry::Passage { reference: *reference, bible: bible.clone(), second: second.clone(), title: open.deck.title.clone() },
             DeckSource::Announcements | DeckSource::Announcement(_) => PlanEntry::Announcements,
             // A rundown item is opened from the plan and is already in it.
             DeckSource::Media(_) | DeckSource::Slides(_) => return,
@@ -96,10 +94,9 @@ impl App {
         if let Some(open) = self.open.as_mut() {
             open.item = Some(id);
         }
-        if was_live
-            && let Some(live) = self.live.as_mut() {
-                live.item = Some(id);
-            }
+        if was_live && let Some(live) = self.live.as_mut() {
+            live.item = Some(id);
+        }
         self.requeue();
         self.say(t::added_to_plan(&title), None);
     }
@@ -526,10 +523,12 @@ impl App {
                 self.reload_songs();
                 for item in &mut self.plan.items {
                     if let PlanEntry::Song { song_id, title, .. } = &mut item.entry
-                        && *song_id == id && *title != song.title {
-                            *title = song.title.clone();
-                            self.plan_dirty = true;
-                        }
+                        && *song_id == id
+                        && *title != song.title
+                    {
+                        *title = song.title.clone();
+                        self.plan_dirty = true;
+                    }
                 }
                 if let Some(at) = self.song_position(id) {
                     self.open_song(at, None);
@@ -876,7 +875,24 @@ impl App {
             Fill::Birthdays => form.window,
             _ => Window::default(),
         };
-        has_words.then_some(Announcement { id: form.id, title, body, seconds: form.seconds.clamp(2, 600), image: form.image.clone(), qris: if form.fill == Fill::Transfer { form.qris.clone() } else { String::new() }, image2: form.image2.clone(), fill: form.fill, passage, style: form.style, colourway: form.colourway.clone(), title_colour: form.title_colour, calendars, window, title_face: form.title_face, body_face: form.body_face })
+        has_words.then_some(Announcement {
+            id: form.id,
+            title,
+            body,
+            seconds: form.seconds.clamp(2, 600),
+            image: form.image.clone(),
+            qris: if form.fill == Fill::Transfer { form.qris.clone() } else { String::new() },
+            image2: form.image2.clone(),
+            fill: form.fill,
+            passage,
+            style: form.style,
+            colourway: form.colourway.clone(),
+            title_colour: form.title_colour,
+            calendars,
+            window,
+            title_face: form.title_face,
+            body_face: form.body_face,
+        })
     }
 
     pub(crate) fn reload_announcements(&mut self) {
@@ -1347,14 +1363,7 @@ impl App {
                 Person { name: format!("{} {}", first[at % 10], first[last]), day: (1 + at * days / 30) as u8, month: today.month, ..Person::default() }
             })
             .collect();
-        let mut card = Announcement {
-            title: templates::name(Template::Birthdays).into(),
-            fill: Fill::Birthdays,
-            seconds: 12,
-            style,
-            window: Window { range: Range::Month(0), highlight: Some(Range::Past(7)) },
-            ..Announcement::default()
-        };
+        let mut card = Announcement { title: templates::name(Template::Birthdays).into(), fill: Fill::Birthdays, seconds: 12, style, window: Window { range: Range::Month(0), highlight: Some(Range::Past(7)) }, ..Announcement::default() };
         let _ = self.store.save_announcement(&mut card);
         self.reload_announcements();
         self.edit_announcements();
@@ -1593,9 +1602,10 @@ impl App {
         self.note_heard(&text);
         let mut hits: Vec<HeardHit> = Vec::new();
         if let Some(bible) = self.bible()
-            && let Some(guess) = bible.guess(&text).first() {
-                hits.push(HeardHit::Passage(guess.reference, bible.format(&guess.reference)));
-            }
+            && let Some(guess) = bible.guess(&text).first()
+        {
+            hits.push(HeardHit::Passage(guess.reference, bible.format(&guess.reference)));
+        }
         hits.extend(self.index.search(&text, 3).into_iter().filter(|hit| hit.complete).map(|hit| HeardHit::Song(hit.song)));
         if !hits.is_empty() {
             self.heard_hits = hits;
@@ -1820,7 +1830,16 @@ impl App {
         }
         if let Some(live) = &self.live {
             state.item_title = live.deck.title.clone();
-            state.slides = live.deck.slides.iter().map(|slide| RemoteSlide { label: slide.label.clone(), text: if slide.text.is_empty() { slide.image_words.clone() } else { slide.text.clone() }, more: slide.more.iter().map(|voice| voice.text.clone()).chain(Some(slide.second.clone()).filter(|second| !second.is_empty())).collect() }).collect();
+            state.slides = live
+                .deck
+                .slides
+                .iter()
+                .map(|slide| RemoteSlide {
+                    label: slide.label.clone(),
+                    text: if slide.text.is_empty() { slide.image_words.clone() } else { slide.text.clone() },
+                    more: slide.more.iter().map(|voice| voice.text.clone()).chain(Some(slide.second.clone()).filter(|second| !second.is_empty())).collect(),
+                })
+                .collect();
             state.live_index = Some(live.index);
             state.next_title = self.next_item_title().unwrap_or_default();
             state.languages = self.live_languages().into_iter().filter(|(code, ..)| !code.is_empty()).map(|(code, name, _)| artosia_remote::RemoteLanguage { code, name }).collect();
@@ -1843,12 +1862,7 @@ impl App {
             for guess in bible.guess(query).iter().take(2) {
                 let r = guess.reference;
                 let text = bible.verses(&r).first().map(|verse| verse.text.to_string()).unwrap_or_default();
-                hits.push(RemoteHit {
-                    id: format!("ref:{}:{}:{}:{}:{}", r.book, r.chapter, r.verse, r.end_chapter, r.end_verse),
-                    title: bible.format(&r),
-                    detail: text,
-                    kind: "passage".to_string(),
-                });
+                hits.push(RemoteHit { id: format!("ref:{}:{}:{}:{}:{}", r.book, r.chapter, r.verse, r.end_chapter, r.end_verse), title: bible.format(&r), detail: text, kind: "passage".to_string() });
             }
         }
         let planned: Vec<usize> = self
@@ -1862,12 +1876,7 @@ impl App {
             .collect();
         for found in self.index.search_with(query, 12, &|song| planned.contains(&song)) {
             let Some(song) = self.songs.get(found.song) else { continue };
-            hits.push(RemoteHit {
-                id: format!("song:{}", song.id),
-                title: song.title.clone(),
-                detail: found.line.map(|line| line.text).or_else(|| song.first_line()).unwrap_or_default(),
-                kind: "song".to_string(),
-            });
+            hits.push(RemoteHit { id: format!("song:{}", song.id), title: song.title.clone(), detail: found.line.map(|line| line.text).or_else(|| song.first_line()).unwrap_or_default(), kind: "song".to_string() });
         }
         self.remote_answers.retain(|answer| answer.phone != phone);
         self.remote_answers.push(RemoteAnswer { phone, query: query.to_string(), hits });
@@ -2029,9 +2038,11 @@ impl App {
         let (item, old) = (open.item, open.deck.source.clone());
         let Some(deck) = self.deck_of_passage_in(&longer, bible, second.as_deref()) else { return };
         if let Some(live) = self.live.as_mut()
-            && live.deck.source == old && live.item == item {
-                live.deck = deck.clone();
-            }
+            && live.deck.source == old
+            && live.item == item
+        {
+            live.deck = deck.clone();
+        }
         if let Some(id) = item {
             let title = deck.title.clone();
             if let Some(PlanEntry::Passage { reference, title: shown, .. }) = self.plan.items.iter_mut().find(|i| i.id == id).map(|i| &mut i.entry) {

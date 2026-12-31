@@ -93,13 +93,7 @@ fn line(k: &Kit, at: usize, offer: Suggestion) -> El {
     let mut out = base
         .child(why_sign)
         .child(icon(kind, 16.0).color(k.c.text_muted).a11y_hidden())
-        .child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .child(text(offer.title.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate())
-                .child(text(words).font(type_::SMALL).color(k.c.text_muted).truncate()),
-        );
+        .child(col().grow(1.0).min_w(0.0).child(text(offer.title.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate()).child(text(words).font(type_::SMALL).color(k.c.text_muted).truncate()));
     if let Some(tag) = offer.tag {
         out = out.child(section_chip(tag));
     }

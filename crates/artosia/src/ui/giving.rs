@@ -17,12 +17,12 @@ use rune_kit::{Cell, Dialog, Kit, Placement, Popover, ScrollBar, Select, SelectA
 use super::calendar::{cap, dot, field, label, month_grid, picker, tick};
 use super::colour::ColourFor;
 use super::widgets::{btn, divider, enter_key, section_label};
-use crate::ui::motion::OverWindow;
 use crate::calendar::date_words;
 use crate::giving::{Part, Window};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 
 /// The side panel's width, as the mock's.
 const SIDE: f32 = 340.0;
@@ -228,7 +228,8 @@ fn dates_filter(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
     };
     let trigger = picker(k, "giving-dates", t::GIVING_DATES(), Some(icon(&icons::CALENDAR, 16.0).color(k.c.text_muted).a11y_hidden()), value, open).h(28.0).w(DATES_W).on_press(|s: &mut App| s.giving_open(Part::Date));
     let Filter { from, to, .. } = w.filter;
-    let foot = row().w_full().gap(space::S2).justify_end().child(btn(t::GIVING_THIS_MONTH()).small().focusable().build(k, |s, _| s.giving_this_month())).child(btn(t::GIVING_ALL_DATES()).small().focusable().build(k, |s, _| s.giving_all_dates()));
+    let foot =
+        row().w_full().gap(space::S2).justify_end().child(btn(t::GIVING_THIS_MONTH()).small().focusable().build(k, |s, _| s.giving_this_month())).child(btn(t::GIVING_ALL_DATES()).small().focusable().build(k, |s, _| s.giving_all_dates()));
     let grid = month_grid(
         s,
         k,
@@ -362,17 +363,7 @@ fn main_column(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
     } else {
         col().key("giving-table-box").w_full().grow(1.0).min_h(0.0).fill(sf.raised).clip_rounded(0.0).child(table(s, k)).child(el().h(1.0).w_full().fill(sf.edge).a11y_hidden()).child(summary(s, k))
     };
-    col()
-        .key("giving-main")
-        .grow(1.0)
-        .min_w(0.0)
-        .h_full()
-        .padding(space::S5)
-        .gap(space::S3)
-        .child(head)
-        .child(filters(s, k, layer))
-        .child(body)
-        .child(text(t::GIVING_SUMS_HINT()).font(type_::SMALL).color(k.c.text_muted))
+    col().key("giving-main").grow(1.0).min_w(0.0).h_full().padding(space::S5).gap(space::S3).child(head).child(filters(s, k, layer)).child(body).child(text(t::GIVING_SUMS_HINT()).font(type_::SMALL).color(k.c.text_muted))
 }
 
 /// The money slide as the card reads the table, the sum per fund, and the transfer account.
@@ -388,7 +379,15 @@ fn side(s: &App, k: &Kit) -> El {
     let shown: Vec<_> = s.giving.view.iter().filter_map(|at| s.gifts.get(*at)).cloned().collect();
     let mut funds = col().key("giving-per-fund").w_full().gap(6.0);
     for fund in &s.funds {
-        funds = funds.child(row().w_full().gap(space::S2).center_y().child(dot(fund.colour, 10.0)).child(text(fund.name.clone()).font(type_::SMALL).color(k.c.text_base).truncate().grow(1.0).min_w(0.0)).child(text(s.giving.currency.format(fund_sum(&shown, fund.id))).font(type_::SMALL_STRONG.features("'tnum' 1")).color(k.c.text_base)));
+        funds = funds.child(
+            row()
+                .w_full()
+                .gap(space::S2)
+                .center_y()
+                .child(dot(fund.colour, 10.0))
+                .child(text(fund.name.clone()).font(type_::SMALL).color(k.c.text_base).truncate().grow(1.0).min_w(0.0))
+                .child(text(s.giving.currency.format(fund_sum(&shown, fund.id))).font(type_::SMALL_STRONG.features("'tnum' 1")).color(k.c.text_base)),
+        );
     }
     let account = &s.account;
     let mut lines = col().key("giving-account").w_full().gap(2.0);
@@ -445,13 +444,7 @@ fn giver_matches(s: &App, k: &Kit, form: &crate::giving::GiftForm) -> Option<El>
     if form.plate || typed.is_empty() {
         return None;
     }
-    let names: Vec<String> = s
-        .people
-        .iter()
-        .map(|person| person.name.clone())
-        .filter(|name| name.to_lowercase().contains(&typed) && name.to_lowercase() != typed)
-        .take(4)
-        .collect();
+    let names: Vec<String> = s.people.iter().map(|person| person.name.clone()).filter(|name| name.to_lowercase().contains(&typed) && name.to_lowercase() != typed).take(4).collect();
     if names.is_empty() {
         return None;
     }
@@ -489,13 +482,7 @@ fn gift_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
 
     let date = picker(k, "gift-date", t::GIVING_COL_DATE(), Some(icon(&icons::CALENDAR, 16.0).color(k.c.text_muted).a11y_hidden()), date_words(form.date), form.open == Part::Date).on_press(|s: &mut App| s.gift_open(Part::Date));
 
-    let giver = TextInput::new(&form.giver)
-        .width(None)
-        .label(t::GIVING_COL_GIVER())
-        .disabled(form.plate)
-        .on_edit(|s: &mut App| edit_in(s, |form| &mut form.giver))
-        .on_submit(|s: &mut App, _: &mut Tx| s.save_gift())
-        .build(k);
+    let giver = TextInput::new(&form.giver).width(None).label(t::GIVING_COL_GIVER()).disabled(form.plate).on_edit(|s: &mut App| edit_in(s, |form| &mut form.giver)).on_submit(|s: &mut App, _: &mut Tx| s.save_gift()).build(k);
 
     let fund_names = told_apart(&s.funds);
     let current_fund = s.funds.iter().position(|fund| fund.id == form.fund).map(|at| fund_names[at].clone()).unwrap_or_default();
@@ -540,13 +527,7 @@ fn gift_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .build(k);
     let written = text(s.giving.currency.format(s.giving.currency.parse(&form.amount.text))).key("gift-amount-words").font(type_::SMALL.features("'tnum' 1")).color(k.c.text_muted);
 
-    let mut body = col()
-        .key("gift-form")
-        .w_full()
-        .px(space::S4)
-        .pb(space::S3)
-        .gap(space::S3)
-        .child(field(k, t::GIVING_COL_DATE(), date));
+    let mut body = col().key("gift-form").w_full().px(space::S4).pb(space::S3).gap(space::S3).child(field(k, t::GIVING_COL_DATE(), date));
     if form.open == Part::Date {
         let chosen = form.date;
         let grid = month_grid(s, k, "gift", form.shown, move |day| day == chosen, |_| false, |_| true, |s, by| s.gift_month(by), |s, day| s.gift_pick_date(day), el());
@@ -603,12 +584,7 @@ fn funds_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                 .on_press(move |s: &mut App| s.pick_fund(id)),
         );
     }
-    let name = TextInput::new(&s.giving.rename)
-        .width(None)
-        .label(t::GIVING_FUND_NAME())
-        .on_edit(|s: &mut App| &mut s.giving.rename)
-        .on_change(|s: &mut App, _: &mut Tx| s.rename_fund())
-        .build(k);
+    let name = TextInput::new(&s.giving.rename).width(None).label(t::GIVING_FUND_NAME()).on_edit(|s: &mut App| &mut s.giving.rename).on_change(|s: &mut App, _: &mut Tx| s.rename_fund()).build(k);
     let mut body = col().w_full().px(space::S4).pb(space::S3).gap(space::S3).child(chips);
     if s.fund_of(picked).is_some() {
         body = body.child(col().w_full().gap(4.0).child(section_label(k, t::GIVING_FUND_NAME())).child(name));
@@ -644,7 +620,11 @@ fn account_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     let number = input(&form.number, t::GIVING_NUMBER()).on_edit(|s: &mut App| edit_account_in(s, |form| &mut form.number)).build(k);
     let holder = input(&form.holder, t::GIVING_HOLDER()).on_edit(|s: &mut App| edit_account_in(s, |form| &mut form.holder)).build(k);
     let note = input(&form.note, t::GIVING_NOTE()).on_edit(|s: &mut App| edit_account_in(s, |form| &mut form.note)).build(k);
-    let body = col().key("account-form").w_full().px(space::S4).pb(space::S3).gap(space::S3).child(field(k, t::GIVING_BANK(), bank)).child(field(k, t::GIVING_NUMBER(), number)).child(field(k, t::GIVING_HOLDER(), holder)).child(field(k, t::GIVING_NOTE(), note));
+    let body = col().key("account-form").w_full().px(space::S4).pb(space::S3).gap(space::S3).child(field(k, t::GIVING_BANK(), bank)).child(field(k, t::GIVING_NUMBER(), number)).child(field(k, t::GIVING_HOLDER(), holder)).child(field(
+        k,
+        t::GIVING_NOTE(),
+        note,
+    ));
     let scrolling = col().w_full().max_h((tall - 84.0 - 60.0).max(240.0)).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(body).scroll_bar(k);
     let foot = row()
         .w_full()

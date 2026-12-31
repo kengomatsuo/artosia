@@ -2,10 +2,10 @@
 
 use artosia_core::deck::NoticeKind;
 
-use super::largest_step;
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Tx, W, largest, largest_name_size, name_in, paragraph, paragraphs, repeats, verse, VerseBox};
+use super::largest_step;
+use super::{Fits, H, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_name_size, name_in, paragraph, paragraphs, put_lines, repeats, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -32,7 +32,8 @@ fn deco(sl: &mut Sheet, sid: &str) {
     let items = sl.d["deco"][sid].as_array().cloned().unwrap_or_default();
     let mut marked = false;
     for item in items {
-        let (kind, x, y, dia, colour) = (item[0].as_str().unwrap_or(""), item[1].as_f64().unwrap_or(0.0) as f32, item[2].as_f64().unwrap_or(0.0) as f32, item[3].as_f64().unwrap_or(0.0) as f32, item[4].as_str().unwrap_or("pink").to_string());
+        let (kind, x, y, dia, colour) =
+            (item[0].as_str().unwrap_or(""), item[1].as_f64().unwrap_or(0.0) as f32, item[2].as_f64().unwrap_or(0.0) as f32, item[3].as_f64().unwrap_or(0.0) as f32, item[4].as_str().unwrap_or("pink").to_string());
         match kind {
             "ring" => {
                 neon(sl, x, y, dia, dia, dia / 2.0, &colour, 10.0, 0.0);

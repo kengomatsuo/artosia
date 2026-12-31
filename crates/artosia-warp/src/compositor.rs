@@ -8,8 +8,8 @@ use rune::compose::DeviceKey;
 use rune::{Compositor, Frame};
 
 use crate::handle::WarpHandle;
-use crate::live::LivePainter;
 use crate::homography::{self, Matrix};
+use crate::live::LivePainter;
 
 const SHADER: &str = include_str!("warp.wgsl");
 const UNIFORM_BYTES: u64 = 80;
@@ -34,15 +34,7 @@ struct Prepared {
 fn prepare(warp: &Warp) -> Prepared {
     let m = homography::homography(warp.corners);
     let neutral = warp.brightness == 0.0 && warp.contrast == 1.0 && warp.saturation == 1.0;
-    Prepared {
-        inverse: homography::inverse(&m),
-        grade: [
-            warp.brightness.clamp(-1.0, 1.0),
-            warp.contrast.clamp(0.0, 4.0),
-            warp.saturation.clamp(0.0, 4.0),
-            if neutral { 0.0 } else { 1.0 },
-        ],
-    }
+    Prepared { inverse: homography::inverse(&m), grade: [warp.brightness.clamp(-1.0, 1.0), warp.contrast.clamp(0.0, 4.0), warp.saturation.clamp(0.0, 4.0), if neutral { 0.0 } else { 1.0 }] }
 }
 
 /// True when the frame needs no extra pass: the corners are the screen's own and no colour
@@ -72,46 +64,22 @@ struct Scene {
 
 /// The pass that pins and tints the finished picture, and what it reads.
 pub(crate) fn make(device: &wgpu::Device, format: wgpu::TextureFormat) -> (wgpu::RenderPipeline, wgpu::BindGroupLayout) {
-    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("artosia warp"),
-        source: wgpu::ShaderSource::Wgsl(SHADER.into()),
-    });
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("artosia warp"), source: wgpu::ShaderSource::Wgsl(SHADER.into()) });
     let entry = |binding, visibility, ty| wgpu::BindGroupLayoutEntry { binding, visibility, ty, count: None };
     let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("artosia warp"),
         entries: &[
-            entry(
-                0,
-                wgpu::ShaderStages::FRAGMENT,
-                wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None },
-            ),
-            entry(
-                1,
-                wgpu::ShaderStages::FRAGMENT,
-                wgpu::BindingType::Texture {
-                    sample_type: wgpu::TextureSampleType::Float { filterable: true },
-                    view_dimension: wgpu::TextureViewDimension::D2,
-                    multisampled: false,
-                },
-            ),
+            entry(0, wgpu::ShaderStages::FRAGMENT, wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None }),
+            entry(1, wgpu::ShaderStages::FRAGMENT, wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false }),
             entry(2, wgpu::ShaderStages::FRAGMENT, wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering)),
         ],
     });
-    let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("artosia warp"),
-        bind_group_layouts: &[Some(&layout)],
-        immediate_size: 0,
-    });
+    let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("artosia warp"), bind_group_layouts: &[Some(&layout)], immediate_size: 0 });
     let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("artosia warp"),
         layout: Some(&pipeline_layout),
         vertex: wgpu::VertexState { module: &module, entry_point: Some("vs"), compilation_options: Default::default(), buffers: &[] },
-        fragment: Some(wgpu::FragmentState {
-            module: &module,
-            entry_point: Some("fs"),
-            compilation_options: Default::default(),
-            targets: &[Some(format.into())],
-        }),
+        fragment: Some(wgpu::FragmentState { module: &module, entry_point: Some("fs"), compilation_options: Default::default(), targets: &[Some(format.into())] }),
         primitive: Default::default(),
         depth_stencil: None,
         multisample: Default::default(),
@@ -124,18 +92,8 @@ pub(crate) fn make(device: &wgpu::Device, format: wgpu::TextureFormat) -> (wgpu:
 impl Gpu {
     fn new(device: &wgpu::Device, format: wgpu::TextureFormat, key: DeviceKey) -> Gpu {
         let (pipeline, layout) = make(device, format);
-        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("artosia warp"),
-            mag_filter: wgpu::FilterMode::Linear,
-            min_filter: wgpu::FilterMode::Linear,
-            ..Default::default()
-        });
-        let uniforms = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("artosia warp"),
-            size: UNIFORM_BYTES,
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
+        let sampler = device.create_sampler(&wgpu::SamplerDescriptor { label: Some("artosia warp"), mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear, ..Default::default() });
+        let uniforms = device.create_buffer(&wgpu::BufferDescriptor { label: Some("artosia warp"), size: UNIFORM_BYTES, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
         Gpu { key, format, pipeline, layout, sampler, uniforms, scene: None }
     }
 
@@ -181,15 +139,7 @@ pub struct WarpCompositor {
 
 impl WarpCompositor {
     pub fn new(handle: WarpHandle, feeds: crate::Feeds) -> Self {
-        WarpCompositor {
-            handle,
-            filter: Filter::default(),
-            gpu: None,
-            seen: 0,
-            prepared: prepare(&Warp::default()),
-            identity: true,
-            live: LivePainter::with_feeds(feeds),
-        }
+        WarpCompositor { handle, filter: Filter::default(), gpu: None, seen: 0, prepared: prepare(&Warp::default()), identity: true, live: LivePainter::with_feeds(feeds) }
     }
 
     pub fn with_filter(mut self, filter: Filter) -> Self {
@@ -233,11 +183,7 @@ impl<S: 'static> Compositor<S> for WarpCompositor {
         let linear = if f.format.is_srgb() { 1.0 } else { 0.0 };
         let [r0, r1, r2] = self.prepared.inverse;
         let bicubic = if self.filter == Filter::Bicubic { 1.0 } else { 0.0 };
-        let data = floats(&[
-            r0[0], r0[1], r0[2], 0.0, r1[0], r1[1], r1[2], 0.0, r2[0], r2[1], r2[2], 0.0,
-            self.prepared.grade[0], self.prepared.grade[1], self.prepared.grade[2], self.prepared.grade[3],
-            linear, bicubic, 0.0, 0.0,
-        ]);
+        let data = floats(&[r0[0], r0[1], r0[2], 0.0, r1[0], r1[1], r1[2], 0.0, r2[0], r2[1], r2[2], 0.0, self.prepared.grade[0], self.prepared.grade[1], self.prepared.grade[2], self.prepared.grade[3], linear, bicubic, 0.0, 0.0]);
         f.write_buffer(&gpu.uniforms, 0, &data);
         gpu.ensure_scene(f.device, size);
         let Some(scene) = gpu.scene.as_ref() else { return };
@@ -252,12 +198,7 @@ impl<S: 'static> Compositor<S> for WarpCompositor {
         // Then the pinned, tinted copy into the window.
         let mut pass = f.encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("artosia warp"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: f.target,
-                depth_slice: None,
-                resolve_target: None,
-                ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
-            })],
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment { view: f.target, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store } })],
             ..Default::default()
         });
         pass.set_pipeline(&gpu.pipeline);

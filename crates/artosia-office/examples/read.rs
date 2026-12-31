@@ -22,16 +22,7 @@ fn main() {
             println!("pptx: {} slides, size {:?}", deck.slides.len(), deck.size);
             for s in &deck.slides {
                 let rows: usize = s.tables.iter().map(|t| t.rows.len()).sum();
-                println!(
-                    "  slide {}: title {}, {} paragraphs, {} tables ({} rows), {} pictures, hidden {}",
-                    s.number,
-                    if s.title.is_some() { "yes" } else { "no" },
-                    s.paragraphs.len(),
-                    s.tables.len(),
-                    rows,
-                    s.pictures.len(),
-                    s.hidden
-                );
+                println!("  slide {}: title {}, {} paragraphs, {} tables ({} rows), {} pictures, hidden {}", s.number, if s.title.is_some() { "yes" } else { "no" }, s.paragraphs.len(), s.tables.len(), rows, s.pictures.len(), s.hidden);
                 for p in &s.pictures {
                     println!("    picture {} {:?} {} bytes at {:?}", p.name, p.format, p.bytes.len(), p.rect);
                 }

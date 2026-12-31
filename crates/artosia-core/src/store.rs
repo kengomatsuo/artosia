@@ -11,11 +11,11 @@ use serde::de::DeserializeOwned;
 use crate::calendar::{Calendar, Change, Date, Event, Override, Repeat};
 use crate::cldr::{self, Currency};
 use crate::deck::{Announcement, Face, Fill, NoticeStyle, Person};
-use crate::window::{Range, Window};
 use crate::giving::{Account, Fund, Gift, Method};
 use crate::plan::Plan;
 use crate::song::{Song, Translation, parse_lyrics, words_key};
 use crate::text::normalize;
+use crate::window::{Range, Window};
 
 pub struct Store {
     pub(crate) db: Connection,
@@ -392,10 +392,7 @@ impl Store {
     pub fn save_song(&self, song: &mut Song) -> Result<()> {
         let texts = texts_json(&song.translations)?;
         let second = second_of(&song.translations);
-        let values = params![
-            song.title, song.alt_title, song.author, song.copyright, song.ccli, song.key, song.number, song.lyrics,
-            texts, song.order, song.source, song.edited, song.lang, second
-        ];
+        let values = params![song.title, song.alt_title, song.author, song.copyright, song.ccli, song.key, song.number, song.lyrics, texts, song.order, song.source, song.edited, song.lang, second];
         if song.id == 0 {
             self.db.execute(
                 "insert into songs (title, alt_title, author, copyright, ccli, song_key, number, lyrics, texts, play_order, source, edited, lang, second)\n                 values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
@@ -437,11 +434,8 @@ impl Store {
             for song in songs.iter_mut() {
                 if !song.source.is_empty() {
                     type Known = (i64, bool, String, String, String, String, String, String, i64);
-                    let known: Vec<Known> = by_source
-                        .query_map([&song.source], |row| {
-                            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?, row.get(6)?, row.get(7)?, row.get(8)?))
-                        })?
-                        .collect::<rusqlite::Result<_>>()?;
+                    let known: Vec<Known> =
+                        by_source.query_map([&song.source], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?, row.get(6)?, row.get(7)?, row.get(8)?)))?.collect::<rusqlite::Result<_>>()?;
                     if let Some((id, edited, title, alt_title, lyrics, texts, order, lang, number)) = known.into_iter().find(|known| same_song(&known.2, &known.4, song)) {
                         song.id = id;
                         let same = title == song.title
@@ -457,24 +451,44 @@ impl Store {
                             done.kept += 1;
                         } else {
                             done.updated += replace.execute(params![
-                                song.title, song.alt_title, song.author, song.copyright, song.ccli, song.key, song.number,
-                                song.lyrics, texts_json(&song.translations)?, song.order, song.lang, second_of(&song.translations), id
+                                song.title,
+                                song.alt_title,
+                                song.author,
+                                song.copyright,
+                                song.ccli,
+                                song.key,
+                                song.number,
+                                song.lyrics,
+                                texts_json(&song.translations)?,
+                                song.order,
+                                song.lang,
+                                second_of(&song.translations),
+                                id
                             ])?;
                         }
                         continue;
                     }
                 }
-                let same: Vec<(i64, String)> = exists
-                    .query_map(params![song.title, song.author], |row| Ok((row.get(0)?, row.get(1)?)))?
-                    .collect::<rusqlite::Result<Vec<_>>>()?;
+                let same: Vec<(i64, String)> = exists.query_map(params![song.title, song.author], |row| Ok((row.get(0)?, row.get(1)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
                 let wanted = opening(&song.lyrics);
                 if let Some((id, _)) = same.iter().find(|(_, lyrics)| opening(lyrics) == wanted) {
                     song.id = *id;
                     continue;
                 }
                 insert.execute(params![
-                    song.title, song.alt_title, song.author, song.copyright, song.ccli, song.key, song.number,
-                    song.lyrics, texts_json(&song.translations)?, song.order, song.source, song.lang, second_of(&song.translations)
+                    song.title,
+                    song.alt_title,
+                    song.author,
+                    song.copyright,
+                    song.ccli,
+                    song.key,
+                    song.number,
+                    song.lyrics,
+                    texts_json(&song.translations)?,
+                    song.order,
+                    song.source,
+                    song.lang,
+                    second_of(&song.translations)
                 ])?;
                 song.id = transaction.last_insert_rowid();
                 done.added += 1;
@@ -589,7 +603,23 @@ impl Store {
             self.db.execute(
                 "insert into announcements (position, title, body, seconds, image, fill, passage, style, title_colour, calendars, month, window, highlight, qris, image2, faces)
                  values ((select coalesce(max(position), 0) + 1 from announcements), ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
-                params![announcement.title, announcement.body, announcement.seconds, announcement.image, announcement.fill.code(), announcement.passage, style, colour, calendars, month, window, highlight, announcement.qris, announcement.image2, faces],
+                params![
+                    announcement.title,
+                    announcement.body,
+                    announcement.seconds,
+                    announcement.image,
+                    announcement.fill.code(),
+                    announcement.passage,
+                    style,
+                    colour,
+                    calendars,
+                    month,
+                    window,
+                    highlight,
+                    announcement.qris,
+                    announcement.image2,
+                    faces
+                ],
             )?;
             announcement.id = self.db.last_insert_rowid();
         } else {
@@ -839,7 +869,14 @@ impl Store {
         let mut statement = self.db.prepare("select id, date, giver, fund, method, amount, decimals from gifts order by date desc, id")?;
         let rows = statement.query_map([], |row| {
             let (date, method): (String, String) = (row.get(1)?, row.get(4)?);
-            Ok(Gift { id: row.get(0)?, date: Date::parse(&date).unwrap_or(Date { year: 1970, month: 1, day: 1 }), giver: row.get(2)?, fund: row.get(3)?, method: Method::from_code(&method), amount: in_decimals(row.get(5)?, row.get(6)?, decimals) })
+            Ok(Gift {
+                id: row.get(0)?,
+                date: Date::parse(&date).unwrap_or(Date { year: 1970, month: 1, day: 1 }),
+                giver: row.get(2)?,
+                fund: row.get(3)?,
+                method: Method::from_code(&method),
+                amount: in_decimals(row.get(5)?, row.get(6)?, decimals),
+            })
         })?;
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
@@ -851,7 +888,8 @@ impl Store {
             self.db.execute("insert into gifts (date, giver, fund, method, amount, decimals) values (?1, ?2, ?3, ?4, ?5, ?6)", params![gift.date.code(), gift.giver, gift.fund, gift.method.code(), gift.amount, decimals])?;
             gift.id = self.db.last_insert_rowid();
         } else {
-            self.db.execute("update gifts set date = ?1, giver = ?2, fund = ?3, method = ?4, amount = ?5, decimals = ?6 where id = ?7", params![gift.date.code(), gift.giver, gift.fund, gift.method.code(), gift.amount, decimals, gift.id])?;
+            self.db
+                .execute("update gifts set date = ?1, giver = ?2, fund = ?3, method = ?4, amount = ?5, decimals = ?6 where id = ?7", params![gift.date.code(), gift.giver, gift.fund, gift.method.code(), gift.amount, decimals, gift.id])?;
         }
         Ok(())
     }
@@ -874,8 +912,7 @@ impl Store {
     /// read without the fields it does not know, and is first copied beside itself as
     /// `<key>.unread`, because the next save writes over it.
     pub fn setting<T: DeserializeOwned>(&self, key: &str) -> Option<T> {
-        let value: Option<String> =
-            self.db.query_row("select value from settings where key = ?1", [key], |row| row.get(0)).optional().ok().flatten();
+        let value: Option<String> = self.db.query_row("select value from settings where key = ?1", [key], |row| row.get(0)).optional().ok().flatten();
         let json = value?;
         serde_json::from_str(&json).ok().or_else(|| {
             self.note(Kept::Settings, 1);
@@ -886,10 +923,7 @@ impl Store {
 
     pub fn set_setting<T: Serialize>(&self, key: &str, value: &T) -> Result<()> {
         let json = serde_json::to_string(value)?;
-        self.db.execute(
-            "insert into settings (key, value) values (?1, ?2) on conflict(key) do update set value = excluded.value",
-            params![key, json],
-        )?;
+        self.db.execute("insert into settings (key, value) values (?1, ?2) on conflict(key) do update set value = excluded.value", params![key, json])?;
         Ok(())
     }
 }
@@ -926,7 +960,13 @@ mod tests {
         let _ = std::fs::remove_file(&path);
         println!(
             "{} songs in {} batches: median {:.1} ms, slowest {:.1} ms, all {:.0} ms; read back {:.0} ms; search built {:.0} ms",
-            all.len(), took.len(), took[took.len() / 2], took[took.len() - 1], took.iter().sum::<f64>(), read, built
+            all.len(),
+            took.len(),
+            took[took.len() / 2],
+            took[took.len() - 1],
+            took.iter().sum::<f64>(),
+            read,
+            built
         );
     }
 
@@ -1010,7 +1050,20 @@ mod tests {
         store.save_calendar(&mut youth).unwrap();
         assert!(services.id > 0 && youth.id > services.id);
         let day = |year, month, day| Date::new(year, month, day).unwrap();
-        let mut weekly = Event { id: 0, calendar: services.id, name: "Morning".into(), date: day(2026, 1, 4), start: 390, end: 480, repeat: Repeat::Weekly(1, 2), until: Some(day(2027, 1, 3)), overrides: vec![Override { original: day(2026, 11, 1), change: Change::Cancelled }, Override { original: day(2026, 12, 27), change: Change::Moved { date: day(2026, 12, 29), start: 600, end: 660, name: Some("Evening".into()) } }] };
+        let mut weekly = Event {
+            id: 0,
+            calendar: services.id,
+            name: "Morning".into(),
+            date: day(2026, 1, 4),
+            start: 390,
+            end: 480,
+            repeat: Repeat::Weekly(1, 2),
+            until: Some(day(2027, 1, 3)),
+            overrides: vec![
+                Override { original: day(2026, 11, 1), change: Change::Cancelled },
+                Override { original: day(2026, 12, 27), change: Change::Moved { date: day(2026, 12, 29), start: 600, end: 660, name: Some("Evening".into()) } },
+            ],
+        };
         let mut monthly = Event { id: 0, calendar: youth.id, name: "Night".into(), date: day(2026, 1, 1), start: 1110, end: 1170, repeat: Repeat::Monthly(Position::Last, 5, 3), until: None, overrides: Vec::new() };
         store.save_event(&mut weekly).unwrap();
         store.save_event(&mut monthly).unwrap();
@@ -1061,7 +1114,10 @@ mod tests {
         }
         let newer = r#"{"id":0,"name":"Newer","items":[{"id":1,"entry":{"Hologram":{}}}],"next_id":2}"#;
         store.db.execute("insert into plans (name, body) values ('Newer', ?1)", [newer]).unwrap();
-        store.db.execute_batch("insert into songs (title, number) values ('Odd number', -1); insert into songs (title, lyrics) values ('Odd words', x'00ff'); insert into people (name, day, month) values ('Odd day', 900, 1), ('Ana', 3, 4)").unwrap();
+        store
+            .db
+            .execute_batch("insert into songs (title, number) values ('Odd number', -1); insert into songs (title, lyrics) values ('Odd words', x'00ff'); insert into people (name, day, month) values ('Odd day', 900, 1), ('Ana', 3, 4)")
+            .unwrap();
         assert_eq!(store.plans().unwrap().len(), 2);
         assert_eq!(store.songs().unwrap().iter().map(|song| (song.title.as_str(), song.number)).collect::<Vec<_>>(), [("Odd number", 0)]);
         assert_eq!(store.people().unwrap().len(), 1);
@@ -1144,9 +1200,14 @@ mod tests {
         assert_eq!(store.import_songs(&mut again).unwrap_or_default().added, 1);
         assert_eq!(again[0].id, batch[0].id);
         // The same title with other words is another item, not a duplicate.
-        let mut notice = vec![Song { title: "One".into(), lyrics: "[1]
+        let mut notice = vec![Song {
+            title: "One".into(),
+            lyrics: "[1]
 Other words
-".into(), ..Song::default() }];
+"
+            .into(),
+            ..Song::default()
+        }];
         assert_eq!(store.import_songs(&mut notice).unwrap_or_default().added, 1);
     }
 
@@ -1230,14 +1291,7 @@ Other words
     #[test]
     fn an_import_updates_the_languages_of_a_song_and_leaves_an_edited_song_alone() {
         let mut store = store();
-        let song = |english: &str| Song {
-            source: "s0003".into(),
-            title: "Hymn".into(),
-            lyrics: "[1]\nKata\n".into(),
-            lang: "id".into(),
-            translations: vec![Translation { lang: "en".into(), text: english.into() }],
-            ..Song::default()
-        };
+        let song = |english: &str| Song { source: "s0003".into(), title: "Hymn".into(), lyrics: "[1]\nKata\n".into(), lang: "id".into(), translations: vec![Translation { lang: "en".into(), text: english.into() }], ..Song::default() };
         assert_eq!(store.import_songs(&mut [song("[1]\nWords\n")]).unwrap_or_default().added, 1);
         // Only a further language changed in the library: that is an update.
         assert_eq!(store.import_songs(&mut [song("[1]\nBetter words\n")]).unwrap_or_default(), Imported { added: 0, updated: 1, kept: 0 });
@@ -1342,7 +1396,15 @@ Other words
     #[test]
     fn a_card_keeps_its_style_title_colour_calendars_and_window() {
         let store = Store::in_memory().unwrap_or_else(|_| unreachable!());
-        let mut item = Announcement { title: "Week".into(), fill: Fill::Schedule, style: Some(NoticeStyle::Band), title_colour: Some([1, 171, 255]), calendars: vec![3, 7], window: Window { range: Range::Month(1), highlight: Some(Range::Past(7)) }, ..Announcement::default() };
+        let mut item = Announcement {
+            title: "Week".into(),
+            fill: Fill::Schedule,
+            style: Some(NoticeStyle::Band),
+            title_colour: Some([1, 171, 255]),
+            calendars: vec![3, 7],
+            window: Window { range: Range::Month(1), highlight: Some(Range::Past(7)) },
+            ..Announcement::default()
+        };
         assert!(store.save_announcement(&mut item).is_ok());
         assert_eq!(store.announcements().unwrap_or_default(), [item.clone()]);
         // A card saved with none of them reads back as the look it always had.
@@ -1390,7 +1452,10 @@ Other words
             store.db.execute("insert into announcements (title, fill, month) values (?1, ?2, ?3)", params![title, fill, month]).unwrap();
         }
         let cards = store.announcements().unwrap_or_default();
-        assert_eq!(cards.iter().map(|card| (card.fill, card.window.range)).collect::<Vec<_>>(), [(Fill::Birthdays, Range::Coming(7)), (Fill::Birthdays, Range::Month(0)), (Fill::Schedule, Range::Coming(7)), (Fill::Schedule, Range::Month(0))]);
+        assert_eq!(
+            cards.iter().map(|card| (card.fill, card.window.range)).collect::<Vec<_>>(),
+            [(Fill::Birthdays, Range::Coming(7)), (Fill::Birthdays, Range::Month(0)), (Fill::Schedule, Range::Coming(7)), (Fill::Schedule, Range::Month(0))]
+        );
         // Saved again, a card keeps its window and no longer needs the old words.
         let mut moved = cards[1].clone();
         moved.window.highlight = Some(Range::Past(7));

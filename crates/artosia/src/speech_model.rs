@@ -20,20 +20,11 @@ pub struct File {
 }
 
 /// The first model: small enough for an old PC.
-pub const FIRST: File = File {
-    name: "ggml-base-q5_1.bin",
-    url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin",
-    size: 59_707_625,
-    sha256: "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
-};
+pub const FIRST: File = File { name: "ggml-base-q5_1.bin", url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin", size: 59_707_625, sha256: "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898" };
 
 /// The better model, for a PC that reads the first one quickly.
-pub const BETTER: File = File {
-    name: "ggml-small-q5_1.bin",
-    url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
-    size: 190_085_487,
-    sha256: "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
-};
+pub const BETTER: File =
+    File { name: "ggml-small-q5_1.bin", url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin", size: 190_085_487, sha256: "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb" };
 
 /// A PC that reads the first model in this share of the sound's own length is offered the
 /// better one, which took four times as long on the PC both were measured on.

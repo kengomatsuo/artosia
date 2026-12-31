@@ -202,10 +202,7 @@ mod tests {
     fn a_bias_step_back_never_picks_an_earlier_time() {
         // Regression: a backward PTS on glass. A learned bias near +1 vsync
         // that drops to 0 would move the pick back across a boundary.
-        let mut c = Cadence {
-            bias: VSYNC,
-            ..Cadence::default()
-        };
+        let mut c = Cadence { bias: VSYNC, ..Cadence::default() };
         let a = c.pick(1.0);
         c.bias = 0.0;
         let b = c.pick(1.0 + VSYNC * 0.5);

@@ -140,17 +140,7 @@ Stop and finish the files: type quit and press Enter, press Ctrl+C, or create th
 --stop-file. Closing stdin does NOT stop the stream unless --stop-on-eof is given.
 ";
 
-const X264_PRESETS: [&str; 9] = [
-    "ultrafast",
-    "superfast",
-    "veryfast",
-    "faster",
-    "fast",
-    "medium",
-    "slow",
-    "slower",
-    "veryslow",
-];
+const X264_PRESETS: [&str; 9] = ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"];
 
 /// Parses the arguments after the program name. The error is a sentence for a volunteer.
 pub fn parse<I, S>(items: I) -> Result<Args, String>
@@ -163,10 +153,7 @@ where
     let mut audio_flag: Option<&'static str> = None;
     let mut source_flag: Option<&'static str> = None;
     while let Some(flag) = it.next() {
-        let mut value = |name: &str| -> Result<String, String> {
-            it.next()
-                .ok_or_else(|| format!("{name} needs a value after it."))
-        };
+        let mut value = |name: &str| -> Result<String, String> { it.next().ok_or_else(|| format!("{name} needs a value after it.")) };
         match flag.as_str() {
             "--help" | "-h" => args.help = true,
             "--list" => args.list = true,
@@ -187,20 +174,12 @@ where
             }
             "--window-pid" => {
                 let v = value("--window-pid")?;
-                args.window_pid = Some(
-                    v.parse::<u32>()
-                        .map_err(|_| format!("--window-pid needs a number, not \"{v}\"."))?,
-                );
+                args.window_pid = Some(v.parse::<u32>().map_err(|_| format!("--window-pid needs a number, not \"{v}\"."))?);
             }
             "--monitor" => {
                 let v = value("--monitor")?;
-                let n = v
-                    .parse::<u32>()
-                    .map_err(|_| format!("--monitor needs a number such as 0, not \"{v}\"."))?;
-                if let Some(other) = source_flag
-                    .replace("--monitor")
-                    .filter(|o| *o != "--monitor")
-                {
+                let n = v.parse::<u32>().map_err(|_| format!("--monitor needs a number such as 0, not \"{v}\"."))?;
+                if let Some(other) = source_flag.replace("--monitor").filter(|o| *o != "--monitor") {
                     return Err(format!("Use either {other} or --monitor, not both."));
                 }
                 args.source = Source::Monitor(n);
@@ -210,11 +189,7 @@ where
                 if audio_flag.replace("--audio") == Some("--no-audio") {
                     return Err("Use either --audio or --no-audio, not both.".to_string());
                 }
-                args.audio = if v.trim().is_empty() || v.eq_ignore_ascii_case("default") {
-                    Audio::Default
-                } else {
-                    Audio::Device(v)
-                };
+                args.audio = if v.trim().is_empty() || v.eq_ignore_ascii_case("default") { Audio::Default } else { Audio::Device(v) };
             }
             "--no-audio" => {
                 if audio_flag.replace("--no-audio") == Some("--audio") {
@@ -225,9 +200,7 @@ where
             "--rtmp" => {
                 let v = value("--rtmp")?;
                 if !(v.starts_with("rtmp://") || v.starts_with("rtmps://")) {
-                    return Err(
-                        "--rtmp needs an address that starts with rtmp:// or rtmps://.".to_string(),
-                    );
+                    return Err("--rtmp needs an address that starts with rtmp:// or rtmps://.".to_string());
                 }
                 args.destinations.push(Destination::Rtmp(v));
             }
@@ -241,10 +214,7 @@ where
             "--record" => {
                 let v = value("--record")?;
                 let path = PathBuf::from(&v);
-                let ext = path
-                    .extension()
-                    .and_then(|e| e.to_str())
-                    .map(str::to_ascii_lowercase);
+                let ext = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
                 if ext.as_deref() != Some("mp4") {
                     return Err("--record needs a file name that ends in .mp4.".to_string());
                 }
@@ -261,17 +231,12 @@ where
             }
             "--encoder" => {
                 let v = value("--encoder")?;
-                args.encoder = EncoderChoice::parse(&v).ok_or_else(|| {
-                    format!("--encoder must be auto, qsv, mf, nvenc, x264, va, vt or openh264, not \"{v}\".")
-                })?;
+                args.encoder = EncoderChoice::parse(&v).ok_or_else(|| format!("--encoder must be auto, qsv, mf, nvenc, x264, va, vt or openh264, not \"{v}\"."))?;
             }
             "--x264-preset" => {
                 let v = value("--x264-preset")?;
                 if !X264_PRESETS.contains(&v.as_str()) {
-                    return Err(format!(
-                        "--x264-preset must be one of {}.",
-                        X264_PRESETS.join(", ")
-                    ));
+                    return Err(format!("--x264-preset must be one of {}.", X264_PRESETS.join(", ")));
                 }
                 args.x264_preset = v;
             }
@@ -303,9 +268,7 @@ pub fn address(line: &str) -> Result<Destination, String> {
 }
 
 fn number(text: &str, name: &str, min: u32, max: u32) -> Result<u32, String> {
-    let n = text
-        .parse::<u32>()
-        .map_err(|_| format!("{name} needs a number, not \"{text}\"."))?;
+    let n = text.parse::<u32>().map_err(|_| format!("{name} needs a number, not \"{text}\"."))?;
     if n < min || n > max {
         return Err(format!("{name} must be between {min} and {max}."));
     }
@@ -340,52 +303,16 @@ mod tests {
 
     #[test]
     fn several_destinations_in_order() {
-        let a = p(&[
-            "--record",
-            "out.mp4",
-            "--rtmp",
-            "rtmps://x/live/K",
-            "--srt",
-            "srt://h:1",
-        ])
-        .unwrap();
-        assert_eq!(
-            a.destinations,
-            vec![
-                Destination::Record("out.mp4".into()),
-                Destination::Rtmp("rtmps://x/live/K".into()),
-                Destination::Srt("srt://h:1".into()),
-            ]
-        );
+        let a = p(&["--record", "out.mp4", "--rtmp", "rtmps://x/live/K", "--srt", "srt://h:1"]).unwrap();
+        assert_eq!(a.destinations, vec![Destination::Record("out.mp4".into()), Destination::Rtmp("rtmps://x/live/K".into()), Destination::Srt("srt://h:1".into()),]);
     }
 
     #[test]
     fn monitor_audio_and_sizes() {
-        let a = p(&[
-            "--monitor",
-            "1",
-            "--audio",
-            "Mixer",
-            "--record",
-            "a.MP4",
-            "--width",
-            "1920",
-            "--height",
-            "1080",
-            "--fps",
-            "25",
-            "--video-kbps",
-            "4500",
-            "--audio-kbps",
-            "96",
-        ])
-        .unwrap();
+        let a = p(&["--monitor", "1", "--audio", "Mixer", "--record", "a.MP4", "--width", "1920", "--height", "1080", "--fps", "25", "--video-kbps", "4500", "--audio-kbps", "96"]).unwrap();
         assert_eq!(a.source, Source::Monitor(1));
         assert_eq!(a.audio, Audio::Device("Mixer".into()));
-        assert_eq!(
-            (a.width, a.height, a.fps, a.video_kbps, a.audio_kbps),
-            (1920, 1080, 25, 4500, 96)
-        );
+        assert_eq!((a.width, a.height, a.fps, a.video_kbps, a.audio_kbps), (1920, 1080, 25, 4500, 96));
     }
 
     #[test]
@@ -403,21 +330,9 @@ mod tests {
         assert!(p(&["--rtmp", "http://x"]).unwrap_err().contains("rtmp://"));
         assert!(p(&["--srt", "udp://x"]).unwrap_err().contains("srt://"));
         assert!(p(&["--record", "a.mkv"]).unwrap_err().contains(".mp4"));
-        assert!(
-            p(&["--fps", "abc", "--record", "a.mp4"])
-                .unwrap_err()
-                .contains("--fps")
-        );
-        assert!(
-            p(&["--fps", "500", "--record", "a.mp4"])
-                .unwrap_err()
-                .contains("between")
-        );
-        assert!(
-            p(&["--width", "1281", "--record", "a.mp4"])
-                .unwrap_err()
-                .contains("even")
-        );
+        assert!(p(&["--fps", "abc", "--record", "a.mp4"]).unwrap_err().contains("--fps"));
+        assert!(p(&["--fps", "500", "--record", "a.mp4"]).unwrap_err().contains("between"));
+        assert!(p(&["--width", "1281", "--record", "a.mp4"]).unwrap_err().contains("even"));
         assert!(p(&["--bogus"]).unwrap_err().contains("--bogus"));
         assert!(p(&["--rtmp"]).unwrap_err().contains("needs a value"));
     }
@@ -431,15 +346,7 @@ mod tests {
 
     #[test]
     fn encoder_choice_and_preset() {
-        let a = p(&[
-            "--encoder",
-            "MF",
-            "--x264-preset",
-            "ultrafast",
-            "--record",
-            "a.mp4",
-        ])
-        .unwrap();
+        let a = p(&["--encoder", "MF", "--x264-preset", "ultrafast", "--record", "a.mp4"]).unwrap();
         assert_eq!(a.encoder, EncoderChoice::MediaFoundation);
         assert_eq!(a.x264_preset, "ultrafast");
         assert!(p(&["--encoder", "gpu", "--record", "a.mp4"]).is_err());

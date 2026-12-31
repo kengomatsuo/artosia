@@ -7,11 +7,11 @@
 //! seamless looping. A file whose pipeline posts EOS instead gets a flushing seek on EOS.
 
 use crate::{VideoError, frames, hardware};
+use artosia_slides::enhance::Analyst;
+use artosia_slides::feed::{self, Feed, LEAD};
 use gst::prelude::*;
 use gstreamer as gst;
 use gstreamer_app as gst_app;
-use artosia_slides::enhance::Analyst;
-use artosia_slides::feed::{self, Feed, LEAD};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -180,9 +180,7 @@ pub(crate) fn file_uri(path: &Path) -> Result<String, VideoError> {
         return Err(VideoError::NotFound(path.to_path_buf()));
     }
     let abs = std::path::absolute(path).map_err(|e| VideoError::Pipeline(e.to_string()))?;
-    gst::glib::filename_to_uri(&abs, None)
-        .map(|u| u.to_string())
-        .map_err(|e| VideoError::Pipeline(e.to_string()))
+    gst::glib::filename_to_uri(&abs, None).map(|u| u.to_string()).map_err(|e| VideoError::Pipeline(e.to_string()))
 }
 
 pub(crate) fn playbin3(uri: &str) -> Result<gst::Element, VideoError> {
@@ -324,9 +322,7 @@ impl VideoLoop {
 
         preroll(&playbin)?;
         let from = gst::ClockTime::from_mseconds(options.from.as_millis() as u64);
-        let started = segment_seek(&playbin, from, true, options.looping).and_then(|()| {
-            playbin.set_state(gst::State::Playing).map(|_| ()).map_err(|e| gst::glib::bool_error!("{e}"))
-        });
+        let started = segment_seek(&playbin, from, true, options.looping).and_then(|()| playbin.set_state(gst::State::Playing).map(|_| ()).map_err(|e| gst::glib::bool_error!("{e}")));
         if let Err(e) = started {
             let err = bus_error(&playbin).unwrap_or_else(|| e.to_string());
             let _ = playbin.set_state(gst::State::Null);
@@ -337,10 +333,7 @@ impl VideoLoop {
         let bus = playbin.bus().ok_or_else(|| VideoError::Pipeline("pipeline has no bus".into()))?;
         let bus_thread = {
             let (pipeline, shared) = (playbin.clone(), shared.clone());
-            std::thread::Builder::new()
-                .name("artosia-video-bus".into())
-                .spawn(move || watch_bus(&bus, &pipeline, &shared, options.looping))
-                .map_err(|e| VideoError::Pipeline(e.to_string()))?
+            std::thread::Builder::new().name("artosia-video-bus".into()).spawn(move || watch_bus(&bus, &pipeline, &shared, options.looping)).map_err(|e| VideoError::Pipeline(e.to_string()))?
         };
         Ok(VideoLoop { pipeline: playbin, shared, decoder: Mutex::new(None), bus_thread: Some(bus_thread), fallback: None })
     }

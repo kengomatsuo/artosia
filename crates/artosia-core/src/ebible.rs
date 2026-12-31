@@ -160,10 +160,8 @@ pub fn parse_catalogue(csv: &str) -> Vec<Translation> {
 /// ISO 639-3 codes of the languages of Indonesia that eBible might list, Indonesian first.
 /// Hand ordered: Indonesia's own order is a church's, not the census's. The code is the first
 /// three letters of eBible's language code (`zlmKSZI` is Malay).
-const INDONESIA: [&str; 31] = [
-    "ind", "zlm", "zsm", "msa", "mkn", "pmy", "abs", "jav", "jvn", "sun", "ban", "min", "bug", "mak", "bjn", "ace", "bbc", "btd", "btx", "bts", "mad", "ljp",
-    "sas", "mqy", "nij", "kje", "bew", "mui", "kvr", "tet", "pse",
-];
+const INDONESIA: [&str; 31] =
+    ["ind", "zlm", "zsm", "msa", "mkn", "pmy", "abs", "jav", "jvn", "sun", "ban", "min", "bug", "mak", "bjn", "ace", "bbc", "btd", "btx", "bts", "mad", "ljp", "sas", "mqy", "nij", "kje", "bew", "mui", "kvr", "tet", "pse"];
 
 /// The languages whose Bibles a church in `country` (two capital letters) sees first, as ISO 639-3
 /// codes, most wanted first: Indonesia keeps its hand-ordered list, any other country the

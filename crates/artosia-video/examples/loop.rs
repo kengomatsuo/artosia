@@ -1,8 +1,8 @@
 //! `cargo run -p artosia-video --example loop -- [file] [--seconds N] [--software]`
 //! Loops a video in a Rune window with large text over it and prints playback stats.
 
-use artosia_video::{VideoLoop, VideoOptions};
 use artosia_slides::feed::{self, Which};
+use artosia_video::{VideoLoop, VideoOptions};
 use artosia_warp::{Feeds, WarpCompositor, WarpHandle};
 use rune::{AppSpec, Color, Cx, El, TextStyle, Tx, Waker, col, el, text};
 use std::path::PathBuf;
@@ -26,22 +26,13 @@ fn feeds() -> &'static Feeds {
 }
 
 fn state() -> Demo {
-    Demo {
-        feeds: feeds().clone(),
-        video: Arc::new(Mutex::new(None)),
-        seconds: arg_value("--seconds").and_then(|s| s.parse().ok()),
-        last_print: -1.0,
-    }
+    Demo { feeds: feeds().clone(), video: Arc::new(Mutex::new(None)), seconds: arg_value("--seconds").and_then(|s| s.parse().ok()), last_print: -1.0 }
 }
 
 fn setup(s: &mut Demo, waker: Waker) {
     s.feeds.background.set_waker(waker);
     let args = rune::extra_args();
-    let file = args
-        .iter()
-        .enumerate()
-        .find(|(i, a)| !a.starts_with("--") && (*i == 0 || args[*i - 1] != "--seconds"))
-        .map_or_else(|| PathBuf::from("fixtures/bg30.mp4"), |(_, a)| PathBuf::from(a));
+    let file = args.iter().enumerate().find(|(i, a)| !a.starts_with("--") && (*i == 0 || args[*i - 1] != "--seconds")).map_or_else(|| PathBuf::from("fixtures/bg30.mp4"), |(_, a)| PathBuf::from(a));
     let options = VideoOptions { prefer_hardware: !args.iter().any(|a| a == "--software"), ..VideoOptions::default() };
     let (surface, slot) = (s.feeds.background.clone(), s.video.clone());
     // start() blocks until the first frame, so it runs off the UI thread.
@@ -83,15 +74,7 @@ fn view(_: &Demo, _: &mut Cx<Demo>) -> El {
         .h_full()
         .fill(Color::BLACK)
         .child(el().key("video").w_full().h_full().child(rune::effect(mark).effect_data(data).w_full().h_full()))
-        .child(
-            col()
-                .key("lyrics")
-                .absolute(0.0, 0.0)
-                .w_full()
-                .h_full()
-                .center()
-                .child(text("Amazing grace, how sweet the sound").font(big).color(Color::WHITE)),
-        )
+        .child(col().key("lyrics").absolute(0.0, 0.0).w_full().h_full().center().child(text("Amazing grace, how sweet the sound").font(big).color(Color::WHITE)))
 }
 
 fn main() {

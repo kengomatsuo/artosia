@@ -9,7 +9,6 @@
 use rune::{Align, Cx, El, Key, Side, Tx, col, el, icon, row, spacer, text};
 use rune_kit::Kit;
 
-use crate::ui::motion::{OverWindow, placed, travels};
 use crate::guide::clip::Clip;
 use crate::guide::lessons::Feature;
 use crate::guide::window::{Action, Window};
@@ -17,6 +16,7 @@ use crate::guide::{Goal, Lesson, Runner, Show, Step};
 use crate::state::{App, Sheet};
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::{OverWindow, placed, travels};
 use crate::ui::widgets::btn;
 
 /// How wide a clip is shown, everywhere: 0.8 of the window's own size (`tools/record-guide.py`).
@@ -588,7 +588,7 @@ fn bubble(s: &App, k: &Kit, id: &str, step: usize, total: usize, search: Option<
         .gap(space::S2)
         .children(part.map(|part| text(part).key("course-part").font(type_::SMALL_STRONG).color(k.c.text_base)))
         .child(text(t::tour_place(step + 1, total)).key(format!("lesson-step-{id}")).font(type_::SMALL).color(k.c.text_muted));
-    teaching(s, k, "lesson-card", id, place, main, more, buttons)
+    teaching(s, k, "lesson-card", id, place, (main, more), buttons)
 }
 
 /// A clip in a frame of its own, so the window it shows is not taken for the window behind the card.
@@ -598,7 +598,7 @@ fn framed(k: &Kit, key: &str, clip: &rune::Pixels) -> El {
 
 /// A card that teaches: the clip of what it talks about on top, playing, then what to do,
 /// then what that does. Gamma, Trello and Reddit lay theirs out so; words alone are skipped.
-fn teaching(s: &App, k: &Kit, key: &str, clip: &str, place: El, main: &str, more: &str, buttons: El) -> El {
+fn teaching(s: &App, k: &Kit, key: &str, clip: &str, place: El, (main, more): (&str, &str), buttons: El) -> El {
     col()
         .key(key)
         .role("dialog")
@@ -615,12 +615,7 @@ fn teaching(s: &App, k: &Kit, key: &str, clip: &str, place: El, main: &str, more
                 .padding(space::S4)
                 .gap(space::S3)
                 .child(
-                    col()
-                        .w_full()
-                        .gap(space::S1)
-                        .child(place)
-                        .child(crate::ui::widgets::wrapped(main).font(type_::TITLE).color(k.c.text_base).wrap())
-                        .child(crate::ui::widgets::wrapped(more).font(type_::BODY).color(k.c.text_muted).wrap()),
+                    col().w_full().gap(space::S1).child(place).child(crate::ui::widgets::wrapped(main).font(type_::TITLE).color(k.c.text_base).wrap()).child(crate::ui::widgets::wrapped(more).font(type_::BODY).color(k.c.text_muted).wrap()),
                 )
                 .child(buttons),
         )
@@ -638,15 +633,23 @@ static HELP_MARK: rune::Icon = rune::Icon {
 pub(crate) fn help_mark(s: &App, k: &Kit, feature: Feature) -> El {
     let on = s.help == Some(feature);
     // Each says what it is about: a page has several.
-    btn(format!("{}: {}", feature.name(), t::GUIDE_HELP())).icon(&HELP_MARK).icon_only().ghost().small().active(on).focusable().build(k, move |s, tx| {
-        s.toggle_help(feature);
-        if s.palette.open {
-            s.palette.query.focused = true;
-        } else if s.tab == crate::state::Tab::Plan && s.editor.is_none() {
-            // On the service's page Space is the next slide again at once.
-            tx.blur();
-        }
-    }).key(feature.key())
+    btn(format!("{}: {}", feature.name(), t::GUIDE_HELP()))
+        .icon(&HELP_MARK)
+        .icon_only()
+        .ghost()
+        .small()
+        .active(on)
+        .focusable()
+        .build(k, move |s, tx| {
+            s.toggle_help(feature);
+            if s.palette.open {
+                s.palette.query.focused = true;
+            } else if s.tab == crate::state::Tab::Plan && s.editor.is_none() {
+                // On the service's page Space is the next slide again at once.
+                tx.blur();
+            }
+        })
+        .key(feature.key())
 }
 
 /// A dialog's help, as the first row of its body (a dialog has no room for a mark in its title):
@@ -704,14 +707,24 @@ fn news_view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         Some((latest, features)) if unseen.is_empty() => (*latest, features.to_vec()),
         _ => (crate::guide::news::newest(running).unwrap_or(running), unseen),
     };
-    features_card(s, k, layer, FeatureList { label: t::CMD_WHATSNEW(), title: t::whats_new_title(version), shown: &shown, picked, ticks: false, pick: |s, at| s.news = Some(at), go: t::WHATSNEW_TRY(), start: App::try_news, close: App::close_news });
+    features_card(
+        s,
+        k,
+        layer,
+        FeatureList { label: t::CMD_WHATSNEW(), title: t::whats_new_title(version), shown: &shown, picked, ticks: false, pick: |s, at| s.news = Some(at), go: t::WHATSNEW_TRY(), start: App::try_news, close: App::close_news },
+    );
 }
 
 /// Every lesson, with the ones done ticked: the way back to any of them, for as long as Artosia is used.
 fn lessons_view(s: &App, k: &Kit, layer: &mut Vec<El>) {
     let Some(picked) = s.lessons else { return };
     let done = COURSE.iter().filter(|feature| s.lesson_done(**feature)).count();
-    features_card(s, k, layer, FeatureList { label: t::CMD_LESSONS(), title: t::lessons_title(done, COURSE.len()), shown: &COURSE, picked, ticks: true, pick: |s, at| s.lessons = Some(at), go: t::GUIDE_SHOW_ME(), start: App::show_me, close: |s| s.lessons = None });
+    features_card(
+        s,
+        k,
+        layer,
+        FeatureList { label: t::CMD_LESSONS(), title: t::lessons_title(done, COURSE.len()), shown: &COURSE, picked, ticks: true, pick: |s, at| s.lessons = Some(at), go: t::GUIDE_SHOW_ME(), start: App::show_me, close: |s| s.lessons = None },
+    );
 }
 
 fn glyph_of(feature: Feature) -> &'static rune::Icon {
@@ -796,7 +809,14 @@ fn features_card(s: &App, k: &Kit, layer: &mut Vec<El>, of: FeatureList<'_>) {
         .fill(k.c.layer_02)
         .border(1.0, k.c.border_strong)
         .shadow(8.0, 24.0, rune::Color::BLACK.alpha(0.4))
-        .child(row().w_full().center_y().child(text(of.title).font(type_::HEADING).color(k.c.text_base)).child(spacer()).child(btn(t::BTN_CLOSE()).icon(&icons::CLOSE).small().ghost().focusable().build(k, move |s, _| close(s)).key("news-close")))
+        .child(
+            row()
+                .w_full()
+                .center_y()
+                .child(text(of.title).font(type_::HEADING).color(k.c.text_base))
+                .child(spacer())
+                .child(btn(t::BTN_CLOSE()).icon(&icons::CLOSE).small().ghost().focusable().build(k, move |s, _| close(s)).key("news-close")),
+        )
         .child(row().w_full().gap(space::S5).child(list).child(detail))
         .modal(true, move |s: &mut App| close(s));
     layer.push(crate::ui::motion::at_once(el().key("news-dim").absolute(0.0, 0.0).w_full().h_full().fill(rune::Color::BLACK.alpha(0.45)).a11y_hidden()));
@@ -807,20 +827,14 @@ fn features_card(s: &App, k: &Kit, layer: &mut Vec<El>, of: FeatureList<'_>) {
 /// (Sparkle's install and remind-later choices; the button in the top bar keeps it findable).
 fn update_card(s: &App, k: &Kit, layer: &mut Vec<El>) {
     let (true, Some(version)) = (s.update_card, s.update_waiting.as_ref()) else { return };
-    let body = col()
-        .w_full()
-        .px(space::S4)
-        .pb(space::S4)
-        .gap(space::S4)
-        .child(crate::ui::widgets::wrapped(t::UPDATE_CARD_HINT()).font(type_::BODY).color(k.c.text_muted).wrap())
-        .child(
-            row()
-                .w_full()
-                .gap(space::S2)
-                .child(rune::spacer())
-                .child(btn(t::UPDATE_LATER()).focusable().build(k, |s, _| s.update_card = false).key("update-later"))
-                .child(btn(t::UPDATE_RESTART()).icon(&icons::IMPORT).primary().focusable().build(k, |s, tx| s.restart_to_update(tx)).key("update-restart").autofocus()),
-        );
+    let body = col().w_full().px(space::S4).pb(space::S4).gap(space::S4).child(crate::ui::widgets::wrapped(t::UPDATE_CARD_HINT()).font(type_::BODY).color(k.c.text_muted).wrap()).child(
+        row()
+            .w_full()
+            .gap(space::S2)
+            .child(rune::spacer())
+            .child(btn(t::UPDATE_LATER()).focusable().build(k, |s, _| s.update_card = false).key("update-later"))
+            .child(btn(t::UPDATE_RESTART()).icon(&icons::IMPORT).primary().focusable().build(k, |s, tx| s.restart_to_update(tx)).key("update-restart").autofocus()),
+    );
     rune_kit::Dialog::new("update", t::update_ready(version)).open(true).width(440.0).fit().on_close(|s: &mut App| s.update_card = false).child(body).show(k, layer);
 }
 
@@ -887,7 +901,7 @@ fn card(s: &App, k: &Kit, at: usize, stop: &Stop) -> El {
     let (label, glyph) = if last { (t::TOUR_DONE(), &icons::CHECK) } else { (t::TOUR_NEXT(), &icons::ARROW_RIGHT) };
     buttons = buttons.child(fixed(btn(label).icon(glyph).primary().grow().focusable().build(k, |s, _| s.tour_press_next()).key("tour-next")));
     let place = text(t::tour_place(at + 1, STOP_COUNT)).font(type_::SMALL).color(k.c.text_muted);
-    teaching(s, k, "tour-card", &clip_name(BASICS_STEPS[at.min(STOP_COUNT - 1)].id), place, (stop.main)(), (stop.more)(), buttons).label(t::CMD_TOUR()).modal(false, |s: &mut App| s.end_tour())
+    teaching(s, k, "tour-card", &clip_name(BASICS_STEPS[at.min(STOP_COUNT - 1)].id), place, ((stop.main)(), (stop.more)()), buttons).label(t::CMD_TOUR()).modal(false, |s: &mut App| s.end_tour())
 }
 
 #[cfg(test)]

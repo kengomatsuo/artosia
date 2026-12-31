@@ -99,7 +99,19 @@ fn read<T: DeserializeOwned>(path: &Path) -> Option<T> {
 impl Draft {
     fn of(editor: &Editor, for_plan: bool) -> Draft {
         let text = |field: &TextEdit| field.text.clone();
-        Draft { id: editor.id, title: text(&editor.title), author: text(&editor.author), copyright: text(&editor.copyright), ccli: text(&editor.ccli), key: text(&editor.key), order: text(&editor.order), texts: editor.texts(), at: editor.at, credit: editor.credit.clone(), for_plan }
+        Draft {
+            id: editor.id,
+            title: text(&editor.title),
+            author: text(&editor.author),
+            copyright: text(&editor.copyright),
+            ccli: text(&editor.ccli),
+            key: text(&editor.key),
+            order: text(&editor.order),
+            texts: editor.texts(),
+            at: editor.at,
+            credit: editor.credit.clone(),
+            for_plan,
+        }
     }
 
     fn editor(self) -> Editor {

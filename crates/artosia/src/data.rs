@@ -191,7 +191,8 @@ pub fn practice_calendar(store: &Store) {
         let mut event = Event { id: 0, calendar: ids[group], name: name.into(), date: sunday.plus_days(i64::from(day)), start, end, repeat: weekly(day), until: None, overrides: Vec::new() };
         let _ = store.save_event(&mut event);
     }
-    let mut communion = Event { id: 0, calendar: ids[0], name: "Perjamuan kudus".into(), date: Date { year: 2026, month: 1, day: 1 }, start: 11 * 60, end: 12 * 60, repeat: Repeat::Monthly(Position::Nth(1), 0, 1), until: None, overrides: Vec::new() };
+    let mut communion =
+        Event { id: 0, calendar: ids[0], name: "Perjamuan kudus".into(), date: Date { year: 2026, month: 1, day: 1 }, start: 11 * 60, end: 12 * 60, repeat: Repeat::Monthly(Position::Nth(1), 0, 1), until: None, overrides: Vec::new() };
     let _ = store.save_event(&mut communion);
 }
 

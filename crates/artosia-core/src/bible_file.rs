@@ -18,10 +18,8 @@ use crate::bible::{BibleError, Verse, describe, mybible_number};
 
 /// The three-letter book codes of USFM and USFX, in canonical order.
 const CODES: [&str; 66] = [
-    "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA",
-    "PRO", "ECC", "SNG", "ISA", "JER", "LAM", "EZK", "DAN", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC",
-    "MAL", "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM",
-    "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV",
+    "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA", "PRO", "ECC", "SNG", "ISA", "JER", "LAM", "EZK", "DAN", "HOS", "JOL", "AMO", "OBA", "JON", "MIC",
+    "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL", "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV",
 ];
 
 /// The largest file read out of a zip, so a hostile archive cannot fill the memory.
@@ -140,10 +138,7 @@ impl Collector {
 }
 
 /// Elements whose words are part of the verse and need no space around them.
-const INLINE: [&str; 24] = [
-    "w", "wj", "add", "nd", "qt", "it", "bd", "bdit", "em", "sc", "k", "tl", "sig", "bk", "ord", "pn", "wg", "wh", "wa", "rq", "dc", "sup",
-    "no", "ndx",
-];
+const INLINE: [&str; 24] = ["w", "wj", "add", "nd", "qt", "it", "bd", "bdit", "em", "sc", "k", "tl", "sig", "bk", "ord", "pn", "wg", "wh", "wa", "rq", "dc", "sup", "no", "ndx"];
 
 /// Elements whose content is not verse text.
 const SKIPPED_XML: [&str; 15] = ["f", "x", "fe", "fig", "h", "toc", "id", "ide", "s", "r", "rem", "d", "ca", "va", "vp"];
@@ -374,8 +369,42 @@ fn skips_line(marker: &str) -> bool {
     let base = marker.trim_end_matches(|c: char| c.is_ascii_digit());
     matches!(
         base,
-        "ide" | "h" | "toc" | "mt" | "mte" | "ms" | "mr" | "s" | "sr" | "r" | "rem" | "d" | "sp" | "qa" | "cl" | "cd" | "cp" | "ip" | "ipi" | "im"
-            | "imi" | "ipq" | "imq" | "ipr" | "iq" | "ili" | "ib" | "iot" | "io" | "iex" | "imt" | "imte" | "ie" | "is" | "sts" | "restore"
+        "ide"
+            | "h"
+            | "toc"
+            | "mt"
+            | "mte"
+            | "ms"
+            | "mr"
+            | "s"
+            | "sr"
+            | "r"
+            | "rem"
+            | "d"
+            | "sp"
+            | "qa"
+            | "cl"
+            | "cd"
+            | "cp"
+            | "ip"
+            | "ipi"
+            | "im"
+            | "imi"
+            | "ipq"
+            | "imq"
+            | "ipr"
+            | "iq"
+            | "ili"
+            | "ib"
+            | "iot"
+            | "io"
+            | "iex"
+            | "imt"
+            | "imte"
+            | "ie"
+            | "is"
+            | "sts"
+            | "restore"
             | "periph"
     )
 }
@@ -738,15 +767,7 @@ mod tests {
     #[test]
     fn usfx_keeps_verse_text_and_drops_notes_and_headings() {
         let parsed = parse_usfx(USFX).unwrap_or_else(|e| panic!("{e}"));
-        assert_eq!(
-            texts(&parsed),
-            [
-                (1, 1, 1, "First made up line, ended.".to_string()),
-                (1, 1, 2, "Second made up line & more.".to_string()),
-                (1, 2, 1, "Bridged made up line.".to_string()),
-                (64, 1, 1, "Short letter line.".to_string()),
-            ]
-        );
+        assert_eq!(texts(&parsed), [(1, 1, 1, "First made up line, ended.".to_string()), (1, 1, 2, "Second made up line & more.".to_string()), (1, 2, 1, "Bridged made up line.".to_string()), (64, 1, 1, "Short letter line.".to_string()),]);
     }
 
     #[test]
@@ -754,15 +775,7 @@ mod tests {
         let mut parsed = Parsed::default();
         parse_usfm(USFM_ONE, &mut parsed);
         parse_usfm(USFM_TWO, &mut parsed);
-        assert_eq!(
-            texts(&parsed),
-            [
-                (1, 1, 1, "First made up line, ended.".to_string()),
-                (1, 1, 2, "Second made up line.".to_string()),
-                (1, 2, 1, "Bridged made up line.".to_string()),
-                (66, 21, 5, "Last made up line.".to_string()),
-            ]
-        );
+        assert_eq!(texts(&parsed), [(1, 1, 1, "First made up line, ended.".to_string()), (1, 1, 2, "Second made up line.".to_string()), (1, 2, 1, "Bridged made up line.".to_string()), (66, 21, 5, "Last made up line.".to_string()),]);
         assert_eq!(parsed.names, [(1, "The Book Of Made Up".to_string(), "Made Up".to_string())]);
         assert_eq!(parsed.bridges, [(1, 2, 1, 2)]);
     }
@@ -917,9 +930,7 @@ mod tests {
         assert_eq!((installed.code.as_str(), installed.name.as_str(), installed.verses), ("INDONESIANMADE", "Made Up (Alkitab Buatan)", 3));
         let bible = crate::bible::Bible::open(&bibles.join("indonesianmade.sqlite3")).unwrap_or_else(|e| panic!("{e}"));
         assert_eq!(bible.language, "Indonesian");
-        let detail: String = rusqlite::Connection::open(bibles.join("indonesianmade.sqlite3"))
-            .and_then(|db| db.query_row("select value from info where name = 'detailed_info'", [], |row| row.get(0)))
-            .unwrap_or_else(|e| panic!("{e}"));
+        let detail: String = rusqlite::Connection::open(bibles.join("indonesianmade.sqlite3")).and_then(|db| db.query_row("select value from info where name = 'detailed_info'", [], |row| row.get(0))).unwrap_or_else(|e| panic!("{e}"));
         assert_eq!(detail, "Made up status & line");
         let _ = std::fs::remove_dir_all(&bibles);
     }

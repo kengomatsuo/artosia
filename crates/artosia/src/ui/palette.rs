@@ -7,11 +7,11 @@ use artosia_slides::stage::group_color;
 use rune::{Cursor, El, GrowthSpec, Key, KeyEvent, ScrollSpec, Tx, col, el, icon, row, spacer, text, text_input};
 use rune_kit::{Kit, ScrollBar, SegmentedControl};
 
-use crate::ui::motion::at_once;
 use crate::palette::{Command, Group, Hearers, Hit, Pick, Reason, Scope};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, size, space, type_};
+use crate::ui::motion::at_once;
 use crate::ui::widgets::{btn, highlighted, key_hint, keycaps, state_pill, tag_chip};
 
 const WIDTH: f32 = 900.0;
@@ -119,16 +119,23 @@ fn hit_row(s: &App, k: &Kit, index: usize, hit: &Hit) -> El {
             // matched line is still in the second line, and the preview says the rest.
             let habit = matches!(reason, Some(Reason::Habit { .. }));
             if let Some((tag, _, _)) = s.learn.starts.get(song).filter(|_| !habit) {
-                trailing.push(row().gap(3.0).center_y().role("img").label(t::starts_chip(&t::section_label(*tag))).help(t::starts_chip(&t::section_label(*tag))).child(icon(&icons::PLAY, 12.0).color(k.c.text_muted).a11y_hidden()).child(crate::ui::widgets::section_chip(*tag)));
+                trailing.push(
+                    row()
+                        .gap(3.0)
+                        .center_y()
+                        .role("img")
+                        .label(t::starts_chip(&t::section_label(*tag)))
+                        .help(t::starts_chip(&t::section_label(*tag)))
+                        .child(icon(&icons::PLAY, 12.0).color(k.c.text_muted).a11y_hidden())
+                        .child(crate::ui::widgets::section_chip(*tag)),
+                );
             }
             if let Some(Reason::Habit { typed, picks, .. }) = reason {
                 trailing.push(state_pill(&t::habit_chip(typed, *picks), k.c.layer_04, k.c.text_base));
             }
             match (line, reason) {
                 // A suggested song says why in words, in the line a title match would use for lyrics.
-                (_, Some(why @ (Reason::Follows { .. } | Reason::Weekday { .. } | Reason::Recent { .. }))) => {
-                    (&icons::SONG, title, text(s.reason_line(why)).font(type_::SMALL).color(k.c.text_muted))
-                }
+                (_, Some(why @ (Reason::Follows { .. } | Reason::Weekday { .. } | Reason::Recent { .. }))) => (&icons::SONG, title, text(s.reason_line(why)).font(type_::SMALL).color(k.c.text_muted)),
                 (Some(line), _) => {
                     // A song found by a line in another language says which language that line is in.
                     if line.lang != found.lang {
@@ -150,11 +157,7 @@ fn hit_row(s: &App, k: &Kit, index: usize, hit: &Hit) -> El {
             let first = words.lines().next().unwrap_or_default().to_string();
             (&icons::SONG, text(label.clone()).font(type_::BODY_STRONG).color(k.c.text_base), text(first).font(type_::SMALL).color(k.c.text_muted))
         }
-        Hit::Passage { title, text: body, ranges, .. } => (
-            &icons::BOOK,
-            text(title.clone()).font(type_::BODY_STRONG).color(k.c.text_base),
-            highlighted(body, ranges, type_::SMALL, k.c.text_muted, mark),
-        ),
+        Hit::Passage { title, text: body, ranges, .. } => (&icons::BOOK, text(title.clone()).font(type_::BODY_STRONG).color(k.c.text_base), highlighted(body, ranges, type_::SMALL, k.c.text_muted, mark)),
         other => {
             let (glyph, title, detail) = plain_row(k, other);
             if matches!(other, Hit::PlanItem { .. }) {
@@ -304,10 +307,7 @@ fn grid(s: &App, k: &Kit) -> El {
 fn actions(s: &App, k: &Kit, hit: &Hit) -> El {
     let bar = row().key("preview-actions").w_full().padding(space::S3).gap(space::S2).center_y();
     if s.palette.adding && matches!(hit, Hit::Song { .. } | Hit::Section { .. } | Hit::Announcement { .. } | Hit::Passage { step: None, .. }) {
-        return bar
-            .child(btn(t::BTN_DONE()).hint("Esc").build(k, |s, _| s.close_palette()))
-            .child(spacer())
-            .child(btn(t::BTN_ADD_TO_PLAN()).icon(&icons::PLUS).primary().hint(t::KEY_ENTER()).build(k, |s, _| s.pick(Pick::AddToPlan)));
+        return bar.child(btn(t::BTN_DONE()).hint("Esc").build(k, |s, _| s.close_palette())).child(spacer()).child(btn(t::BTN_ADD_TO_PLAN()).icon(&icons::PLUS).primary().hint(t::KEY_ENTER()).build(k, |s, _| s.pick(Pick::AddToPlan)));
     }
     let choose = || btn(t::BTN_CHOOSE()).primary().hint(t::KEY_ENTER()).build(k, |s, _| s.pick(Pick::Open));
     // Only the main button carries its key: the row under the list names all three, and with
@@ -362,9 +362,7 @@ fn preview(s: &App, k: &Kit) -> El {
     };
     let mut body = col().key("preview-body").w_full().grow(1.0).min_h(0.0).padding(space::S5).gap(space::S3).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE);
     let wide = WIDTH - LIST - 2.0 * space::S5 - 1.0;
-    let slide_preview = |state: &artosia_slides::frame::OutputState| {
-        el().size(wide, s.slide_height(wide)).radius(k.radius.lg).clip_rounded(k.radius.lg).child(crate::ui::thumb(s, state, wide))
-    };
+    let slide_preview = |state: &artosia_slides::frame::OutputState| el().size(wide, s.slide_height(wide)).radius(k.radius.lg).clip_rounded(k.radius.lg).child(crate::ui::thumb(s, state, wide));
     match hit {
         Hit::Song { song, line, reason, .. } => body = body.children(song_preview(s, k, *song, line.as_ref(), None, s.song_notes(*song, reason.as_ref()))),
         Hit::Section { song, tag, .. } => body = body.children(song_preview(s, k, *song, None, Some(*tag), Vec::new())),
@@ -405,16 +403,7 @@ fn preview(s: &App, k: &Kit) -> El {
                 .child(crate::ui::widgets::wrapped(detail).font(type_::BODY).color(k.c.text_muted).wrap());
         }
     }
-    col()
-        .key("preview")
-        .grow(1.0)
-        .min_w(0.0)
-        .h_full()
-        .min_h(0.0)
-        .fill(k.c.layer_01)
-        .child(body.scroll_bar(k))
-        .child(crate::ui::widgets::divider(k))
-        .child(actions(s, k, hit))
+    col().key("preview").grow(1.0).min_w(0.0).h_full().min_h(0.0).fill(k.c.layer_01).child(body.scroll_bar(k)).child(crate::ui::widgets::divider(k)).child(actions(s, k, hit))
 }
 
 fn input_row(s: &App, k: &Kit) -> El {
@@ -574,19 +563,17 @@ fn footer(s: &App, k: &Kit) -> El {
     // Tab says what it will do to the picked row.
     let picked = s.palette.hits.get(s.palette.picked);
     // A row that is chosen, such as a command or a book of the Bible, has one key: Enter.
-    let chosen = writing(s).is_some() || matches!(picked, Some(Hit::Command(_) | Hit::OnlyLanguage { .. } | Hit::Look { .. } | Hit::Bible { .. } | Hit::Countdown(_) | Hit::Message(_) | Hit::StageMessage(_) | Hit::Language(_) | Hit::Plan { .. } | Hit::Passage { step: Some(_), .. }));
+    let chosen = writing(s).is_some()
+        || matches!(
+            picked,
+            Some(Hit::Command(_) | Hit::OnlyLanguage { .. } | Hit::Look { .. } | Hit::Bible { .. } | Hit::Countdown(_) | Hit::Message(_) | Hit::StageMessage(_) | Hit::Language(_) | Hit::Plan { .. } | Hit::Passage { step: Some(_), .. })
+        );
     let tab = match picked {
         _ if s.palette.chip.is_some() => None,
         Some(Hit::Song { .. }) => Some(t::HINT_SECTIONS()),
         _ => None,
     };
-    let mut bar = row()
-        .key("palette-footer")
-        .w_full()
-        .h(36.0)
-        .px(space::S4)
-        .gap(space::S4)
-        .center_y();
+    let mut bar = row().key("palette-footer").w_full().h(36.0).px(space::S4).gap(space::S4).center_y();
     bar = if s.palette.adding {
         bar.child(key_hint(k, t::KEY_ENTER(), t::BTN_ADD_TO_PLAN())).child(key_hint(k, "Esc", t::BTN_DONE()))
     } else if chosen {
@@ -616,11 +603,7 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         .instant_changes()
         .child(input_row(s, k))
         .child(crate::ui::widgets::divider(k))
-        .child(if s.palette_is_grid() {
-            grid(s, k)
-        } else {
-            row().w_full().grow(1.0).min_h(0.0).child(list(s, k)).child(crate::ui::widgets::vertical_divider(k)).child(preview(s, k))
-        })
+        .child(if s.palette_is_grid() { grid(s, k) } else { row().w_full().grow(1.0).min_h(0.0).child(list(s, k)).child(crate::ui::widgets::vertical_divider(k)).child(preview(s, k)) })
         .child(crate::ui::widgets::divider(k))
         .child(footer(s, k))
         .modal(true, |s: &mut App| s.close_palette());

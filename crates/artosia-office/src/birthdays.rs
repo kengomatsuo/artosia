@@ -2,9 +2,9 @@
 //! of birth when the file has one (0 when not). The year is for the Members window's own age and
 //! group; no slide carries it.
 
+use crate::Table;
 use crate::docx::{Block, Docx};
 use crate::pptx::Pptx;
-use crate::Table;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Birthday {
@@ -219,7 +219,9 @@ pub(crate) fn is_number_cell(cell: &str) -> bool {
 pub(crate) fn is_header(cells: &[String]) -> bool {
     cells.iter().any(|c| {
         let c = c.to_lowercase();
-        ["nama", "tanggal", "lahir", "name", "date", "birth", "nombre", "fecha", "naissance", "nascimento", "sinh", "\u{59d3}\u{540d}", "\u{6c0f}\u{540d}", "\u{540d}\u{524d}", "\u{c774}\u{b984}", "\u{c0dd}\u{c77c}", "\u{751f}\u{65e5}"].iter().any(|w| c.contains(w))
+        ["nama", "tanggal", "lahir", "name", "date", "birth", "nombre", "fecha", "naissance", "nascimento", "sinh", "\u{59d3}\u{540d}", "\u{6c0f}\u{540d}", "\u{540d}\u{524d}", "\u{c774}\u{b984}", "\u{c0dd}\u{c77c}", "\u{751f}\u{65e5}"]
+            .iter()
+            .any(|w| c.contains(w))
     })
 }
 
@@ -420,7 +422,19 @@ mod tests {
 
     #[test]
     fn dates_in_the_ten_languages_and_as_exports_write_them() {
-        for text in ["5 enero 1990", "5 de enero de 1990", "5 janvier 1990", "5 de janeiro de 1990", "ng\u{e0}y 5 th\u{e1}ng 1 n\u{103}m 1990", "1990\u{5e74}1\u{6708}5\u{65e5}", "1990\u{b144} 1\u{c6d4} 5\u{c77c}", "1990. 1. 5.", "05.01.1990", "1990-01-05 00:00:00", "1990-01-05T00:00:00"] {
+        for text in [
+            "5 enero 1990",
+            "5 de enero de 1990",
+            "5 janvier 1990",
+            "5 de janeiro de 1990",
+            "ng\u{e0}y 5 th\u{e1}ng 1 n\u{103}m 1990",
+            "1990\u{5e74}1\u{6708}5\u{65e5}",
+            "1990\u{b144} 1\u{c6d4} 5\u{c77c}",
+            "1990. 1. 5.",
+            "05.01.1990",
+            "1990-01-05 00:00:00",
+            "1990-01-05T00:00:00",
+        ] {
             assert_eq!(parse_date_year(text), Some((5, 1, 1990)), "{text}");
         }
         assert_eq!(parse_date_year("1er ao\u{fb}t 1985"), Some((1, 8, 1985)));
@@ -464,14 +478,7 @@ mod tests {
 
     #[test]
     fn a_table_gives_people_and_counts_what_it_could_not_read() {
-        let t = table(&[
-            &["No", "NAMA", "TANGGAL LAHIR"],
-            &["1", "Anna Test", "05 Januari"],
-            &["2", "Budi Contoh", "7 Feb 1980"],
-            &["3", "Cici Palsu", "sometime"],
-            &["", "", ""],
-            &["4", "", "9 Mei"],
-        ]);
+        let t = table(&[&["No", "NAMA", "TANGGAL LAHIR"], &["1", "Anna Test", "05 Januari"], &["2", "Budi Contoh", "7 Feb 1980"], &["3", "Cici Palsu", "sometime"], &["", "", ""], &["4", "", "9 Mei"]]);
         let found = from_tables([&t]);
         assert_eq!(found.people, vec![b("Anna Test", 1, 5), born("Budi Contoh", 2, 7, 1980)]);
         assert_eq!((found.unread, found.headers), (2, 1));
@@ -482,23 +489,13 @@ mod tests {
         let one = table(&[&["Dodi Uji 12 Nov"], &["Eka Fiktif - 3 Mar 1999"]]);
         assert_eq!(from_tables([&one]).people, vec![b("Dodi Uji", 11, 12), born("Eka Fiktif", 3, 3, 1999)]);
 
-        let doc = Docx {
-            blocks: vec![
-                Block::Paragraph(crate::docx::DocxParagraph { text: "Maret".into(), style: None }),
-                Block::Table(table(&[&["1", "Fani Karang", "08"]])),
-            ],
-        };
+        let doc = Docx { blocks: vec![Block::Paragraph(crate::docx::DocxParagraph { text: "Maret".into(), style: None }), Block::Table(table(&[&["1", "Fani Karang", "08"]]))] };
         assert_eq!(from_docx(&doc, Order::DayFirst).people, vec![b("Fani Karang", 3, 8)]);
     }
 
     #[test]
     fn a_row_number_is_never_taken_for_a_birthday_day() {
-        let doc = Docx {
-            blocks: vec![
-                Block::Paragraph(crate::docx::DocxParagraph { text: "Maret".into(), style: None }),
-                Block::Table(table(&[&["2", "Gina Rekaan", "sometime"], &["3", "", ""]])),
-            ],
-        };
+        let doc = Docx { blocks: vec![Block::Paragraph(crate::docx::DocxParagraph { text: "Maret".into(), style: None }), Block::Table(table(&[&["2", "Gina Rekaan", "sometime"], &["3", "", ""]]))] };
         let found = from_docx(&doc, Order::DayFirst);
         assert!(found.people.is_empty());
         assert_eq!(found.unread, 1);

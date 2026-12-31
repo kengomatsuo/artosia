@@ -37,13 +37,7 @@ enum Pattern {
     PadWithPulse,
 }
 
-const PATTERNS: [(Pattern, &str); 5] = [
-    (Pattern::FourOnTheFloor, "four-on-floor"),
-    (Pattern::Backbeat, "backbeat+hats"),
-    (Pattern::Syncopated, "syncopated"),
-    (Pattern::Strum, "guitar strum"),
-    (Pattern::PadWithPulse, "pad, quiet pulse"),
-];
+const PATTERNS: [(Pattern, &str); 5] = [(Pattern::FourOnTheFloor, "four-on-floor"), (Pattern::Backbeat, "backbeat+hats"), (Pattern::Syncopated, "syncopated"), (Pattern::Strum, "guitar strum"), (Pattern::PadWithPulse, "pad, quiet pulse")];
 
 fn kick(out: &mut [f32], at: usize, gain: f32) {
     for i in 0..(RATE as usize / 5) {
@@ -232,12 +226,7 @@ fn tempo_accuracy_table() {
                     true => row.never_wrong,
                 };
                 if round == 0 {
-                    println!(
-                        "{name:<18} {bpm:>6.0} {:>9} {:>8}  {}",
-                        row.detected.map_or("none".to_string(), |d| format!("{d:.1}")),
-                        row.locked_at.map_or("never".to_string(), |t| format!("{t:.1} s")),
-                        if ok { "ok" } else { "FAIL" }
-                    );
+                    println!("{name:<18} {bpm:>6.0} {:>9} {:>8}  {}", row.detected.map_or("none".to_string(), |d| format!("{d:.1}")), row.locked_at.map_or("never".to_string(), |t| format!("{t:.1} s")), if ok { "ok" } else { "FAIL" });
                 }
                 if !ok {
                     failures.push(format!("{name} at {bpm} (seed {round}): read {:?}, right from {:?}", row.detected, row.locked_at));

@@ -7,8 +7,8 @@
 use std::cmp::Ordering;
 
 use artosia_core::calendar::Date;
-use artosia_core::deck::{Announcement, Fill};
 use artosia_core::cldr::{self, Currency};
+use artosia_core::deck::{Announcement, Fill};
 use artosia_core::giving::{Account, Filter, Fund, Gift, Giving, Method, latest};
 use rune::TextEdit;
 use rune_kit::{SortDir, TableState};

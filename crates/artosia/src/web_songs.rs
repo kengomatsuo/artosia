@@ -129,12 +129,8 @@ impl WebSongs {
 }
 
 /// The song a page or record makes: the first line is its title, as in a pasted song, and the
-/// artist is its author. The preview and Import both read this, so what is shown is what is made.
-pub fn song_of(fetched: &Fetched) -> Song {
-    made_of(fetched, &[]).0
-}
-
-/// The song with some parts turned from verse to chorus or back, and whether its parts are a guess.
+/// artist is its author, with some parts turned from verse to chorus or back, and whether its parts are a
+/// guess. The preview and Import both read this, so what is shown is what is made.
 fn made_of(fetched: &Fetched, turned: &[usize]) -> (Song, bool) {
     let title = fetched.title.trim();
     let text = if title.is_empty() { fetched.text.clone() } else { format!("{title}\n\n{}", fetched.text) };
@@ -250,7 +246,9 @@ impl App {
             web.searching = true;
             web.ask_at = Some(clock);
         }
-        if let Some(editor) = self.editor.as_mut().filter(|editor| first && fresh && editor.id == 0 && !editor.asked.is_empty() && editor.asked == editor.title.text.trim() && editor.lyrics.text.trim().is_empty() && editor.fetching.is_none()) {
+        if let Some(editor) =
+            self.editor.as_mut().filter(|editor| first && fresh && editor.id == 0 && !editor.asked.is_empty() && editor.asked == editor.title.text.trim() && editor.lyrics.text.trim().is_empty() && editor.fetching.is_none())
+        {
             editor.ask_at = Some(clock);
         }
     }
@@ -506,7 +504,7 @@ mod tests {
 
     #[test]
     fn a_page_makes_the_song_the_preview_shows() {
-        let song = song_of(&fetched("Lantern Song", "One\nTwo\n\nThree\nFour\n"));
+        let song = made_of(&fetched("Lantern Song", "One\nTwo\n\nThree\nFour\n"), &[]).0;
         assert_eq!(song.title, "Lantern Song");
         assert_eq!(song.author, "Sample Author");
         assert_eq!(song.sections().len(), 2);
@@ -514,10 +512,10 @@ mod tests {
 
     #[test]
     fn a_one_line_first_stanza_is_not_taken_for_the_title() {
-        let song = song_of(&fetched("Lantern Song", "Alone\n\nThree\nFour\n"));
+        let song = made_of(&fetched("Lantern Song", "Alone\n\nThree\nFour\n"), &[]).0;
         assert_eq!(song.title, "Lantern Song");
         assert_eq!(song.sections().len(), 2);
-        assert_eq!(song_of(&fetched("", "One\nTwo\n\nThree")).title, "One");
+        assert_eq!(made_of(&fetched("", "One\nTwo\n\nThree"), &[]).0.title, "One");
     }
 
     #[test]

@@ -40,14 +40,7 @@ pub fn mark(command: Command, place: Place, enabled: bool, presses: u8) -> Strin
 /// two presses. A control counts as visible when the last layout gave it an area.
 pub fn for_command(command: Command, layout: &dyn Fn(&str) -> Option<[f32; 4]>) -> Vec<Anchor> {
     let shown = |key: &str| layout(key).is_some_and(|[_, _, w, h]| w > 0.0 && h > 0.0);
-    let mut found: Vec<Anchor> = FRAME.with(|frame| {
-        frame
-            .borrow()
-            .iter()
-            .filter(|m| m.command == command)
-            .map(|m| Anchor { key: m.key.clone(), place: m.place, visible: shown(&m.key), enabled: m.enabled, presses: m.presses })
-            .collect()
-    });
+    let mut found: Vec<Anchor> = FRAME.with(|frame| frame.borrow().iter().filter(|m| m.command == command).map(|m| Anchor { key: m.key.clone(), place: m.place, visible: shown(&m.key), enabled: m.enabled, presses: m.presses }).collect());
     found.push(Anchor { key: "search-button".to_string(), place: Place::Search, visible: shown("search-button"), enabled: true, presses: 2 });
     found
 }

@@ -14,8 +14,8 @@
 
 use artosia_core::bible::Reference;
 use artosia_core::deck::DeckSource;
-use artosia_core::text::words as split_words;
 use artosia_core::song::Tag;
+use artosia_core::text::words as split_words;
 
 use crate::palette::Scope;
 use crate::state::{App, Sheet};
@@ -140,7 +140,11 @@ pub enum Why {
 pub enum Target {
     /// A song into Preview at a section. With `slide` set the song is the live one and its
     /// ring goes to that slide.
-    Song { at: usize, section: Option<usize>, slide: Option<usize> },
+    Song {
+        at: usize,
+        section: Option<usize>,
+        slide: Option<usize>,
+    },
     Passage(Reference),
     /// Opens the search.
     Search,
@@ -378,10 +382,7 @@ fn heard(s: &App) -> Vec<Suggestion> {
             continue;
         }
         // Already in Preview at that part: nothing left to bring.
-        let there = open.is_some_and(|open| {
-            matches!(open.deck.source, DeckSource::Song(id) if id == song.id)
-                && found.tag.is_none_or(|tag| open.deck.slides.get(open.cursor).is_some_and(|slide| slide.tag == Some(tag)))
-        });
+        let there = open.is_some_and(|open| matches!(open.deck.source, DeckSource::Song(id) if id == song.id) && found.tag.is_none_or(|tag| open.deck.slides.get(open.cursor).is_some_and(|slide| slide.tag == Some(tag))));
         if !there {
             out.push(Suggestion { why: Why::Heard, target: Target::Song { at: found.song, section: found.section, slide: None }, title: song.title.clone(), tag: found.tag });
         }
@@ -536,11 +537,7 @@ mod tests {
     }
 
     /// What the recogniser makes of singing: a few right words of a line among wrong ones.
-    const SUNG_BADLY: [&str; 3] = [
-        "lantern down by the carpet violin tractor",
-        "window we gather pencil marble ladder compass",
-        "orchard mercy flowing blanket whistle pepper",
-    ];
+    const SUNG_BADLY: [&str; 3] = ["lantern down by the carpet violin tractor", "window we gather pencil marble ladder compass", "orchard mercy flowing blanket whistle pepper"];
 
     #[test]
     fn a_song_that_keeps_coming_back_in_badly_heard_singing_is_offered() {

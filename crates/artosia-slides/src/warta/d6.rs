@@ -2,9 +2,9 @@
 
 use artosia_core::deck::NoticeKind;
 
-use super::grown_size;
 use super::data::{Data, Have, Name};
 use super::fit;
+use super::grown_size;
 use super::{Fits, H, LINE, Pic, Pos, R, Sheet, Tm, Tx, VerseBox, W, fit_cells, largest, largest_step, name_in, paragraph, paragraphs, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
@@ -262,10 +262,13 @@ fn s06(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     // The title is the largest on at most two lines whose stack, with the body under it, holds.
     let (kicker_y, top) = (332.0, 380.0);
     let stack = |z: f32, lines: usize| top + sl.cap(&face, z) + lines.saturating_sub(1) as f32 * k("title_lh") * z + 56.0 + 4.0 + 64.0 + body_h;
-    let z = sl.must(largest_step(k("title_max"), k("title_floor"), 1.0, |z| {
-        let lines = wrap_at(z).len();
-        lines <= 2 && stack(z, lines) <= bottom + 40.0
-    }), k("title_floor"))?;
+    let z = sl.must(
+        largest_step(k("title_max"), k("title_floor"), 1.0, |z| {
+            let lines = wrap_at(z).len();
+            lines <= 2 && stack(z, lines) <= bottom + 40.0
+        }),
+        k("title_floor"),
+    )?;
     let lines = wrap_at(z);
     let (tl, cap) = (z * k("title_lh"), sl.cap(&face, z));
     sl.text("caption", &d.w.notice, Tx::l(mx, kicker_y).fill("accent"));

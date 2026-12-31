@@ -409,10 +409,15 @@ impl App {
         }
         self.desk.rows_for = None;
         self.desk.arrange();
-        let shown: Vec<String> = self.desk.rows.iter().filter_map(|row| match row {
-            Row::Translation(at) => self.desk.translations().get(*at).map(|item| item.id.clone()),
-            Row::Language { .. } => None,
-        }).collect();
+        let shown: Vec<String> = self
+            .desk
+            .rows
+            .iter()
+            .filter_map(|row| match row {
+                Row::Translation(at) => self.desk.translations().get(*at).map(|item| item.id.clone()),
+                Row::Language { .. } => None,
+            })
+            .collect();
         let picked = self.onboard.as_ref().and_then(|onboard| onboard.bible.as_ref()).map(|(id, _)| id.clone());
         let kept = picked.as_ref().is_some_and(|id| shown.contains(id));
         let chosen = self.onboard.as_ref().is_some_and(|onboard| onboard.bible_chosen);
@@ -843,7 +848,9 @@ fn bible_page(s: &App, o: &Onboard, k: &Kit) -> El {
             }
             return col().w_full().grow(1.0).min_h(0.0).child(lines);
         }
-        Catalogue::Ready(_) if s.desk.rows.is_empty() => col().key("onboard-bibles-none").w_full().h(BIBLE_ROW).center_y().px(space::S4).child(crate::ui::widgets::wrapped(t::nothing_found(s.desk.query.text.trim())).font(type_::BODY).color(k.c.text_muted).wrap()),
+        Catalogue::Ready(_) if s.desk.rows.is_empty() => {
+            col().key("onboard-bibles-none").w_full().h(BIBLE_ROW).center_y().px(space::S4).child(crate::ui::widgets::wrapped(t::nothing_found(s.desk.query.text.trim())).font(type_::BODY).color(k.c.text_muted).wrap())
+        }
         Catalogue::Ready(_) => col().key("onboard-bibles").w_full().growth(GrowthSpec::default()).virtual_rows(
             s.desk.rows.len(),
             BIBLE_ROW,
@@ -890,18 +897,7 @@ fn bible_line(s: &App, k: &Kit, at: usize) -> El {
             let id = item.id.clone();
             let on = s.onboard.as_ref().and_then(|o| o.bible.as_ref()).is_some_and(|(picked, _)| *picked == item.id);
             let title = s.desk.title_of(item).to_string();
-            let mut line = row()
-                .key(format!("bible-{}", item.id))
-                .role("option")
-                .label(title.clone())
-                .w_full()
-                .h(BIBLE_ROW)
-                .px(space::S3)
-                .gap(space::S3)
-                .center_y()
-                .radius(k.radius.md)
-                .hover(k.c.hover)
-                .cursor(rune::Cursor::Pointer);
+            let mut line = row().key(format!("bible-{}", item.id)).role("option").label(title.clone()).w_full().h(BIBLE_ROW).px(space::S3).gap(space::S3).center_y().radius(k.radius.md).hover(k.c.hover).cursor(rune::Cursor::Pointer);
             if on {
                 line = line.fill(theme::accent().alpha(0.12)).border(1.0, theme::accent());
             }
@@ -962,8 +958,17 @@ fn songs_page(o: &Onboard, k: &Kit) -> El {
 
 fn screens_page(o: &Onboard, k: &Kit) -> El {
     let Some(rows) = o.screen_rows() else { return el() };
-    let line = |title: &str, value: String| row().w_full().h(48.0).gap(space::S3).center_y().child(icon(&icons::CHECK, 18.0).color(theme::accent()).a11y_hidden()).child(body(k, title)).child(spacer()).child(text(value).font(type_::BODY).color(k.c.text_muted));
-    col().w_full().padding(space::S4).radius(k.radius.lg).fill(k.c.layer_03).child(line(t::ONBOARD_ROW_WINDOW(), t::screen_name(rows.window))).child(line(t::ONBOARD_ROW_PICTURE(), t::screen_name(rows.picture))).child(line(t::ONBOARD_ROW_SIZE(), t::screen_detail(rows.width, rows.height, 0.0)))
+    let line = |title: &str, value: String| {
+        row().w_full().h(48.0).gap(space::S3).center_y().child(icon(&icons::CHECK, 18.0).color(theme::accent()).a11y_hidden()).child(body(k, title)).child(spacer()).child(text(value).font(type_::BODY).color(k.c.text_muted))
+    };
+    col()
+        .w_full()
+        .padding(space::S4)
+        .radius(k.radius.lg)
+        .fill(k.c.layer_03)
+        .child(line(t::ONBOARD_ROW_WINDOW(), t::screen_name(rows.window)))
+        .child(line(t::ONBOARD_ROW_PICTURE(), t::screen_name(rows.picture)))
+        .child(line(t::ONBOARD_ROW_SIZE(), t::screen_detail(rows.width, rows.height, 0.0)))
 }
 
 fn job_line(k: &Kit, title: String, sub: Option<String>, state: String, mark: Mark) -> El {
@@ -976,14 +981,13 @@ fn job_line(k: &Kit, title: String, sub: Option<String>, state: String, mark: Ma
     if let Some(sub) = sub {
         words = words.child(text(sub).font(type_::SMALL).color(if mark == Mark::Failed { theme::warn_ink() } else { k.c.text_muted }).truncate());
     }
-    row()
-        .w_full()
-        .h(JOB)
-        .gap(space::S4)
-        .center_y()
-        .child(el().size(28.0, 28.0).radius(14.0).center().fill(fill).children(inside))
-        .child(words)
-        .child(text(state).font(type_::BODY).color(if mark == Mark::Failed { theme::warn_ink() } else if mark == Mark::Done { k.c.text_base } else { k.c.text_muted }))
+    row().w_full().h(JOB).gap(space::S4).center_y().child(el().size(28.0, 28.0).radius(14.0).center().fill(fill).children(inside)).child(words).child(text(state).font(type_::BODY).color(if mark == Mark::Failed {
+        theme::warn_ink()
+    } else if mark == Mark::Done {
+        k.c.text_base
+    } else {
+        k.c.text_muted
+    }))
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -1010,9 +1014,7 @@ fn ready_page(o: &Onboard, k: &Kit) -> El {
                 BibleJob::Idle | BibleJob::Waiting | BibleJob::Skipped => job_line(k, title, None, t::ONBOARD_STATE_WAITING().to_string(), Mark::Open),
             },
             JobRow::Songs(job) => match job {
-                SongsJob::Done(summary) if summary == Summary::default() => {
-                    job_line(k, t::ONBOARD_JOB_SONGS().to_string(), Some(t::IMPORT_FOLDER_EMPTY().to_string()), t::ONBOARD_STATE_FAILED().to_string(), Mark::Failed)
-                }
+                SongsJob::Done(summary) if summary == Summary::default() => job_line(k, t::ONBOARD_JOB_SONGS().to_string(), Some(t::IMPORT_FOLDER_EMPTY().to_string()), t::ONBOARD_STATE_FAILED().to_string(), Mark::Failed),
                 SongsJob::Done(summary) => {
                     let said = t::import_summary(summary.added, summary.updated, summary.kept);
                     let said = if summary.failed > 0 { format!("{said}. {}", t::files_unreadable(summary.failed)) } else { said };
@@ -1036,7 +1038,11 @@ fn done_page(k: &Kit) -> El {
         let button = if primary { button.primary() } else { button };
         let key = format!("onboard-card-{n}");
         let press = move |s: &mut App, tx: &mut Tx| {
-            if primary { s.onboard_press_primary() } else { s.onboard_press(action) }
+            if primary {
+                s.onboard_press_primary()
+            } else {
+                s.onboard_press(action)
+            }
             s.onboard_land(tx);
         };
         let button = button.build(k, press);
@@ -1059,13 +1065,7 @@ fn done_page(k: &Kit) -> El {
 
 /// How far the first run has come: one bar for each page, filled up to this one.
 fn progress(k: &Kit, page: Page) -> El {
-    let mut bars = row()
-        .role("progressbar")
-        .label(t::CMD_FIRST_RUN())
-        .range_value(page.number() as f64, 1.0, Page::ALL.len() as f64)
-        .a11y_value(t::tour_place(page.number(), Page::ALL.len()))
-        .w_full()
-        .gap(3.0);
+    let mut bars = row().role("progressbar").label(t::CMD_FIRST_RUN()).range_value(page.number() as f64, 1.0, Page::ALL.len() as f64).a11y_value(t::tour_place(page.number(), Page::ALL.len())).w_full().gap(3.0);
     for at in 1..=Page::ALL.len() {
         bars = bars.child(el().grow(1.0).h(6.0).fill(if at <= page.number() { theme::accent() } else { k.c.layer_04 }).a11y_hidden());
     }
@@ -1109,24 +1109,42 @@ pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
     // Back at the left, then the quiet buttons, then the one filled one, always at the right.
     let mut foot = row().w_full().gap(space::S3).center_y();
     if o.page != Page::Language {
-        foot = foot.child(btn(t::ONBOARD_BACK()).icon(&icons::ARROW_LEFT).focusable().build(k, |s, tx| {
-            s.onboard_back();
-            s.onboard_land(tx);
-        }).key("onboard-back"));
+        foot = foot.child(
+            btn(t::ONBOARD_BACK())
+                .icon(&icons::ARROW_LEFT)
+                .focusable()
+                .build(k, |s, tx| {
+                    s.onboard_back();
+                    s.onboard_land(tx);
+                })
+                .key("onboard-back"),
+        );
     }
     foot = foot.child(spacer());
     if o.page != Page::Done {
         for action in &buttons.others {
             let action = *action;
-            foot = foot.child(btn(action_label(action)).ghost().focusable().build(k, move |s, tx| {
-                s.onboard_press(action);
-                s.onboard_land(tx);
-            }).key("onboard-other"));
+            foot = foot.child(
+                btn(action_label(action))
+                    .ghost()
+                    .focusable()
+                    .build(k, move |s, tx| {
+                        s.onboard_press(action);
+                        s.onboard_land(tx);
+                    })
+                    .key("onboard-other"),
+            );
         }
-        let primary = btn(action_label(buttons.primary)).primary().focusable().disabled(!buttons.primary_enabled).grow().build(k, |s, tx| {
-            s.onboard_press_primary();
-            s.onboard_land(tx);
-        }).key("onboard-primary");
+        let primary = btn(action_label(buttons.primary))
+            .primary()
+            .focusable()
+            .disabled(!buttons.primary_enabled)
+            .grow()
+            .build(k, |s, tx| {
+                s.onboard_press_primary();
+                s.onboard_land(tx);
+            })
+            .key("onboard-primary");
         foot = foot.child(row().min_w(140.0).child(primary));
     }
     let panel = col()
@@ -1152,10 +1170,18 @@ pub(crate) fn view(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) {
         // keys, so rows that arrive while others leave would be drawn over each other.
         .child(col().key("onboard-page").instant_changes().grow(1.0).min_w(0.0).h_full().padding(pad).gap(space::S5).max_w(PAGE_W).child(words).child(col().w_full().grow(1.0).min_h(0.0).child(content)).child(foot))
         // Skip setup is quiet and at the top right of every page: it keeps what was answered and closes.
-        .child(row().pin(None, Some(skip_top), Some(space::S4), None).child(btn(t::ONBOARD_SKIP()).ghost().focusable().build(k, |s, tx| {
-            s.onboard_skip();
-            s.onboard_land(tx);
-        }).key("onboard-skip")))
+        .child(
+            row().pin(None, Some(skip_top), Some(space::S4), None).child(
+                btn(t::ONBOARD_SKIP())
+                    .ghost()
+                    .focusable()
+                    .build(k, |s, tx| {
+                        s.onboard_skip();
+                        s.onboard_land(tx);
+                    })
+                    .key("onboard-skip"),
+            ),
+        )
         .modal(false, |s: &mut App| s.onboard_back());
     layer.push(crate::ui::motion::at_once(el().key("onboard-backdrop").absolute(0.0, 0.0).w_full().h_full().fill(k.c.bg_base).a11y_hidden()));
     layer.push(crate::ui::motion::at_once(col().key("onboard-centre").absolute(0.0, 0.0).w_full().h_full().center().child(card)));
@@ -1423,9 +1449,8 @@ mod tests {
     #[test]
     fn songs_go_into_the_library_in_batches_and_one_batch_is_cheap() {
         let mut app = open();
-        let songs: Vec<Song> = (0..961)
-            .map(|n| Song { title: format!("Made up song {n}"), author: "Test".into(), lyrics: format!("[1]\nMade up line one of {n}\nMade up line two of {n}\n[chorus]\nMade up chorus {n}\n"), ..Song::default() })
-            .collect();
+        let songs: Vec<Song> =
+            (0..961).map(|n| Song { title: format!("Made up song {n}"), author: "Test".into(), lyrics: format!("[1]\nMade up line one of {n}\nMade up line two of {n}\n[chorus]\nMade up chorus {n}\n"), ..Song::default() }).collect();
         let before = app.songs.len();
         app.onboard_work.total = songs.len();
         app.onboard_work.pending = songs;

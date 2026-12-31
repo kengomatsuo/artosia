@@ -76,10 +76,20 @@ fn strip(s: &App, k: &Kit, form: &Notices) -> El {
     let slide = |at: usize, card: &Announcement, picked: bool, name: String| {
         let id = card.id;
         let show = (id != 0).then(|| {
-            btn(t::BTN_SHOW_NOW()).icon(&icons::PLAY).icon_only().ghost().small().build(k, move |s, tx| {
-                if s.notices.as_ref().is_some_and(|form| form.id == id) { s.show_form_notice_now() } else { s.show_notice_now(id) }
-                tx.blur();
-            }).key(format!("notice-show-{id}"))
+            btn(t::BTN_SHOW_NOW())
+                .icon(&icons::PLAY)
+                .icon_only()
+                .ghost()
+                .small()
+                .build(k, move |s, tx| {
+                    if s.notices.as_ref().is_some_and(|form| form.id == id) {
+                        s.show_form_notice_now()
+                    } else {
+                        s.show_notice_now(id)
+                    }
+                    tx.blur();
+                })
+                .key(format!("notice-show-{id}"))
         });
         let mut frame = el().size(THUMB, s.slide_height(THUMB)).child(gallery::slide_or_note(s, k, card, THUMB));
         if picked {
@@ -172,19 +182,7 @@ pub(super) fn calendar_chips(s: &App, k: &Kit, form: &Notices) -> El {
         let id = calendar.id;
         let on = form.calendars.is_empty() || form.calendars.contains(&id);
         let colour = rgb(calendar.colour);
-        let chip = row()
-            .key(format!("notice-calendar-{id}"))
-            .role("checkbox")
-            .label(calendar.name.clone())
-            .checked(on)
-            .h(24.0)
-            .px(space::S2)
-            .gap(6.0)
-            .center_y()
-            .radius(k.radius.md)
-            .cursor(Cursor::Pointer)
-            .focusable(true)
-            .on_key(enter_key);
+        let chip = row().key(format!("notice-calendar-{id}")).role("checkbox").label(calendar.name.clone()).checked(on).h(24.0).px(space::S2).gap(6.0).center_y().radius(k.radius.md).cursor(Cursor::Pointer).focusable(true).on_key(enter_key);
         let chip = if on {
             chip.fill(colour).child(icon(&icons::CHECK, 12.0).color(theme::on(colour)).a11y_hidden()).child(text(calendar.name.clone()).font(type_::SMALL_STRONG).color(theme::on(colour)).a11y_hidden())
         } else {
@@ -208,18 +206,7 @@ fn choice_chips(k: &Kit, key: &str, label: &str, names: &[&str], on: Option<usiz
     let mut chips = row().key(key.to_string()).role("radiogroup").label(label.to_string()).w_full().gap(space::S1).flex_wrap().focus_group();
     for (at, name) in names.iter().enumerate() {
         let lit = on == Some(at);
-        let chip = row()
-            .key(format!("{key}-{at}"))
-            .role("radio")
-            .label(name.to_string())
-            .checked(lit)
-            .h(height)
-            .px(space::S3)
-            .center()
-            .radius(k.radius.md)
-            .cursor(Cursor::Pointer)
-            .focusable(true)
-            .on_key(enter_key);
+        let chip = row().key(format!("{key}-{at}")).role("radio").label(name.to_string()).checked(lit).h(height).px(space::S3).center().radius(k.radius.md).cursor(Cursor::Pointer).focusable(true).on_key(enter_key);
         let chip = if lit {
             chip.fill(theme::accent()).child(text(name.to_string()).font(type_::BODY_STRONG).color(theme::on_accent()).a11y_hidden())
         } else {
@@ -259,31 +246,21 @@ pub(super) fn window_panel(s: &App, k: &Kit, form: &Notices, window: Window, bir
     let range = form.window.range;
     let names = [t::NOTICE_WEEKLY(), t::NOTICE_MONTHLY(), t::NOTICE_QUARTERLY(), t::NOTICE_WEEK(), t::NOTICE_NEXT_WEEK(), t::NOTICE_MONTH(), t::NOTICE_NEXT_MONTH(), t::NOTICE_CUSTOM()];
     let place = QUICK.iter().position(|quick| *quick == range).or(matches!(range, Range::Custom(..)).then_some(QUICK.len()));
-    let covers = if shown.from.day == 1 && shown.from.plus_months(1).plus_days(-1) == shown.to {
-        t::birthdays_cover_month(shown.from.month)
-    } else {
-        t::birthdays_cover_week((shown.from.month, shown.from.day), (shown.to.month, shown.to.day))
-    };
+    let covers =
+        if shown.from.day == 1 && shown.from.plus_months(1).plus_days(-1) == shown.to { t::birthdays_cover_month(shown.from.month) } else { t::birthdays_cover_week((shown.from.month, shown.from.day), (shown.to.month, shown.to.day)) };
     // The days the card covers are said on the label's own line, as the mock sets them.
     let label = row().key("notice-covers").w_full().gap(space::S2).center_y().child(section_label(k, t::NOTICE_WINDOW())).child(spacer()).child(text(covers).font(type_::SMALL).color(k.c.text_muted));
-    let mut panel = col().key("notice-window").w_full().gap(space::S1).child(label).child(choice_chips(
-        k,
-        "notice-range",
-        t::NOTICE_WINDOW(),
-        &names,
-        place,
-        24.0,
-        |s, at| s.set_notice_range(QUICK.get(at).copied().unwrap_or(CUSTOM)),
-    ));
+    let mut panel = col().key("notice-window").w_full().gap(space::S1).child(label).child(choice_chips(k, "notice-range", t::NOTICE_WINDOW(), &names, place, 24.0, |s, at| s.set_notice_range(QUICK.get(at).copied().unwrap_or(CUSTOM))));
     if let Range::Custom(..) = range {
         panel = panel.child(date_pickers(s, k, form, (Edge::RangeFrom, Edge::RangeTo), (shown.from, shown.to), (shown.from, shown.to)));
     }
     if birthdays {
         let marks = [t::NOTICE_HL_NONE(), t::NOTICE_HL_PAST(), t::NOTICE_HL_COMING(), t::NOTICE_HL_TODAY(), t::NOTICE_CUSTOM()];
         let lit = HIGHLIGHTS.iter().position(|own| *own == form.window.highlight).or(matches!(form.window.highlight, Some(Range::Custom(..))).then_some(HIGHLIGHTS.len()));
-        panel = panel.child(el().h(space::S1)).child(section_label(k, t::NOTICE_HIGHLIGHT())).child(choice_chips(k, "notice-highlight", t::NOTICE_HIGHLIGHT(), &marks, lit, 24.0, |s, at| {
-            s.set_notice_highlight(HIGHLIGHTS.get(at).copied().unwrap_or(Some(CUSTOM)))
-        }));
+        panel = panel
+            .child(el().h(space::S1))
+            .child(section_label(k, t::NOTICE_HIGHLIGHT()))
+            .child(choice_chips(k, "notice-highlight", t::NOTICE_HIGHLIGHT(), &marks, lit, 24.0, |s, at| s.set_notice_highlight(HIGHLIGHTS.get(at).copied().unwrap_or(Some(CUSTOM)))));
         if let Some(Range::Custom(a, b)) = form.window.highlight {
             panel = panel.child(date_pickers(s, k, form, (Edge::HighlightFrom, Edge::HighlightTo), (a.min(b), a.max(b)), shown.highlight.unwrap_or((a.min(b), a.max(b)))));
         }
@@ -310,12 +287,7 @@ pub(super) fn passage_field(s: &App, k: &Kit, form: &Notices) -> El {
     };
     if let Some(problem) = problem {
         field = field.child(
-            row()
-                .w_full()
-                .gap(space::S2)
-                .center_y()
-                .child(crate::ui::widgets::wrapped(problem).font(type_::SMALL).color(k.c.text_muted).wrap().grow(1.0))
-                .child(btn(t::BIBLES_MORE()).small().focusable().build(k, |s, _| s.open_bibles())),
+            row().w_full().gap(space::S2).center_y().child(crate::ui::widgets::wrapped(problem).font(type_::SMALL).color(k.c.text_muted).wrap().grow(1.0)).child(btn(t::BIBLES_MORE()).small().focusable().build(k, |s, _| s.open_bibles())),
         );
     }
     field
@@ -372,7 +344,6 @@ pub(super) fn holds(s: &App, k: &Kit, draft: Option<&artosia_core::deck::Announc
     }
 }
 
-
 /// The width of one date picker of a custom range.
 const PICKER: f32 = ((INSIDE - space::S2) / 2.0).floor();
 
@@ -415,7 +386,8 @@ fn panel(s: &App, k: &Kit, form: &Notices, stage: Option<&Stage>) -> El {
         (NoticePart::Style, Some(stage)) => gallery::styles(s, k, &stage.card, INSIDE),
         _ => content(s, k, form, stage),
     };
-    let scrolled = col().key(format!("notice-panel-{part:?}").to_lowercase()).w_full().grow(1.0).min_h(0.0).px(space::S4).pb(space::S4).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(body).scroll_bar(k);
+    let scrolled =
+        col().key(format!("notice-panel-{part:?}").to_lowercase()).w_full().grow(1.0).min_h(0.0).px(space::S4).pb(space::S4).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(body).scroll_bar(k);
     col().key("notice-panel").w(PANEL).h_full().min_h(0.0).fill(theme::surf().side).child(row().w_full().h(HEAD).px(space::S4).center_y().child(parts)).child(scrolled)
 }
 
@@ -434,11 +406,21 @@ fn head(s: &App, k: &Kit, form: &Notices, stage: Option<&Stage>) -> El {
         .w_full()
         .gap(space::S2)
         .center_y()
-        .child(btn(if in_plan { t::IN_PLAN() } else { t::BTN_ADD_TO_PLAN() }).icon(if in_plan { &icons::CHECK } else { &icons::PLUS }).disabled(in_plan || s.announcements.is_empty()).focusable().build(k, |s, _| s.add_announcements_to_plan()))
-        .child(btn(if s.looping { t::BTN_LOOP_STOP() } else { t::BTN_LOOP_START() }).icon(&icons::LOOP).active(s.looping).disabled(s.announcements.is_empty() && !s.looping).focusable().build(k, |s, tx| {
-            s.toggle_loop();
-            tx.blur();
-        }).key("notice-loop"))
+        .child(
+            btn(if in_plan { t::IN_PLAN() } else { t::BTN_ADD_TO_PLAN() }).icon(if in_plan { &icons::CHECK } else { &icons::PLUS }).disabled(in_plan || s.announcements.is_empty()).focusable().build(k, |s, _| s.add_announcements_to_plan()),
+        )
+        .child(
+            btn(if s.looping { t::BTN_LOOP_STOP() } else { t::BTN_LOOP_START() })
+                .icon(&icons::LOOP)
+                .active(s.looping)
+                .disabled(s.announcements.is_empty() && !s.looping)
+                .focusable()
+                .build(k, |s, tx| {
+                    s.toggle_loop();
+                    tx.blur();
+                })
+                .key("notice-loop"),
+        )
         .child(btn(t::BTN_SHOW_NOW()).icon(&icons::SEND).disabled(!can_show).focusable().build(k, |s, _| s.show_form_notice_now()).key("notice-show-now"));
     // The name has the line to itself: beside three buttons Indonesian cut it to "Jadwal iba...".
     col().key("notice-header").w_full().h(STAGE_HEAD).px(space::S5).gap(6.0).justify_center().child(named).child(acts)

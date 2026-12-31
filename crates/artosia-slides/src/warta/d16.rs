@@ -5,7 +5,7 @@ use artosia_core::deck::{NoticeKind, Slide};
 
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, Pic, Pos, R, Sheet, Tx, W, fit_cells, largest, largest_step, name_in, paragraph, paragraphs, put_lines, verse, VerseBox};
+use super::{Fits, H, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, largest, largest_step, name_in, paragraph, paragraphs, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {

@@ -58,18 +58,30 @@ fn english_words() -> NoticeWords {
     }
 }
 
-fn main() {
+fn main() -> std::io::Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    let out = std::path::PathBuf::from(args.get(1).expect("a folder to write into"));
+    let out = std::path::PathBuf::from(args.get(1).ok_or_else(|| std::io::Error::other("notice_matrix <folder> [language]"))?);
     let language = args.get(2).map(String::as_str).unwrap_or("id");
-    std::fs::create_dir_all(&out).expect("the folder");
+    std::fs::create_dir_all(&out)?;
     let months_id = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     let months_en = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     let weekdays_id = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
     let weekdays_en = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     let (months, weekdays, title) = if language == "en" { (&months_en, &weekdays_en, "Birthdays") } else { (&months_id, &weekdays_id, "Ulang Tahun") };
     // A Sunday, the day a card is shown.
-    let today = Today { year: 2026, month: 11, day: 15, months, weekdays, clock: |h, m| format!("{h:02}.{m:02}"), date: |d, m| format!("{d} {m}"), total: "Total", first_weekday: 0, church: "GKI Contoh", words: if language == "en" { english_words } else { NoticeWords::default } };
+    let today = Today {
+        year: 2026,
+        month: 11,
+        day: 15,
+        months,
+        weekdays,
+        clock: |h, m| format!("{h:02}.{m:02}"),
+        date: |d, m| format!("{d} {m}"),
+        total: "Total",
+        first_weekday: 0,
+        church: "GKI Contoh",
+        words: if language == "en" { english_words } else { NoticeWords::default },
+    };
     let nov = |day: u8| Date { year: 2026, month: 11, day };
     let week = Range::Week(0);
     let cases: Vec<(&str, Window, Vec<Person>)> = vec![
@@ -126,10 +138,11 @@ fn main() {
             for (at, (_, slide)) in pages.into_iter().enumerate() {
                 let state = OutputState { slide: Some(slide), look: look.clone(), ..OutputState::default() };
                 let path = out.join(format!("{case}__{code}__{language}__{}.json", at + 1));
-                std::fs::write(&path, serde_json::to_string(&state).expect("json")).expect("write");
+                std::fs::write(&path, serde_json::to_string(&state)?)?;
                 written += 1;
             }
         }
     }
     println!("{written} slides written to {}", out.display());
+    Ok(())
 }

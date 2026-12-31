@@ -2,10 +2,10 @@
 
 use artosia_core::deck::NoticeKind;
 
-use super::largest_step;
 use super::data::{Data, Have};
 use super::fit;
-use super::{Fits, H, fit_cells, grown_size, put_lines, Pic, Pos, R, Sheet, Tx, W, largest, largest_name_size, name_in, paragraph, paragraphs, verse, VerseBox};
+use super::largest_step;
+use super::{Fits, H, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, grown_size, largest, largest_name_size, name_in, paragraph, paragraphs, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     match d.kind {
@@ -187,12 +187,15 @@ fn s03(sl: &mut Sheet, d: &Data) -> Fits {
         let lab_w = card_w - 2.0 * k("card_pad") - apw - 28.0;
         (apw, lab_w, funds.iter().map(|f| paragraph(sl, &f.label, &face, z, lab_w)).collect())
     };
-    let size = sl.must(largest(k("size_max"), k("size_floor"), |z| {
-        let (_, _, lines) = lines_at(z);
-        let maxl = lines.iter().map(Vec::len).max().unwrap_or(1);
-        let rh = maxl as f32 * z * k("line_h") + 2.0 * k("pad_v");
-        maxl <= 2 && n as f32 * (rh + k("row_gap")) <= avail
-    }), k("size_floor"))?;
+    let size = sl.must(
+        largest(k("size_max"), k("size_floor"), |z| {
+            let (_, _, lines) = lines_at(z);
+            let maxl = lines.iter().map(Vec::len).max().unwrap_or(1);
+            let rh = maxl as f32 * z * k("line_h") + 2.0 * k("pad_v");
+            maxl <= 2 && n as f32 * (rh + k("row_gap")) <= avail
+        }),
+        k("size_floor"),
+    )?;
     let (apw, label_w, lines) = lines_at(size);
     let maxl = lines.iter().map(Vec::len).max().unwrap_or(1);
     let rh = maxl as f32 * size * k("line_h") + 2.0 * k("pad_v");

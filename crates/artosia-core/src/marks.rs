@@ -240,11 +240,7 @@ pub fn apart(a: &[String], b: &[String]) -> f32 {
     let (a, b) = (count(a), count(b));
     let (one, other) = (a.iter().sum::<i32>(), b.iter().sum::<i32>());
     let longer = one.max(other).max(1) as f32;
-    if a.len() == b.len() {
-        a.iter().zip(&b).map(|(x, y)| (x - y).abs()).sum::<i32>() as f32 / longer
-    } else {
-        ANOTHER_TUNE + (one - other).abs() as f32 / longer
-    }
+    if a.len() == b.len() { a.iter().zip(&b).map(|(x, y)| (x - y).abs()).sum::<i32>() as f32 / longer } else { ANOTHER_TUNE + (one - other).abs() as f32 / longer }
 }
 
 /// Stanzas further apart than this are not verses of one tune.
@@ -271,7 +267,8 @@ fn syllables(line: &str) -> usize {
 fn sung_once(raws: &[Raw], title: &str) -> Vec<(usize, Basis)> {
     let tongues: Vec<_> = raws.iter().map(|raw| tongue(&raw.body.join("\n"))).collect();
     let half = raws.len() / 2;
-    let twice = raws.len() >= 4 && raws.len().is_multiple_of(2) && tongues[..half].iter().all(|one| one.is_some() && *one == tongues[0]) && tongues[half..].iter().all(|one| one.is_some() && *one == tongues[half]) && tongues[0] != tongues[half];
+    let twice =
+        raws.len() >= 4 && raws.len().is_multiple_of(2) && tongues[..half].iter().all(|one| one.is_some() && *one == tongues[0]) && tongues[half..].iter().all(|one| one.is_some() && *one == tongues[half]) && tongues[0] != tongues[half];
     let size = if twice { half } else { raws.len() };
     let blocks = (0..raws.len()).step_by(size.max(1));
     let found = blocks.clone().find_map(|from| likely_chorus(&raws[from..from + size], title));
@@ -453,9 +450,7 @@ pub fn propose(text: &str, title: &str) -> Proposal {
         let mut sizes: Vec<usize> = raws.iter().zip(&keys).filter(|(_, key)| counts[key.as_str()] == 1).map(|(raw, _)| raw.body.len()).collect();
         sizes.sort_unstable();
         let median = sizes.get(sizes.len() / 2).copied().unwrap_or(0);
-        bridge_at = raws.iter().enumerate().position(|(at, raw)| {
-            raw.mark.is_none() && !once.contains_key(&at) && counts[keys[at].as_str()] == 1 && at * 3 >= 2 * (total - 1) && raw.body.len() < median
-        });
+        bridge_at = raws.iter().enumerate().position(|(at, raw)| raw.mark.is_none() && !once.contains_key(&at) && counts[keys[at].as_str()] == 1 && at * 3 >= 2 * (total - 1) && raw.body.len() < median);
     }
     let mut stanzas = Vec::with_capacity(raws.len());
     let mut verse_of: HashMap<&str, u8> = HashMap::new();

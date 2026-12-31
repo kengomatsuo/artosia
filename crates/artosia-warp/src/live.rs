@@ -13,10 +13,7 @@ use artosia_slides::live::{self, LiveKind};
 use rune::compose::DeviceKey;
 use rune::render::{EffectSite, Instance, KIND_EFFECT};
 use rune::{Compositor, Frame};
-use rune_fx::{
-    AuroraParams, Fx, FxFrame, FxLayer, FxOptions, FxRenderer, FxSlot, MeshGradientParams, MetaballParams, Rgb, Shape,
-    Stops, SwirlParams, VoronoiParams, WaveParams,
-};
+use rune_fx::{AuroraParams, Fx, FxFrame, FxLayer, FxOptions, FxRenderer, FxSlot, MeshGradientParams, MetaballParams, Rgb, Shape, Stops, SwirlParams, VoronoiParams, WaveParams};
 
 use crate::video::{Feeds, Painter};
 
@@ -124,16 +121,10 @@ fn between(a: [u8; 3], b: [u8; 3], k: f32) -> [u8; 3] {
 fn fill(kind: LiveKind, [dark, middle, light]: [[u8; 3]; 3], h: f32) -> Option<Fx> {
     let unit = h / 1080.0;
     let fx = match kind {
-        LiveKind::Flow => Fx::fill(MeshGradientParams {
-            colors: Stops::new(&[colour(dark), colour(middle), colour(light), colour(between(dark, middle, 0.5)), colour(between(middle, light, 0.4))]),
-            ..MeshGradientParams::dusk()
-        }),
+        LiveKind::Flow => Fx::fill(MeshGradientParams { colors: Stops::new(&[colour(dark), colour(middle), colour(light), colour(between(dark, middle, 0.5)), colour(between(middle, light, 0.4))]), ..MeshGradientParams::dusk() }),
         LiveKind::Aurora => Fx::aurora(AuroraParams { a: colour(middle), b: colour(light), c: colour(between(middle, light, 0.5)), scale: 260.0 * unit, intensity: 0.7, feather: 90.0 * unit, ..AuroraParams::default() }),
         LiveKind::Ink => Fx::fill(SwirlParams { colors: Stops::new(&[colour(dark), colour(middle), colour(light), colour(dark)]), scale: 420.0 * unit, ..SwirlParams::ink() }),
-        LiveKind::Sea => Fx::fill(WaveParams {
-            colors: Stops::new(&[colour(light), colour(between(middle, light, 0.5)), colour(middle), colour(between(dark, middle, 0.5)), colour(dark)]),
-            ..WaveParams::sea()
-        }),
+        LiveKind::Sea => Fx::fill(WaveParams { colors: Stops::new(&[colour(light), colour(between(middle, light, 0.5)), colour(middle), colour(between(dark, middle, 0.5)), colour(dark)]), ..WaveParams::sea() }),
         LiveKind::Glass => Fx::fill(VoronoiParams {
             colors: Stops::new(&[colour(dark), colour(middle), colour(light), colour(between(middle, light, 0.5)), colour(between(dark, light, 0.5))]),
             edge_color: colour(between([0, 0, 0], dark, 0.4)),

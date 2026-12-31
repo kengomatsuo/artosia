@@ -14,16 +14,9 @@ fn library() -> Option<PathBuf> {
 #[test]
 fn every_file_reads_and_empty_placeholders_are_skipped() {
     let Some(folder) = library() else { return };
-    let index: Vec<serde_json::Value> =
-        serde_json::from_str(&std::fs::read_to_string(folder.join("index.json")).unwrap_or_default()).unwrap_or_default();
-    let files = std::fs::read_dir(folder.join("songs"))
-        .map(|entries| entries.flatten().filter(|entry| entry.path().extension().is_some_and(|e| e == "xml")).count())
-        .unwrap_or(0);
-    let empty: Vec<&str> = index
-        .iter()
-        .filter(|row| row.get("kind").and_then(|kind| kind.as_str()) == Some("empty"))
-        .filter_map(|row| row.get("id").and_then(|id| id.as_str()))
-        .collect();
+    let index: Vec<serde_json::Value> = serde_json::from_str(&std::fs::read_to_string(folder.join("index.json")).unwrap_or_default()).unwrap_or_default();
+    let files = std::fs::read_dir(folder.join("songs")).map(|entries| entries.flatten().filter(|entry| entry.path().extension().is_some_and(|e| e == "xml")).count()).unwrap_or(0);
+    let empty: Vec<&str> = index.iter().filter(|row| row.get("kind").and_then(|kind| kind.as_str()) == Some("empty")).filter_map(|row| row.get("id").and_then(|id| id.as_str())).collect();
     let empty_files = empty.iter().filter(|id| folder.join("songs").join(format!("{id}.xml")).is_file()).count();
     let (songs, failed) = read_folder(&folder);
     println!("{files} files, {} index rows, {} empty, {} read, {failed} failed", index.len(), empty.len(), songs.len());
@@ -36,8 +29,7 @@ fn every_file_reads_and_empty_placeholders_are_skipped() {
 #[test]
 fn alternate_titles_come_from_the_index() {
     let Some(folder) = library() else { return };
-    let index: Vec<serde_json::Value> =
-        serde_json::from_str(&std::fs::read_to_string(folder.join("index.json")).unwrap_or_default()).unwrap_or_default();
+    let index: Vec<serde_json::Value> = serde_json::from_str(&std::fs::read_to_string(folder.join("index.json")).unwrap_or_default()).unwrap_or_default();
     let (songs, _) = read_folder(&folder);
     let mut checked = 0;
     for row in &index {

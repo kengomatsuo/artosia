@@ -25,7 +25,10 @@ pub enum Target {
     Monitor(u64),
     /// A screen or window a Wayland desktop shares through PipeWire: the connection's file
     /// descriptor and the stream's number (`portal`).
-    Shared { remote: i32, node: u32 },
+    Shared {
+        remote: i32,
+        node: u32,
+    },
 }
 
 /// The newest captured frame and a counter that says whether it is new.
@@ -51,12 +54,7 @@ impl Latest {
         };
         let copy = slot.as_ref().and_then(|sample| {
             let buffer = sample.buffer()?.copy_deep().ok()?;
-            Some(
-                gst::Sample::builder()
-                    .buffer(&buffer)
-                    .caps(&sample.caps_owned()?)
-                    .build(),
-            )
+            Some(gst::Sample::builder().buffer(&buffer).caps(&sample.caps_owned()?).build())
         });
         if copy.is_some() {
             *slot = copy;
@@ -70,18 +68,8 @@ impl Latest {
 
 /// The caps of the frames the encoder receives.
 pub fn frame_caps(kind: Kind, args: &Args) -> String {
-    let feature = if kind.takes_gpu_frames() {
-        "(memory:D3D11Memory)"
-    } else {
-        ""
-    };
-    format!(
-        "video/x-raw{feature},format={},width={},height={},framerate={}/1",
-        kind.frame_format(),
-        args.width,
-        args.height,
-        args.fps
-    )
+    let feature = if kind.takes_gpu_frames() { "(memory:D3D11Memory)" } else { "" };
+    format!("video/x-raw{feature},format={},width={},height={},framerate={}/1", kind.frame_format(), args.width, args.height, args.fps)
 }
 
 /// What turns downloaded NV12 frames into another layout, for an encoder that asks for one.
@@ -90,13 +78,8 @@ pub fn to_frame_format(kind: Kind) -> Result<Vec<gst::Element>, String> {
     if kind.frame_format() == "NV12" {
         return Ok(Vec::new());
     }
-    let convert = gst::ElementFactory::make("videoconvert")
-        .build()
-        .map_err(|_| "GStreamer's videoconvert is not installed.".to_string())?;
-    let filter = gst::ElementFactory::make("capsfilter")
-        .property("caps", gst::Caps::builder("video/x-raw").field("format", kind.frame_format()).build())
-        .build()
-        .map_err(|e| e.to_string())?;
+    let convert = gst::ElementFactory::make("videoconvert").build().map_err(|_| "GStreamer's videoconvert is not installed.".to_string())?;
+    let filter = gst::ElementFactory::make("capsfilter").property("caps", gst::Caps::builder("video/x-raw").field("format", kind.frame_format()).build()).build().map_err(|e| e.to_string())?;
     Ok(vec![convert, filter])
 }
 
@@ -107,19 +90,10 @@ pub struct Capture {
 
 impl Capture {
     /// Builds and starts the capture. Waits up to five seconds for the pipeline to play.
-    pub fn start(
-        kind: Kind,
-        args: &Args,
-        target: Target,
-        latest: Arc<Latest>,
-    ) -> Result<Self, String> {
+    pub fn start(kind: Kind, args: &Args, target: Target, latest: Arc<Latest>) -> Result<Self, String> {
         let mut chain = picture_chain(kind, args, target)?;
 
-        let sink = gst_app::AppSink::builder()
-            .max_buffers(1)
-            .drop(true)
-            .sync(false)
-            .build();
+        let sink = gst_app::AppSink::builder().max_buffers(1).drop(true).sync(false).build();
         let latest_cb = Arc::clone(&latest);
         sink.set_callbacks(
             gst_app::AppSinkCallbacks::builder()
@@ -138,20 +112,11 @@ impl Capture {
         gst::Element::link_many(chain.iter()).map_err(|e| e.to_string())?;
 
         let capture = Capture { pipeline };
-        capture
-            .pipeline
-            .set_state(gst::State::Playing)
-            .map_err(|_| {
-                capture
-                    .bus_error()
-                    .unwrap_or_else(|| "The capture would not start.".into())
-            })?;
+        capture.pipeline.set_state(gst::State::Playing).map_err(|_| capture.bus_error().unwrap_or_else(|| "The capture would not start.".into()))?;
         let (result, _, _) = capture.pipeline.state(gst::ClockTime::from_seconds(5));
         match result {
             Ok(_) => Ok(capture),
-            Err(_) => Err(capture
-                .bus_error()
-                .unwrap_or_else(|| "The capture did not start in time.".to_string())),
+            Err(_) => Err(capture.bus_error().unwrap_or_else(|| "The capture did not start in time.".to_string())),
         }
     }
 
@@ -169,10 +134,7 @@ impl Capture {
     /// True when the pipeline reported end of stream, which the capture does when its window
     /// closes.
     pub fn ended(&self) -> bool {
-        self.pipeline
-            .bus()
-            .and_then(|b| b.pop_filtered(&[gst::MessageType::Eos]))
-            .is_some()
+        self.pipeline.bus().and_then(|b| b.pop_filtered(&[gst::MessageType::Eos])).is_some()
     }
 
     pub fn stop(self) {
@@ -185,9 +147,7 @@ impl Capture {
 /// only for an encoder that needs it there.
 #[cfg(windows)]
 fn picture_chain(kind: Kind, args: &Args, target: Target) -> Result<Vec<gst::Element>, String> {
-    let source = gst::ElementFactory::make("d3d11screencapturesrc")
-        .build()
-        .map_err(|_| "GStreamer's screen capture is not installed.".to_string())?;
+    let source = gst::ElementFactory::make("d3d11screencapturesrc").build().map_err(|_| "GStreamer's screen capture is not installed.".to_string())?;
     match target {
         Target::Window(handle) => {
             // Capturing one window needs Windows Graphics Capture.
@@ -202,38 +162,17 @@ fn picture_chain(kind: Kind, args: &Args, target: Target) -> Result<Vec<gst::Ele
     }
     source.set_property("show-cursor", false);
 
-    let rate = gst::ElementFactory::make("capsfilter")
-        .property(
-            "caps",
-            gst::Caps::builder("video/x-raw")
-                .features(["memory:D3D11Memory"])
-                .field("framerate", gst::Fraction::new(args.fps as i32, 1))
-                .build(),
-        )
-        .build()
-        .map_err(|e| e.to_string())?;
-    let convert = gst::ElementFactory::make("d3d11convert")
-        .property("add-borders", true)
-        .build()
-        .map_err(|_| "GStreamer's d3d11convert is not installed.".to_string())?;
+    let rate =
+        gst::ElementFactory::make("capsfilter").property("caps", gst::Caps::builder("video/x-raw").features(["memory:D3D11Memory"]).field("framerate", gst::Fraction::new(args.fps as i32, 1)).build()).build().map_err(|e| e.to_string())?;
+    let convert = gst::ElementFactory::make("d3d11convert").property("add-borders", true).build().map_err(|_| "GStreamer's d3d11convert is not installed.".to_string())?;
     // d3d11convert always produces D3D11 memory; `d3d11download` follows for encoders that
     // need system memory.
-    let out_caps: gst::Caps = format!(
-        "video/x-raw(memory:D3D11Memory),format=NV12,width={},height={}",
-        args.width, args.height
-    )
-    .parse()
-    .map_err(|_| "Internal error: the frame caps do not parse.".to_string())?;
-    let out_filter = gst::ElementFactory::make("capsfilter")
-        .property("caps", &out_caps)
-        .build()
-        .map_err(|e| e.to_string())?;
+    let out_caps: gst::Caps = format!("video/x-raw(memory:D3D11Memory),format=NV12,width={},height={}", args.width, args.height).parse().map_err(|_| "Internal error: the frame caps do not parse.".to_string())?;
+    let out_filter = gst::ElementFactory::make("capsfilter").property("caps", &out_caps).build().map_err(|e| e.to_string())?;
 
     let mut chain: Vec<gst::Element> = vec![source, rate, convert, out_filter];
     if !kind.takes_gpu_frames() {
-        let download = gst::ElementFactory::make("d3d11download")
-            .build()
-            .map_err(|_| "GStreamer's d3d11download is not installed.".to_string())?;
+        let download = gst::ElementFactory::make("d3d11download").build().map_err(|_| "GStreamer's d3d11download is not installed.".to_string())?;
         chain.push(download);
         chain.extend(to_frame_format(kind)?);
     }
@@ -244,43 +183,19 @@ fn picture_chain(kind: Kind, args: &Args, target: Target) -> Result<Vec<gst::Ele
 /// source's shape is not the stream's.
 #[cfg(not(windows))]
 fn picture_chain(kind: Kind, args: &Args, target: Target) -> Result<Vec<gst::Element>, String> {
-    let make = |factory: &str| {
-        gst::ElementFactory::make(factory)
-            .build()
-            .map_err(|_| format!("GStreamer's {factory} is not installed."))
-    };
+    let make = |factory: &str| gst::ElementFactory::make(factory).build().map_err(|_| format!("GStreamer's {factory} is not installed."));
     let source = picture_source(target)?;
     let mut chain = vec![source];
     // A shared screen sends a frame when the picture changes and names no rate; the tick that
     // samples the newest frame gives the stream its own.
     if !matches!(target, Target::Shared { .. }) {
-        chain.push(
-            gst::ElementFactory::make("capsfilter")
-                .property(
-                    "caps",
-                    gst::Caps::builder("video/x-raw")
-                        .field("framerate", gst::Fraction::new(args.fps as i32, 1))
-                        .build(),
-                )
-                .build()
-                .map_err(|e| e.to_string())?,
-        );
+        chain.push(gst::ElementFactory::make("capsfilter").property("caps", gst::Caps::builder("video/x-raw").field("framerate", gst::Fraction::new(args.fps as i32, 1)).build()).build().map_err(|e| e.to_string())?);
     }
     let convert = make("videoconvert")?;
     let scale = make("videoscale")?;
     scale.set_property("add-borders", true);
-    let out_caps: gst::Caps = format!(
-        "video/x-raw,format={},width={},height={},pixel-aspect-ratio=1/1",
-        kind.frame_format(),
-        args.width,
-        args.height
-    )
-    .parse()
-    .map_err(|_| "Internal error: the frame caps do not parse.".to_string())?;
-    let out_filter = gst::ElementFactory::make("capsfilter")
-        .property("caps", &out_caps)
-        .build()
-        .map_err(|e| e.to_string())?;
+    let out_caps: gst::Caps = format!("video/x-raw,format={},width={},height={},pixel-aspect-ratio=1/1", kind.frame_format(), args.width, args.height).parse().map_err(|_| "Internal error: the frame caps do not parse.".to_string())?;
+    let out_filter = gst::ElementFactory::make("capsfilter").property("caps", &out_caps).build().map_err(|e| e.to_string())?;
     chain.extend([convert, scale, out_filter]);
     Ok(chain)
 }
@@ -291,33 +206,21 @@ fn picture_chain(kind: Kind, args: &Args, target: Target) -> Result<Vec<gst::Ele
 #[cfg(target_os = "linux")]
 fn picture_source(target: Target) -> Result<gst::Element, String> {
     if let Target::Shared { remote, node } = target {
-        let source = gst::ElementFactory::make("pipewiresrc")
-            .build()
-            .map_err(|_| "GStreamer's PipeWire source is not installed (the package gstreamer1.0-pipewire).".to_string())?;
+        let source = gst::ElementFactory::make("pipewiresrc").build().map_err(|_| "GStreamer's PipeWire source is not installed (the package gstreamer1.0-pipewire).".to_string())?;
         // `gst-inspect-1.0 pipewiresrc`, PipeWire 1.6: `fd` is the connection, `path` the stream.
         source.set_property("fd", remote);
         source.set_property("path", node.to_string());
         return Ok(source);
     }
-    let source = gst::ElementFactory::make("ximagesrc")
-        .build()
-        .map_err(|_| "GStreamer's screen capture (ximagesrc) is not installed.".to_string())?;
+    let source = gst::ElementFactory::make("ximagesrc").build().map_err(|_| "GStreamer's screen capture (ximagesrc) is not installed.".to_string())?;
     // Whole frames at the stream's rate, changed or not, and never the pointer.
     source.set_property("use-damage", false);
     source.set_property("show-pointer", false);
     match target {
         Target::Window(xid) => source.set_property_from_str("xid", &xid.to_string()),
         Target::Monitor(handle) => {
-            let monitor = crate::win::monitors()
-                .into_iter()
-                .find(|m| m.handle == handle)
-                .ok_or_else(|| "That monitor is not connected.".to_string())?;
-            let corners = [
-                ("startx", monitor.x),
-                ("starty", monitor.y),
-                ("endx", monitor.x + monitor.width - 1),
-                ("endy", monitor.y + monitor.height - 1),
-            ];
+            let monitor = crate::win::monitors().into_iter().find(|m| m.handle == handle).ok_or_else(|| "That monitor is not connected.".to_string())?;
+            let corners = [("startx", monitor.x), ("starty", monitor.y), ("endx", monitor.x + monitor.width - 1), ("endy", monitor.y + monitor.height - 1)];
             for (name, value) in corners {
                 source.set_property_from_str(name, &value.max(0).to_string());
             }
@@ -332,9 +235,7 @@ fn picture_source(target: Target) -> Result<gst::Element, String> {
 /// the person once whether Artosia may record the screen, and gives black frames until then.
 #[cfg(target_os = "macos")]
 fn picture_source(target: Target) -> Result<gst::Element, String> {
-    let source = gst::ElementFactory::make("avfvideosrc")
-        .build()
-        .map_err(|_| "GStreamer's screen capture (avfvideosrc) is not installed.".to_string())?;
+    let source = gst::ElementFactory::make("avfvideosrc").build().map_err(|_| "GStreamer's screen capture (avfvideosrc) is not installed.".to_string())?;
     source.set_property("capture-screen", true);
     if source.find_property("capture-screen-cursor").is_some() {
         source.set_property("capture-screen-cursor", false);

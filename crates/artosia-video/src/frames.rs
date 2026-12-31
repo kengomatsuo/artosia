@@ -106,8 +106,7 @@ pub(crate) fn rgba_pixels(sample: &gst::Sample) -> Result<(u32, u32, Vec<u8>), V
     if info.format() != gst_video::VideoFormat::Rgba {
         return Err(VideoError::Frame(format!("expected RGBA, got {}", info.format())));
     }
-    let frame = gst_video::VideoFrameRef::from_buffer_ref_readable(buffer, &info)
-        .map_err(|e| VideoError::Frame(e.to_string()))?;
+    let frame = gst_video::VideoFrameRef::from_buffer_ref_readable(buffer, &info).map_err(|e| VideoError::Frame(e.to_string()))?;
     let data = frame.plane_data(0).map_err(|e| VideoError::Frame(e.to_string()))?;
     let stride = frame.plane_stride().first().copied().and_then(|s| usize::try_from(s).ok()).unwrap_or(0);
     let pixels = copy_plane(data, stride, info.width() as usize * 4, info.height() as usize)?;

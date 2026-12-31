@@ -306,13 +306,7 @@ fn numeral(c: char) -> Option<char> {
 
 /// Reads a tag from marker text such as "1", "chorus 2", "Verse 3", "pre-chorus".
 pub fn parse_tag(text: &str) -> Option<Tag> {
-    let mut cleaned: String = half_width(text)
-        .trim()
-        .trim_end_matches(':')
-        .chars()
-        .filter(|c| *c != '-' && *c != '.')
-        .collect::<String>()
-        .to_lowercase();
+    let mut cleaned: String = half_width(text).trim().trim_end_matches(':').chars().filter(|c| *c != '-' && *c != '.').collect::<String>().to_lowercase();
     // "主歌一" is "主歌1".
     if let Some(digit) = cleaned.chars().last().and_then(numeral) {
         cleaned.pop();
@@ -440,10 +434,7 @@ fn bare_heading(line: &str) -> Option<Tag> {
     // A bare heading must name its kind in full, so a lyric line such as "I" or "End" stays a lyric.
     let lower = line.to_lowercase();
     let word = lower.split(|c: char| c.is_whitespace() || c.is_ascii_digit()).next().unwrap_or("");
-    let full = matches!(
-        word,
-        "verse" | "chorus" | "refrain" | "bridge" | "intro" | "outro" | "ending" | "pre-chorus" | "prechorus" | "tag" | "reff" | "bait" | "koor" | "jembatan" | "pembuka" | "penutup"
-    );
+    let full = matches!(word, "verse" | "chorus" | "refrain" | "bridge" | "intro" | "outro" | "ending" | "pre-chorus" | "prechorus" | "tag" | "reff" | "bait" | "koor" | "jembatan" | "pembuka" | "penutup");
     // A learned name counts as a bare heading too, when it is more than one letter.
     let learned = || {
         let name = plain(lower.trim_end_matches(|c: char| c.is_ascii_digit() || c.is_whitespace() || numeral(c).is_some()));
@@ -583,10 +574,11 @@ pub fn parse_texts(texts: &[&str]) -> Vec<Vec<Section>> {
             let again = || {
                 (0..n).filter_map(|earlier| nth(raws, mark, earlier)).find(|earlier| {
                     key(raws[*earlier]) == key(raws[at])
-                        && (language > 0 || parts[1..].iter().all(|other| match (nth(other, mark, place(raws, *earlier).0), nth(other, mark, n)) {
-                            (Some(before), Some(now)) if place(other, now).1 == count => key(other[before]) == key(other[now]),
-                            _ => true,
-                        }))
+                        && (language > 0
+                            || parts[1..].iter().all(|other| match (nth(other, mark, place(raws, *earlier).0), nth(other, mark, n)) {
+                                (Some(before), Some(now)) if place(other, now).1 == count => key(other[before]) == key(other[now]),
+                                _ => true,
+                            }))
                 })
             };
             let beside = || first.and_then(|(first, tags)| tags.get(at).copied().filter(|tag| tag.kind == mark.1.kind && first.len() == raws.len() && !given.contains(tag)));
@@ -783,8 +775,7 @@ impl Song {
         if order.is_empty() {
             return sections;
         }
-        let arranged: Vec<Section> =
-            order.iter().filter_map(|tag| sections.iter().find(|section| section.tag == *tag).cloned()).collect();
+        let arranged: Vec<Section> = order.iter().filter_map(|tag| sections.iter().find(|section| section.tag == *tag).cloned()).collect();
         if arranged.is_empty() { sections } else { arranged }
     }
 

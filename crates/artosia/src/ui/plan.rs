@@ -6,12 +6,12 @@ use artosia_core::plan::{Clears, PlanEntry, PlanItem, RunEnd};
 use rune::{Anim, Color, Cursor, Drag, El, Key, Phase, ScrollSpec, TextEdit, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, TextInput};
 
-use crate::ui::motion::OverWindow;
 use crate::palette::Scope;
 use crate::run::Pick;
 use crate::state::{App, DropPane, PlanDrag};
 use crate::strings as t;
 use crate::theme::{self, icons, size, space, type_};
+use crate::ui::motion::OverWindow;
 use crate::ui::widgets::{btn, keycaps, state_pill};
 
 pub(crate) fn entry_icon(entry: &PlanEntry) -> &'static rune::Icon {
@@ -215,12 +215,27 @@ pub(crate) fn run_item(s: &App, k: &Kit, item: &PlanItem, menu: El, inside: bool
             // The slider gives way in a narrow column, so the number after it is never cut.
             let taken = 2.0 * space::S2 + left + space::S3 + 3.0 * 22.0 + 6.0 * 2.0 + space::S2 + space::S1 + 30.0;
             let slider = (s.plan_width() - taken).clamp(40.0, SLIDER);
-            stack = stack.child(line.child(el().w(space::S2)).child(volume_slider(k, format!("plan-volume-{id}"), *volume, slider, move |s, to| s.set_run_volume(id, to))).child(el().w(space::S1)).child(text(format!("{volume}%")).font(type_::TINY.features("'tnum' 1")).color(k.c.text_muted).w(30.0).a11y_hidden()));
+            stack = stack.child(
+                line.child(el().w(space::S2))
+                    .child(volume_slider(k, format!("plan-volume-{id}"), *volume, slider, move |s, to| s.set_run_volume(id, to)))
+                    .child(el().w(space::S1))
+                    .child(text(format!("{volume}%")).font(type_::TINY.features("'tnum' 1")).color(k.c.text_muted).w(30.0).a11y_hidden()),
+            );
         }
         PlanEntry::Slides { play, .. } if cfg!(windows) => stack = stack.child(play_switch(k, id, left, *play)),
         PlanEntry::Scene { background, video, music, logo, clears, .. } if open || live => {
             let layer = |glyph: &'static rune::Icon, name: &'static str, value: String| {
-                row().w_full().h(LAYER).pl(left).pr(space::S3).gap(space::S2).center_y().child(icon(glyph, 12.0).color(k.c.text_muted).a11y_hidden()).child(text(name).font(type_::SMALL).color(k.c.text_base)).child(rune::spacer()).child(text(value).font(type_::TINY).color(k.c.text_muted).truncate().min_w(0.0))
+                row()
+                    .w_full()
+                    .h(LAYER)
+                    .pl(left)
+                    .pr(space::S3)
+                    .gap(space::S2)
+                    .center_y()
+                    .child(icon(glyph, 12.0).color(k.c.text_muted).a11y_hidden())
+                    .child(text(name).font(type_::SMALL).color(k.c.text_base))
+                    .child(rune::spacer())
+                    .child(text(value).font(type_::TINY).color(k.c.text_muted).truncate().min_w(0.0))
             };
             let mut layers = col().key(format!("plan-layers-{id}")).w_full();
             if !background.is_empty() {
@@ -359,12 +374,9 @@ fn ghost(s: &App, k: &Kit, layer: &mut Vec<El>) {
     let Some((px, py)) = drag.pointer else { return };
     let Some(item) = s.plan.items.iter().find(|item| item.id == drag.id) else { return };
     let title = s.entry_title(&item.entry);
-    layer.push(
-        el().key("plan-ghost")
-            .absolute(px + 12.0, py + 10.0)
-            .a11y_hidden()
-            .child(row().gap(space::S2).center_y().px(space::S3).py(space::S2).radius(k.radius.md).fill(theme::surf().raised).border(1.0, theme::accent()).child(text(title).font(type_::BODY_STRONG).color(k.c.text_base).max_w(260.0).truncate())),
-    );
+    layer.push(el().key("plan-ghost").absolute(px + 12.0, py + 10.0).a11y_hidden().child(
+        row().gap(space::S2).center_y().px(space::S3).py(space::S2).radius(k.radius.md).fill(theme::surf().raised).border(1.0, theme::accent()).child(text(title).font(type_::BODY_STRONG).color(k.c.text_base).max_w(260.0).truncate()),
+    ));
 }
 
 /// Where a plan row carried `dy` points from place `from` would land.
@@ -452,7 +464,10 @@ pub(crate) fn row_menu(s: &App, k: &Kit, item: &PlanItem, at: usize, layer: &mut
     }
     // Where a song begins: its parts, with the one in force checked. Built only while the menu
     // is open, since reading a song's parts costs a little.
-    if open && let PlanEntry::Song { song_id, .. } = &item.entry && let Some(place) = s.song_position(*song_id) {
+    if open
+        && let PlanEntry::Song { song_id, .. } = &item.entry
+        && let Some(place) = s.song_position(*song_id)
+    {
         let current = s.entry_start(&item.entry);
         // What the search learned is offered here, never applied: one press, and the volunteer's.
         let usual = s.start_suggestion(&item.entry);
@@ -469,7 +484,9 @@ pub(crate) fn row_menu(s: &App, k: &Kit, item: &PlanItem, at: usize, layer: &mut
             seen.push(section.tag);
             let (tag, label) = (section.tag, t::section_label(section.tag));
             let mut choice = MenuItem::new(label.clone()).checked(current == Some(tag));
-            if let Some((usual_tag, times, of)) = usual && usual_tag == tag {
+            if let Some((usual_tag, times, of)) = usual
+                && usual_tag == tag
+            {
                 choice = choice.description(t::starts_line(&label, times, of));
             }
             menu = menu.item(choice.on_select(move |s: &mut App| {
@@ -482,8 +499,7 @@ pub(crate) fn row_menu(s: &App, k: &Kit, item: &PlanItem, at: usize, layer: &mut
     if item.entry.is_heading() {
         menu = menu.item(MenuItem::new(t::PLAN_HEADING_RENAME()).icon(&icons::PENCIL).on_select(move |s: &mut App| s.name_heading(id)));
     }
-    menu.item(MenuItem::new(t::PLAN_REMOVE()).icon(&icons::TRASH).danger(true).on_select(move |s: &mut App| s.remove_plan_item(id)))
-        .show(k, layer)
+    menu.item(MenuItem::new(t::PLAN_REMOVE()).icon(&icons::TRASH).danger(true).on_select(move |s: &mut App| s.remove_plan_item(id))).show(k, layer)
 }
 
 impl App {
@@ -534,14 +550,7 @@ pub(crate) fn heading_box(s: &App, k: &Kit, layer: &mut Vec<El>) {
 }
 
 pub(crate) fn empty(k: &Kit) -> El {
-    col()
-        .key("plan-empty")
-        .w_full()
-        .grow(1.0)
-        .center()
-        .gap(space::S3)
-        .padding(space::S4)
-        .child(text(t::PLAN_EMPTY()).font(type_::BODY).color(k.c.text_muted))
+    col().key("plan-empty").w_full().grow(1.0).center().gap(space::S3).padding(space::S4).child(text(t::PLAN_EMPTY()).font(type_::BODY).color(k.c.text_muted))
 }
 
 /// The button under the plan that adds to it, and its menu of what can be added (owner,

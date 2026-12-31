@@ -36,19 +36,9 @@ pub static FINISHED: AtomicBool = AtomicBool::new(false);
 
 /// Picks the window whose title is exactly `wanted`, else the first whose title contains it
 /// (ignoring case). Minimised windows come last: they give no frames.
-pub fn pick_window<'a>(
-    windows: &'a [WindowInfo],
-    wanted: &str,
-    pid: Option<u32>,
-) -> Option<&'a WindowInfo> {
+pub fn pick_window<'a>(windows: &'a [WindowInfo], wanted: &str, pid: Option<u32>) -> Option<&'a WindowInfo> {
     let lower = wanted.to_lowercase();
-    let best = |pred: &dyn Fn(&WindowInfo) -> bool| {
-        windows
-            .iter()
-            .filter(|w| pid.is_none_or(|p| w.pid == p))
-            .filter(|w| pred(w))
-            .min_by_key(|w| w.minimized)
-    };
+    let best = |pred: &dyn Fn(&WindowInfo) -> bool| windows.iter().filter(|w| pid.is_none_or(|p| w.pid == p)).filter(|w| pred(w)).min_by_key(|w| w.minimized);
     best(&|w| w.title == wanted).or_else(|| best(&|w| w.title.to_lowercase().contains(&lower)))
 }
 
@@ -88,21 +78,13 @@ mod imp {
         fn GetWindowTextLengthW(h: Hwnd) -> i32;
         fn GetWindowTextW(h: Hwnd, buf: *mut u16, max: i32) -> i32;
         fn GetWindowThreadProcessId(h: Hwnd, pid: *mut u32) -> u32;
-        fn EnumDisplayMonitors(
-            dc: *mut c_void,
-            clip: *const Rect,
-            cb: unsafe extern "system" fn(*mut c_void, *mut c_void, *mut Rect, Lparam) -> Bool,
-            l: Lparam,
-        ) -> Bool;
+        fn EnumDisplayMonitors(dc: *mut c_void, clip: *const Rect, cb: unsafe extern "system" fn(*mut c_void, *mut c_void, *mut Rect, Lparam) -> Bool, l: Lparam) -> Bool;
         fn GetMonitorInfoW(m: *mut c_void, info: *mut MonitorInfoRaw) -> Bool;
     }
 
     #[link(name = "kernel32")]
     unsafe extern "system" {
-        fn SetConsoleCtrlHandler(
-            handler: Option<unsafe extern "system" fn(u32) -> Bool>,
-            add: Bool,
-        ) -> Bool;
+        fn SetConsoleCtrlHandler(handler: Option<unsafe extern "system" fn(u32) -> Bool>, add: Bool) -> Bool;
     }
 
     unsafe extern "system" fn window_cb(h: Hwnd, l: Lparam) -> Bool {
@@ -125,12 +107,7 @@ mod imp {
             let title = String::from_utf16_lossy(&buf[..got as usize]);
             let mut pid = 0u32;
             GetWindowThreadProcessId(h, &mut pid);
-            out.push(WindowInfo {
-                handle: h as usize as u64,
-                title,
-                pid,
-                minimized: IsIconic(h) != 0,
-            });
+            out.push(WindowInfo { handle: h as usize as u64, title, pid, minimized: IsIconic(h) != 0 });
         }
         1
     }
@@ -149,20 +126,10 @@ mod imp {
         unsafe { IsWindow(handle as usize as Hwnd) != 0 }
     }
 
-    unsafe extern "system" fn monitor_cb(
-        m: *mut c_void,
-        _dc: *mut c_void,
-        _r: *mut Rect,
-        l: Lparam,
-    ) -> Bool {
+    unsafe extern "system" fn monitor_cb(m: *mut c_void, _dc: *mut c_void, _r: *mut Rect, l: Lparam) -> Bool {
         // SAFETY: `l` is the address of the Vec passed by `monitors()`, alive for the call.
         let out = unsafe { &mut *(l as *mut Vec<MonitorInfo>) };
-        let mut info = MonitorInfoRaw {
-            size: std::mem::size_of::<MonitorInfoRaw>() as u32,
-            monitor: Rect::default(),
-            work: Rect::default(),
-            flags: 0,
-        };
+        let mut info = MonitorInfoRaw { size: std::mem::size_of::<MonitorInfoRaw>() as u32, monitor: Rect::default(), work: Rect::default(), flags: 0 };
         // SAFETY: `info` is a valid MONITORINFO with its size set.
         if unsafe { GetMonitorInfoW(m, &mut info) } != 0 {
             out.push(MonitorInfo {
@@ -182,12 +149,7 @@ mod imp {
         let mut out: Vec<MonitorInfo> = Vec::new();
         // SAFETY: the callback only runs during this call and `out` outlives it.
         unsafe {
-            EnumDisplayMonitors(
-                std::ptr::null_mut(),
-                std::ptr::null(),
-                monitor_cb,
-                &mut out as *mut Vec<MonitorInfo> as Lparam,
-            );
+            EnumDisplayMonitors(std::ptr::null_mut(), std::ptr::null(), monitor_cb, &mut out as *mut Vec<MonitorInfo> as Lparam);
         }
         out
     }
@@ -291,10 +253,7 @@ mod imp {
             .filter_map(|window| {
                 let title = name.and_then(|name| text(&conn, window, name)).or_else(|| text(&conn, window, AtomEnum::WM_NAME.into()))?;
                 let shown = conn.get_window_attributes(window).ok().and_then(|cookie| cookie.reply().ok()).is_some_and(|a| a.map_state == MapState::VIEWABLE);
-                let owner = pid
-                    .and_then(|pid| conn.get_property(false, window, pid, AtomEnum::CARDINAL, 0, 1).ok()?.reply().ok())
-                    .and_then(|reply| reply.value32().and_then(|mut values| values.next()))
-                    .unwrap_or(0);
+                let owner = pid.and_then(|pid| conn.get_property(false, window, pid, AtomEnum::CARDINAL, 0, 1).ok()?.reply().ok()).and_then(|reply| reply.value32().and_then(|mut values| values.next())).unwrap_or(0);
                 Some(WindowInfo { handle: u64::from(window), title, pid: owner, minimized: !shown })
             })
             .collect()
@@ -313,19 +272,7 @@ mod imp {
             // No RandR (a bare virtual screen): the whole screen is the one monitor.
             return vec![MonitorInfo { index: 1, handle: 1, x: 0, y: 0, width: i32::from(root.width_in_pixels), height: i32::from(root.height_in_pixels), primary: true }];
         }
-        known
-            .iter()
-            .enumerate()
-            .map(|(i, m)| MonitorInfo {
-                index: i as u32 + 1,
-                handle: i as u64 + 1,
-                x: i32::from(m.x),
-                y: i32::from(m.y),
-                width: i32::from(m.width),
-                height: i32::from(m.height),
-                primary: m.primary,
-            })
-            .collect()
+        known.iter().enumerate().map(|(i, m)| MonitorInfo { index: i as u32 + 1, handle: i as u64 + 1, x: i32::from(m.x), y: i32::from(m.y), width: i32::from(m.width), height: i32::from(m.height), primary: m.primary }).collect()
     }
 
     pub fn install_ctrl_handler() {
@@ -390,15 +337,7 @@ mod imp {
         displays()
             .into_iter()
             .enumerate()
-            .map(|(i, (id, bounds))| MonitorInfo {
-                index: i as u32,
-                handle: i as u64,
-                x: bounds.origin.x as i32,
-                y: bounds.origin.y as i32,
-                width: bounds.size.width as i32,
-                height: bounds.size.height as i32,
-                primary: id == main,
-            })
+            .map(|(i, (id, bounds))| MonitorInfo { index: i as u32, handle: i as u64, x: bounds.origin.x as i32, y: bounds.origin.y as i32, width: bounds.size.width as i32, height: bounds.size.height as i32, primary: id == main })
             .collect()
     }
 
@@ -414,10 +353,7 @@ mod imp {
     pub fn screen_of_window(handle: u64) -> u64 {
         let Some(bounds) = seen().into_iter().find(|seen| seen.info.handle == handle).and_then(|seen| seen.bounds) else { return 0 };
         let (x, y) = (bounds.origin.x + bounds.size.width / 2.0, bounds.origin.y + bounds.size.height / 2.0);
-        displays()
-            .iter()
-            .position(|(_, screen)| x >= screen.origin.x && x < screen.origin.x + screen.size.width && y >= screen.origin.y && y < screen.origin.y + screen.size.height)
-            .unwrap_or(0) as u64
+        displays().iter().position(|(_, screen)| x >= screen.origin.x && x < screen.origin.x + screen.size.width && y >= screen.origin.y && y < screen.origin.y + screen.size.height).unwrap_or(0) as u64
     }
 
     pub fn install_ctrl_handler() {
@@ -507,24 +443,13 @@ mod tests {
     use super::*;
 
     fn w(title: &str, minimized: bool) -> WindowInfo {
-        WindowInfo {
-            handle: 1,
-            title: title.into(),
-            pid: 1,
-            minimized,
-        }
+        WindowInfo { handle: 1, title: title.into(), pid: 1, minimized }
     }
 
     #[test]
     fn exact_title_wins_over_a_longer_one() {
-        let list = vec![
-            w("Artosia projector - old", false),
-            w("Artosia projector", false),
-        ];
-        assert_eq!(
-            pick_window(&list, "Artosia projector", None).map(|x| x.title.as_str()),
-            Some("Artosia projector")
-        );
+        let list = vec![w("Artosia projector - old", false), w("Artosia projector", false)];
+        assert_eq!(pick_window(&list, "Artosia projector", None).map(|x| x.title.as_str()), Some("Artosia projector"));
     }
 
     #[test]
@@ -541,10 +466,7 @@ mod tests {
         let mut b = w("Artosia projector", false);
         b.pid = 20;
         let list = vec![a, b];
-        assert_eq!(
-            pick_window(&list, "Artosia projector", Some(20)).map(|x| x.pid),
-            Some(20)
-        );
+        assert_eq!(pick_window(&list, "Artosia projector", Some(20)).map(|x| x.pid), Some(20));
         assert!(pick_window(&list, "Artosia projector", Some(30)).is_none());
     }
 
@@ -555,9 +477,6 @@ mod tests {
         let mut b = w("Artosia projector", false);
         b.handle = 2;
         let list = vec![a, b];
-        assert_eq!(
-            pick_window(&list, "Artosia projector", None).map(|x| x.handle),
-            Some(2)
-        );
+        assert_eq!(pick_window(&list, "Artosia projector", None).map(|x| x.handle), Some(2));
     }
 }

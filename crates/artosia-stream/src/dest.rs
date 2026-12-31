@@ -94,17 +94,9 @@ pub fn spawn(dest: Destination, ctx: Context) -> DestHandle {
     let state = Arc::new(AtomicU8::new(encode_state(State::Starting)));
     let thread = {
         let state = Arc::clone(&state);
-        std::thread::Builder::new()
-            .name("destination".into())
-            .spawn(move || run(dest, state, ctx))
-            .ok()
+        std::thread::Builder::new().name("destination".into()).spawn(move || run(dest, state, ctx)).ok()
     };
-    DestHandle {
-        label,
-        networked,
-        state,
-        thread,
-    }
+    DestHandle { label, networked, state, thread }
 }
 
 struct Session {
@@ -164,11 +156,7 @@ fn run(dest: Destination, state: Arc<AtomicU8>, ctx: Context) {
         if ctx.abort.load(Ordering::SeqCst) {
             break;
         }
-        set(if first {
-            State::Starting
-        } else {
-            State::Reconnecting
-        });
+        set(if first { State::Starting } else { State::Reconnecting });
         first = false;
         let Some((vcaps, acaps)) = wait_for_caps(&ctx) else {
             break;
@@ -247,9 +235,7 @@ fn appsrc(caps: &gst::Caps) -> Result<gst_app::AppSrc, String> {
 }
 
 fn make(factory: &str) -> Result<gst::Element, String> {
-    gst::ElementFactory::make(factory)
-        .build()
-        .map_err(|_| format!("GStreamer's {factory} is not installed."))
+    gst::ElementFactory::make(factory).build().map_err(|_| format!("GStreamer's {factory} is not installed."))
 }
 
 fn build(dest: &Destination, vcaps: &gst::Caps, acaps: &gst::Caps) -> Result<Session, String> {
@@ -289,22 +275,12 @@ fn build(dest: &Destination, vcaps: &gst::Caps, acaps: &gst::Caps) -> Result<Ses
     };
     let vsrc_e: gst::Element = vsrc.clone().upcast();
     let asrc_e: gst::Element = asrc.clone().upcast();
-    pipeline
-        .add_many([&vsrc_e, &asrc_e, &vparse, &aparse, &mux, &sink])
-        .map_err(|e| e.to_string())?;
+    pipeline.add_many([&vsrc_e, &asrc_e, &vparse, &aparse, &mux, &sink]).map_err(|e| e.to_string())?;
     gst::Element::link_many([&vsrc_e, &vparse, &mux]).map_err(|e| e.to_string())?;
     gst::Element::link_many([&asrc_e, &aparse, &mux]).map_err(|e| e.to_string())?;
     mux.link(&sink).map_err(|e| e.to_string())?;
-    pipeline
-        .set_state(gst::State::Playing)
-        .map_err(|_| "The pipeline would not start.".to_string())?;
-    Ok(Session {
-        pipeline,
-        sink,
-        networked: !matches!(dest, Destination::Record(_)),
-        vsrc,
-        asrc,
-    })
+    pipeline.set_state(gst::State::Playing).map_err(|_| "The pipeline would not start.".to_string())?;
+    Ok(Session { pipeline, sink, networked: !matches!(dest, Destination::Record(_)), vsrc, asrc })
 }
 
 fn bus_problem(session: &Session) -> Option<Failure> {
@@ -317,13 +293,7 @@ fn bus_problem(session: &Session) -> Option<Failure> {
     None
 }
 
-fn pump(
-    session: &Session,
-    sub: &crate::hub::Subscription,
-    ctx: &Context,
-    state: &AtomicU8,
-    was_up: &mut bool,
-) -> Outcome {
+fn pump(session: &Session, sub: &crate::hub::Subscription, ctx: &Context, state: &AtomicU8, was_up: &mut bool) -> Outcome {
     let mut start = Start::new();
     let mut first_push: Option<Instant> = None;
     let mut backlog_since: Option<Instant> = None;
@@ -398,9 +368,7 @@ fn pump(
         // connected. srtsink keeps retrying by itself, so for SRT the sink's statistics are
         // the truth: they only carry the round-trip time while a receiver is attached.
         let fed = first_push.is_some_and(|t| t.elapsed() >= Duration::from_secs(1));
-        let up = fed
-            && session.pipeline.current_state() == gst::State::Playing
-            && connected(&session.sink);
+        let up = fed && session.pipeline.current_state() == gst::State::Playing && connected(&session.sink);
         if up {
             if session.networked {
                 // What waits before the service has answered says nothing about the line.
@@ -435,9 +403,7 @@ fn connected(sink: &gst::Element) -> bool {
     match name.as_deref() {
         Some("srtsink") => stats(sink).is_some_and(|s| s.has_field("rtt-ms")),
         // The server has answered at least one command (connect, createStream, publish).
-        Some("rtmp2sink") => stats(sink)
-            .and_then(|s| s.get::<u64>("in-bytes-total").ok())
-            .is_some_and(|n| n > 0),
+        Some("rtmp2sink") => stats(sink).and_then(|s| s.get::<u64>("in-bytes-total").ok()).is_some_and(|n| n > 0),
         _ => true,
     }
 }
@@ -468,10 +434,7 @@ fn finish(session: &Session, ctx: &Context) -> Outcome {
     };
     let deadline = Instant::now() + Duration::from_secs(10);
     while Instant::now() < deadline && !ctx.abort.load(Ordering::SeqCst) {
-        if let Some(msg) = bus.timed_pop_filtered(
-            gst::ClockTime::from_mseconds(200),
-            &[gst::MessageType::Eos, gst::MessageType::Error],
-        ) {
+        if let Some(msg) = bus.timed_pop_filtered(gst::ClockTime::from_mseconds(200), &[gst::MessageType::Eos, gst::MessageType::Error]) {
             return match msg.view() {
                 gst::MessageView::Error(e) => {
                     if !session.networked {

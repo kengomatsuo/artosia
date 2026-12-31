@@ -13,11 +13,11 @@ use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, SegmentedControl, Select,
 
 use super::colour::ColourFor;
 use super::widgets::{btn, divider, enter_key, section_label};
-use crate::ui::motion::OverWindow;
 use crate::calendar::{CalDrag, ChipMenu, EventForm, Kind, MOST_EVERY, Part, SLOP, STEP, Scope, cells_from, date_words, position_name, rule_words, snapped_start, time_words, weekday_name};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 
 /// The rail's width, as the mock's.
 const RAIL: f32 = 250.0;
@@ -127,11 +127,7 @@ fn live(s: &App, chip: El, item: &Shown, geo: Geo) -> El {
             }
             let (across, down) = cells_from([geo.inset[0] + d.x, geo.inset[1] + d.y], geo.cell);
             let column = (geo.at.0 + across).clamp(0, 6);
-            let (to, start) = if geo.week {
-                (geo.first.plus_days(i64::from(column)), snapped_start(start0, d.dy))
-            } else {
-                (geo.first.plus_days(i64::from((geo.at.1 + down).clamp(0, geo.weeks - 1) * 7 + column)), start0)
-            };
+            let (to, start) = if geo.week { (geo.first.plus_days(i64::from(column)), snapped_start(start0, d.dy)) } else { (geo.first.plus_days(i64::from((geo.at.1 + down).clamp(0, geo.weeks - 1) * 7 + column)), start0) };
             s.drag_chip(CalDrag { id, original, from: date, start0, to, start });
         }
         Phase::Up => s.drop_chip(d.cancelled()),
@@ -207,7 +203,13 @@ fn week_chip(s: &App, k: &Kit, item: &Shown, geo: Geo) -> El {
 
 /// The day's number: a filled circle for today.
 fn number(k: &Kit, date: Date, today: Date, faint: bool) -> El {
-    let words = text(date.day.to_string()).font(type_::SMALL_STRONG).color(if date == today { theme::on_accent() } else if faint { k.c.text_faint } else { k.c.text_base });
+    let words = text(date.day.to_string()).font(type_::SMALL_STRONG).color(if date == today {
+        theme::on_accent()
+    } else if faint {
+        k.c.text_faint
+    } else {
+        k.c.text_base
+    });
     if date == today { row().size(NUMBER, NUMBER).center().radius(NUMBER / 2.0).fill(theme::accent()).child(words) } else { row().h(NUMBER).px(4.0).center_y().child(words) }
 }
 
@@ -220,14 +222,7 @@ fn rail(s: &App, k: &Kit) -> El {
         .fill(sf.side)
         .padding(space::S4)
         .gap(space::S2)
-        .child(
-            row()
-                .h(28.0)
-                .center_y()
-                .child(text(t::CAL_CALENDARS()).font(type_::TITLE).color(k.c.text_base))
-                .child(spacer())
-                .child(btn(t::CAL_MANAGE()).small().build(k, |s, _| s.open_manage()).key("cal-manage")),
-        );
+        .child(row().h(28.0).center_y().child(text(t::CAL_CALENDARS()).font(type_::TITLE).color(k.c.text_base)).child(spacer()).child(btn(t::CAL_MANAGE()).small().build(k, |s, _| s.open_manage()).key("cal-manage")));
     for calendar in &s.calendars {
         let (id, shown) = (calendar.id, !s.calendar.hidden.contains(&calendar.id));
         rail = rail.child(
@@ -292,13 +287,7 @@ fn toolbar(s: &App, k: &Kit) -> El {
         .child(btn(t::CAL_NEXT()).icon(&icons::ARROW_RIGHT).icon_only().small().build(k, |s, _| s.calendar_move(1)).key("cal-next"))
         .child(text(title).font(type_::HEADING).color(k.c.text_base).mx(8.0))
         .child(spacer())
-        .child(
-            SegmentedControl::new(&[t::CAL_WEEK(), t::CAL_MONTH()], Some(usize::from(!s.calendar.week)))
-                .label(t::TAB_CALENDAR())
-                .fit()
-                .on_pick(|s: &mut App, picked, _: &mut Tx| s.calendar_show_week(picked == 0))
-                .build(k),
-        )
+        .child(SegmentedControl::new(&[t::CAL_WEEK(), t::CAL_MONTH()], Some(usize::from(!s.calendar.week))).label(t::TAB_CALENDAR()).fit().on_pick(|s: &mut App, picked, _: &mut Tx| s.calendar_show_week(picked == 0)).build(k))
         .child(btn(t::CAL_NEW_EVENT()).icon(&icons::PLUS).primary().hint("Ctrl N").build(k, |s, _| s.new_event_here()).key("cal-new"))
         .child(crate::ui::tour::help_mark(s, k, crate::guide::lessons::Feature::Calendar))
 }
@@ -339,7 +328,13 @@ fn month(s: &App, cx: &Cx<App>, k: &Kit) -> El {
                 .padding(4.0)
                 .gap(2.0)
                 .border_sides([0.0, 0.0, 1.0, 1.0], sf.edge)
-                .fill(if target { theme::accent().alpha(0.16) } else if inside { Color::TRANSPARENT } else { sf.side.alpha(0.6) })
+                .fill(if target {
+                    theme::accent().alpha(0.16)
+                } else if inside {
+                    Color::TRANSPARENT
+                } else {
+                    sf.side.alpha(0.6)
+                })
                 .clip_soft(0.0)
                 .child(row().w_full().justify_end().child(number(k, date, today, !inside)));
             for (at, item) in events[..shown].iter().enumerate() {
@@ -524,19 +519,12 @@ fn times(k: &Kit, form: &EventForm, part: Part, width: f32, popups: &mut Vec<El>
 
 fn day_toggle(k: &Kit, weekday: u8, on: bool) -> El {
     let name = weekday_name(weekday);
-    let e = row()
-        .key(format!("event-day-{weekday}"))
-        .role("checkbox")
-        .label(name)
-        .checked(on)
-        .w(46.0)
-        .h(34.0)
-        .center()
-        .radius(k.radius.md)
-        .focusable(true)
-        .on_key(enter_key)
-        .cursor(Cursor::Pointer);
-    let e = if on { e.fill(theme::accent()).child(text(t::weekday_short(weekday)).font(type_::BODY_STRONG).color(theme::on_accent()).a11y_hidden()) } else { e.fill(k.c.layer_02).border(1.0, k.c.border_base).hover(k.c.hover).child(text(t::weekday_short(weekday)).font(type_::BODY).color(k.c.text_base).a11y_hidden()) };
+    let e = row().key(format!("event-day-{weekday}")).role("checkbox").label(name).checked(on).w(46.0).h(34.0).center().radius(k.radius.md).focusable(true).on_key(enter_key).cursor(Cursor::Pointer);
+    let e = if on {
+        e.fill(theme::accent()).child(text(t::weekday_short(weekday)).font(type_::BODY_STRONG).color(theme::on_accent()).a11y_hidden())
+    } else {
+        e.fill(k.c.layer_02).border(1.0, k.c.border_base).hover(k.c.hover).child(text(t::weekday_short(weekday)).font(type_::BODY).color(k.c.text_base).a11y_hidden())
+    };
     e.on_press(move |s: &mut App| s.event_toggle_day(weekday))
 }
 
@@ -569,7 +557,15 @@ pub(super) fn month_grid(s: &App, k: &Kit, id: &str, shown: Date, on: impl Fn(Da
             let picked = on(date);
             let inside = date.month == shown.month;
             let may = allowed(date);
-            let words = text(date.day.to_string()).font(if picked { type_::BODY_STRONG } else { type_::BODY }).color(if picked { theme::on_accent() } else if !may { k.c.text_faint } else if inside { k.c.text_base } else { k.c.text_muted });
+            let words = text(date.day.to_string()).font(if picked { type_::BODY_STRONG } else { type_::BODY }).color(if picked {
+                theme::on_accent()
+            } else if !may {
+                k.c.text_faint
+            } else if inside {
+                k.c.text_base
+            } else {
+                k.c.text_muted
+            });
             let mut cell = row().key(format!("{id}-date-{}", date.code())).role("button").label(date_words(date)).w(0.0).grow(1.0).h(28.0).center().radius(k.radius.md);
             cell = if picked {
                 cell.fill(theme::accent())
@@ -608,17 +604,14 @@ fn event_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     let mut popups: Vec<El> = Vec::new();
     let half = (FIELD - space::S3) / 2.0;
 
-    let name = TextInput::new(&form.name)
-        .width(None)
-        .label(t::CAL_EVENT_NAME())
-        .on_edit(edit_name)
-        .on_submit(|s: &mut App, _: &mut Tx| s.save_event())
-        .build(k);
+    let name = TextInput::new(&form.name).width(None).label(t::CAL_EVENT_NAME()).on_edit(edit_name).on_submit(|s: &mut App, _: &mut Tx| s.save_event()).build(k);
 
     // The calendar: a drop-down whose rows carry the calendar's colour.
     let current = s.calendar_of(form.calendar);
     let open_calendar = form.open == Part::Calendar;
-    let trigger = picker(k, "event-calendar-box", t::CAL_CALENDAR(), current.map(|calendar| dot(calendar.colour, 12.0)), current.map(|calendar| calendar.name.clone()).unwrap_or_default(), open_calendar).w(FIELD).on_press(|s: &mut App| s.event_open(Part::Calendar));
+    let trigger = picker(k, "event-calendar-box", t::CAL_CALENDAR(), current.map(|calendar| dot(calendar.colour, 12.0)), current.map(|calendar| calendar.name.clone()).unwrap_or_default(), open_calendar)
+        .w(FIELD)
+        .on_press(|s: &mut App| s.event_open(Part::Calendar));
     let mut menu = Menu::new("event-calendar").trigger(trigger).open(open_calendar).min_width(FIELD).on_close(|s: &mut App| s.event_close_part());
     for calendar in &s.calendars {
         let id = calendar.id;
@@ -721,7 +714,8 @@ fn event_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     let first = picker(k, "event-first", t::CAL_FIRST_DATE(), Some(icon(&icons::CALENDAR, 16.0).color(k.c.text_muted).a11y_hidden()), date_words(form.date), form.open == Part::First).on_press(|s: &mut App| s.event_open(Part::First));
     let mut dates = row().w_full().gap(space::S3).child(col().w(0.0).grow(1.0).child(field(k, if form.kind == Kind::Once || form.target.is_some() { t::CAL_DATE() } else { t::CAL_FIRST_DATE() }, first)));
     if form.kind != Kind::Once {
-        let until = picker(k, "event-until", t::CAL_UNTIL(), Some(icon(&icons::CALENDAR, 16.0).color(k.c.text_muted).a11y_hidden()), form.until.map_or_else(|| t::CAL_NO_END().to_string(), date_words), form.open == Part::Until).on_press(|s: &mut App| s.event_open(Part::Until));
+        let until = picker(k, "event-until", t::CAL_UNTIL(), Some(icon(&icons::CALENDAR, 16.0).color(k.c.text_muted).a11y_hidden()), form.until.map_or_else(|| t::CAL_NO_END().to_string(), date_words), form.open == Part::Until)
+            .on_press(|s: &mut App| s.event_open(Part::Until));
         dates = dates.child(col().w(0.0).grow(1.0).child(field(k, t::CAL_UNTIL(), until)));
     }
 
@@ -857,12 +851,7 @@ fn manage_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
                 .on_press(move |s: &mut App| s.pick_calendar(id)),
         );
     }
-    let name = TextInput::new(&s.calendar.rename)
-        .width(None)
-        .label(t::CAL_CALENDAR_NAME())
-        .on_edit(|s: &mut App| &mut s.calendar.rename)
-        .on_change(|s: &mut App, _: &mut Tx| s.rename_calendar())
-        .build(k);
+    let name = TextInput::new(&s.calendar.rename).width(None).label(t::CAL_CALENDAR_NAME()).on_edit(|s: &mut App| &mut s.calendar.rename).on_change(|s: &mut App, _: &mut Tx| s.rename_calendar()).build(k);
     let mut body = col().w_full().px(space::S4).pb(space::S3).gap(space::S3).child(chips);
     if s.calendar_of(picked).is_some() {
         body = body.child(col().w_full().gap(4.0).child(section_label(k, t::CAL_CALENDAR_NAME())).child(name));

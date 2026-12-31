@@ -1,9 +1,7 @@
 //! The maker's side: turn a built folder into an upload-ready folder with a signed manifest.
 
 use crate::error::UpdateError;
-use crate::manifest::{
-    self, FORMAT, FileEntry, Manifest, from_hex, sha256_hex_of_file, this_platform,
-};
+use crate::manifest::{self, FORMAT, FileEntry, Manifest, from_hex, sha256_hex_of_file, this_platform};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -19,9 +17,7 @@ pub struct ReleaseSpec<'a> {
 
 /// Reads a 64-digit hex Ed25519 seed from a key file's text.
 pub fn parse_seed(text: &str) -> Result<[u8; 32], UpdateError> {
-    from_hex(text)
-        .and_then(|b| <[u8; 32]>::try_from(b).ok())
-        .ok_or_else(|| UpdateError::BadList("the key must be 64 hex digits".into()))
+    from_hex(text).and_then(|b| <[u8; 32]>::try_from(b).ok()).ok_or_else(|| UpdateError::BadList("the key must be 64 hex digits".into()))
 }
 
 /// Copies every file of `spec.dir` flat into `spec.out`, then writes the manifest and its
@@ -29,8 +25,7 @@ pub fn parse_seed(text: &str) -> Result<[u8; 32], UpdateError> {
 /// (`manifest::remote_manifest_name`), so the folders of several platforms can be uploaded
 /// to one release.
 pub fn build_release(spec: &ReleaseSpec, seed: &[u8; 32]) -> Result<Manifest, UpdateError> {
-    semver::Version::parse(spec.version)
-        .map_err(|e| UpdateError::BadVersion(format!("{}: {e}", spec.version)))?;
+    semver::Version::parse(spec.version).map_err(|e| UpdateError::BadVersion(format!("{}: {e}", spec.version)))?;
     fs::create_dir_all(spec.out)?;
     let platform = spec.platform.map_or_else(this_platform, str::to_string);
     let mut found = Vec::new();
@@ -41,22 +36,9 @@ pub fn build_release(spec: &ReleaseSpec, seed: &[u8; 32]) -> Result<Manifest, Up
         let name = manifest::remote_file_name(&platform, &rel);
         let dest = spec.out.join(&name);
         fs::copy(&full, &dest)?;
-        files.push(FileEntry {
-            sha256: sha256_hex_of_file(&dest)?,
-            size: fs::metadata(&dest)?.len(),
-            exec: is_exec(&rel, &full),
-            path: rel,
-            name,
-        });
+        files.push(FileEntry { sha256: sha256_hex_of_file(&dest)?, size: fs::metadata(&dest)?.len(), exec: is_exec(&rel, &full), path: rel, name });
     }
-    let m = Manifest {
-        format: FORMAT,
-        version: spec.version.to_string(),
-        platform: platform.clone(),
-        notes: spec.notes.to_string(),
-        released: spec.date.map_or_else(today, str::to_string),
-        files,
-    };
+    let m = Manifest { format: FORMAT, version: spec.version.to_string(), platform: platform.clone(), notes: spec.notes.to_string(), released: spec.date.map_or_else(today, str::to_string), files };
     let bytes = serde_json::to_vec_pretty(&m).map_err(|e| UpdateError::BadList(e.to_string()))?;
     let sig = manifest::sign(&bytes, seed)?;
     // Prove the result checks out against the matching public key before anyone uploads it.
@@ -94,13 +76,7 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>) -> Result<(),
         if path.is_dir() {
             walk(root, &path, out)?;
         } else {
-            let rel = path
-                .strip_prefix(root)
-                .map_err(|e| UpdateError::Disk(e.to_string()))?
-                .components()
-                .map(|c| c.as_os_str().to_string_lossy().into_owned())
-                .collect::<Vec<_>>()
-                .join("/");
+            let rel = path.strip_prefix(root).map_err(|e| UpdateError::Disk(e.to_string()))?.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("/");
             out.push((rel, path));
         }
     }
@@ -120,9 +96,7 @@ fn is_exec(rel: &str, _full: &Path) -> bool {
 
 /// Today's UTC date as `YYYY-MM-DD` (days-to-civil, no date crate needed).
 fn today() -> String {
-    let days = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs() / 86_400) as i64;
+    let days = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() / 86_400) as i64;
     let z = days + 719_468;
     let era = z.div_euclid(146_097);
     let doe = z.rem_euclid(146_097);

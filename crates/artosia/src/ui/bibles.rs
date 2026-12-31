@@ -4,11 +4,11 @@ use artosia_core::ebible::{Source, Translation};
 use rune::{El, GrowthSpec, ScrollSpec, col, el, row, spacer, text};
 use rune_kit::{Dialog, Kit, ScrollBar, TextInput};
 
-use crate::ui::motion::OverWindow;
 use crate::bibles::{Catalogue, Notice, Row, installed_code};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 use crate::ui::widgets::{btn, divider, section_label, state_pill};
 
 /// Every line of the list has this height, language headings included.
@@ -53,9 +53,7 @@ pub(crate) fn installed(s: &App, id: &str) -> bool {
 fn skeleton(k: &Kit) -> El {
     let mut lines = col().key("bibles-skeleton").w_full().child(row().w_full().h(ROW).px(space::S3).center_y().child(text(t::BIBLES_LOADING()).font(type_::SMALL).color(k.c.text_muted)));
     for (at, width) in [180.0f32, 120.0, 260.0, 210.0, 150.0, 240.0].into_iter().enumerate() {
-        lines = lines.child(
-            row().key(format!("bibles-bar-{at}")).w_full().h(ROW).px(space::S3).center_y().gap(space::S3).a11y_hidden().child(el().w(width).h(12.0).radius(4.0).fill(k.c.layer_04)),
-        );
+        lines = lines.child(row().key(format!("bibles-bar-{at}")).w_full().h(ROW).px(space::S3).center_y().gap(space::S3).a11y_hidden().child(el().w(width).h(12.0).radius(4.0).fill(k.c.layer_04)));
     }
     lines
 }
@@ -103,7 +101,8 @@ fn line(s: &App, k: &Kit, at: usize) -> El {
                 .radius(k.radius.md)
                 .fill(if picked { k.c.layer_04 } else { rune::Color::TRANSPARENT })
                 .hover(k.c.hover)
-                .focusable(true).on_key(crate::ui::widgets::enter_key)
+                .focusable(true)
+                .on_key(crate::ui::widgets::enter_key)
                 .cursor(rune::Cursor::Pointer)
                 .child(el().w(space::S2))
                 .child(text(title.clone()).font(if picked { type_::BODY_STRONG } else { type_::BODY }).color(k.c.text_base).truncate().grow(1.0))
@@ -146,7 +145,13 @@ fn list(s: &App, k: &Kit) -> El {
 /// carries it; a Beblia file carries it inside, read when the row was picked.
 pub(crate) fn copyright_line(s: &App, item: &Translation) -> String {
     match (item.source, s.desk.notices.get(&item.id)) {
-        (Source::Ebible, _) => if item.copyright.is_empty() { item.description.clone() } else { item.copyright.clone() },
+        (Source::Ebible, _) => {
+            if item.copyright.is_empty() {
+                item.description.clone()
+            } else {
+                item.copyright.clone()
+            }
+        }
         (Source::Beblia, Some(Notice::Known { copyright, .. })) if copyright.is_empty() => t::BIBLES_NO_COPYRIGHT().to_string(),
         (Source::Beblia, Some(Notice::Known { copyright, .. })) => copyright.clone(),
         (Source::Beblia, Some(Notice::Failed)) => t::BIBLES_NOTICE_FAILED().to_string(),
@@ -214,15 +219,7 @@ pub fn code_label(k: &Kit, item: &Translation, title: &str) -> El {
 
 pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
     let search = TextInput::new(&s.desk.query).width(None).label(t::BIBLES_SEARCH()).placeholder(t::BIBLES_SEARCH()).on_edit(|s: &mut App| &mut s.desk.query).build(k).autofocus();
-    let body = col()
-        .w_full()
-        .px(space::S4)
-        .pb(space::S4)
-        .gap(space::S3)
-        .child(col().w_full().gap(space::S2).child(section_label(k, t::BIBLES_LIST())).child(search))
-        .child(list(s, k))
-        .child(detail(s, k))
-        .child(divider(k))
-        .child(own_file(k));
+    let body =
+        col().w_full().px(space::S4).pb(space::S4).gap(space::S3).child(col().w_full().gap(space::S2).child(section_label(k, t::BIBLES_LIST())).child(search)).child(list(s, k)).child(detail(s, k)).child(divider(k)).child(own_file(k));
     Dialog::new("bibles", t::BIBLES_TITLE()).open(true).width(680.0).fit().on_close(App::close_sheet).child(body).show(k, layer);
 }

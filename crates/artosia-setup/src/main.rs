@@ -97,10 +97,7 @@ mod launch {
             return dialogs(&run);
         }
         // The window first, as a child of this exe; its end tells whether it ever worked.
-        run_front(
-            || std::process::Command::new(&run.self_exe).args(&args).arg("--show-window").status().ok().and_then(|status| status.code()),
-            || dialogs(&run),
-        )
+        run_front(|| std::process::Command::new(&run.self_exe).args(&args).arg("--show-window").status().ok().and_then(|status| status.code()), || dialogs(&run))
     }
 
     /// The window's own run. 70 (the "software" exit of sysexits) when the window could not start.
@@ -152,11 +149,7 @@ mod launch {
             let places = run.places.clone();
             let (self_exe, feed) = (run.self_exe.clone(), artosia_update::feed_address(None).unwrap_or_default());
             let work = move |report: &dyn Fn(Step)| install::install(&places, &feed, &TrustedKeys::compiled(), &self_exe, report);
-            let outcome: Option<Result<_, Failed>> = if run.silent {
-                Some(work(&|_| {}))
-            } else {
-                dialog::progress(&run.strings, Key::InstallHeading, Step::Checking, move |shared| work(&|step| shared.set(step)))?
-            };
+            let outcome: Option<Result<_, Failed>> = if run.silent { Some(work(&|_| {})) } else { dialog::progress(&run.strings, Key::InstallHeading, Step::Checking, move |shared| work(&|step| shared.set(step)))? };
             let failed = match outcome {
                 None => return Ok(Err(0)),
                 Some(Ok(_)) => return Ok(Ok(())),
@@ -185,11 +178,7 @@ mod launch {
         loop {
             let (places, self_exe) = (run.places.clone(), run.self_exe.clone());
             let work = move || install::uninstall(&places, &self_exe);
-            let outcome = if run.silent {
-                Some(work())
-            } else {
-                dialog::progress(&run.strings, Key::RemovingHeading, Step::Removing, move |_| work())?
-            };
+            let outcome = if run.silent { Some(work()) } else { dialog::progress(&run.strings, Key::RemovingHeading, Step::Removing, move |_| work())? };
             match outcome {
                 None => return Ok(0),
                 Some(Ok(())) => {

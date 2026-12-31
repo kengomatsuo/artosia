@@ -59,11 +59,7 @@ pub struct Snapshot {
 
 impl Snapshot {
     pub fn to_json(&self, troubles: &[Trouble]) -> Value {
-        let dests: Vec<Value> = self
-            .destinations
-            .iter()
-            .map(|d| json!({ "name": d.name, "state": d.state.as_str() }))
-            .collect();
+        let dests: Vec<Value> = self.destinations.iter().map(|d| json!({ "name": d.name, "state": d.state.as_str() })).collect();
         json!({
             "type": "status",
             "state": self.state.as_str(),

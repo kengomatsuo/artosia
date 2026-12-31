@@ -17,7 +17,7 @@ const MAX_COLUMNS: usize = 256;
 /// or UTF-8; with none it is UTF-8, else Latin-1, which is how a spreadsheet saves an "ANSI" file. The separator is the comma, the semicolon or the tab,
 /// whichever the first line uses most.
 pub fn csv_from_bytes(bytes: &[u8]) -> Table {
-    let wide = |of: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].chunks_exact(2).map(|pair| of([pair[0], pair[1]])).collect::<Vec<_>>());
+    let wide = |of: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].as_chunks::<2>().0.iter().map(|pair| of(*pair)).collect::<Vec<_>>());
     let text = match std::str::from_utf8(bytes) {
         _ if bytes.starts_with(&[0xff, 0xfe]) => wide(u16::from_le_bytes),
         _ if bytes.starts_with(&[0xfe, 0xff]) => wide(u16::from_be_bytes),
@@ -92,7 +92,8 @@ fn read_xlsx(mut package: Package) -> Result<Table, Error> {
     let dates = part_of("styles").and_then(|part| package.read_xml(&part).ok()).map(|styles| date_styles(&styles)).unwrap_or_default();
     // Excel for the Mac once counted days from 1904, and such a workbook keeps saying so.
     let from_1904 = workbook.child("workbookPr").and_then(|properties| properties.attr("date1904")).is_some_and(|on| matches!(on, "1" | "true"));
-    let sheets: Vec<String> = workbook.child("sheets").into_iter().flat_map(|sheets| sheets.children_named("sheet")).filter_map(|sheet| rels.iter().find(|rel| Some(rel.id.as_str()) == sheet.prefixed("id")).map(|rel| rel.target.clone())).collect();
+    let sheets: Vec<String> =
+        workbook.child("sheets").into_iter().flat_map(|sheets| sheets.children_named("sheet")).filter_map(|sheet| rels.iter().find(|rel| Some(rel.id.as_str()) == sheet.prefixed("id")).map(|rel| rel.target.clone())).collect();
     for part in sheets {
         let table = sheet_table(&package.read_xml(&part)?, &strings, &dates, if from_1904 { 24_107 } else { 25_569 });
         if !table.rows.is_empty() {
@@ -117,7 +118,8 @@ fn rich_text(element: &Element) -> String {
 
 /// For each cell style, whether it formats a number as a date.
 fn date_styles(styles: &Element) -> Vec<bool> {
-    let custom: Vec<(u32, String)> = styles.child("numFmts").into_iter().flat_map(|formats| formats.children_named("numFmt")).filter_map(|format| Some((format.attr("numFmtId")?.parse().ok()?, format.attr("formatCode")?.to_string()))).collect();
+    let custom: Vec<(u32, String)> =
+        styles.child("numFmts").into_iter().flat_map(|formats| formats.children_named("numFmt")).filter_map(|format| Some((format.attr("numFmtId")?.parse().ok()?, format.attr("formatCode")?.to_string()))).collect();
     let formats = styles.child("cellXfs").into_iter().flat_map(|xfs| xfs.children_named("xf")).map(|xf| xf.attr("numFmtId").and_then(|id| id.parse::<u32>().ok()).unwrap_or(0));
     formats.map(|id| is_date_format(id, custom.iter().find(|(known, _)| *known == id).map(|(_, code)| code.as_str()))).collect()
 }
@@ -259,16 +261,20 @@ mod tests {
 <row r="4"><c r="A4" t="str"><f>x</f><v>Cici Palsu</v></c><c r="C4" s="2"><v>36526</v></c></row>
 <row r="5"/>
 </sheetData></worksheet>"#;
-        Zip::new().add("_rels/.rels", RELS.as_bytes()).add("xl/workbook.xml", book.as_bytes()).add("xl/_rels/workbook.xml.rels", BOOK_RELS.as_bytes()).add("xl/sharedStrings.xml", strings.as_bytes()).add("xl/styles.xml", styles.as_bytes()).add("xl/worksheets/sheet1.xml", sheet.as_bytes()).finish()
+        Zip::new()
+            .add("_rels/.rels", RELS.as_bytes())
+            .add("xl/workbook.xml", book.as_bytes())
+            .add("xl/_rels/workbook.xml.rels", BOOK_RELS.as_bytes())
+            .add("xl/sharedStrings.xml", strings.as_bytes())
+            .add("xl/styles.xml", styles.as_bytes())
+            .add("xl/worksheets/sheet1.xml", sheet.as_bytes())
+            .finish()
     }
 
     #[test]
     fn a_workbook_reads_strings_gaps_and_dates_held_as_numbers() {
         let table = xlsx_from_bytes(&workbook()).unwrap();
-        assert_eq!(
-            text(&table),
-            [vec!["Nama", "", "Tanggal lahir"], vec!["Anna Test", "", "5 Januari"], vec!["Budi Contoh", "", "1990-01-05", "1990"], vec!["Cici Palsu", "", "2000-01-01"]]
-        );
+        assert_eq!(text(&table), [vec!["Nama", "", "Tanggal lahir"], vec!["Anna Test", "", "5 Januari"], vec!["Budi Contoh", "", "1990-01-05", "1990"], vec!["Cici Palsu", "", "2000-01-01"]]);
         // What comes out is what the birthday reader understands.
         let found = crate::read(&table.rows, &crate::guess(&table.rows, crate::Order::DayFirst));
         assert_eq!(found.people.iter().map(|p| (p.name.as_str(), p.day, p.month, p.year)).collect::<Vec<_>>(), [("Anna Test", 5, 1, 0), ("Budi Contoh", 5, 1, 1990), ("Cici Palsu", 1, 1, 2000)]);

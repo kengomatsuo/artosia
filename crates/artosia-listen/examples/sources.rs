@@ -61,10 +61,10 @@ fn db(v: f32) -> f32 {
 
 /// Plays `render(seconds_since_start, sample_rate) -> sample` on every channel of the default
 /// output until the returned stream is dropped.
-fn play(render: impl Fn(f32, f32) -> f32 + Send + 'static) -> cpal::Stream {
+fn play(render: impl Fn(f32, f32) -> f32 + Send + 'static) -> Result<cpal::Stream, Box<dyn std::error::Error>> {
     let host = cpal::default_host();
-    let device = host.default_output_device().expect("a default output device");
-    let supported = device.default_output_config().expect("an output format");
+    let device = host.default_output_device().ok_or("no default output device")?;
+    let supported = device.default_output_config()?;
     let (rate, channels, format) = (supported.sample_rate() as f32, usize::from(supported.channels()), supported.sample_format());
     let config: cpal::StreamConfig = supported.into();
     fn build<T: SizedSample + FromSample<f32> + Send + 'static>(
@@ -73,31 +73,30 @@ fn play(render: impl Fn(f32, f32) -> f32 + Send + 'static) -> cpal::Stream {
         rate: f32,
         channels: usize,
         render: impl Fn(f32, f32) -> f32 + Send + 'static,
-    ) -> cpal::Stream {
+    ) -> Result<cpal::Stream, Box<dyn std::error::Error>> {
         let mut frame = 0u64;
-        device
-            .build_output_stream(
-                *config,
-                move |data: &mut [T], _| {
-                    for chunk in data.chunks_mut(channels) {
-                        let v = T::from_sample_(render(frame as f32 / rate, rate));
-                        chunk.iter_mut().for_each(|s| *s = v);
-                        frame += 1;
-                    }
-                },
-                |e| eprintln!("output error: {e}"),
-                None,
-            )
-            .expect("an output stream")
+        let stream = device.build_output_stream(
+            *config,
+            move |data: &mut [T], _| {
+                for chunk in data.chunks_mut(channels) {
+                    let v = T::from_sample_(render(frame as f32 / rate, rate));
+                    chunk.iter_mut().for_each(|s| *s = v);
+                    frame += 1;
+                }
+            },
+            |e| eprintln!("output error: {e}"),
+            None,
+        )?;
+        Ok(stream)
     }
     let stream = match format {
         SampleFormat::F32 => build::<f32>(&device, &config, rate, channels, render),
         SampleFormat::I16 => build::<i16>(&device, &config, rate, channels, render),
         SampleFormat::I32 => build::<i32>(&device, &config, rate, channels, render),
-        other => panic!("output format {other} is not handled by this example"),
-    };
-    stream.play().expect("output plays");
-    stream
+        other => return Err(format!("output format {other} is not handled by this example").into()),
+    }?;
+    stream.play()?;
+    Ok(stream)
 }
 
 /// A kick, a snare on the backbeat and eighth-note hats, at `bpm`, quiet.
@@ -118,7 +117,7 @@ fn noise(t: f32) -> f32 {
     (v - v.floor()) * 2.0 - 1.0
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("list") | None => {
@@ -148,7 +147,7 @@ fn main() {
                     }
                     None => {
                         println!("{wanted}: ERROR no input device matches");
-                        return;
+                        return Ok(());
                     }
                 }
             };
@@ -159,20 +158,20 @@ fn main() {
             }
         }
         Some("tone") => {
-            let _out = play(|t, _| if t < 2.6 { 0.05 * (2.0 * PI * 440.0 * t).sin() } else { 0.0 });
+            let _out = play(|t, _| if t < 2.6 { 0.05 * (2.0 * PI * 440.0 * t).sin() } else { 0.0 })?;
             std::thread::sleep(Duration::from_millis(300));
             show("system audio, 440 Hz tone at -26 dBFS", probe(Some(SYSTEM_AUDIO), Duration::from_millis(2000), |_, _| {}));
         }
         Some("tempo") => {
             let bpm: f32 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(120.0);
-            let _out = play(move |t, _| drums(t, bpm));
+            let _out = play(move |t, _| drums(t, bpm))?;
             std::thread::sleep(Duration::from_millis(300));
             let tracker: Arc<Mutex<Option<TempoTracker>>> = Arc::new(Mutex::new(None));
             let mut fed = 0usize;
             let mut first_stable: Option<f32> = None;
             let mut reads: Vec<(f32, f32, f32)> = Vec::new();
             let result = probe(Some(SYSTEM_AUDIO), Duration::from_secs(10), |block, rate| {
-                let mut slot = tracker.lock().unwrap();
+                let mut slot = tracker.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                 let tracker = slot.get_or_insert_with(|| TempoTracker::new(rate));
                 fed += block.len();
                 let now = fed as f32 / rate as f32;
@@ -204,7 +203,7 @@ fn main() {
             let mut reads: Vec<(f32, f32, f32)> = Vec::new();
             let mut heard_rate = 0u32;
             let result = probe(Some(SYSTEM_AUDIO), Duration::from_secs(seconds), |block, rate| {
-                let mut slot = tracker.lock().unwrap();
+                let mut slot = tracker.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                 let tracker = slot.get_or_insert_with(|| {
                     let mut tracker = TempoTracker::new(rate);
                     tracker.keep_frames();
@@ -221,7 +220,7 @@ fn main() {
             });
             show("system audio, as it plays", result);
             sum_up(&reads, args.get(2).map(String::as_str) == Some("all"));
-            if let (Some(file), Some(tracker)) = (keep, tracker.lock().unwrap().as_mut()) {
+            if let (Some(file), Some(tracker)) = (keep, tracker.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_mut()) {
                 let mut bytes = heard_rate.to_le_bytes().to_vec();
                 for frame in tracker.take_frames() {
                     bytes.extend(frame.flux.to_le_bytes());
@@ -280,4 +279,5 @@ fn main() {
         }
         Some(other) => println!("unknown command {other}"),
     }
+    Ok(())
 }

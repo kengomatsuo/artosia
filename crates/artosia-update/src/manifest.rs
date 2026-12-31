@@ -73,13 +73,7 @@ impl TrustedKeys {
 
     /// One hex key per line; blank lines, `#` comments and all-zero placeholders are skipped.
     pub fn from_text(text: &str) -> Self {
-        let keys = text
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty() && !l.starts_with('#'))
-            .filter_map(|l| <[u8; 32]>::try_from(from_hex(l)?).ok())
-            .filter(|k| k.iter().any(|b| *b != 0))
-            .collect();
+        let keys = text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).filter_map(|l| <[u8; 32]>::try_from(from_hex(l)?).ok()).filter(|k| k.iter().any(|b| *b != 0)).collect();
         Self(keys)
     }
 
@@ -101,10 +95,7 @@ pub fn from_hex(text: &str) -> Option<Vec<u8>> {
     if !text.len().is_multiple_of(2) || !text.is_ascii() {
         return None;
     }
-    (0..text.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&text[i..i + 2], 16).ok())
-        .collect()
+    (0..text.len()).step_by(2).map(|i| u8::from_str_radix(&text[i..i + 2], 16).ok()).collect()
 }
 
 pub fn sha256_hex_of(bytes: &[u8]) -> String {
@@ -127,38 +118,26 @@ pub fn sha256_hex_of_file(path: &Path) -> std::io::Result<String> {
 
 /// Signs `message` with a 32-byte Ed25519 seed; returns the signature as hex.
 pub fn sign(message: &[u8], seed: &[u8; 32]) -> Result<String, UpdateError> {
-    let pair = Ed25519KeyPair::from_seed_unchecked(seed)
-        .map_err(|_| UpdateError::BadList("bad signing key".into()))?;
+    let pair = Ed25519KeyPair::from_seed_unchecked(seed).map_err(|_| UpdateError::BadList("bad signing key".into()))?;
     Ok(to_hex(pair.sign(message).as_ref()))
 }
 
 pub fn public_key_of(seed: &[u8; 32]) -> Result<[u8; 32], UpdateError> {
-    let pair = Ed25519KeyPair::from_seed_unchecked(seed)
-        .map_err(|_| UpdateError::BadList("bad signing key".into()))?;
-    <[u8; 32]>::try_from(pair.public_key().as_ref())
-        .map_err(|_| UpdateError::BadList("bad public key".into()))
+    let pair = Ed25519KeyPair::from_seed_unchecked(seed).map_err(|_| UpdateError::BadList("bad signing key".into()))?;
+    <[u8; 32]>::try_from(pair.public_key().as_ref()).map_err(|_| UpdateError::BadList("bad public key".into()))
 }
 
 /// Checks the signature over the exact manifest bytes, then parses and sanity-checks them.
-pub fn verify(
-    manifest_bytes: &[u8],
-    signature_text: &str,
-    keys: &TrustedKeys,
-) -> Result<Manifest, UpdateError> {
+pub fn verify(manifest_bytes: &[u8], signature_text: &str, keys: &TrustedKeys) -> Result<Manifest, UpdateError> {
     if keys.is_empty() {
         return Err(UpdateError::NotSetUp);
     }
     let sig = from_hex(signature_text).ok_or(UpdateError::BadSignature)?;
-    let signed = keys.0.iter().any(|key| {
-        UnparsedPublicKey::new(&signature::ED25519, key)
-            .verify(manifest_bytes, &sig)
-            .is_ok()
-    });
+    let signed = keys.0.iter().any(|key| UnparsedPublicKey::new(&signature::ED25519, key).verify(manifest_bytes, &sig).is_ok());
     if !signed {
         return Err(UpdateError::BadSignature);
     }
-    let manifest: Manifest =
-        serde_json::from_slice(manifest_bytes).map_err(|e| UpdateError::BadList(e.to_string()))?;
+    let manifest: Manifest = serde_json::from_slice(manifest_bytes).map_err(|e| UpdateError::BadList(e.to_string()))?;
     check_shape(&manifest)?;
     Ok(manifest)
 }

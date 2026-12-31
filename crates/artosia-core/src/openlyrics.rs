@@ -118,11 +118,7 @@ fn read_names(names: &[String], order: &str) -> (std::collections::HashMap<Strin
         }
     }
     let plain = sung.iter().all(|name| tags.get(name).is_none_or(|tag| parse_tag(name) == Some(*tag)));
-    let order = if plain {
-        order.to_string()
-    } else {
-        sung.iter().filter(|name| !joined.contains(name)).map(|name| tags.get(name).map_or_else(|| name.clone(), Tag::short)).collect::<Vec<_>>().join(" ")
-    };
+    let order = if plain { order.to_string() } else { sung.iter().filter(|name| !joined.contains(name)).map(|name| tags.get(name).map_or_else(|| name.clone(), Tag::short)).collect::<Vec<_>>().join(" ") };
     (tags, order)
 }
 
@@ -385,11 +381,7 @@ fn index_rows(folder: &Path) -> std::collections::HashMap<String, (String, Vec<S
     for row in rows {
         let Some(id) = row.get("id").and_then(|id| id.as_str()) else { continue };
         let kind = row.get("kind").and_then(|kind| kind.as_str()).unwrap_or("song").to_string();
-        let titles = row
-            .get("alt_titles")
-            .and_then(|titles| titles.as_array())
-            .map(|titles| titles.iter().filter_map(|title| title.as_str().map(str::to_string)).collect())
-            .unwrap_or_default();
+        let titles = row.get("alt_titles").and_then(|titles| titles.as_array()).map(|titles| titles.iter().filter_map(|title| title.as_str().map(str::to_string)).collect()).unwrap_or_default();
         out.insert(id.to_string(), (kind, titles));
     }
     out
@@ -428,19 +420,9 @@ pub fn read_files(files: &[PathBuf]) -> (Vec<Song>, usize) {
 /// that holds XML files, with the count of files that could not be read. Empty placeholders are skipped.
 pub fn read_folder(folder: &Path) -> (Vec<Song>, usize) {
     let inner = folder.join("songs");
-    let folder = if crate::import::has_files(&inner, &["xml"]) {
-        inner
-    } else {
-        crate::import::find_within(folder, |dir| crate::import::has_files(dir, &["xml"])).unwrap_or_else(|| folder.to_path_buf())
-    };
+    let folder = if crate::import::has_files(&inner, &["xml"]) { inner } else { crate::import::find_within(folder, |dir| crate::import::has_files(dir, &["xml"])).unwrap_or_else(|| folder.to_path_buf()) };
     let extras = index_rows(&folder);
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&folder)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("xml")))
-        .collect();
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&folder).into_iter().flatten().flatten().map(|entry| entry.path()).filter(|path| path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("xml"))).collect();
     files.sort();
     let (mut songs, mut failed) = (Vec::new(), 0);
     for file in files {

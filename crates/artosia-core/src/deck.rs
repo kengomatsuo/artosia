@@ -4,9 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::bible::{Bible, Reference};
 use crate::calendar::{Date, Event, occurrences};
-use crate::window::{Shown, Window};
 use crate::giving::{Giving, offering_text, transfer_text};
 use crate::song::{SectionKind, Song, Tag};
+use crate::window::{Shown, Window};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum SlideKind {
@@ -51,18 +51,31 @@ pub struct Face {
 impl Face {
     /// The word stored in the library: "108:3" is size 108, bold and italic, aligned to the start.
     pub fn code(self) -> String {
-        let flags = u8::from(self.bold) | u8::from(self.italic) << 1 | match self.align {
-            Align::Start => 0,
-            Align::Centre => 4,
-            Align::End => 8,
-        };
+        let flags = u8::from(self.bold)
+            | u8::from(self.italic) << 1
+            | match self.align {
+                Align::Start => 0,
+                Align::Centre => 4,
+                Align::End => 8,
+            };
         format!("{}:{flags}", self.size)
     }
 
     pub fn from_code(code: &str) -> Face {
         let (size, flags) = code.split_once(':').unwrap_or(("0", "0"));
         let flags: u8 = flags.parse().unwrap_or(0);
-        Face { size: size.parse().unwrap_or(0), bold: flags & 1 != 0, italic: flags & 2 != 0, align: if flags & 8 != 0 { Align::End } else if flags & 4 != 0 { Align::Centre } else { Align::Start } }
+        Face {
+            size: size.parse().unwrap_or(0),
+            bold: flags & 1 != 0,
+            italic: flags & 2 != 0,
+            align: if flags & 8 != 0 {
+                Align::End
+            } else if flags & 4 != 0 {
+                Align::Centre
+            } else {
+                Align::Start
+            },
+        }
     }
 }
 
@@ -116,7 +129,29 @@ pub enum NoticeStyle {
 
 impl NoticeStyle {
     /// Every style, as the gallery lists them: the default first, then the other plain families, then the posters and the look's own.
-    pub const ALL: &[NoticeStyle] = &[NoticeStyle::SerifItalic, NoticeStyle::SwissNumerals, NoticeStyle::QuietTint, NoticeStyle::Warm,NoticeStyle::CivicBoard, NoticeStyle::Liturgy, NoticeStyle::Magazine, NoticeStyle::Block, NoticeStyle::Glass, NoticeStyle::Figures, NoticeStyle::Diagonal, NoticeStyle::Glow, NoticeStyle::Greige, NoticeStyle::Pill, NoticeStyle::Neon, NoticeStyle::Split, NoticeStyle::Simple, NoticeStyle::SimpleDark, NoticeStyle::Hairline, NoticeStyle::Ledger, NoticeStyle::Band];
+    pub const ALL: &[NoticeStyle] = &[
+        NoticeStyle::SerifItalic,
+        NoticeStyle::SwissNumerals,
+        NoticeStyle::QuietTint,
+        NoticeStyle::Warm,
+        NoticeStyle::CivicBoard,
+        NoticeStyle::Liturgy,
+        NoticeStyle::Magazine,
+        NoticeStyle::Block,
+        NoticeStyle::Glass,
+        NoticeStyle::Figures,
+        NoticeStyle::Diagonal,
+        NoticeStyle::Glow,
+        NoticeStyle::Greige,
+        NoticeStyle::Pill,
+        NoticeStyle::Neon,
+        NoticeStyle::Split,
+        NoticeStyle::Simple,
+        NoticeStyle::SimpleDark,
+        NoticeStyle::Hairline,
+        NoticeStyle::Ledger,
+        NoticeStyle::Band,
+    ];
 
     /// The word stored in the library.
     pub fn code(self) -> &'static str {
@@ -147,7 +182,27 @@ impl NoticeStyle {
 
     /// Whether the style brings its own ground, fonts and palette and ignores the look's.
     pub fn is_poster(self) -> bool {
-        matches!(self, NoticeStyle::Greige | NoticeStyle::Pill | NoticeStyle::Neon | NoticeStyle::Split | NoticeStyle::Simple | NoticeStyle::SimpleDark | NoticeStyle::SwissNumerals | NoticeStyle::SerifItalic | NoticeStyle::CivicBoard | NoticeStyle::QuietTint | NoticeStyle::Warm | NoticeStyle::Liturgy | NoticeStyle::Magazine | NoticeStyle::Block | NoticeStyle::Glass | NoticeStyle::Figures | NoticeStyle::Diagonal | NoticeStyle::Glow)
+        matches!(
+            self,
+            NoticeStyle::Greige
+                | NoticeStyle::Pill
+                | NoticeStyle::Neon
+                | NoticeStyle::Split
+                | NoticeStyle::Simple
+                | NoticeStyle::SimpleDark
+                | NoticeStyle::SwissNumerals
+                | NoticeStyle::SerifItalic
+                | NoticeStyle::CivicBoard
+                | NoticeStyle::QuietTint
+                | NoticeStyle::Warm
+                | NoticeStyle::Liturgy
+                | NoticeStyle::Magazine
+                | NoticeStyle::Block
+                | NoticeStyle::Glass
+                | NoticeStyle::Figures
+                | NoticeStyle::Diagonal
+                | NoticeStyle::Glow
+        )
     }
 
     /// None for a card that chose no style and follows the look.
@@ -306,7 +361,11 @@ pub struct Voice {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DeckSource {
     Song(i64),
-    Passage { reference: Reference, bible: String, second: Option<String> },
+    Passage {
+        reference: Reference,
+        bible: String,
+        second: Option<String>,
+    },
     Announcement(i64),
     Announcements,
     /// A rundown video, sound or scene, by `PlanEntry::media_key`.
@@ -551,11 +610,8 @@ impl Today<'_> {
 /// names none), in date and time order.
 pub fn window_events(events: &[Event], today: &Today, window: &Window, calendars: &[i64]) -> Vec<(Date, u16, String)> {
     let shown = today.shown(window);
-    let mut found: Vec<(Date, u16, String)> = events
-        .iter()
-        .filter(|event| calendars.is_empty() || calendars.contains(&event.calendar))
-        .flat_map(|event| occurrences(event, shown.from, shown.to).into_iter().map(|found| (found.date, found.start, found.name)))
-        .collect();
+    let mut found: Vec<(Date, u16, String)> =
+        events.iter().filter(|event| calendars.is_empty() || calendars.contains(&event.calendar)).flat_map(|event| occurrences(event, shown.from, shown.to).into_iter().map(|found| (found.date, found.start, found.name))).collect();
     found.sort();
     found
 }
@@ -718,9 +774,7 @@ pub fn split_in_step(lines: &[Vec<String>], fits: &dyn Fn(&[&[String]]) -> bool)
             cuts.push(cuts[piece] + base + usize::from(piece < extra));
         }
         let cut = |language: &Vec<String>, at: usize| (cuts[at] * language.len() + longest / 2) / longest;
-        let cut_up: Vec<Vec<Vec<String>>> = (0..pieces)
-            .map(|piece| lines.iter().map(|language| language[cut(language, piece)..cut(language, piece + 1)].to_vec()).collect())
-            .collect();
+        let cut_up: Vec<Vec<Vec<String>>> = (0..pieces).map(|piece| lines.iter().map(|language| language[cut(language, piece)..cut(language, piece + 1)].to_vec()).collect()).collect();
         let fit = cut_up.iter().all(|piece| {
             let present: Vec<&[String]> = piece.iter().map(Vec::as_slice).filter(|language| !language.is_empty()).collect();
             fits(&present)
@@ -751,8 +805,7 @@ pub fn song_deck_in(song: &Song, max_lines: usize, licence: &str, languages: &La
     let credit = song_credit(song, licence);
     let mut slides = Vec::new();
     for (sung, section) in song.arranged().into_iter().enumerate() {
-        let have: Vec<(usize, &crate::song::Section)> =
-            parsed.iter().enumerate().filter_map(|(k, sections)| sections.iter().find(|other| other.tag == section.tag).map(|other| (k, other))).collect();
+        let have: Vec<(usize, &crate::song::Section)> = parsed.iter().enumerate().filter_map(|(k, sections)| sections.iter().find(|other| other.tag == section.tag).map(|other| (k, other))).collect();
         let Some(&(lead_voice, reference)) = have.first() else { continue };
         let pieces = reference.slides(max_lines);
         // Another language keeps its own slide breaks when it has as many as the reference;
@@ -778,8 +831,14 @@ pub fn song_deck_in(song: &Song, max_lines: usize, licence: &str, languages: &La
             for (at, part) in parts.into_iter().enumerate() {
                 let mut shown = voices.iter().zip(part).filter(|(_, lines)| !lines.is_empty());
                 let Some(((first, _), first_lines)) = shown.next() else { continue };
-                let voice = |k: usize, lines: &[String]| Voice { lang: texts[picked[k].1].0.to_string(), slot: picked[k].0, text: lines.join("
-") };
+                let voice = |k: usize, lines: &[String]| Voice {
+                    lang: texts[picked[k].1].0.to_string(),
+                    slot: picked[k].0,
+                    text: lines.join(
+                        "
+",
+                    ),
+                };
                 let lead = voice(*first, &first_lines);
                 slides.push(Slide {
                     kind: SlideKind::Lyrics,
@@ -872,12 +931,7 @@ pub fn passage_deck(bible: &Bible, reference: &Reference, second: Option<&Bible>
             ..Slide::default()
         });
     }
-    Deck {
-        title: bible.format(reference),
-        subtitle: bible.name.clone(),
-        source: DeckSource::Passage { reference: *reference, bible: bible.code.clone(), second: second.map(|b| b.code.clone()) },
-        slides,
-    }
+    Deck { title: bible.format(reference), subtitle: bible.name.clone(), source: DeckSource::Passage { reference: *reference, bible: bible.code.clone(), second: second.map(|b| b.code.clone()) }, slides }
 }
 
 /// A reference for a few verses, never collapsed to its chapter: a slide says "Psalms 117:1-2".
@@ -916,8 +970,13 @@ pub fn announcement_pages(announcements: &[Announcement], people: &[Person], eve
             let shown = today.shown(&item.window);
             let dated = shown.to.days() - shown.from.days() >= 7;
             for group in even_chunks(&window_events(events, today, &item.window, &item.calendars), LINES_PER_SLIDE) {
-                let mut slide = announcement_slide(&Announcement { body: schedule_lines(group, today, dated).join("
-"), ..item.clone() });
+                let mut slide = announcement_slide(&Announcement {
+                    body: schedule_lines(group, today, dated).join(
+                        "
+",
+                    ),
+                    ..item.clone()
+                });
                 slide.notice = NoticeKind::Schedule;
                 slide.dates = group.iter().map(|(date, _, _)| *date).collect();
                 slide.week = Some((shown.from, shown.to));
@@ -945,20 +1004,30 @@ pub fn announcement_pages(announcements: &[Announcement], people: &[Person], eve
                 pages.push((at, announcement_slide(item)));
             } else {
                 for group in even_chunks(&lines, LINES_PER_SLIDE) {
-                    pages.push((at, announcement_slide(&Announcement { body: group.join("
-"), ..item.clone() })));
+                    pages.push((
+                        at,
+                        announcement_slide(&Announcement {
+                            body: group.join(
+                                "
+",
+                            ),
+                            ..item.clone()
+                        }),
+                    ));
                 }
             }
             continue;
         }
         let found = birthdays(people, &item.window, today);
         for group in even_chunks(&found, BIRTHDAYS_PER_SLIDE) {
-            let lines: Vec<String> = group
-                .iter()
-                .map(|found| format!("{}\t{}", found.person.name, (today.date)(found.date.day, today.months[usize::from(found.date.month.clamp(1, 12)) - 1])))
-                .collect();
-            let filled = Announcement { body: lines.join("
-"), ..item.clone() };
+            let lines: Vec<String> = group.iter().map(|found| format!("{}\t{}", found.person.name, (today.date)(found.date.day, today.months[usize::from(found.date.month.clamp(1, 12)) - 1]))).collect();
+            let filled = Announcement {
+                body: lines.join(
+                    "
+",
+                ),
+                ..item.clone()
+            };
             let mut slide = announcement_slide(&filled);
             slide.notice = NoticeKind::Birthdays;
             slide.marked = group.iter().enumerate().filter(|(_, found)| found.marked).map(|(at, _)| at).collect();
@@ -1075,13 +1144,25 @@ mod tests {
         let today = today_on(11, 13, &MONTHS);
         let pages = announcement_pages(&cards, &[], &[], &Giving { funds: &funds, gifts: &gifts, account: &account, currency: crate::cldr::currency("IDR") }, &today, None, 2);
         assert_eq!(pages.len(), 2);
-        assert_eq!((pages[0].1.notice, pages[0].1.text.as_str()), (NoticeKind::Money, "Tithe	Rp 1.000
+        assert_eq!(
+            (pages[0].1.notice, pages[0].1.text.as_str()),
+            (
+                NoticeKind::Money,
+                "Tithe	Rp 1.000
 Missions	Rp 250.000
-== Total	Rp 251.000"));
-        assert_eq!((pages[1].1.notice, pages[1].1.text.as_str()), (NoticeKind::Account, "Bank Contoh
+== Total	Rp 251.000"
+            )
+        );
+        assert_eq!(
+            (pages[1].1.notice, pages[1].1.text.as_str()),
+            (
+                NoticeKind::Account,
+                "Bank Contoh
 0123
 Gereja Contoh
-Write the fund"));
+Write the fund"
+            )
+        );
         assert_eq!(pages[1].1.heading, "Transfer");
         assert!(announcement_pages(&cards, &[], &[], &nothing(), &today, None, 2).is_empty());
         for fill in [Fill::Offerings, Fill::Transfer] {
@@ -1099,14 +1180,7 @@ Write the fund"));
 
     #[test]
     fn a_song_deck_follows_the_order_and_splits_long_sections() {
-        let song = Song {
-            id: 7,
-            title: "Hill Song".into(),
-            author: "A. Writer".into(),
-            lyrics: "[1]\na\nb\nc\nd\ne\nf\n[chorus]\nx\ny\n".into(),
-            order: "V1 C C".into(),
-            ..Song::default()
-        };
+        let song = Song { id: 7, title: "Hill Song".into(), author: "A. Writer".into(), lyrics: "[1]\na\nb\nc\nd\ne\nf\n[chorus]\nx\ny\n".into(), order: "V1 C C".into(), ..Song::default() };
         let deck = song_deck(&song, 4, "12345");
         let labels: Vec<&str> = deck.slides.iter().map(|s| s.label.as_str()).collect();
         assert_eq!(labels, ["Verse 1", "Verse 1", "Chorus", "Chorus"]);
@@ -1147,10 +1221,7 @@ Write the fund"));
         assert_eq!(week, ["Budi", "Rina"]);
         let month: Vec<&str> = birthdays(&people, &this_month, &today).iter().map(|found| found.person.name.as_str()).collect();
         assert_eq!(month, ["Tom", "Budi"]);
-        let items = vec![
-            Announcement { title: "Welcome".into(), body: "Hello".into(), ..Announcement::default() },
-            Announcement { title: "Birthdays".into(), fill: Fill::Birthdays, window: this_month, ..Announcement::default() },
-        ];
+        let items = vec![Announcement { title: "Welcome".into(), body: "Hello".into(), ..Announcement::default() }, Announcement { title: "Birthdays".into(), fill: Fill::Birthdays, window: this_month, ..Announcement::default() }];
         let pages = announcement_pages(&items, &people, &[], &nothing(), &today, None, 2);
         assert_eq!(pages.len(), 2);
         assert_eq!(pages[1].1.text, "Tom\t20 December\nBudi\t30 December");
@@ -1169,8 +1240,14 @@ Write the fund"));
         let june = today_on(7, 1, &MONTHS);
         assert_eq!(announcement_pages(&items, &people, &[], &nothing(), &june, None, 2).len(), 1);
         // Twenty-five lines of a brought-in table become three even slides of the same announcement.
-        let long = vec![Announcement { title: "List".into(), body: (1..=25).map(|n| format!("Row {n}	{n}")).collect::<Vec<_>>().join("
-"), ..Announcement::default() }];
+        let long = vec![Announcement {
+            title: "List".into(),
+            body: (1..=25).map(|n| format!("Row {n}	{n}")).collect::<Vec<_>>().join(
+                "
+",
+            ),
+            ..Announcement::default()
+        }];
         let pages = announcement_pages(&long, &[], &[], &nothing(), &today, None, 2);
         assert_eq!(pages.iter().map(|(_, slide)| slide.text.lines().count()).collect::<Vec<_>>(), [9, 9, 7]);
     }
@@ -1272,10 +1349,7 @@ Write the fund"));
         Song {
             lyrics: "[1]\none\ntwo\n[chorus]\nthree\nfour\n".into(),
             lang: "id".into(),
-            translations: vec![
-                Translation { lang: "en".into(), text: "[chorus]\nthree-en\nfour-en\n[1]\none-en\ntwo-en\n".into() },
-                Translation { lang: "zh-Hans".into(), text: "[1]\none-zh\ntwo-zh\n[chorus]\nthree-zh\nfour-zh\n".into() },
-            ],
+            translations: vec![Translation { lang: "en".into(), text: "[chorus]\nthree-en\nfour-en\n[1]\none-en\ntwo-en\n".into() }, Translation { lang: "zh-Hans".into(), text: "[1]\none-zh\ntwo-zh\n[chorus]\nthree-zh\nfour-zh\n".into() }],
             ..Song::default()
         }
     }
@@ -1392,12 +1466,7 @@ Write the fund"));
 
     #[test]
     fn a_slide_that_does_not_fit_splits_at_the_same_line_in_every_language() {
-        let song = Song {
-            lyrics: "[1]\na1\na2\na3\na4\n".into(),
-            lang: "id".into(),
-            translations: vec![Translation { lang: "en".into(), text: "[1]\nb1\nb2\nb3\nb4\n".into() }],
-            ..Song::default()
-        };
+        let song = Song { lyrics: "[1]\na1\na2\na3\na4\n".into(), lang: "id".into(), translations: vec![Translation { lang: "en".into(), text: "[1]\nb1\nb2\nb3\nb4\n".into() }], ..Song::default() };
         // Eight lines do not fit a room for four: two slides of two lines in each language.
         let deck = song_deck_in(&song, 4, "", &languages(&["id", "en"]), &room(4));
         let shown: Vec<_> = deck.slides.iter().map(|s| (s.text.as_str(), s.more[0].text.as_str(), s.part)).collect();
@@ -1414,10 +1483,7 @@ Write the fund"));
             lyrics: "[1]\nsatu\ndua\ntiga\nempat\n[chorus]\nref\n".into(),
             lang: "id".into(),
             order: String::new(),
-            translations: vec![
-                crate::song::Translation { lang: "en".into(), text: "[1]\none\ntwo\nthree\nfour\n[chorus]\nref en\n".into() },
-                crate::song::Translation { lang: "ja".into(), text: "[1]\nichi\nni\n".into() },
-            ],
+            translations: vec![crate::song::Translation { lang: "en".into(), text: "[1]\none\ntwo\nthree\nfour\n[chorus]\nref en\n".into() }, crate::song::Translation { lang: "ja".into(), text: "[1]\nichi\nni\n".into() }],
             ..Song::default()
         };
         let words = |shown: &[&str], solo: Option<&str>, max: usize, index: usize| {
@@ -1468,12 +1534,7 @@ Write the fund"));
 
     #[test]
     fn a_language_lacking_a_section_leaves_it_out_of_that_slide() {
-        let song = Song {
-            lyrics: "[1]\none\n[chorus]\nthree\n".into(),
-            lang: "id".into(),
-            translations: vec![Translation { lang: "en".into(), text: "[chorus]\nthree-en\n".into() }],
-            ..Song::default()
-        };
+        let song = Song { lyrics: "[1]\none\n[chorus]\nthree\n".into(), lang: "id".into(), translations: vec![Translation { lang: "en".into(), text: "[chorus]\nthree-en\n".into() }], ..Song::default() };
         let deck = song_deck_in(&song, 4, "", &languages(&["id", "en"]), &room(99));
         assert_eq!((deck.slides[0].more.len(), deck.slides[1].more.len()), (0, 1));
         // The first language is not listed: the slides follow the first language's sections, and
@@ -1485,8 +1546,7 @@ Write the fund"));
     #[test]
     fn a_passage_becomes_one_slide_per_verse() {
         let verse = |v: u16, text: &str| Verse { book: 43, chapter: 3, verse: v, text: text.into() };
-        let bible = Bible::from_parts("TST".into(), None, String::new(), Vec::new(), vec![verse(16, "One."), verse(17, "Two."), verse(18, "Three.")])
-            .unwrap_or_else(|_| unreachable!());
+        let bible = Bible::from_parts("TST".into(), None, String::new(), Vec::new(), vec![verse(16, "One."), verse(17, "Two."), verse(18, "Three.")]).unwrap_or_else(|_| unreachable!());
         let reference = Reference { book: 43, chapter: 3, verse: 16, end_chapter: 3, end_verse: 18 };
         let deck = passage_deck(&bible, &reference, None, 1);
         assert_eq!(deck.slides.len(), 3);
@@ -1519,9 +1579,12 @@ Write the fund"));
         let today = today_on(11, 13, &MONTHS);
         let pages = announcement_pages(std::slice::from_ref(&card), &[], &events, &nothing(), &today, None, 2);
         assert_eq!(pages.len(), 1);
-        assert_eq!(pages[0].1.text, "Sunday	06.30	First service
+        assert_eq!(
+            pages[0].1.text,
+            "Sunday	06.30	First service
 	09.00	Second service
-Wednesday	18.30	Prayer");
+Wednesday	18.30	Prayer"
+        );
         assert_eq!(pages[0].1.notice, NoticeKind::Schedule);
         assert_eq!(pages[0].1.heading, "This week");
         // Saturday the 14th: the week now reaches Friday the 20th, and the 22nd is still out.
@@ -1534,7 +1597,7 @@ Wednesday	18.30	Prayer");
         assert_eq!(found.last().map(|f| f.0), Some(Date::new(2027, 1, 3).unwrap()));
         // Nothing in the week: no slide at all.
         let none = vec![service("Once", Date::new(2027, 6, 1).unwrap(), 60, Repeat::Once)];
-        assert!(announcement_pages(&[card.clone()], &[], &none, &nothing(), &today, None, 2).is_empty());
+        assert!(announcement_pages(std::slice::from_ref(&card), &[], &none, &nothing(), &today, None, 2).is_empty());
         // More than ten lines go on two even slides, the second writing its first day again.
         let many: Vec<Event> = (0..12).map(|n| service(&format!("Event {n}"), Date::new(2026, 11, 15).unwrap(), 6 * 60 + n * 15, Repeat::Once)).collect();
         let pages = announcement_pages(&[card], &[], &many, &nothing(), &today, None, 2);

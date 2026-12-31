@@ -72,9 +72,7 @@ fn size_of(folder: &Path) -> u64 {
 
 /// The sittings of a folder, oldest first: their names are their dates.
 fn sittings(root: &Path) -> Vec<PathBuf> {
-    let mut found: Vec<PathBuf> = std::fs::read_dir(root)
-        .map(|entries| entries.flatten().filter(|entry| entry.file_name() != DELETED && entry.path().is_dir()).map(|entry| entry.path()).collect())
-        .unwrap_or_default();
+    let mut found: Vec<PathBuf> = std::fs::read_dir(root).map(|entries| entries.flatten().filter(|entry| entry.file_name() != DELETED && entry.path().is_dir()).map(|entry| entry.path()).collect()).unwrap_or_default();
     found.sort();
     found
 }

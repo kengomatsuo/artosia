@@ -205,7 +205,15 @@ mod tests {
         let toks = vec![Tok::Num("1".into()), Tok::Word("Aku".into()), Tok::Word("datang".into()), Tok::Num("2".into()), Tok::Word("pergi".into())];
         let lines = wrap(&toks, 100.0, 10.0, &word, &num);
         assert_eq!(lines.concat(), toks);
-        assert!(lines.iter().all(|line| line.iter().map(|tok| match tok { Tok::Word(w) | Tok::Tight(w) => word(w), Tok::Num(n) => num(n) }).sum::<f32>() <= 120.0));
+        assert!(lines.iter().all(|line| {
+            line.iter()
+                .map(|tok| match tok {
+                    Tok::Word(w) | Tok::Tight(w) => word(w),
+                    Tok::Num(n) => num(n),
+                })
+                .sum::<f32>()
+                <= 120.0
+        }));
     }
 
     #[test]
@@ -228,7 +236,10 @@ mod tests {
         for (cell, sign, shown) in [("Rp 1.500.000", "Rp", "1.500.000"), ("$1,234.50", "$", "1,234.50"), ("1.234,50 \u{20ac}", "\u{20ac}", "1.234,50"), ("Rp 2.500.000,-", "Rp", "2.500.000"), ("1500000", "", "1.500.000"), ("", "", "0")] {
             assert_eq!((symbol(cell), figure(cell).as_str()), (sign, shown), "{cell}");
         }
-        assert_eq!([sum_like("1,234.50", 246_905), sum_like("0.50", 5), sum_like("1.234,50", 123_456_789), sum_like("1.500.000", 3_000_000), sum_like("1,500,000", 3_000_000), sum_like("900", 1_800)], ["2,469.05", "0.05", "1.234.567,89", "3.000.000", "3,000,000", "1.800"]);
+        assert_eq!(
+            [sum_like("1,234.50", 246_905), sum_like("0.50", 5), sum_like("1.234,50", 123_456_789), sum_like("1.500.000", 3_000_000), sum_like("1,500,000", 3_000_000), sum_like("900", 1_800)],
+            ["2,469.05", "0.05", "1.234.567,89", "3.000.000", "3,000,000", "1.800"]
+        );
         assert_eq!(amount("Rp 1.500.000"), 1_500_000);
         assert_eq!(amount("none"), 0);
     }

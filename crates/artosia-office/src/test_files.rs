@@ -30,10 +30,7 @@ impl Zip {
 }
 
 /// The signature and header of a 1x1 PNG; the reader never decodes pixels.
-pub(crate) const PNG_1X1: &[u8] = &[
-    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0x1F, 0x15, 0xC4,
-    0x89,
-];
+pub(crate) const PNG_1X1: &[u8] = &[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0x1F, 0x15, 0xC4, 0x89];
 
 const RELS_HEAD: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">"#;
 const T: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -48,9 +45,7 @@ fn rels(items: &[String]) -> String {
 
 fn text_shape(name: &str, x: i64, y: i64, runs: &[&str]) -> String {
     let runs: String = runs.iter().map(|r| format!("<a:r><a:t>{r}</a:t></a:r>")).collect();
-    format!(
-        r#"<p:sp><p:nvSpPr><p:cNvPr id="2" name="{name}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="{x}" y="{y}"/><a:ext cx="2000000" cy="500000"/></a:xfrm></p:spPr><p:txBody><a:p>{runs}</a:p></p:txBody></p:sp>"#
-    )
+    format!(r#"<p:sp><p:nvSpPr><p:cNvPr id="2" name="{name}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="{x}" y="{y}"/><a:ext cx="2000000" cy="500000"/></a:xfrm></p:spPr><p:txBody><a:p>{runs}</a:p></p:txBody></p:sp>"#)
 }
 
 fn cell(text: &str, extra: &str) -> String {
@@ -95,10 +90,7 @@ pub(crate) fn pptx_bytes() -> Vec<u8> {
     Zip::new()
         .add("_rels/.rels", rels(&[rel("rId1", "officeDocument", "ppt/presentation.xml")]).as_bytes())
         .add("ppt/presentation.xml", presentation.as_bytes())
-        .add(
-            "ppt/_rels/presentation.xml.rels",
-            rels(&[rel("rId1", "slide", "slides/slide2.xml"), rel("rId2", "slide", "slides/slide1.xml"), rel("rId3", "slide", "slides/slide3.xml")]).as_bytes(),
-        )
+        .add("ppt/_rels/presentation.xml.rels", rels(&[rel("rId1", "slide", "slides/slide2.xml"), rel("rId2", "slide", "slides/slide1.xml"), rel("rId3", "slide", "slides/slide3.xml")]).as_bytes())
         .add("ppt/slides/slide1.xml", sunday.as_bytes())
         .add("ppt/slides/slide2.xml", youth.as_bytes())
         .add("ppt/slides/slide3.xml", picture.as_bytes())
@@ -146,8 +138,5 @@ pub(crate) fn docx_bytes() -> Vec<u8> {
         w_row(&["2", "Other Person", "6 Feb"]),
         w_row(&["1", "Third Person", "7 Mei"]),
     );
-    Zip::new()
-        .add("_rels/.rels", rels(&[rel("rId1", "officeDocument", "word/document.xml")]).as_bytes())
-        .add("word/document.xml", body.as_bytes())
-        .finish()
+    Zip::new().add("_rels/.rels", rels(&[rel("rId1", "officeDocument", "word/document.xml")]).as_bytes()).add("word/document.xml", body.as_bytes()).finish()
 }

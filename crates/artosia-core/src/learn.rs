@@ -177,19 +177,13 @@ impl Store {
     /// Notes that a passage went on the projector; `reference` is its book, chapter and verses.
     pub fn record_passage_live(&self, now: &Moment, plan_id: Option<i64>, reference: &str, typed: &str) -> Result<u32> {
         let seq = self.next_seq(&now.date)?;
-        self.db().execute(
-            "insert into service_passages (service_date, plan_id, seq, reference, shown_at, typed) values (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![now.date, plan_id.filter(|id| *id != 0), seq, reference, now.at, fold_typed(typed)],
-        )?;
+        self.db()
+            .execute("insert into service_passages (service_date, plan_id, seq, reference, shown_at, typed) values (?1, ?2, ?3, ?4, ?5, ?6)", params![now.date, plan_id.filter(|id| *id != 0), seq, reference, now.at, fold_typed(typed)])?;
         Ok(seq)
     }
 
     fn next_seq(&self, date: &str) -> Result<u32> {
-        let count: i64 = self.db().query_row(
-            "select (select count(*) from service_songs where service_date = ?1) + (select count(*) from service_passages where service_date = ?1)",
-            [date],
-            |row| row.get(0),
-        )?;
+        let count: i64 = self.db().query_row("select (select count(*) from service_songs where service_date = ?1) + (select count(*) from service_passages where service_date = ?1)", [date], |row| row.get(0))?;
         Ok(count as u32 + 1)
     }
 
@@ -206,9 +200,7 @@ impl Store {
              where kind = 'song' and typed <> '' and substr(typed, 1, length(?1)) = ?1 and picked_at >= ?2
              group by target having count(*) >= ?3",
         )?;
-        let rows = statement.query_map(params![typed, now - HABIT_DAYS * DAY, MIN_PICKS], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, u32>(1)?, row.get::<_, i64>(2)?))
-        })?;
+        let rows = statement.query_map(params![typed, now - HABIT_DAYS * DAY, MIN_PICKS], |row| Ok((row.get::<_, String>(0)?, row.get::<_, u32>(1)?, row.get::<_, i64>(2)?)))?;
         for row in rows {
             let (target, picks, last) = row?;
             if let Some(song) = song_of(&target) {
@@ -233,28 +225,20 @@ impl Store {
              group by next_song having services >= ?3
              order by services desc, max(next_at) desc, next_song limit 8",
         )?;
-        let rows = statement.query_map(params![song, now - FOLLOW_DAYS * DAY, MIN_PICKS], |row| {
-            Ok(Follower { song: row.get(0)?, services: row.get(1)?, last: row.get(2)? })
-        })?;
+        let rows = statement.query_map(params![song, now - FOLLOW_DAYS * DAY, MIN_PICKS], |row| Ok(Follower { song: row.get(0)?, services: row.get(1)?, last: row.get(2)? }))?;
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
     /// Songs sung on this weekday in at least two of the last eight weeks, not counting today.
     pub fn weekday_songs(&self, now: &Moment) -> Result<Vec<WeekdaySong>> {
         let since = now.at - WEEKDAY_WEEKS * 7 * DAY;
-        let of: u32 = self.db().query_row(
-            "select count(distinct service_date) from service_songs where weekday = ?1 and shown_at >= ?2 and service_date < ?3",
-            params![now.weekday, since, now.date],
-            |row| row.get(0),
-        )?;
+        let of: u32 = self.db().query_row("select count(distinct service_date) from service_songs where weekday = ?1 and shown_at >= ?2 and service_date < ?3", params![now.weekday, since, now.date], |row| row.get(0))?;
         let mut statement = self.db().prepare(
             "select song_id, min(count(distinct service_date), ?4) as services from service_songs
              where weekday = ?1 and shown_at >= ?2 and service_date < ?3
              group by song_id having services >= ?5 order by services desc, max(shown_at) desc, song_id limit 12",
         )?;
-        let rows = statement.query_map(params![now.weekday, since, now.date, WEEKDAY_CAP, MIN_PICKS], |row| {
-            Ok(WeekdaySong { song: row.get(0)?, services: row.get(1)?, of })
-        })?;
+        let rows = statement.query_map(params![now.weekday, since, now.date, WEEKDAY_CAP, MIN_PICKS], |row| Ok(WeekdaySong { song: row.get(0)?, services: row.get(1)?, of }))?;
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
@@ -279,12 +263,8 @@ impl Store {
     /// Songs that went live at the same section other than their first, three times or more
     /// and at least 60% of the time, in the last 26 weeks.
     pub fn start_habits(&self, now: i64) -> Result<HashMap<i64, StartHabit>> {
-        let mut statement = self.db().prepare(
-            "select song_id, start_tag, from_start, count(*) from service_songs where shown_at >= ?1 group by song_id, start_tag, from_start",
-        )?;
-        let rows = statement.query_map([now - START_DAYS * DAY], |row| {
-            Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, bool>(2)?, row.get::<_, u32>(3)?))
-        })?;
+        let mut statement = self.db().prepare("select song_id, start_tag, from_start, count(*) from service_songs where shown_at >= ?1 group by song_id, start_tag, from_start")?;
+        let rows = statement.query_map([now - START_DAYS * DAY], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, bool>(2)?, row.get::<_, u32>(3)?)))?;
         // Per song: every start, and the starts away from the first section by section.
         let mut by_song: HashMap<i64, (u32, HashMap<String, u32>)> = HashMap::new();
         for row in rows {
@@ -310,10 +290,7 @@ impl Store {
 
     /// How many rows the log holds.
     pub fn history_rows(&self) -> usize {
-        TABLES
-            .iter()
-            .map(|table| self.db().query_row(&format!("select count(*) from {table}"), [], |row| row.get::<_, i64>(0)).unwrap_or(0) as usize)
-            .sum()
+        TABLES.iter().map(|table| self.db().query_row(&format!("select count(*) from {table}"), [], |row| row.get::<_, i64>(0)).unwrap_or(0) as usize).sum()
     }
 
     /// Empties the log and hands it back, so the forgetting can be undone.

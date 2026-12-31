@@ -6,11 +6,11 @@ use rune::{Cursor, El, ScrollSpec, col, el, icon, row, spacer, text};
 use rune_kit::{Dialog, Kit, ScrollBar};
 
 use super::widgets::{btn, enter_key};
-use crate::ui::motion::OverWindow;
 use crate::state::App;
 use crate::strings as t;
 use crate::templates::{Target, name};
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 
 pub fn glyph(template: Template) -> &'static rune::Icon {
     match template {
@@ -97,12 +97,7 @@ pub fn slide_or_note(s: &App, k: &Kit, card: &Announcement, width: f32) -> El {
     let slides = s.card_slides(card);
     let height = s.slide_height(width);
     match empty_note(s, card, slides.len()) {
-        Some(note) => el()
-            .size(width, height)
-            .fill(k.c.layer_03)
-            .px(space::S3)
-            .center()
-            .child(text(note).font(type_::SMALL).color(k.c.text_muted).wrap().w(width - 2.0 * space::S3)),
+        Some(note) => el().size(width, height).fill(k.c.layer_03).px(space::S3).center().child(text(note).font(type_::SMALL).color(k.c.text_muted).wrap().w(width - 2.0 * space::S3)),
         None => el().size(width, height).clip_rounded(0.0).child(super::thumb(s, &s.preview_state(slides.first().cloned()), width)),
     }
 }
@@ -155,7 +150,8 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
         .child(btn(t::CMD_IMPORT_BIRTHDAYS()).icon(&icons::IMPORT).focusable().build(k, |s, _| s.want_birthdays = true))
         .child(spacer())
         .child(text(t::birthdays_on_file(s.people.len())).font(type_::SMALL).color(k.c.text_muted));
-    let body = col().w_full().max_h((tall - 84.0).max(240.0)).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(col().w_full().px(space::S4).pb(space::S4).gap(space::S4).child(grid).child(bring)).scroll_bar(k);
+    let body =
+        col().w_full().max_h((tall - 84.0).max(240.0)).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(theme::size::FADE).child(col().w_full().px(space::S4).pb(space::S4).gap(space::S4).child(grid).child(bring)).scroll_bar(k);
     Dialog::new("gallery-dialog", t::ANNOUNCEMENT_NEW()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.gallery = false).child(body).show(k, layer);
 }
 
@@ -196,7 +192,8 @@ pub fn styles(s: &App, k: &Kit, card: &Announcement, width: f32) -> El {
     let style = card.style.unwrap_or(s.look().notice_style);
     let tile = ((width - space::S3) / 2.0).floor();
     let everywhere = |label: &'static str, target: Target| btn(label).focusable().build(k, move |s, _| s.notice_apply(target));
-    let apply = super::sheets::field(k, t::TPL_APPLY(), row().w_full().gap(space::S2).child(everywhere(t::TPL_APPLY_ALL(), Target::Every).key("notice-apply-all")).child(everywhere(t::TPL_APPLY_PLAN(), Target::Plan).key("notice-apply-plan")));
+    let apply =
+        super::sheets::field(k, t::TPL_APPLY(), row().w_full().gap(space::S2).child(everywhere(t::TPL_APPLY_ALL(), Target::Every).key("notice-apply-all")).child(everywhere(t::TPL_APPLY_PLAN(), Target::Plan).key("notice-apply-plan")));
     let mut grid = row().key("notice-styles").role("radiogroup").label(t::TPL_STYLE()).w_full().gap(space::S3).flex_wrap().focus_group();
     for &own in NoticeStyle::ALL {
         let on = own == style;

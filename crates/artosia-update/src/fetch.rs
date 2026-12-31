@@ -2,10 +2,7 @@
 
 use crate::apply::{self, rejected_versions};
 use crate::error::UpdateError;
-use crate::manifest::{
-    self, FileEntry, MANIFEST_NAME, Manifest, SIGNATURE_NAME, TrustedKeys, sha256_hex_of_file,
-    this_platform,
-};
+use crate::manifest::{self, FileEntry, MANIFEST_NAME, Manifest, SIGNATURE_NAME, TrustedKeys, sha256_hex_of_file, this_platform};
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -38,12 +35,7 @@ pub struct Staged {
 }
 
 fn agent(global: Option<Duration>) -> ureq::Agent {
-    ureq::Agent::config_builder()
-        .timeout_connect(Some(Duration::from_secs(5)))
-        .timeout_per_read(Some(READ_TIMEOUT))
-        .timeout_global(global)
-        .build()
-        .into()
+    ureq::Agent::config_builder().timeout_connect(Some(Duration::from_secs(5))).timeout_per_read(Some(READ_TIMEOUT)).timeout_global(global).build().into()
 }
 
 fn map_net(e: ureq::Error) -> UpdateError {
@@ -51,20 +43,14 @@ fn map_net(e: ureq::Error) -> UpdateError {
         ureq::Error::StatusCode(404) => UpdateError::NotPublished,
         ureq::Error::StatusCode(code) => UpdateError::Server(format!("HTTP {code}")),
         ureq::Error::Timeout(_) => UpdateError::Slow,
-        ureq::Error::HostNotFound | ureq::Error::ConnectionFailed | ureq::Error::Io(_) => {
-            UpdateError::Offline
-        }
+        ureq::Error::HostNotFound | ureq::Error::ConnectionFailed | ureq::Error::Io(_) => UpdateError::Offline,
         other => UpdateError::Server(other.to_string()),
     }
 }
 
 fn get_small(agent: &ureq::Agent, url: &str) -> Result<Vec<u8>, UpdateError> {
     let mut resp = agent.get(url).call().map_err(map_net)?;
-    resp.body_mut()
-        .with_config()
-        .limit(2 * 1024 * 1024)
-        .read_to_vec()
-        .map_err(map_net)
+    resp.body_mut().with_config().limit(2 * 1024 * 1024).read_to_vec().map_err(map_net)
 }
 
 /// Asks the feed for the latest release. `Ok(None)` means this build is current.
@@ -72,61 +58,36 @@ pub fn check(feed: &str, current: &str) -> Result<Option<Release>, UpdateError> 
     check_with(feed, current, &TrustedKeys::compiled())
 }
 
-pub fn check_with(
-    feed: &str,
-    current: &str,
-    keys: &TrustedKeys,
-) -> Result<Option<Release>, UpdateError> {
+pub fn check_with(feed: &str, current: &str, keys: &TrustedKeys) -> Result<Option<Release>, UpdateError> {
     if keys.is_empty() {
         return Err(UpdateError::NotSetUp);
     }
-    let current_v = semver::Version::parse(current)
-        .map_err(|e| UpdateError::BadVersion(format!("{current}: {e}")))?;
+    let current_v = semver::Version::parse(current).map_err(|e| UpdateError::BadVersion(format!("{current}: {e}")))?;
     let base = feed.trim_end_matches('/').to_string();
     let agent = agent(Some(CHECK_TIMEOUT));
     // Each platform has a list of its own on the host.
     let platform = this_platform();
     let manifest_bytes = get_small(&agent, &format!("{base}/{}", manifest::remote_manifest_name(&platform)))?;
-    let signature = String::from_utf8_lossy(&get_small(&agent, &format!("{base}/{}", manifest::remote_signature_name(&platform)))?)
-        .trim()
-        .to_string();
+    let signature = String::from_utf8_lossy(&get_small(&agent, &format!("{base}/{}", manifest::remote_signature_name(&platform)))?).trim().to_string();
     let m = manifest::verify(&manifest_bytes, &signature, keys)?;
     if m.platform != platform {
         return Err(UpdateError::WrongPlatform);
     }
-    let latest = semver::Version::parse(&m.version)
-        .map_err(|e| UpdateError::BadVersion(format!("{}: {e}", m.version)))?;
+    let latest = semver::Version::parse(&m.version).map_err(|e| UpdateError::BadVersion(format!("{}: {e}", m.version)))?;
     // A replayed older manifest is signed too, so only a strictly newer version counts.
     if latest <= current_v {
         return Ok(None);
     }
-    Ok(Some(Release {
-        size: m.files.iter().map(|f| f.size).sum(),
-        version: m.version,
-        notes: m.notes,
-        released: m.released,
-        base,
-        manifest_bytes,
-        signature,
-    }))
+    Ok(Some(Release { size: m.files.iter().map(|f| f.size).sum(), version: m.version, notes: m.notes, released: m.released, base, manifest_bytes, signature }))
 }
 
 /// Downloads into `into`, which must be `staging_dir(install_dir)`. Safe to call again after
 /// a cut-off: finished files are kept and half files resume.
-pub fn download(
-    release: &Release,
-    into: &Path,
-    progress: &dyn Fn(u64, u64),
-) -> Result<Staged, UpdateError> {
+pub fn download(release: &Release, into: &Path, progress: &dyn Fn(u64, u64)) -> Result<Staged, UpdateError> {
     download_with(release, into, &TrustedKeys::compiled(), progress)
 }
 
-pub fn download_with(
-    release: &Release,
-    into: &Path,
-    keys: &TrustedKeys,
-    progress: &dyn Fn(u64, u64),
-) -> Result<Staged, UpdateError> {
+pub fn download_with(release: &Release, into: &Path, keys: &TrustedKeys, progress: &dyn Fn(u64, u64)) -> Result<Staged, UpdateError> {
     let m = manifest::verify(&release.manifest_bytes, &release.signature, keys)?;
     if rejected_versions(into).contains(&m.version) {
         return Err(UpdateError::Rejected);
@@ -140,11 +101,7 @@ pub fn download_with(
 
     let install_dir = crate::apply::install_dir_of(into);
     let install_dir = install_dir.as_path();
-    let todo: Vec<&FileEntry> = m
-        .files
-        .iter()
-        .filter(|f| !installed_matches(install_dir, f))
-        .collect();
+    let todo: Vec<&FileEntry> = m.files.iter().filter(|f| !installed_matches(install_dir, f)).collect();
     let total: u64 = todo.iter().map(|f| f.size).sum();
     let mut before = 0u64;
     progress(0, total);
@@ -155,9 +112,7 @@ pub fn download_with(
         if have.as_deref() != Some(&entry.sha256) {
             let _ = fs::remove_file(&target);
             let url = format!("{}/{}", release.base, entry.name);
-            fetch_file(&agent, &url, entry, &target, &mut |len| {
-                progress((before + len).min(total), total)
-            })?;
+            fetch_file(&agent, &url, entry, &target, &mut |len| progress((before + len).min(total), total))?;
         }
         before += entry.size;
         progress(before, total);
@@ -165,16 +120,12 @@ pub fn download_with(
     // Manifest first, signature last: the signature file is the "complete" marker.
     write_atomic(&into.join(MANIFEST_NAME), &release.manifest_bytes)?;
     write_atomic(&into.join(SIGNATURE_NAME), release.signature.as_bytes())?;
-    Ok(Staged {
-        version: m.version,
-        dir: into.to_path_buf(),
-    })
+    Ok(Staged { version: m.version, dir: into.to_path_buf() })
 }
 
 pub(crate) fn installed_matches(install_dir: &Path, f: &FileEntry) -> bool {
     let path = install_dir.join(&f.path);
-    fs::metadata(&path).is_ok_and(|md| md.len() == f.size)
-        && sha256_hex_of_file(&path).ok().as_deref() == Some(&f.sha256)
+    fs::metadata(&path).is_ok_and(|md| md.len() == f.size) && sha256_hex_of_file(&path).ok().as_deref() == Some(&f.sha256)
 }
 
 fn drop_unlisted(files_dir: &Path, m: &Manifest) {
@@ -209,13 +160,7 @@ pub fn fetch_one(url: &str, size: u64, sha256: &str, target: &Path) -> Result<()
 }
 
 /// Downloads one file to `target` through `target.part`, resuming and retrying, then verifies it.
-fn fetch_file(
-    agent: &ureq::Agent,
-    url: &str,
-    entry: &FileEntry,
-    target: &Path,
-    on_len: &mut dyn FnMut(u64),
-) -> Result<(), UpdateError> {
+fn fetch_file(agent: &ureq::Agent, url: &str, entry: &FileEntry, target: &Path, on_len: &mut dyn FnMut(u64)) -> Result<(), UpdateError> {
     let part = PathBuf::from(format!("{}.part", target.display()));
     let mut last = UpdateError::Offline;
     for attempt in 0..ATTEMPTS {
@@ -242,13 +187,7 @@ fn fetch_file(
 }
 
 /// One request. Reports the part file's length as it grows; keeps the part on a cut-off.
-fn try_once(
-    agent: &ureq::Agent,
-    url: &str,
-    entry: &FileEntry,
-    part: &Path,
-    on_len: &mut dyn FnMut(u64),
-) -> Result<(), UpdateError> {
+fn try_once(agent: &ureq::Agent, url: &str, entry: &FileEntry, part: &Path, on_len: &mut dyn FnMut(u64)) -> Result<(), UpdateError> {
     let mut have = fs::metadata(part).map(|m| m.len()).unwrap_or(0);
     if have > entry.size {
         let _ = fs::remove_file(part);

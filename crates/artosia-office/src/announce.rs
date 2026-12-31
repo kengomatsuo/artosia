@@ -88,13 +88,16 @@ mod tests {
         let drafts = to_announcements(&Pptx::from_bytes(&pptx_bytes()).unwrap());
         assert_eq!(drafts.len(), 3);
         assert_eq!(drafts[1].title, "Sunday times");
-        assert_eq!(drafts[1].body, "Welcome Alex
+        assert_eq!(
+            drafts[1].body,
+            "Welcome Alex
 Left box
 Right box
 Time	Event
 08.00	Service one
 Joint
-Bottom box");
+Bottom box"
+        );
     }
 
     #[test]

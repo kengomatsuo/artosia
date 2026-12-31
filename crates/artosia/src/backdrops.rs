@@ -335,9 +335,7 @@ impl App {
         }
         let media = self.backdrop_media();
         let rows = self.backdrops.visible.clone();
-        let ids: Vec<String> = (rows.start * COLUMNS..(rows.end * COLUMNS).min(self.backdrops.shown.len()))
-            .filter_map(|at| self.backdrops.catalogue.entries.get(*self.backdrops.shown.get(at)?).map(|entry| entry.id.clone()))
-            .collect();
+        let ids: Vec<String> = (rows.start * COLUMNS..(rows.end * COLUMNS).min(self.backdrops.shown.len())).filter_map(|at| self.backdrops.catalogue.entries.get(*self.backdrops.shown.get(at)?).map(|entry| entry.id.clone())).collect();
         for id in ids {
             if self.backdrops.loading.len() >= PREVIEWS_AT_ONCE {
                 break;

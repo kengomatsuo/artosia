@@ -232,23 +232,9 @@ const SITES: &[Site] = &[
     Site { host: "gema.sabda.org", pick: "div.field--name-body", take: Take::First, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
     Site { host: "lirik.kapanlagi.com", pick: "div.lyric-body", take: Take::First, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
     Site { host: "chordtela.com", pick: "div.post-body pre", take: Take::First, drop: &["span.custom"], stop: Some("===ORIGINAL CHORD==="), fewest: FEWEST_TRUSTED },
-    Site {
-        host: "genius.com",
-        pick: "[data-lyrics-container=true]",
-        take: Take::All,
-        drop: &["[class*=LyricsHeader]", "[data-exclude-from-selection=true]"],
-        stop: None,
-        fewest: FEWEST_TRUSTED,
-    },
+    Site { host: "genius.com", pick: "[data-lyrics-container=true]", take: Take::All, drop: &["[class*=LyricsHeader]", "[data-exclude-from-selection=true]"], stop: None, fewest: FEWEST_TRUSTED },
     Site { host: "letras.mus.br", pick: ".lyric-original p", take: Take::Paragraphs, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
-    Site {
-        host: "azlyrics.com",
-        pick: ".col-xs-12.col-lg-8.text-center > div:not([class]):not([id])",
-        take: Take::Longest,
-        drop: &[],
-        stop: None,
-        fewest: FEWEST_TRUSTED,
-    },
+    Site { host: "azlyrics.com", pick: ".col-xs-12.col-lg-8.text-center > div:not([class]):not([id])", take: Take::Longest, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
 ];
 
 fn by_site(doc: &Html, site: &str) -> Option<Vec<Stanza>> {
@@ -321,8 +307,29 @@ fn lyrics_in(value: &serde_json::Value) -> Option<String> {
 
 /// Class and id words Readability reads as page furniture; a positive word overrules them.
 const NEGATIVE: &[&str] = &[
-    "comment", "footer", "header", "menu", "related", "sidebar", "social", "sponsor", "share", "promo", "advert", "banner",
-    "breadcrumb", "popup", "cookie", "newsletter", "widget", "recommend", "trending", "modal", "pagination", " ad ", " ads ",
+    "comment",
+    "footer",
+    "header",
+    "menu",
+    "related",
+    "sidebar",
+    "social",
+    "sponsor",
+    "share",
+    "promo",
+    "advert",
+    "banner",
+    "breadcrumb",
+    "popup",
+    "cookie",
+    "newsletter",
+    "widget",
+    "recommend",
+    "trending",
+    "modal",
+    "pagination",
+    " ad ",
+    " ads ",
 ];
 const POSITIVE: &[&str] = &["article", "body", "content", "entry", "main", "post", "text", "story", "lyric", "lirik", "lagu", "song", "teks"];
 
@@ -371,19 +378,13 @@ fn by_shape(doc: &Html) -> Option<Vec<Stanza>> {
     // An ancestor holds the same run plus its neighbours: among the near-best, prefer the one
     // whose class names read as content, then the smallest.
     let most = found.iter().map(|c| c.sung).max()?;
-    found
-        .into_iter()
-        .filter(|c| c.sung * 5 >= most * 4)
-        .max_by_key(|c| (c.class, std::cmp::Reverse(c.length)))
-        .map(|c| c.stanzas)
+    found.into_iter().filter(|c| c.sung * 5 >= most * 4).max_by_key(|c| (c.class, std::cmp::Reverse(c.length))).map(|c| c.stanzas)
 }
 
 // ---- HTML to text ---------------------------------------------------------------------------
 
 /// Tags whose content is never words.
-const SKIPPED: &[&str] = &[
-    "script", "style", "noscript", "svg", "template", "iframe", "button", "select", "textarea", "head", "nav", "form", "canvas", "audio", "video",
-];
+const SKIPPED: &[&str] = &["script", "style", "noscript", "svg", "template", "iframe", "button", "select", "textarea", "head", "nav", "form", "canvas", "audio", "video"];
 /// In loose mode these go too: page furniture.
 const FURNITURE: &[&str] = &["header", "footer", "aside"];
 
@@ -423,11 +424,7 @@ impl<'a> Walk<'a> {
     fn element(&mut self, el: ElementRef, pre: bool, link: bool) {
         let name = el.value().name();
         let hidden = el.value().attr("hidden").is_some() || el.value().attr("style").is_some_and(|s| s.replace(' ', "").contains("display:none"));
-        if hidden
-            || SKIPPED.contains(&name)
-            || self.drop.iter().any(|s| s.matches(&el))
-            || (self.loose && (FURNITURE.contains(&name) || unlikely(el)))
-        {
+        if hidden || SKIPPED.contains(&name) || self.drop.iter().any(|s| s.matches(&el)) || (self.loose && (FURNITURE.contains(&name) || unlikely(el))) {
             return;
         }
         if name == "br" {

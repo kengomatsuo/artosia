@@ -116,9 +116,7 @@ impl Hub {
     pub fn request_keyframe(&self) {
         let encoder = self.encoder.lock().ok().and_then(|e| e.clone());
         if let Some(encoder) = encoder {
-            let event = gstreamer_video::UpstreamForceKeyUnitEvent::builder()
-                .all_headers(true)
-                .build();
+            let event = gstreamer_video::UpstreamForceKeyUnitEvent::builder().all_headers(true).build();
             let _ = encoder.send_event(event);
         }
     }
@@ -134,10 +132,7 @@ impl Hub {
         let (tx, rx) = sync_channel(QUEUE_PACKETS);
         let overflowed = Arc::new(AtomicBool::new(false));
         if let Ok(mut subs) = self.subscribers.lock() {
-            subs.push(Subscriber {
-                tx,
-                overflowed: Arc::clone(&overflowed),
-            });
+            subs.push(Subscriber { tx, overflowed: Arc::clone(&overflowed) });
         }
         Subscription { rx, overflowed }
     }
@@ -193,8 +188,7 @@ impl Hub {
 
     fn add_bytes(&self, sample: &gst::Sample) {
         if let Some(buffer) = sample.buffer() {
-            self.bytes_out
-                .fetch_add(buffer.size() as u64, Ordering::Relaxed);
+            self.bytes_out.fetch_add(buffer.size() as u64, Ordering::Relaxed);
         }
     }
 }

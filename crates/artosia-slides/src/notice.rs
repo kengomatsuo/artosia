@@ -110,7 +110,23 @@ impl Ctx {
     /// Notes the box of one part of the words: its rectangle, its type and what it stands on.
     #[allow(clippy::too_many_arguments)]
     fn record(&self, field: Field, rect: (f32, f32, f32, f32), style: TextStyle, lines: usize, ground: [u8; 3], ink: [u8; 3]) {
-        self.boxes.borrow_mut().push(TextBox { field, x: rect.0, y: rect.1, w: rect.2, h: rect.3, size: style.size, lines, ground: Some(ground), ink, family: style.family, weight: style.weight, italic: false, tracking: 0.0, align: artosia_core::deck::Align::Start, pad: 0.0 });
+        self.boxes.borrow_mut().push(TextBox {
+            field,
+            x: rect.0,
+            y: rect.1,
+            w: rect.2,
+            h: rect.3,
+            size: style.size,
+            lines,
+            ground: Some(ground),
+            ink,
+            family: style.family,
+            weight: style.weight,
+            italic: false,
+            tracking: 0.0,
+            align: artosia_core::deck::Align::Start,
+            pad: 0.0,
+        });
     }
 }
 
@@ -234,9 +250,7 @@ impl<'a> Grid<'a> {
             .iter()
             .enumerate()
             .map(|(b, block)| {
-                (0..styles.len())
-                    .map(|at| block.iter().enumerate().map(|(r, cells)| width_of(cells.get(at).map_or("", String::as_str), if table.is_marked(b, r) { heavy[at] } else { styles[at] })).fold(0.0, f32::max) + 2.0 * pad)
-                    .collect()
+                (0..styles.len()).map(|at| block.iter().enumerate().map(|(r, cells)| width_of(cells.get(at).map_or("", String::as_str), if table.is_marked(b, r) { heavy[at] } else { styles[at] })).fold(0.0, f32::max) + 2.0 * pad).collect()
             })
             .collect();
         Grid { table, styles, heavy, gap, pad, widths }
@@ -263,7 +277,9 @@ impl<'a> Grid<'a> {
             let wide = natural + extra;
             widths[stretch] += extra;
             let mut lines = col().key(format!("block-{at}")).w(wide);
-            if at > 0 && let Some(line) = paint.col_line {
+            if at > 0
+                && let Some(line) = paint.col_line
+            {
                 lines = lines.border_sides([0.0, 0.0, 0.0, 1.0], line);
             }
             for (index, cells) in block.iter().enumerate() {
@@ -452,7 +468,14 @@ fn hairline(layer: El, slide: &Slide, body: &NoticeBody, c: &Ctx) -> El {
     let (top, bottom) = ((0.33 * h).round(), (0.95 * h).round());
     let heading = title_style(c.sans, &slide.heading, 0.09 * h, 800.0, inner);
     let (ground_rgb, ink_rgb) = if c.light { (c.ground, c.ink) } else { (DARK, WHITE) };
-    c.record(Field::Title, (mx, (0.098 * h).round(), width_of(&slide.heading, heading).min(inner), heading.line_height), heading, 1, ground_rgb, slide.title_colour.unwrap_or(if c.light { c.ink } else { title_default(NoticeStyle::Hairline) }));
+    c.record(
+        Field::Title,
+        (mx, (0.098 * h).round(), width_of(&slide.heading, heading).min(inner), heading.line_height),
+        heading,
+        1,
+        ground_rgb,
+        slide.title_colour.unwrap_or(if c.light { c.ink } else { title_default(NoticeStyle::Hairline) }),
+    );
     if slide.notice == NoticeKind::Account {
         let (bank, number, holder, note) = account_parts(body);
         let big = title_style(c.sans, &number, 0.17 * h, 800.0, inner);
@@ -487,7 +510,12 @@ fn hairline(layer: El, slide: &Slide, body: &NoticeBody, c: &Ctx) -> El {
         body.total.as_ref().map_or(0.0, |cells| cells.iter().map(|cell| width_of(cell, style)).sum::<f32>() + size * 2.5)
     };
     let size = fit_size(
-        |size| (Grid::new(&table, styles_for(NoticeStyle::Hairline, &table, c, size), size * f32::max(gap_k - 3.0 * pad_k, 0.0), size * pad_k).natural(block_gap).max(total_wide(size)), table.rows_tall() as f32 * row_k * size + total_tall(size)),
+        |size| {
+            (
+                Grid::new(&table, styles_for(NoticeStyle::Hairline, &table, c, size), size * f32::max(gap_k - 3.0 * pad_k, 0.0), size * pad_k).natural(block_gap).max(total_wide(size)),
+                table.rows_tall() as f32 * row_k * size + total_tall(size),
+            )
+        },
         (inner, bottom - top),
         0.075 * h,
         0.03 * h,
@@ -546,14 +574,7 @@ fn ledger(layer: El, slide: &Slide, body: &NoticeBody, c: &Ctx) -> El {
             .rotate(-std::f32::consts::FRAC_PI_2)
             .child(text(kind_label(slide)).font(TextStyle::new(name, 800.0).family(c.sans).tracking(name * 0.2)).color(Color::WHITE).w(length).align(Align::Center)),
     );
-    layer = layer.child(
-        text(slide.heading.as_str())
-            .font(title_style(c.sans, &slide.heading, 0.07 * h, 700.0, cw))
-            .color(c.title.unwrap_or(Color::WHITE))
-            .absolute(cx0, (0.05 * h).round())
-            .w(cw)
-            .align(Align::Center),
-    );
+    layer = layer.child(text(slide.heading.as_str()).font(title_style(c.sans, &slide.heading, 0.07 * h, 700.0, cw)).color(c.title.unwrap_or(Color::WHITE)).absolute(cx0, (0.05 * h).round()).w(cw).align(Align::Center));
     let top = (0.19 * h).round();
     let heading_row = |content: &str, size: f32, height: f32, fill: Color, width: f32| -> El {
         row()
@@ -612,18 +633,21 @@ fn ledger(layer: El, slide: &Slide, body: &NoticeBody, c: &Ctx) -> El {
     let total = body.total.is_some();
     let pad_k = if table.blocks.len() > 1 { 0.25 } else { 0.4 };
     let limit = if total { (0.82 * h).round() } else { (0.955 * h).round() };
-    let panel_w = if total { cw * 0.86 } else if table.blocks.len() > 1 { cw } else { cw * 0.9 }.round();
+    let panel_w = if total {
+        cw * 0.86
+    } else if table.blocks.len() > 1 {
+        cw
+    } else {
+        cw * 0.9
+    }
+    .round();
     let row_k = 1.55;
     if Grid::new(&table, styles_for(NoticeStyle::Ledger, &table, c, 0.03 * h), 0.0, 0.03 * h * pad_k).natural(0.0) > panel_w {
         table = table.shortened(slide.notice);
     }
     let headed = !repeats(&kind_label(slide), &slide.heading);
-    let size = fit_size(
-        |size| (Grid::new(&table, styles_for(NoticeStyle::Ledger, &table, c, size), 0.0, size * pad_k).natural(0.0), (table.rows_tall() + usize::from(headed)) as f32 * row_k * size),
-        (panel_w, limit - top),
-        0.06 * h,
-        0.03 * h,
-    );
+    let size =
+        fit_size(|size| (Grid::new(&table, styles_for(NoticeStyle::Ledger, &table, c, size), 0.0, size * pad_k).natural(0.0), (table.rows_tall() + usize::from(headed)) as f32 * row_k * size), (panel_w, limit - top), 0.06 * h, 0.03 * h);
     let row_h = (row_k * size).round();
     let grid = Grid::new(&table, styles_for(NoticeStyle::Ledger, &table, c, size), 0.0, size * pad_k);
     let colors = vec![ink; table.right.len()];
@@ -807,19 +831,39 @@ mod tests {
     fn every_style_gives_a_title_box_over_a_box_for_its_words_whichever_slide_draws_it() {
         let slide = |kind: NoticeKind, text: &str, style: Option<NoticeStyle>| Slide { notice: kind, style, heading: "Retret keluarga jemaat".into(), text: text.into(), ..Slide::default() };
         let cases = [
-            (NoticeKind::Plain, "Sabtu 12 Desember
-Pendaftaran di meja informasi", Field::Body),
-            (NoticeKind::Schedule, "Minggu	07.00	Ibadah Raya I
-	09.30	Ibadah Raya II", Field::Rows),
-            (NoticeKind::Birthdays, "Ibu Susi	3 November
-Bpk. Andi	5 November", Field::Names),
-            (NoticeKind::Money, "Persepuluhan	Rp 1.500.000
+            (
+                NoticeKind::Plain,
+                "Sabtu 12 Desember
+Pendaftaran di meja informasi",
+                Field::Body,
+            ),
+            (
+                NoticeKind::Schedule,
+                "Minggu	07.00	Ibadah Raya I
+	09.30	Ibadah Raya II",
+                Field::Rows,
+            ),
+            (
+                NoticeKind::Birthdays,
+                "Ibu Susi	3 November
+Bpk. Andi	5 November",
+                Field::Names,
+            ),
+            (
+                NoticeKind::Money,
+                "Persepuluhan	Rp 1.500.000
 Kas	Rp 500.000
-== Jumlah	Rp 2.000.000", Field::Funds),
-            (NoticeKind::Account, "Bank Contoh
+== Jumlah	Rp 2.000.000",
+                Field::Funds,
+            ),
+            (
+                NoticeKind::Account,
+                "Bank Contoh
 1234 5678
 Gereja Contoh
-Berita: nama dan nomor", Field::Account),
+Berita: nama dan nomor",
+                Field::Account,
+            ),
         ];
         for style in [None, Some(NoticeStyle::Hairline), Some(NoticeStyle::Ledger), Some(NoticeStyle::Band)] {
             for (kind, text, field) in &cases {

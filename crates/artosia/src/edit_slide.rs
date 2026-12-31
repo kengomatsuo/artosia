@@ -478,8 +478,10 @@ impl App {
             format!("{lead}
 Pendaftaran di meja informasi sampai 6 Desember. Biaya Rp 350.000 per orang, anak di bawah lima tahun gratis. Bawa perlengkapan tidur, alat mandi dan Alkitab sendiri. Bus berangkat Sabtu pukul 06.00 dari halaman gereja dan kembali Minggu sore. Peserta membawa uang saku sendiri dan menjaga ketertiban di perjalanan dan di tempat retret. Kolekte khusus untuk retret dikumpulkan pada ibadah Minggu depan di kotak dekat pintu masuk.")
         } else {
-            format!("{lead}
-Pendaftaran di meja informasi sampai 6 Desember")
+            format!(
+                "{lead}
+Pendaftaran di meja informasi sampai 6 Desember"
+            )
         };
         let mut card = Announcement {
             title: "Retret keluarga jemaat".into(),

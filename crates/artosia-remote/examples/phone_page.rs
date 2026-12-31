@@ -1,5 +1,5 @@
 //! Writes the page for phones that are not on the church's Wi-Fi, with its fonts, into `docs`, which GitHub
-//! Pages serves from main: `cargo run -p artosia-remote --example page`. A folder and relays may be
+//! Pages serves from main: `cargo run -p artosia-remote --example phone_page`. A folder and relays may be
 //! named for a test: `--example page -- <folder> [relay...]`.
 
 fn main() -> std::io::Result<()> {

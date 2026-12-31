@@ -15,6 +15,7 @@ mod demo;
 mod displays;
 #[cfg(feature = "video")]
 mod items;
+#[cfg(any(feature = "video", test))]
 mod media;
 mod placer;
 #[cfg(feature = "video")]
@@ -28,10 +29,10 @@ use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use artosia_slides::audience::{Detail, Media, audience_over};
-use artosia_slides::frame::{DisplayInfo, FromOutput, MediaEnd, MediaItem, MediaKind, OutputState, PORT, ToOutput, VideoLimit, decode, encode, trace};
 use artosia_core::church_year::Season;
 use artosia_core::deck::NoticeKind;
+use artosia_slides::audience::{Detail, Media, audience_over};
+use artosia_slides::frame::{DisplayInfo, FromOutput, MediaEnd, MediaItem, MediaKind, OutputState, PORT, ToOutput, VideoLimit, decode, encode, trace};
 use artosia_slides::look::{Background, NoticeStyle};
 use artosia_slides::stage::stage;
 use rune::{AppSpec, Color, Cx, El, Image, ImageCache, TextStyle, Tx, Waker, WindowOptions, WindowSpec, col, el, text};
@@ -131,13 +132,14 @@ impl Shared {
     /// Tells the operator something with bytes after its line, both in one go.
     fn tell_with(&self, message: &FromOutput, bytes: &[u8]) {
         if let Ok(mut client) = self.client.lock()
-            && let Some(stream) = client.as_mut() {
-                // Half a message leaves nothing after it readable, so the operator connects again.
-                if stream.write_all(encode(message).as_bytes()).and_then(|()| stream.write_all(bytes)).is_err() {
-                    let _ = stream.shutdown(std::net::Shutdown::Both);
-                    *client = None;
-                }
+            && let Some(stream) = client.as_mut()
+        {
+            // Half a message leaves nothing after it readable, so the operator connects again.
+            if stream.write_all(encode(message).as_bytes()).and_then(|()| stream.write_all(bytes)).is_err() {
+                let _ = stream.shutdown(std::net::Shutdown::Both);
+                *client = None;
             }
+        }
     }
 }
 
@@ -222,7 +224,13 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
     let ticking = state.countdown.is_some();
     let tick = if ticking { now.floor() as u64 } else { (now / 60.0).floor() as u64 };
     // A window that is opening is checked often, so the old one closes as soon as it can.
-    let wait = if placer::busy() { 50 } else if ticking { 200 } else { 2000 };
+    let wait = if placer::busy() {
+        50
+    } else if ticking {
+        200
+    } else {
+        2000
+    };
     tx.wake_after(std::time::Duration::from_millis(wait));
     // Pictures are decoded for the screen they are on; headless and small windows keep a full HD one.
     let wide = shared.layout.lock().ok().and_then(|layout| layout.1.and_then(|at| layout.0.get(at)).map(|disp| disp.size.0 as f32)).unwrap_or(1920.0).max(1920.0);
@@ -294,13 +302,7 @@ fn poll(s: &mut Screen, _clock: f64, tx: &mut Tx) -> bool {
 
 fn identify(number: usize, w: f32, h: f32) -> El {
     let label = if number == 0 { "Window".to_string() } else { number.to_string() };
-    col()
-        .key("identify")
-        .absolute(0.0, 0.0)
-        .size(w, h)
-        .center()
-        .fill(Color::BLACK.alpha(0.86))
-        .child(text(label).font(TextStyle::new((h * 0.5).round(), 800.0)).color(Color::WHITE))
+    col().key("identify").absolute(0.0, 0.0).size(w, h).center().fill(Color::BLACK.alpha(0.86)).child(text(label).font(TextStyle::new((h * 0.5).round(), 800.0)).color(Color::WHITE))
 }
 
 fn view(s: &Screen, cx: &mut Cx<Screen>) -> El {
@@ -368,7 +370,9 @@ fn on_key(s: &mut Screen, key: &rune::KeyEvent, _tx: &mut Tx) -> bool {
         hide_projector_window();
         return true;
     }
-    if demo::stepping() && let Some(state) = demo::step() {
+    if demo::stepping()
+        && let Some(state) = demo::step()
+    {
         shared().set_state(state);
         return true;
     }
@@ -619,7 +623,7 @@ const SCENES: &[Scene] = &[
     ("notice-style-glow-plain", |_| shared().set_state(demo::poster_scene(NoticeStyle::Glow, NoticeKind::Plain, true))),
     ("notice-style-glow-plain-nopic", |_| shared().set_state(demo::poster_scene(NoticeStyle::Glow, NoticeKind::Plain, false))),
     ("notice-style-glow-account-noqris", |_| shared().set_state(demo::poster_scene(NoticeStyle::Glow, NoticeKind::Account, false))),
-    ("notice-style-quiet-schedule",|_| shared().set_state(demo::poster_scene(NoticeStyle::QuietTint, NoticeKind::Schedule, true))),
+    ("notice-style-quiet-schedule", |_| shared().set_state(demo::poster_scene(NoticeStyle::QuietTint, NoticeKind::Schedule, true))),
     ("notice-style-quiet-birthdays", |_| shared().set_state(demo::poster_scene(NoticeStyle::QuietTint, NoticeKind::Birthdays, true))),
     ("notice-style-quiet-money", |_| shared().set_state(demo::poster_scene(NoticeStyle::QuietTint, NoticeKind::Money, true))),
     ("notice-style-quiet-account", |_| shared().set_state(demo::poster_scene(NoticeStyle::QuietTint, NoticeKind::Account, true))),
@@ -643,7 +647,7 @@ const SCENES: &[Scene] = &[
     ("notice-style-magazine-plain", |_| shared().set_state(demo::poster_scene(NoticeStyle::Magazine, NoticeKind::Plain, true))),
     ("notice-style-magazine-plain-nopic", |_| shared().set_state(demo::poster_scene(NoticeStyle::Magazine, NoticeKind::Plain, false))),
     ("notice-style-magazine-account-noqris", |_| shared().set_state(demo::poster_scene(NoticeStyle::Magazine, NoticeKind::Account, false))),
-    ("notice-style-glass-schedule", |_|shared().set_state(demo::poster_scene(NoticeStyle::Glass, NoticeKind::Schedule, true))),
+    ("notice-style-glass-schedule", |_| shared().set_state(demo::poster_scene(NoticeStyle::Glass, NoticeKind::Schedule, true))),
     ("notice-style-glass-birthdays", |_| shared().set_state(demo::poster_scene(NoticeStyle::Glass, NoticeKind::Birthdays, true))),
     ("notice-style-glass-money", |_| shared().set_state(demo::poster_scene(NoticeStyle::Glass, NoticeKind::Money, true))),
     ("notice-style-glass-account", |_| shared().set_state(demo::poster_scene(NoticeStyle::Glass, NoticeKind::Account, true))),
@@ -687,7 +691,7 @@ const SCENES: &[Scene] = &[
     ("notice-style-swiss-plain", |_| shared().set_state(demo::poster_scene(NoticeStyle::SwissNumerals, NoticeKind::Plain, true))),
     ("notice-style-swiss-plain-nopic", |_| shared().set_state(demo::poster_scene(NoticeStyle::SwissNumerals, NoticeKind::Plain, false))),
     ("notice-style-swiss-account-noqris", |_| shared().set_state(demo::poster_scene(NoticeStyle::SwissNumerals, NoticeKind::Account, false))),
-    ("notice-style-serif-schedule",|_| shared().set_state(demo::poster_scene(NoticeStyle::SerifItalic, NoticeKind::Schedule, true))),
+    ("notice-style-serif-schedule", |_| shared().set_state(demo::poster_scene(NoticeStyle::SerifItalic, NoticeKind::Schedule, true))),
     ("notice-style-serif-birthdays", |_| shared().set_state(demo::poster_scene(NoticeStyle::SerifItalic, NoticeKind::Birthdays, true))),
     ("notice-style-serif-money", |_| shared().set_state(demo::poster_scene(NoticeStyle::SerifItalic, NoticeKind::Money, true))),
     ("notice-style-serif-account", |_| shared().set_state(demo::poster_scene(NoticeStyle::SerifItalic, NoticeKind::Account, true))),
@@ -779,15 +783,7 @@ fn spec(title: &'static str) -> AppSpec<Screen> {
 }
 
 fn fullscreen(display: &displays::Disp) -> WindowOptions {
-    WindowOptions {
-        borderless: true,
-        always_on_top: true,
-        resizable: false,
-        position: Some(display.position),
-        physical_size: Some(display.size),
-        min_size: Some((0.0, 0.0)),
-        ..WindowOptions::default()
-    }
+    WindowOptions { borderless: true, always_on_top: true, resizable: false, position: Some(display.position), physical_size: Some(display.size), min_size: Some((0.0, 0.0)), ..WindowOptions::default() }
 }
 
 /// A window for `role` at `spot`. `moved` marks one opened after start, which has no handle yet
@@ -902,7 +898,15 @@ fn install_panic_restart() {
 fn from_rune(displays: &[rune::windows::Display]) -> Vec<displays::Disp> {
     displays
         .iter()
-        .map(|display| displays::Disp { name: display.name.clone().unwrap_or_default(), id: display.name.clone().unwrap_or_default(), position: display.position, size: display.size, primary: display.primary, scale: display.scale as f32, rate: 0 })
+        .map(|display| displays::Disp {
+            name: display.name.clone().unwrap_or_default(),
+            id: display.name.clone().unwrap_or_default(),
+            position: display.position,
+            size: display.size,
+            primary: display.primary,
+            scale: display.scale as f32,
+            rate: 0,
+        })
         .collect()
 }
 

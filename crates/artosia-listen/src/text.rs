@@ -50,10 +50,7 @@ mod tests {
         assert_eq!(clean_text("(music)"), None);
         assert_eq!(clean_text("*applause*"), None);
         assert_eq!(clean_text("\u{266a} \u{266a}"), None);
-        assert_eq!(
-            clean_text("Yohanes tiga (batuk) ayat enam belas").as_deref(),
-            Some("Yohanes tiga ayat enam belas")
-        );
+        assert_eq!(clean_text("Yohanes tiga (batuk) ayat enam belas").as_deref(), Some("Yohanes tiga ayat enam belas"));
     }
 
     #[test]
@@ -70,9 +67,6 @@ mod tests {
 
     #[test]
     fn indonesian_text_survives() {
-        assert_eq!(
-            clean_text("Bagi Bapa yang mahakuasa").as_deref(),
-            Some("Bagi Bapa yang mahakuasa")
-        );
+        assert_eq!(clean_text("Bagi Bapa yang mahakuasa").as_deref(), Some("Bagi Bapa yang mahakuasa"));
     }
 }

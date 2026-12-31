@@ -94,10 +94,7 @@ pub fn set_bitrate(encoder: &gst::Element, kbps: u32) -> bool {
 /// Makes the encoder element with its settings for live use: constant bitrate, no B-frames,
 /// no lookahead, so the delay stays under a second.
 pub fn make(kind: Kind, args: &Args) -> Result<gst::Element, String> {
-    let element = gst::ElementFactory::make(kind.factory())
-        .name("encoder")
-        .build()
-        .map_err(|_| format!("The encoder {} is not installed.", kind.factory()))?;
+    let element = gst::ElementFactory::make(kind.factory()).name("encoder").build().map_err(|_| format!("The encoder {} is not installed.", kind.factory()))?;
     let gop = gop_frames(args.fps).to_string();
     let set = |name: &str, value: &str| set_if_present(&element, name, value);
     set("bitrate", &args.video_kbps.to_string());

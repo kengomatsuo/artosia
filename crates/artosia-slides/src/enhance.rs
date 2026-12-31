@@ -152,7 +152,13 @@ fn measure(frame: &Frame) -> (Tone, [f32; 32]) {
     }
     let at = |share: f32| {
         let (mut sum, want) = (0, (seen as f32 * share) as u32);
-        counts.iter().position(|count| { sum += count; sum > want }).map_or(1.0, |v| level(v as u8))
+        counts
+            .iter()
+            .position(|count| {
+                sum += count;
+                sum > want
+            })
+            .map_or(1.0, |v| level(v as u8))
     };
     let (low, middle, high) = (at(TAIL), at(0.5), at(1.0 - TAIL));
     let mut spread = [0.0; 32];
@@ -227,9 +233,7 @@ mod tests {
         let mut frame = ramp(20, 230, 128, 128);
         let wall = (frame.width * frame.height * 4 / 5) as usize;
         frame.luma[..wall].fill(90);
-        for pair in frame.chroma[..wall / 2].chunks_exact_mut(2) {
-            pair.copy_from_slice(&[145, 120]);
-        }
+        frame.chroma[..wall / 2].as_chunks_mut::<2>().0.fill([145, 120]);
         let cast = Analyst::default().look(&frame, true, 0.03).cast;
         assert!(cast.iter().all(|v| v.abs() < 0.005), "{cast:?}");
     }

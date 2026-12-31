@@ -132,8 +132,8 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
     let columns: Vec<Vec<Cell>> = (0..cols)
         .map(|c| {
             let (mut items, mut last) = (Vec::new(), None);
-            for i in c * per..((c + 1) * per).min(names.len()) {
-                let month = month_of(d, &names[i]);
+            for (i, name) in names.iter().enumerate().skip(c * per).take(per) {
+                let month = month_of(d, name);
                 if last.as_ref() != Some(&month) {
                     if !month.is_empty() {
                         items.push(Cell::Head(month.clone()));

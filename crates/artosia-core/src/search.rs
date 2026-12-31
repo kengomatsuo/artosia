@@ -168,15 +168,7 @@ impl TextIndex {
                 }
             }
         }
-        let mut out: Vec<EntryScore> = (0..size)
-            .filter(|&entry| mask[entry] != 0)
-            .map(|entry| EntryScore {
-                entry: entry as u32,
-                matched: mask[entry].count_ones() as u8,
-                mask: mask[entry],
-                score: score[entry],
-            })
-            .collect();
+        let mut out: Vec<EntryScore> = (0..size).filter(|&entry| mask[entry] != 0).map(|entry| EntryScore { entry: entry as u32, matched: mask[entry].count_ones() as u8, mask: mask[entry], score: score[entry] }).collect();
         out.sort_by(|a, b| b.matched.cmp(&a.matched).then(b.score.total_cmp(&a.score)).then(a.entry.cmp(&b.entry)));
         out
     }
@@ -342,11 +334,7 @@ impl SongIndex {
         let mut entries: Vec<Entry> = Vec::new();
         let verse = Tag::new(crate::song::SectionKind::Verse, 1);
         for (i, song) in songs.iter().enumerate() {
-            let title = if song.alt_title.is_empty() {
-                song.title.clone()
-            } else {
-                format!("{} {}", song.title, song.alt_title)
-            };
+            let title = if song.alt_title.is_empty() { song.title.clone() } else { format!("{} {}", song.title, song.alt_title) };
             entries.push(Entry { song: i as u32, section: None, tag: verse, text: title.into_boxed_str(), lang: 0 });
             let parsed = song.parsed();
             let written = &parsed[0];
@@ -356,13 +344,7 @@ impl SongIndex {
                 for (at, section) in sections.iter().enumerate() {
                     let place = if language == 0 { at } else { written.iter().position(|first| first.tag == section.tag).unwrap_or(0) };
                     for line in &section.lines {
-                        entries.push(Entry {
-                            song: i as u32,
-                            section: Some(place as u16),
-                            tag: section.tag,
-                            text: line.clone().into_boxed_str(),
-                            lang: u8::try_from(language).unwrap_or(u8::MAX),
-                        });
+                        entries.push(Entry { song: i as u32, section: Some(place as u16), tag: section.tag, text: line.clone().into_boxed_str(), lang: u8::try_from(language).unwrap_or(u8::MAX) });
                     }
                 }
             }
@@ -488,13 +470,7 @@ impl SongIndex {
         // The habit is the last line of `Facts`, but the side-by-side and nearest-the-start reads
         // below it still come first: a habit only orders what tied on everything else.
         let without_habit = |facts: Facts| Facts { habit: Reverse(0), ..facts };
-        order.sort_by(|&a, &b| {
-            without_habit(found[a].facts)
-                .cmp(&without_habit(found[b].facts))
-                .then_with(|| window_of(a).cmp(&window_of(b)))
-                .then(found[a].facts.habit.cmp(&found[b].facts.habit))
-                .then(found[a].song.cmp(&found[b].song))
-        });
+        order.sort_by(|&a, &b| without_habit(found[a].facts).cmp(&without_habit(found[b].facts)).then_with(|| window_of(a).cmp(&window_of(b))).then(found[a].facts.habit.cmp(&found[b].facts.habit)).then(found[a].song.cmp(&found[b].song)));
         order
             .into_iter()
             .take(limit)
@@ -572,12 +548,7 @@ mod tests {
     use super::*;
 
     fn library() -> Vec<Song> {
-        let song = |number: u32, title: &str, lyrics: &str| Song {
-            number,
-            title: title.into(),
-            lyrics: lyrics.into(),
-            ..Song::default()
-        };
+        let song = |number: u32, title: &str, lyrics: &str| Song { number, title: title.into(), lyrics: lyrics.into(), ..Song::default() };
         vec![
             song(1, "Morning on the Hill", "[1]\nFirst light breaks over the valley\nWe wake and lift our voices\n[chorus]\nSing it out across the water\nEvery heart together now\n"),
             song(2, "River of Mercy", "[1]\nDown by the river we gather\nMercy flowing like the rain\n[chorus]\nLet the river carry us home\n"),
@@ -704,9 +675,15 @@ mod tests {
     fn a_habit_orders_songs_that_tie() {
         let mut songs = library();
         for (number, title) in [(20, "Kasih Besar"), (21, "Kasih Agung"), (22, "Kasih Setia")] {
-            songs.push(Song { number, title: title.into(), lyrics: "[1]
+            songs.push(Song {
+                number,
+                title: title.into(),
+                lyrics: "[1]
 Words made up for the test
-".into(), ..Song::default() });
+"
+                .into(),
+                ..Song::default()
+            });
         }
         let index = SongIndex::build(&songs);
         // Three titles start with "ka"; nothing but library order separates them.
@@ -728,12 +705,24 @@ Words made up for the test
     #[test]
     fn a_habit_never_beats_an_exact_title_or_a_closer_match() {
         let mut songs = library();
-        songs.push(Song { number: 9, title: "Pujian".into(), lyrics: "[1]
+        songs.push(Song {
+            number: 9,
+            title: "Pujian".into(),
+            lyrics: "[1]
 Diberkati selamanya
-".into(), ..Song::default() });
-        songs.push(Song { number: 10, title: "Berkat".into(), lyrics: "[1]
+"
+            .into(),
+            ..Song::default()
+        });
+        songs.push(Song {
+            number: 10,
+            title: "Berkat".into(),
+            lyrics: "[1]
 Other words
-".into(), ..Song::default() });
+"
+            .into(),
+            ..Song::default()
+        });
         let index = SongIndex::build(&songs);
         // The song named for the word goes first, whatever was picked for it before.
         let hits = index.search_ranked("berkat", 10, &|_| false, &|song| if song == 4 { 5 } else { 0 });
@@ -747,12 +736,24 @@ Other words
     fn a_habit_comes_after_words_side_by_side() {
         let mut songs = library();
         // Both hold "river" and "home" in a line, one with the words side by side.
-        songs.push(Song { number: 11, title: "Alpha".into(), lyrics: "[1]
+        songs.push(Song {
+            number: 11,
+            title: "Alpha".into(),
+            lyrics: "[1]
 River bends toward the home
-".into(), ..Song::default() });
-        songs.push(Song { number: 12, title: "Beta".into(), lyrics: "[1]
+"
+            .into(),
+            ..Song::default()
+        });
+        songs.push(Song {
+            number: 12,
+            title: "Beta".into(),
+            lyrics: "[1]
 River home again
-".into(), ..Song::default() });
+"
+            .into(),
+            ..Song::default()
+        });
         let index = SongIndex::build(&songs);
         let plain: Vec<usize> = index.search("river home", 3).iter().map(|hit| hit.song).collect();
         let loved: Vec<usize> = index.search_ranked("river home", 3, &|_| false, &|song| if song == plain[1] { 5 } else { 0 }).iter().map(|hit| hit.song).collect();

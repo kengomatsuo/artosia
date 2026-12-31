@@ -87,9 +87,6 @@ async fn ask() -> ashpd::Result<(Screencast, ashpd::desktop::Session<Screencast>
 
 /// `$XDG_STATE_HOME/artosia/screen-share-token`, as the XDG base directory rules place state.
 fn token_file() -> Option<PathBuf> {
-    let state = std::env::var_os("XDG_STATE_HOME")
-        .map(PathBuf::from)
-        .filter(|folder| folder.is_absolute())
-        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local").join("state")))?;
+    let state = std::env::var_os("XDG_STATE_HOME").map(PathBuf::from).filter(|folder| folder.is_absolute()).or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local").join("state")))?;
     Some(state.join("artosia").join("screen-share-token"))
 }

@@ -39,7 +39,16 @@ impl Title {
         let number = hymn_number(&written.unwrap_or_else(|| song.title.split(". ").next().unwrap_or_default().to_string()));
         // "Judul | Lirik Lagu Rohani"
         let title = song.title.split(" | ").next().unwrap_or(&song.title);
-        Title { title: title.into(), base: list.base, path: song.path.as_str().into(), source: list.name, lang: if song.lang.is_empty() { list.lang } else { &song.lang }.into(), langs: list.langs, first_line: "".into(), number: number.map(String::into) }
+        Title {
+            title: title.into(),
+            base: list.base,
+            path: song.path.as_str().into(),
+            source: list.name,
+            lang: if song.lang.is_empty() { list.lang } else { &song.lang }.into(),
+            langs: list.langs,
+            first_line: "".into(),
+            number: number.map(String::into),
+        }
     }
 
     pub(crate) fn of_songbase(code: &'static str, song: &songbase::Entry) -> Title {
@@ -208,9 +217,7 @@ pub fn browse(query: &str, index: Option<&Index>, languages: &[String]) -> Vec<F
 
 fn is_address(query: &str) -> bool {
     let lower = query.to_ascii_lowercase();
-    (lower.starts_with("http://") || lower.starts_with("https://"))
-        && !query.contains(' ')
-        && query.split_once("://").is_some_and(|(_, rest)| !rest.is_empty())
+    (lower.starts_with("http://") || lower.starts_with("https://")) && !query.contains(' ') && query.split_once("://").is_some_and(|(_, rest)| !rest.is_empty())
 }
 
 #[cfg(test)]
