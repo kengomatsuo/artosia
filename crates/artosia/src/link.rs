@@ -4,7 +4,7 @@
 //! should be able to tell: it has no taskbar button, and the operator turns it on and off.
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{Ipv4Addr, TcpStream};
+use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -217,9 +217,15 @@ fn spawn_output() -> Result<(), String> {
     command.spawn().map(|_| ()).map_err(|error| t::output_failed(&error.to_string()))
 }
 
+/// Connects to the output. A port nobody listens on is refused at once, except where a firewall
+/// drops the refusal: the system would then wait two minutes, with the window not yet open.
+fn reach_output() -> std::io::Result<TcpStream> {
+    TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, PORT)), Duration::from_millis(500))
+}
+
 /// Asks an output process that is already running to close, and gives it a moment to.
 pub fn quit_stale_output() {
-    if let Ok(mut stream) = TcpStream::connect((Ipv4Addr::LOCALHOST, PORT)) {
+    if let Ok(mut stream) = reach_output() {
         let _ = stream.write_all(encode(&ToOutput::Quit).as_bytes());
         std::thread::sleep(Duration::from_millis(600));
     }
@@ -357,7 +363,7 @@ impl Link {
             // Starts since the output last answered; it should answer the first.
             let mut starts = 0u32;
             loop {
-                match TcpStream::connect((Ipv4Addr::LOCALHOST, PORT)) {
+                match reach_output() {
                     Ok(stream) => {
                         starts = 0;
                         if serve(stream, &rx, &mut last, &options, &status, &live, &waker) {

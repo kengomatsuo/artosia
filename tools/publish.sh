@@ -171,15 +171,33 @@ if [ "$finish" = 0 ]; then
     find "$feed" -type f -print0 | xargs -0 -n 12 gh release upload "v$version" --clobber
 fi
 printf '%s' "$notes" > "$builds/$version/notes.txt"
-# The Linux edition was built in this PC's WSL until 2026-11-14, when the owner put WSL off
-# limits (it is suspected of dropping the F drive, where its disk lives). Until another Linux
-# builder exists, a release carries no Linux files, the homepage keeps the newest release that
-# has them, and installed Linux copies keep the version they have (docs/linux.md).
+# The Linux edition: built in this PC's Debian from this same checkout, which Windows shows it under
+# /mnt, into a build folder of Debian's own (docs/linux.md). A --finish may run on a later commit, so
+# the programs' code must still be the release's.
 linux="$builds/$version/linux"
+in_debian() { MSYS_NO_PATHCONV=1 wsl.exe -d Debian --exec bash -lc "$1"; }
+seen_there() { cygpath -m "$1" | sed -E 's|^([A-Za-z]):|/mnt/\L\1|'; }
 if [ -f "$builds/$version/linux.md" ] && has_asset Artosia-linux-x86_64.tar.gz; then
     echo "The release already carries the Linux edition."
+elif ! git diff --quiet "v$version" -- crates assets Cargo.toml Cargo.lock; then
+    echo "The Linux edition is NOT built: the checkout's programs have moved on from v$version."
+elif in_debian "XDG_RUNTIME_DIR=/run/user/\$(id -u) systemd-run --user --quiet --wait --collect --pipe --slice=heavy.slice \
+        --working-directory='$(seen_there "$root")' --setenv=CARGO_TARGET_DIR=\$HOME/.cache/artosia-target --setenv=CARGO_BUILD_JOBS=6 \
+        bash -l tools/package-linux.sh $version --out /tmp/builds/artosia/$version/linux --key-file '$(seen_there "$key")' --notes-file '$(seen_there "$builds/$version/notes.txt")'" \
+    && rm -rf "$linux" && mkdir -p "$linux" \
+    && in_debian "cp -r /tmp/builds/artosia/$version/linux/feed /tmp/builds/artosia/$version/linux/Artosia-linux-x86_64.tar.gz '$(seen_there "$linux")/'"; then
+    gh release upload "v$version" "$linux/Artosia-linux-x86_64.tar.gz" --clobber
+    find "$linux/feed" -type f -print0 | xargs -0 -n 12 gh release upload "v$version" --clobber
+    linux_megabytes=$(( ($(stat -c %s "$linux/Artosia-linux-x86_64.tar.gz") + 524288) / 1048576 ))
+    {
+        echo
+        echo "**Linux (x86_64):** [Artosia-linux-x86_64.tar.gz]($files/Artosia-linux-x86_64.tar.gz) ($linux_megabytes MB). Unpack it in your home folder and open \`artosia\`. The README inside names the packages that video needs."
+    } > "$builds/$version/linux.md"
+    write_body
+    gh release edit "v$version" --notes-file "$body"
+    echo "This release carries the Linux edition."
 else
-    echo "The Linux edition is NOT built: WSL is off limits and no other Linux builder exists yet."
+    echo "The Linux edition did NOT build: this release carries no Linux files."
 fi
 
 # The Mac edition: built on the Mac, reached from Windows over Tailscale (`Host mac` in

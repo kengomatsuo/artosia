@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Linux edition on a Linux machine (the WSL of the release PC):
+# Builds the Linux edition on a Linux machine (the Debian of the release PC):
 #
 #   tools/package-linux.sh <version> [--out <folder>] [--key-file <file> (--notes <text> | --notes-file <file>)]
 #
@@ -33,6 +33,8 @@ cd "$root"
 grep -q "^version = \"$version\"" crates/artosia/Cargo.toml || { echo "crates/artosia/Cargo.toml is not at $version"; exit 1; }
 out="${out:-$("$(dirname "$0")/build-dir.sh")/$version/linux}"
 echo "Building into $out"
+# On the release PC the checkout is the one Windows builds in, so Linux compiles into a folder of its own.
+target="${CARGO_TARGET_DIR:-target}"
 platform="linux-$(uname -m)"
 
 # Speech recognition needs CMake and libclang; with both the operator carries it.
@@ -45,15 +47,15 @@ else
 fi
 
 cargo build --release -p artosia -p artosia-output -p artosia-stream --features "$features"
-cargo build --release -p artosia-output --target-dir target/plain
+cargo build --release -p artosia-output --target-dir "$target/plain"
 
 app="$out/Artosia"
 rm -rf "$out"
 mkdir -p "$app/share/applications" "$app/share/icons"
 for program in artosia artosia-output artosia-stream; do
-    install -m 755 "target/release/$program" "$app/$program"
+    install -m 755 "$target/release/$program" "$app/$program"
 done
-install -m 755 target/plain/release/artosia-output "$app/artosia-output-plain"
+install -m 755 "$target/plain/release/artosia-output" "$app/artosia-output-plain"
 strip "$app/artosia" "$app/artosia-output" "$app/artosia-stream" "$app/artosia-output-plain"
 cp -r assets/brand/icons/linux/hicolor "$app/share/icons/hicolor"
 install -m 644 tools/linux/artosia.desktop "$app/share/applications/artosia.desktop"
@@ -65,7 +67,7 @@ echo "Package: $out/Artosia-$platform.tar.gz ($(( ($(stat -c %s "$out/Artosia-$p
 
 if [ -n "$key" ]; then
     cargo build --release -p artosia-update --bin artosia-release
-    target/release/artosia-release build --dir "$app" --version "$version" --platform "$platform" \
+    "$target/release/artosia-release" build --dir "$app" --version "$version" --platform "$platform" \
         --out "$out/feed" --notes "$notes" --key-file "$key"
     echo "Update list: $out/feed ($(ls "$out/feed" | wc -l) files)"
 fi
