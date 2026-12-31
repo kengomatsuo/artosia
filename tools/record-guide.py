@@ -131,7 +131,7 @@ CLIPS = {
     "screens-switch": ("screens-two", [], [wait(0.8), tap("projector-switch", 0.96), wait(0.5), tap("projector-switch", 0.96)], (340, 100)),
     "screens-jobs": ("screens-two", [], [tap("screen-jobs", 0.5), wait(0.4), tap("screen-jobs", 0.17)], (340, 200)),
     "phone-open": ("start", [], [tap("anchor-Remote-Bar-0"), look(SETTINGS)], FOOT),
-    "phone-switch": ("remote", [], [wait(0.8), tap("remote-switch"), look((340, 100))], (340, 100)),
+    "phone-switch": ("remote", [], [wait(0.8), tap("remote-switch"), look((340, 270))], (340, 100)),
     "listen-open": ("start", [], [tap("anchor-Listen-Bar-0"), look(SETTINGS)], FOOT),
     "listen-mics": ("listen-heard", [], [tap("microphone-1", 0.3), tap("microphone-0", 0.3)], (333, 200)),
     "stream-open": ("start", [], [tap("anchor-Stream-Bar-0"), look(SETTINGS)], FOOT),

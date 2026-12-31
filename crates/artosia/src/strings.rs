@@ -265,8 +265,8 @@ text!(CMD_SETTINGS, "Settings", "Settings");
 text!(CMD_SETTINGS_DETAIL, "Language, Bible, keys and help", "Language, Bible, keys and help");
 text!(CMD_SCREENS, "Screens", "Layar");
 text!(CMD_SCREENS_DETAIL, "Choose the projector and the stage screen", "Pilih layar dan monitor panggung");
-text!(CMD_REMOTE, "Phone remote", "Remote HP");
-text!(CMD_REMOTE_DETAIL, "Change slides from a phone on the same Wi-Fi", "HP di Wi-Fi yang sama bisa ganti slide");
+text!(CMD_REMOTE, "Phone", "Ponsel");
+text!(CMD_REMOTE_DETAIL, "Watch the words or control the service from a phone", "Ikut baca atau kendalikan ibadah dari ponsel");
 text!(CMD_IMPORT_FOLDER, "Import songs from a folder", "Impor lagu dari folder");
 text!(CMD_IMPORT_FOLDER_DETAIL, "A folder of OpenLyrics song files", "Berkas OpenLyrics");
 text!(IMPORT_FOLDER_EMPTY, "That folder has no OpenLyrics songs", "Tidak ada berkas OpenLyrics di folder itu");
@@ -480,7 +480,7 @@ pub fn output_failed(problem: &str) -> String {
 text!(OUTPUT_NO_SCREEN, "No second screen yet", "Belum ada layar kedua");
 text!(OUTPUT_HERE, "Projector showing on this screen", "Layar ditampilkan di jendela ini");
 text!(OUTPUT_STUCK, "The projector is not answering", "Layar tidak merespons");
-text!(REMOTE_ON, "Phone remote is on", "Remote HP aktif");
+text!(REMOTE_ON, "Phones can connect", "Ponsel bisa tersambung");
 
 pub fn output_on_screen(number: usize) -> String {
     if let Some(text) = say("output_on_screen", None, None, &[("number", text_arg(number))]) {
@@ -731,14 +731,14 @@ text!(GUIDE_PLAN_EXPLAIN_MORE, "Songs, Bible readings, announcements and videos 
 text!(GUIDE_PLAN_ADD, "Press here to add something", "Tekan tombol berlingkar untuk tambah ke ibadah");
 text!(GUIDE_PLAN_ADD_MORE, "Choose a song, a reading, a video or a heading, and it joins the plan.", "Pilih yang mau ditambah dari daftar yang terbuka");
 text!(HELP_SCREENS, "Tells Artosia which screen is the projector and which one the musicians look at.", "Atur monitor mana yang dilihat jemaat dan mana yang dilihat pemusik di panggung.");
-text!(HELP_PHONE, "Changes slides from a phone, so whoever leads can walk around. The phone needs only its browser.", "Ponsel di jaringan wifi gereja bisa menggeser slide dari mana saja di ruangan.");
+text!(HELP_PHONE, "People follow the words on their own phones, and whoever leads changes slides and words from theirs. A phone needs only its browser.", "Jemaat ikut baca di ponsel masing-masing, dan pemimpin bisa ganti slide dan ubah teks dari ponselnya. Tidak perlu memasang aplikasi.");
 text!(HELP_LISTEN, "Listens through a microphone and suggests the song or verse it hears. It never shows anything by itself.", "Mendengarkan ruangan lewat mikrofon, lalu menyarankan lagu atau ayat. Tidak menampilkan apa pun sendiri.");
 text!(GUIDE_SCREENS_SWITCH, "This switch turns the projector on and off", "Saklar ini menyalakan dan mematikan proyektor");
 text!(GUIDE_SCREENS_SWITCH_MORE, "Off, nothing you do reaches the room, which is handy while you practise.", "Saat mati, tidak ada yang sampai ke layar jemaat");
 text!(GUIDE_PHONE_OPEN, "Press here to use a phone", "Tekan tombol berlingkar untuk buka remote ponsel");
-text!(GUIDE_PHONE_OPEN_MORE, "Any phone on the same Wi-Fi can then change the slides.", "Ponsel mana pun di wifi yang sama bisa jadi remote slide");
-text!(GUIDE_PHONE_SWITCH, "Switch it on and scan the code", "Nyalakan, lalu pindai kodenya dengan kamera ponsel");
-text!(GUIDE_PHONE_SWITCH_MORE, "The camera opens a page on the phone. Type the numbers shown here, and it is connected.", "Ponsel lalu minta PIN yang tampil di sini, setelah itu bisa menggeser slide");
+text!(GUIDE_PHONE_OPEN_MORE, "Phones can then follow the words, or change the slides.", "Setelah itu ponsel bisa ikut baca, atau mengganti slide.");
+text!(GUIDE_PHONE_SWITCH, "Switch it on and scan one of the codes", "Nyalakan, lalu pindai kodenya dengan kamera ponsel");
+text!(GUIDE_PHONE_SWITCH_MORE, "The left code is for everyone to read along. The right one is for whoever leads.", "Kode kiri untuk jemaat ikut baca. Kode kanan untuk yang memimpin.");
 text!(GUIDE_LISTEN_OPEN, "Press here to let it listen", "Tekan tombol berlingkar untuk buka mikrofon");
 text!(GUIDE_LISTEN_OPEN_MORE, "With a microphone in the room, Artosia can follow what is sung and read.", "Program mendengar ruangan lewat mikrofon");
 text!(GUIDE_LISTEN_MICS, "Pick the microphone that hears the room", "Pilih mikrofon yang menangkap suara ruangan");
@@ -1014,6 +1014,8 @@ text!(WEB_LIST_LOADING, "Getting the list of songs. The first time takes a minut
 text!(WEB_OTHERS, "Also from", "Also from");
 text!(WEB_AS_WRITTEN, "Spell as on the page", "Spell as on the page");
 text!(WEB_MEND_SPELLING, "Correct the spelling", "Correct the spelling");
+text!(WEB_MAKE_CHORUS, "Make this the chorus", "Make this the chorus");
+text!(WEB_MAKE_VERSE, "Make this a verse", "Make this a verse");
 text!(START_WEB_DETAIL, "Find the words by title or page", "Find the words by title or page");
 text!(KEY_IMPORT, "Ctrl Enter", "Ctrl Enter");
 text!(WEB_BROWSER, "Search in my browser", "Search in my browser");
@@ -1368,13 +1370,12 @@ pub fn screen_detail(width: u32, height: u32, scale: f32) -> String {
 }
 
 // Phone remote.
-text!(REMOTE_SWITCH, "Phone remote", "Remote HP");
-text!(REMOTE_SWITCH_DETAIL, "Let phones on this Wi-Fi change slides", "HP di Wi-Fi yang sama bisa ganti slide");
-text!(REMOTE_SCAN, "Scan the code, or open this address", "Pindai dengan kamera HP atau ketik alamatnya");
+text!(REMOTE_SWITCH, "Let phones connect", "Izinkan ponsel tersambung");
+text!(REMOTE_SWITCH_DETAIL, "Let phones connect", "Izinkan ponsel tersambung");
 text!(REMOTE_PIN, "PIN", "PIN");
 // The Indonesian argument of the next two is the English again, until a writer who never sees it fills `docs/i18n/id.json`.
 text!(REMOTE_FIREWALL_ASKING, "Windows will ask for permission once, so phones can connect", "Windows akan minta izin sekali, agar ponsel bisa tersambung");
-text!(REMOTE_FIREWALL_REFUSED, "Windows is not letting phones in. Switch Phone off and on to be asked again", "Firewall komputer menahan ponsel. Matikan lalu nyalakan Remote ponsel, izin ditanya lagi.");
+text!(REMOTE_FIREWALL_REFUSED, "Windows is not letting phones in. Switch this off and on to be asked again", "Pengaman komputer menolak ponsel. Matikan lalu nyalakan lagi, dan beri izin.");
 // What a paired phone may do, set in the Phone dialog (PHONEEDIT1). English twice until a writer fills the tables.
 text!(PHONE_PAIRED, "Paired phones", "Paired phones");
 text!(BACKUPS, "Backups", "Backups");
@@ -1404,25 +1405,22 @@ pub fn library_unread(count: usize) -> String {
     say("library_unread", None, Some(count), &[]).unwrap_or_else(|| if count == 1 { "1 item in your library can't be read. It was left as it is.".to_string() } else { format!("{count} items in your library can't be read. They were left as they are.") })
 }
 
-text!(PHONE_ON_WIFI, "On the church's Wi-Fi, also without internet", "On the church's Wi-Fi, also without internet");
-text!(PHONE_WATCH, "Watch", "Watch");
-text!(PHONE_CODE_FOR, "This code lets a phone", "This code lets a phone");
-text!(PHONE_WATCH_SWITCH, "Everyone here can follow the words", "Everyone here can follow the words");
-text!(PHONE_WATCH_HINT, "No PIN needed. Everyone picks their own language.", "No PIN needed. Everyone picks their own language.");
-text!(PHONE_SHOW_CODE, "Show the code on the projector", "Show the code on the projector");
-text!(PHONE_HIDE_CODE, "Take the code off the projector", "Take the code off the projector");
+text!(PHONE_ON_WIFI, "On the church Wi-Fi", "Di Wi-Fi gereja");
+text!(PHONE_WATCH, "Watch", "Ikut baca");
+text!(PHONE_SHOW_CODE, "Show on the projector", "Tayangkan di proyektor");
+text!(PHONE_HIDE_CODE, "Hide from the projector", "Sembunyikan dari proyektor");
 text!(JOIN_TITLE, "Follow along on your phone", "Follow along on your phone");
 text!(JOIN_WIFI, "Join the church Wi-Fi, then scan this code", "Join the church Wi-Fi, then scan this code");
 text!(PHONE_FAR, "Phones can join from any network", "Phones can join from any network");
-text!(PHONE_FAR_HINT, "This computer needs internet. What it sends opens only on phones that scanned the code.", "This computer needs internet. What it sends opens only on phones that scanned the code.");
-text!(PHONE_FAR_WAITING, "Connecting to the internet", "Connecting to the internet");
-text!(PHONE_FAR_LOST, "No internet here right now. Phones on the church Wi-Fi still work, and Artosia keeps trying.", "No internet here right now. Phones on the church Wi-Fi still work, and Artosia keeps trying.");
+text!(PHONE_FAR_WAITING, "Connecting", "Menyambungkan");
+text!(PHONE_FAR_READY, "Connected", "Tersambung");
+text!(PHONE_CONTROL_EDIT, "Control and edit", "Kendali dan ubah");
+text!(PHONE_REMOVE, "Remove", "Lepas");
+text!(PHONE_FAR_LOST, "No internet. The codes work on the church Wi-Fi only.", "Tidak ada internet. Kode hanya untuk ponsel di Wi-Fi gereja.");
 text!(JOIN_FAR, "Point your phone's camera at this code", "Point your phone's camera at this code");
 text!(STATE_CODE, "Phone code", "Phone code");
 text!(PHONE_CONTROL, "Control", "Control");
 text!(PHONE_EDIT, "Edit", "Edit");
-text!(PHONE_EDIT_PIN, "Second PIN for editing", "Second PIN for editing");
-text!(PHONE_EDIT_RULE, "Edit is off until you allow it. Switching Phone off resets it.", "Edit is off until you allow it. Switching Phone off resets it.");
 text!(PHONE_EDIT_BUSY, "A phone's change was not kept: it is open here", "A phone's change was not kept: it is open here");
 text!(PHONE_EDIT_OLD, "A phone's change was not kept: it was out of date", "A phone's change was not kept: it was out of date");
 
@@ -1433,6 +1431,15 @@ pub fn phone_label(number: u32, kind: &str) -> String {
     }
     let word = if indonesian() { "HP" } else { "Phone" };
     if kind.is_empty() { format!("{word} {number}") } else { format!("{word} {number}, {kind}") }
+}
+
+/// The Remove button of one phone, as it is read out.
+pub fn phone_remove(name: &str) -> String {
+    say("phone_remove", None, None, &[("name", text_arg(name))]).unwrap_or_else(|| format!("Remove {name}"))
+}
+
+pub fn phone_removed(name: &str) -> String {
+    say("phone_removed", None, None, &[("name", text_arg(name))]).unwrap_or_else(|| format!("{name} removed"))
 }
 
 /// How many phones in the pews read along.
@@ -1466,9 +1473,9 @@ pub fn remote_failed(problem: &str) -> String {
         return text;
     }
     if indonesian() {
-        return format!("Remote HP gagal dijalankan: {problem}");
+        return format!("Ponsel tidak bisa tersambung: {problem}");
     }
-    format!("The phone remote could not start: {problem}")
+    format!("Phones cannot connect: {problem}")
 }
 
 // Import.

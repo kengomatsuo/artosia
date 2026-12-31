@@ -304,21 +304,6 @@
   "back": "the part's name and its number, in the order the window uses",
   "why": "carried from section_numbered so the phone and the window agree"
  },
- "pair_second": {
-  "text": "Dùng mã PIN thứ hai để sửa chữ",
-  "back": "Use the second PIN to edit words",
-  "why": "Same thứ hai as the computer"
- },
- "pair_first": {
-  "text": "Dùng mã PIN thường",
-  "back": "Use the ordinary PIN",
-  "why": "Mirror"
- },
- "pin_hint_second": {
-  "text": "Gõ mã PIN sửa chữ hiện ở Điện thoại điều khiển",
-  "back": "Type the PIN for editing words shown in Remote control",
-  "why": "Same verb Gõ as the ordinary line"
- },
  "edit": {
   "text": "Sửa",
   "back": "Edit",

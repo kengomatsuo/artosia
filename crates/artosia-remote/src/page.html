@@ -221,7 +221,6 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 #keys-text { line-height: 1.5; }
 
 /* editing (PHONEEDIT1): the Edit pill on the live card, the lists, and one sheet over everything */
-.linkbtn { min-height: 44px; padding: 0 12px; color: var(--go); font-weight: 600; text-align: center; }
 #edit-pill { flex: 0 0 auto; min-width: 92px; height: 44px; padding: 0 16px; border-radius: 3px; background: var(--pill); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 1.0625rem; }
 #edit-pill svg.ic { width: 18px; height: 18px; }
 #now #edit-pill { margin-left: 8px; }
@@ -331,7 +330,6 @@ select.field { appearance: none; -webkit-appearance: none; }
     <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" data-i-aria="pin"></div>
   <p id="pair-error" role="alert"></p>
   <button id="pair-btn" class="cta press" type="button" data-i="connect">Connect</button>
-  <button id="pin-switch" class="linkbtn" type="button" data-keep></button>
   <div data-lang-switch></div>
 </main>
 
@@ -456,6 +454,7 @@ select.field { appearance: none; -webkit-appearance: none; }
   </div>
 </div>
 
+<script>/*SCHNORR*/</script>
 <script>
 "use strict";
 
@@ -485,7 +484,7 @@ const STR = {
     keys_title: "Keys",
     keys_text: "Space or the down arrow: next. Up arrow: back. / : search. C: chorus. V: next verse. B: bridge. 1 to 9: that section. F1 no text, F2 black, F3 logo, F6 projector.",
     lost: "Lost connection", retrying: "Trying again",
-    pair_second: "Second PIN for editing", pair_first: "Use the first PIN", pin_hint_second: "Type the second PIN shown on the computer",
+   
     edit: "Edit", edit_text: "Edit text", sheet_cancel: "Cancel", done: "Done",
     field_title: "Title", field_body: "Body", after_done: "The room sees this after Done",
     changed: "Changed on the computer", use_theirs: "Use theirs", keep_mine: "Keep mine",
@@ -555,9 +554,7 @@ const STR = {
     keys_text: "Spasi atau panah bawah maju, panah atas mundur. Tombol / membuka pencarian. R ke reff, B ke bridge. Angka 1 sampai 9 ke bagian itu. F1 sembunyikan teks, F2 hitam, F3 logo, F6 nyalakan atau matikan proyektor",
     lost: "Terputus dari komputer",
     retrying: "Mencoba tersambung lagi",
-    pair_second: "Pakai PIN kedua untuk ubah teks",
     pair_first: "Pakai PIN biasa",
-    pin_hint_second: "PIN ubah teks ada di komputer, di jendela Remote ponsel",
     edit: "Ubah",
     edit_text: "Ubah teks",
     sheet_cancel: "Batal",
@@ -655,7 +652,6 @@ let sentSearch = "";
 let msgDirty = false;
 let clockTimer = null;
 let wake = null;
-let second = false;
 
 function store(name, get, value) {
   try {
@@ -730,7 +726,6 @@ function applyLang() {
   if (state) render();
   refreshSearchHint();
   tickClock();
-  paintPair();
 }
 function setLang(code) {
   lang = code;
@@ -800,85 +795,181 @@ function question(waits) {
 }
 
 /* ---------- without the same Wi-Fi ---------- */
-/* True only in the copy the relay serves (relay/): the same page, whose questions then go sealed over one
-   WebSocket to the church's computer. The key is made from the code after the address's #, which the browser
-   sends to nobody (relay.rs has the other half). */
-const RELAY = false;
+/* The relays' addresses in the copy that stands on the internet, false in the one the church's computer
+   serves. There the page's questions go sealed through two public relays at once (nostr.rs), so one that
+   stops is not missed. The key is made from the code after the address's #, which the browser sends to
+   nobody (relay.rs has the other half). */
+const RELAY = false, NOTE = 27417;
 const bytesOf = (text) => new TextEncoder().encode(text);
 const toBase64 = (bytes) => { let out = ""; for (const b of bytes) out += String.fromCharCode(b); return btoa(out); };
 const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-let line = null; /* the open line: { room, key, socket, ready, say, count, waiting, onWords, onHost } */
+const toHex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+const random = (many) => crypto.getRandomValues(new Uint8Array(many));
+const LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+let line = null; /* the open line, as farOpen makes it */
 /* What the address asks for: the pews' code, or a controlling phone's code with its PIN. */
 function farCode() {
-  const m = /^#(?:([ce])-)?([0-9a-z-]{12,})$/i.exec(decodeURIComponent(location.hash).replace(/\s/g, ""));
+  const m = /^#(?:(c)-)?([0-9a-z-]{12,})$/i.exec(decodeURIComponent(location.hash).replace(/\s/g, ""));
   if (!m) return null;
   const letters = m[2].toUpperCase().replace(/-/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
   const code = letters.slice(0, 12), pin = letters.slice(12);
-  return code.length === 12 ? { code, pin, kind: (m[1] || "").toLowerCase() } : null;
+  return code.length === 12 ? { code, pin, two: !!m[1] } : null;
 }
+async function stretch(salt, secret, bytes) {
+  const base = await crypto.subtle.importKey("raw", secret, "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytesOf(salt), iterations: 600000 }, base, bytes * 8));
+}
+const aesKey = (bytes) => crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
 async function farOpen(code, two, onWords) {
-  const base = await crypto.subtle.importKey("raw", bytesOf(code), "PBKDF2", false, ["deriveBits"]);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytesOf("artosia relay 1"), iterations: 600000 }, base, 384));
+  const bits = await stretch("artosia room 2", bytesOf(code), 64);
+  const first = RELAY.slice(0, 4), spare = RELAY.slice(4);
+  const mixed = (list) => list.map((one) => [Math.random(), one]).sort((a, b) => a[0] - b[0]).map((pair) => pair[1]);
   line = {
-    room: Array.from(bits.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join(""),
-    key: await crypto.subtle.importKey("raw", bits.slice(16), "AES-GCM", false, ["encrypt", "decrypt"]),
-    two, onWords, onHost: null, socket: null, say: null, count: 0, waiting: new Map(), host: false, wait: 500, alive: 0, sent: Promise.resolve(),
+    code, two, onWords, onHost: null,
+    room: toHex(bits.slice(0, 16)), desk: toHex(bits.slice(16, 32)), key: await aesKey(bits.slice(32)),
+    relays: mixed(first).concat(mixed(spare)), links: [null, null], wait: 500, drift: await farDrift(),
+    computer: null, newest: 0, heard: 0, there: false, parts: new Map(),
+    /* A controlling phone's own: its mark, its half of the key, the key once both halves met. */
+    me: toHex(random(16)), pair: null, half: "", own: null, count: 0, waiting: new Map(), sent: Promise.resolve(), signer: random(32),
   };
-  farDial();
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !line.socket) farDial(); });
+  farDial(0); farDial(1);
+  setInterval(farWatch, 1000);
+  const back = () => { if (document.visibilityState === "visible") { line.wait = 500; [0, 1].forEach((at) => { if (!line.links[at]) farDial(at); }); } };
+  document.addEventListener("visibilitychange", back);
+  window.addEventListener("online", back);
 }
-async function farSeal(text) {
-  const nonce = crypto.getRandomValues(new Uint8Array(12));
-  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, additionalData: bytesOf("phone") }, line.key, bytesOf(text)));
+/* Relays refuse a note a minute off, and some phones' clocks are: the page's own server says the time. */
+async function farDrift() {
+  try {
+    const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" });
+    const at = Date.parse(r.headers.get("date")) + 1000 * (Number(r.headers.get("age")) || 0);
+    return at ? Math.round((at - Date.now()) / 1000) : 0;
+  } catch (e) { return 0; }
+}
+const farNow = () => Math.floor(Date.now() / 1000) + line.drift;
+async function sealWith(key, way, text) {
+  const nonce = random(12);
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, additionalData: bytesOf(way) }, key, bytesOf(text)));
   const all = new Uint8Array(12 + data.length); all.set(nonce); all.set(data, 12);
   return toBase64(all);
 }
-async function farUnseal(text) {
+async function unsealWith(key, text) {
   const all = fromBase64(text);
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12), additionalData: bytesOf("host") }, line.key, all.slice(12))));
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12), additionalData: bytesOf("host") }, key, all.slice(12)));
 }
-function farDrop(socket) {
-  if (line.socket !== socket) return;
-  line.socket = null; line.say = null; line.host = false;
-  for (const one of line.waiting.values()) one.no(new Error("the line is lost"));
-  line.waiting.clear();
-  if (line.onHost) line.onHost(false);
-  if (document.visibilityState === "visible") setTimeout(() => { if (!line.socket) farDial(); }, line.wait + Math.random() * 500);
-  line.wait = Math.min(line.wait * 2, 15000);
+/* Everyone in the pews holds the key, so what says it is the computer must be signed by the key the code is made from. */
+async function farSigned(text) {
+  const { key, sig, body } = JSON.parse(text), raw = fromBase64(key);
+  if (!line.computer) {
+    const letters = Array.from(await stretch("artosia code 2", raw, 12), (b) => LETTERS[b % 32]).join("");
+    if (letters !== line.code) throw new Error("not the computer");
+    line.computer = { name: key, key: await crypto.subtle.importKey("raw", raw, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]) };
+  }
+  if (key !== line.computer.name || !await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, line.computer.key, fromBase64(sig), bytesOf(body))) throw new Error("not the computer");
+  const dot = body.indexOf(".");
+  return { at: Number(body.slice(0, dot)), told: JSON.parse(body.slice(dot + 1)) };
 }
-function farDial() {
-  if (line.socket) return;
-  const socket = new WebSocket(location.origin.replace(/^http/, "ws") + "/ws/" + line.room + (line.two ? "?two=1" : ""));
-  line.socket = socket; line.alive = Date.now();
-  /* A phone that changes from Wi-Fi to mobile data keeps a dead line open for minutes: it is asked, and let go. */
-  const beat = setInterval(() => {
-    if (line.socket !== socket) return clearInterval(beat);
-    if (Date.now() - line.alive > 45000) { socket.close(); return farDrop(socket); }
-    if (socket.readyState === 1) socket.send("ping");
-  }, 15000);
-  const hello = String(crypto.getRandomValues(new Uint32Array(2)).join("-"));
-  const greet = async () => { if (line.two && line.host && line.socket === socket) socket.send(await farSeal(JSON.stringify({ hello }))); };
-  socket.onclose = () => farDrop(socket);
-  socket.onmessage = async (event) => {
-    line.alive = Date.now();
-    if (event.data === "pong") return;
-    const said = JSON.parse(event.data);
-    if ("host" in said) {
-      line.host = said.host; line.say = null; line.wait = 500;
-      if (line.onHost) line.onHost(said.host);
-      return greet();
-    }
-    let told;
-    try { told = await farUnseal(said.m); } catch (e) { return; }
-    if (!line.two) return line.onWords(told);
-    if (told.hello === hello) {
-      line.say = told.say; line.count = 0;
-      for (const one of [...line.waiting.values()]) one.go();
-      return;
-    }
-    const one = line.waiting.get(told.n);
-    if (one) { line.waiting.delete(told.n); one.yes({ ok: told.status >= 200 && told.status < 300, status: told.status, json: async () => told.body }); }
+function farDial(at) {
+  /* The next relay the other link does not hold. */
+  const held = line.links[1 - at];
+  const host = line.relays.find((one) => !held || held.host !== one);
+  if (!host) return;
+  line.relays = line.relays.filter((one) => one !== host).concat(host);
+  const socket = new WebSocket(host), link = { host, socket, open: 0, alive: Date.now(), refused: 0 };
+  line.links[at] = link;
+  const drop = () => {
+    if (line.links[at] !== link) return;
+    line.links[at] = null;
+    try { socket.close(); } catch (e) { /* it is closed */ }
+    if (line.links.every((one) => !one || !one.open)) farAway();
+    if (document.visibilityState === "visible") setTimeout(() => { if (!line.links[at]) farDial(at); }, line.wait + Math.random() * 500);
+    line.wait = Math.min(line.wait * 2, 15000);
   };
+  link.drop = drop;
+  setTimeout(() => { if (!link.open) drop(); }, 10000);
+  socket.onclose = drop;
+  socket.onopen = () => {
+    link.open = Date.now(); line.wait = 500;
+    socket.send(JSON.stringify(["REQ", "a", { kinds: [NOTE], "#x": line.two ? [line.room, line.me] : [line.room], since: farNow() - (line.two ? 5 : 90) }]));
+    if (line.two && !line.own) farGreet();
+  };
+  socket.onmessage = (event) => {
+    link.alive = Date.now();
+    const said = JSON.parse(event.data);
+    if (said[0] === "EVENT") farHear(said[2].content).catch(() => { /* a stranger's note */ });
+    if (said[0] === "CLOSED" || (said[0] === "OK" && said[2] === false && ++link.refused > 1)) drop();
+  };
+}
+function farAway() {
+  line.there = false;
+  if (line.onHost) line.onHost(false);
+}
+/* A computer that says nothing for three beats is away; a link that brings nothing while it is gives way to another relay. */
+function farWatch() {
+  if (document.visibilityState !== "visible") return;
+  if (line.two) {
+    if (!line.own && line.greeted && Date.now() - line.greeted > 4000) farGreet();
+    return;
+  }
+  if (line.there && Date.now() - line.heard > 80000) farAway();
+  line.links.forEach((link) => { if (link && link.open && Date.now() - Math.max(link.open, line.heard) > 40000 && !line.there) link.drop(); });
+}
+async function farHear(content) {
+  const [from, id, at, many] = content.split("/", 4), data = content.slice([from, id, at, many].join("/").length + 1);
+  /* Each note comes by two relays: the first is taken. */
+  const kept = line.parts.get(id) || [];
+  if (kept[at] !== undefined || many > 40) return;
+  kept[at] = data; line.parts.set(id, kept);
+  if (line.parts.size > 200) line.parts.delete(line.parts.keys().next().value);
+  if (kept.filter((part) => part !== undefined).length < many) return;
+  const whole = kept.join("");
+  line.parts.set(id, kept.map(() => ""));
+  if (from) {
+    if (from !== line.me || !line.own) return;
+    const told = JSON.parse(await unsealWith(line.own, whole)), one = line.waiting.get(told.n);
+    if (one) { line.waiting.delete(told.n); one.yes({ ok: told.status >= 200 && told.status < 300, status: told.status, json: async () => told.body }); }
+    return;
+  }
+  const { at: when, told } = await farSigned(await unsealWith(line.key, whole));
+  if (told.half) {
+    if (told.for === line.half && !line.own) await farMeet(told.half);
+    return;
+  }
+  /* Relays keep notes a few minutes, so an old one may come after a new one. */
+  if (when <= line.newest) return;
+  line.newest = when; line.heard = Date.now();
+  if (told.up || told.again) { if (line.own) { line.own = null; farGreet(); } return; }
+  if (told.bye) return line.two ? undefined : farAway();
+  if (!told.words || !line.onWords) return;
+  line.there = true;
+  if (line.onHost) line.onHost(true);
+  line.onWords(told.words);
+}
+/* A controlling phone sends its half of a key and gets the computer's, so what it says next no other phone reads. */
+async function farGreet() {
+  line.greeted = Date.now();
+  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+  const half = toBase64(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)));
+  line.pair = pair; line.half = half;
+  const hello = await sealWith(line.key, "phone", JSON.stringify({ me: line.me, half, at: Date.now() }));
+  farSend("", hello).catch(() => { /* asked again in a moment */ });
+}
+async function farMeet(half) {
+  const theirs = await crypto.subtle.importKey("raw", fromBase64(half), { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = await crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "ECDH", public: theirs }, line.pair.privateKey, 256), "HKDF", false, ["deriveBits"]);
+  line.own = await aesKey(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: bytesOf("artosia room 2"), info: bytesOf("artosia guest 2") }, shared, 256));
+  /* What was asked under the key before is asked again. */
+  for (const one of [...line.waiting.values()]) one.go();
+}
+async function farSend(from, sealed) {
+  const author = toHex(nobleSchnorr.getPublicKey(line.signer)), at = farNow(), tags = [["x", line.desk]];
+  const content = [from, toHex(random(8)), 0, 1, sealed].join("/");
+  const name = new Uint8Array(await crypto.subtle.digest("SHA-256", bytesOf(JSON.stringify([0, author, at, NOTE, tags, content]))));
+  const sig = toHex(await nobleSchnorr.signAsync(name, line.signer));
+  const note = JSON.stringify(["EVENT", { id: toHex(name), pubkey: author, created_at: at, kind: NOTE, tags, content, sig }]);
+  let gone = 0;
+  for (const link of line.links) if (link && link.socket.readyState === 1) { link.socket.send(note); gone++; }
+  if (!gone) throw new Error("the line is lost");
 }
 /* As fetch, for the page's own questions: in the building it is fetch. */
 function ask(path, options) {
@@ -888,23 +979,22 @@ function ask(path, options) {
     const one = { yes, no, go: () => {
       line.waiting.delete(key); key = ++line.count; line.waiting.set(key, one);
       const auth = ((options.headers || {}).Authorization || "").replace(/^Bearer /, "");
-      const socket = line.socket;
-      const text = JSON.stringify({ n: key, say: line.say, method: options.method || "GET", path, auth, body: options.body || "", agent: navigator.userAgent });
+      const text = JSON.stringify({ n: key, method: options.method || "GET", path, auth, body: options.body || "", agent: navigator.userAgent });
       /* One after the other: the computer refuses a number lower than one it has seen, and sealing takes its own time. */
-      line.sent = line.sent.then(() => farSeal(text)).then((sealed) => { if (socket.readyState !== 1) throw new Error("closed"); socket.send(sealed); }).catch(() => { line.waiting.delete(key); no(new Error("the line is lost")); });
+      const own = line.own;
+      line.sent = line.sent.then(() => sealWith(own, "phone", text)).then((sealed) => farSend(line.me, sealed)).catch(() => { line.waiting.delete(key); no(new Error("the line is lost")); });
     } };
     if (options.signal) options.signal.addEventListener("abort", () => { line.waiting.delete(key); no(new Error("too late")); });
     line.waiting.set(key, one);
-    if (line.say) one.go();
+    if (line.own) one.go();
   });
 }
 
-async function pair(pin, edits) {
-  if (edits) second = true;
+async function pair(pin) {
   $("pair-error").textContent = "";
   try {
     /* An iPad calls itself a Macintosh; only its touch screen tells it apart. */
-    const r = await ask("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, edit: second, touch: navigator.maxTouchPoints > 1 }) });
+    const r = await ask("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, touch: navigator.maxTouchPoints > 1 }) });
     if (r.ok) {
       token = (await r.json()).token;
       store(KEY, false, token);
@@ -1656,17 +1746,6 @@ const PIN_LONG = $$("#cells .cell").length;
 function paintCells(v) {
   $$("#cells .cell").forEach((c, i) => { c.textContent = v[i] || ""; c.classList.toggle("at", i === Math.min(v.length, PIN_LONG - 1)); });
 }
-/* The second PIN is typed instead of the first when the computer offers one for editing. */
-function paintPair() {
-  $("pair-lead").dataset.i = second ? "pin_hint_second" : "pin_hint";
-  $("pair-lead").textContent = t(second ? "pin_hint_second" : "pin_hint");
-  $("pin-switch").textContent = t(second ? "pair_first" : "pair_second");
-}
-$("pin-switch").addEventListener("click", () => {
-  second = !second;
-  paintPair();
-  $("pin").value = ""; paintCells(""); $("pair-error").textContent = ""; $("pin").focus();
-});
 $("pair-btn").addEventListener("click", () => pair($("pin").value.trim()));
 $("pin").addEventListener("input", () => {
   const v = $("pin").value.replace(/\D/g, "").slice(0, PIN_LONG);
@@ -1691,7 +1770,7 @@ function followStart() {
   paintFollow();
   if (!RELAY) { followPoll(Math.floor(Math.random() * 1e15)); return; }
   line.onWords = (told) => { words = told; paintFollow(); };
-  line.onHost = (there) => { if (!there) { words = null; paintFollow(); } $("follow-lost").hidden = !!line.socket; };
+  line.onHost = (there) => { if (!there) { words = null; paintFollow(); } $("follow-lost").hidden = there || line.links.some((one) => one && one.open); };
 }
 /* The language this person picked, else the phone's own when the words have it, else what the room reads first. */
 function voiceOf(list) {
@@ -1765,7 +1844,7 @@ async function farStart() {
   window.addEventListener("hashchange", () => location.reload());
   const asked = farCode();
   if (!asked) { show("follow"); $("follow").hidden = false; words = { off: true }; paintFollow(); return; }
-  if (!asked.kind) {
+  if (!asked.two) {
     await farOpen(asked.code, false, () => {});
     followStart();
     return;
@@ -1774,7 +1853,7 @@ async function farStart() {
   try { history.replaceState(null, "", "#c-" + asked.code); } catch (e) { /* ignore */ }
   KEY = KEY + "-" + asked.code.slice(0, 4);
   await farOpen(asked.code, true, null);
-  if (asked.pin) { pair(asked.pin, asked.kind === "e"); return; }
+  if (asked.pin) { pair(asked.pin); return; }
   token = store(KEY, true);
   if (token) start(); else { show("pair"); $("pin").focus(); }
 }
@@ -1784,11 +1863,10 @@ async function farStart() {
   applyLang();
   if (RELAY) { farStart(); return; }
   if (location.pathname === "/follow") { followStart(); return; }
-  const asked = new URLSearchParams(location.search), edits = asked.get("edit");
-  const q = edits || asked.get("pin");
+  const q = new URLSearchParams(location.search).get("pin");
   if (q) {
     try { history.replaceState(null, "", location.pathname); } catch (e) { /* ignore */ }
-    pair(q.trim(), !!edits);
+    pair(q.trim());
     return;
   }
   token = store(KEY, true);

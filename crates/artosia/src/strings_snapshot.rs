@@ -484,7 +484,6 @@ pub fn dump() -> String {
     line(out, "SCREENS_IDENTIFY", SCREENS_IDENTIFY());
     line(out, "REMOTE_SWITCH", REMOTE_SWITCH());
     line(out, "REMOTE_SWITCH_DETAIL", REMOTE_SWITCH_DETAIL());
-    line(out, "REMOTE_SCAN", REMOTE_SCAN());
     line(out, "REMOTE_PIN", REMOTE_PIN());
     line(out, "IMPORT_FOUND", IMPORT_FOUND());
     line(out, "IMPORT_NOT_FOUND", IMPORT_NOT_FOUND());

@@ -40,7 +40,6 @@ pub const GUEST_HEADER: &str = "x-artosia-guest";
 pub const MAX_CONNECTIONS: usize = 400;
 
 pub struct Shared {
-    pub pin: String,
     pub on_command: Box<dyn Fn(RemoteCommand) + Send + Sync>,
     pub inner: Mutex<Inner>,
     pub changed: Condvar,
@@ -87,28 +86,27 @@ impl Guard {
     }
 }
 
-/// Each phone's own wrong PINs, the first PIN's and the second's apart: one that guesses waits, and
-/// keeps nobody else out.
+/// Each phone's own wrong PINs: one that guesses waits, and keeps nobody else out.
 #[derive(Default)]
-pub struct Guards(HashMap<(Caller, bool), Guard>);
+pub struct Guards(HashMap<Caller, Guard>);
 
 impl Guards {
-    fn locked(&self, callers: &[Caller], second: bool, now: Instant) -> bool {
-        callers.iter().any(|caller| self.0.get(&(caller.clone(), second)).and_then(|guard| guard.locked_until).is_some_and(|until| now < until))
+    fn locked(&self, callers: &[Caller], now: Instant) -> bool {
+        callers.iter().any(|caller| self.0.get(caller).and_then(|guard| guard.locked_until).is_some_and(|until| now < until))
     }
 
-    fn failed(&mut self, callers: &[Caller], second: bool, now: Instant) {
+    fn failed(&mut self, callers: &[Caller], now: Instant) {
         if self.0.len() >= MOST_GUARDS {
             self.0.retain(|_, guard| guard.locked_until.is_some_and(|until| now < until));
         }
         for caller in callers {
-            self.0.entry((caller.clone(), second)).or_default().failed(now, caller.limit());
+            self.0.entry(caller.clone()).or_default().failed(now, caller.limit());
         }
     }
 
-    fn passed(&mut self, callers: &[Caller], second: bool) {
+    fn passed(&mut self, callers: &[Caller]) {
         for caller in callers {
-            self.0.remove(&(caller.clone(), second));
+            self.0.remove(caller);
         }
     }
 }
@@ -123,10 +121,10 @@ pub struct Inner {
     pub state: RemoteState,
     pub version: u64,
     pub tokens: HashMap<String, Phone>,
+    pub pin: String,
     pub guards: Guards,
     /// The marks of the newest adds.
     pub adds: VecDeque<String>,
-    pub edit_pin: Option<String>,
     pub follow: crate::follow::Follow,
     pub next_phone: u32,
     pub shutdown: bool,
@@ -329,18 +327,15 @@ fn agent_name(agent: &str, touch: bool) -> String {
 fn pair(shared: &Shared, stream: &mut TcpStream, req: &Request, callers: &[Caller]) {
     let body = serde_json::from_slice::<Value>(&req.body).ok();
     let pin = body.as_ref().and_then(|v| v.get("pin").and_then(Value::as_str)).unwrap_or_default().to_string();
-    // The second PIN is typed on purpose (`edit: true`), so its tries are counted apart.
-    let flag = |name: &str| body.as_ref().and_then(|v| v.get(name).and_then(Value::as_bool)).unwrap_or(false);
-    let (second, touch) = (flag("edit"), flag("touch"));
+    let touch = body.as_ref().and_then(|v| v.get("touch").and_then(Value::as_bool)).unwrap_or(false);
     let mut g = shared.lock();
     let now = Instant::now();
-    if g.guards.locked(callers, second, now) {
+    if g.guards.locked(callers, now) {
         drop(g);
         return json_reply(stream, 429, &json!({"error": "locked"}));
     }
-    let right = if second { g.edit_pin.as_deref() == Some(pin.as_str()) } else { pin == shared.pin };
-    if !right {
-        g.guards.failed(callers, second, now);
+    if pin != g.pin {
+        g.guards.failed(callers, now);
         drop(g);
         return json_reply(stream, 403, &json!({"error": "wrong pin"}));
     }
@@ -349,14 +344,15 @@ fn pair(shared: &Shared, stream: &mut TcpStream, req: &Request, callers: &[Calle
         drop(g);
         return json_reply(stream, 503, &json!({"error": "no randomness"}));
     }
-    g.guards.passed(callers, second);
+    g.guards.passed(callers);
     if g.tokens.len() >= MAX_TOKENS
         && let Some(oldest) = g.tokens.iter().min_by_key(|(_, p)| p.seen).map(|(k, _)| k.clone())
     {
         g.tokens.remove(&oldest);
     }
     g.next_phone += 1;
-    let level = if second { Level::Edit } else { Level::Control };
+    // One code controls and edits; the operator lowers a phone in the Phone dialog.
+    let level = Level::Edit;
     let id = g.next_phone;
     g.tokens.insert(token.clone(), Phone { seen: now, level, id, agent: agent_name(&req.agent, touch) });
     drop(g);
@@ -510,13 +506,7 @@ pub fn paired_count(shared: &Shared) -> usize {
 
 pub fn phones(shared: &Shared) -> Vec<PhoneInfo> {
     let now = Instant::now();
-    let mut list: Vec<PhoneInfo> = shared
-        .lock()
-        .tokens
-        .values()
-        .filter(|p| now.duration_since(p.seen) < PAIRED_WINDOW)
-        .map(|p| PhoneInfo { id: p.id, agent: p.agent.clone(), level: p.level, active: true })
-        .collect();
+    let mut list: Vec<PhoneInfo> = shared.lock().tokens.values().map(|p| PhoneInfo { id: p.id, agent: p.agent.clone(), level: p.level, active: now.duration_since(p.seen) < PAIRED_WINDOW }).collect();
     list.sort_by_key(|p| p.id);
     list
 }

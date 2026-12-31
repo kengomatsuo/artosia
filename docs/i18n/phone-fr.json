@@ -304,21 +304,6 @@
   "back": "the part's name and its number, in the order the window uses",
   "why": "carried from section_numbered so the phone and the window agree"
  },
- "pair_second": {
-  "text": "Second code pour modifier",
-  "back": "Second code for changing",
-  "why": "Same second as the computer"
- },
- "pair_first": {
-  "text": "Revenir au code habituel",
-  "back": "Go back to the usual code",
-  "why": "Mirror"
- },
- "pin_hint_second": {
-  "text": "Le code de modification s'affiche dans Télécommande",
-  "back": "The code for changing shows in Remote control",
-  "why": "Same verb s'affiche as the ordinary line"
- },
  "edit": {
   "text": "Modifier",
   "back": "Edit",

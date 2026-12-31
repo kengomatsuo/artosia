@@ -304,21 +304,6 @@
   "back": "the part's name and its number, in the order the window uses",
   "why": "carried from section_numbered so the phone and the window agree"
  },
- "pair_second": {
-  "text": "改用編輯 PIN 碼",
-  "back": "Use the editing PIN code instead",
-  "why": "link label"
- },
- "pair_first": {
-  "text": "改回一般 PIN 碼",
-  "back": "Back to the ordinary PIN code",
-  "why": "opposite direction of the sibling"
- },
- "pin_hint_second": {
-  "text": "輸入電腦上手機遙控視窗顯示的編輯 PIN 碼",
-  "back": "Type the editing PIN code shown in the phone remote window on the computer",
-  "why": "same verb 輸入 as the ordinary line"
- },
  "edit": {
   "text": "編輯",
   "back": "Edit",

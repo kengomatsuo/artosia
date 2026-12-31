@@ -304,21 +304,6 @@
   "back": "the part's name and its number, in the order the window uses",
   "why": "carried from section_numbered so the phone and the window agree"
  },
- "pair_second": {
-  "text": "Usar o PIN de edição",
-  "back": "Use the editing PIN",
-  "why": "Link label."
- },
- "pair_first": {
-  "text": "Usar o PIN comum",
-  "back": "Use the ordinary PIN",
-  "why": "Mirror of the other link."
- },
- "pin_hint_second": {
-  "text": "Digite o PIN de edição mostrado no computador",
-  "back": "Type the editing PIN shown on the computer",
-  "why": "Same verb Digite as the sibling."
- },
  "edit": {
   "text": "Editar",
   "back": "Edit",

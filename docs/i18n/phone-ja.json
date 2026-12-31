@@ -304,21 +304,6 @@
   "back": "number then name",
   "why": "same order as section_numbered"
  },
- "pair_second": {
-  "text": "編集用のPINを使う",
-  "back": "Use the PIN for editing",
-  "why": "link label"
- },
- "pair_first": {
-  "text": "最初のPINに戻す",
-  "back": "Go back to the first PIN",
-  "why": "the PIN every phone starts with"
- },
- "pin_hint_second": {
-  "text": "パソコンのスマホリモコン画面に出ている編集用の数字を入力",
-  "back": "Type the editing number shown on the computer's phone remote screen",
-  "why": "same verb 入力 as the ordinary line"
- },
  "edit": {
   "text": "編集",
   "back": "Edit",

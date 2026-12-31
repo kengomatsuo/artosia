@@ -89,7 +89,7 @@ question go and ask from version 0, which the computer answers at once (`askAfre
 runs the page's own script in a headless Chrome against a made-up computer, with no server.
 
 A PIN has six figures. Five wrong ones make that phone wait a minute, then two, four, up to fifteen; phones are
-told apart by their address, and far phones, whose questions all come from this computer, by their number at the relay
+told apart by their address, and far phones, whose questions all come from this computer, by the mark each made for itself
 (`X-Artosia-Guest`, believed only from 127.0.0.1). A far phone that connects again has a new number, so all far phones
 together have thirty tries as well. The server answers only to a number, `localhost` or a name without a dot in `Host`,
 and refuses an `Origin` that is not itself, so no web site can use a visitor's browser to reach it. When its 400 places
@@ -193,8 +193,8 @@ delete on single-profile blocks, a non-English Windows) is listed in
 
 ## Editing from a phone (PHONEEDIT1, 2026-11-14)
 
-A paired phone is Control; the Phone dialog gives one phone Edit (a Control/Edit switch per row) and can show a
-second PIN that pairs a phone as Edit. Switching Phone off drops the server, so every level and the second PIN go.
+A paired phone may edit; the Phone page can hold one phone to Control (a Control/Edit switch per row) or remove it,
+which also makes a new PIN so the code it scanned is spent. Switching Phone off drops the server, so every level goes.
 Only an Edit phone is sent `cards`, `people` (no birth year), `events` of the next seven days, `live_card` and
 `locked`; the server refuses every `edit` command from a Control token (403). A revision is a 48-bit hash of the
 fields a phone edits (`edit.rs` `revision`), so any change from any route moves it and nothing is stored: a stale one
@@ -204,28 +204,34 @@ computer answers, and a Done sent twice lands once. The computer checks the revi
 A repeating event's edit is an override of that date (`Change::Moved`); a once-only event is changed itself.
 Run a practice window with `--practice --remote-local` to try it: the server then listens on this computer only.
 
-## Three codes, and the words in each person's language (2026-12-30)
+## Two codes, and the words in each person's language (2026-12-31)
 
-The Phone page shows one code at a time, for whom it is picked for (`phone_code.rs`):
+The Phone page shows both codes at once (`phone_code.rs`, `ui/sheets.rs`):
 
 | Code | Opens | Asks for |
 |---|---|---|
 | Watch | `/follow`: the words on the projector, in a language each phone picks | nothing |
-| Control | slides, Black, No text, Logo, one language or all | the PIN, inside the code |
-| Edit | Control, and the words and lists | the second PIN, inside the code |
+| Control and edit | slides, Black, No text, Logo, one language or all, and the words and lists | the PIN, inside the code |
 
-- The Watch code can stand on the projector (`OutputState.join`), with its address under it.
+- Only the Watch code can stand on the projector (`OutputState.join`), with its address under it.
+- Phones on other networks only listen, so the page counts readers only while its codes are the Wi-Fi's.
 - A language a phone picks is its own; the language Control picks changes the projector, mid-song too.
 - What the room must not see (Black, No text, Live off) empties the Watch page as well.
 - A PIN is six digits. PINs and paired phones outlive a crash for three hours (`resume.rs`), and end when Artosia is closed.
 
-## Without the same Wi-Fi (2026-12-30)
+## Without the same Wi-Fi (2026-12-31)
 
-Off until its switch is pressed. The computer and the phones each open a connection outward to a relay
-(`relay/`, a Cloudflare Worker with one Durable Object per room), so nothing in the church's network is opened.
+On by default, with a switch in the Phone dialog. It costs nothing: no server, account or plan of ours is in it. The
+computer and the phones each open connections outward to public Nostr relays (`nostr.rs`), and the phone page is a
+file of this repository, `docs/index.html`, which GitHub Pages serves from main: a push puts it online. Cloudflare is not used (owner, 2026-12-31).
 
-- Two rooms: the pews' (sent once by the computer, passed on to every phone) and the leaders' (a tunnel to this computer's own server, whose PINs still hold).
-- A room's code is 12 letters after the `#`, which a browser never sends. PBKDF2-SHA256 (600,000 rounds) makes the room's name and an AES-256-GCM key from it, so the relay passes on what it cannot read.
-- The code is kept in the settings, so a printed one works next week.
-- The page also names the address on the church's Wi-Fi: that one works when the internet dies.
-- Online since 2026-12-31. `tools/publish-relay.sh` puts a change online, from the release PC with its own Cloudflare sign-in; `examples/page.rs` writes its page from this checkout. For a test: `bunx wrangler dev --port 8787` in `relay/`, and `ARTOSIA_RELAY=ws://127.0.0.1:8787`.
+- Relays: free, run by volunteers, no promise. The computer holds four of the six in `RELAYS`, a phone two, and the next one takes the place of one that stops or refuses. Notes are of an ephemeral kind (27417), so relays do not keep them past a few minutes. A relay whose operator objects is taken off the list.
+- Measured 2026-12-31 on 40 relays from Indonesia: 27 delivered all of 22 notes in 0.15 to 0.4 s and held a quiet line; some large ones refused or did not answer. nos.lol allows 70 connections from one address, and none of the six states its limit, so a few hundred phones on one church Wi-Fi is untested: those have the Wi-Fi address.
+- Two rooms: the pews' (the computer says the words at each change and every 25 s) and the leaders' (a tunnel to this computer's own server, whose PIN still holds).
+- A room's code is 12 letters after the `#`, which a browser never sends. PBKDF2-SHA256 (600,000 rounds) makes the marks notes are found by and an AES-256-GCM key from it, so a relay passes on what it cannot read.
+- Everyone in the pews holds that key, so what the computer says is signed (ECDSA P-256), and the code itself is made from the signing key: a phone checks the one against the other. A leader's phone agrees on a key of its own (ECDH P-256), so no other phone reads its PIN. Neither of the two is post-quantum: browsers have no such form yet.
+- The keys are kept in the settings, so a printed code works next week.
+- With no internet the codes name the church's Wi-Fi by themselves, on the projector too.
+- An old computer's or phone's clock may be wrong and relays refuse a note a minute off, so both take the time from the server they reach.
+- Other ways looked at: WebRTC fails behind mobile networks' shared addresses without a paid relay; public MQTT brokers are for tests by their own terms; ntfy.sh allows 250 messages a day; free tunnels change their address or end after an hour.
+- A test on this computer: `cargo run -p artosia-remote --example serve -- 4793 --relay public`, and `--example page -- <folder>` for its page. `--example page` alone writes it again, which a test holds to the page in the program.

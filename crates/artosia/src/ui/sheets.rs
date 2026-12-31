@@ -574,7 +574,11 @@ pub(super) fn settings_page(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
         Sheet::Keys => (t::KEYS_TITLE(), keys(k)),
         _ => (PARTS.get(s.settings_part).map_or(t::SETTINGS_ABOUT(), |(name, _)| name()), settings(s, k, &mut popups)),
     };
-    let wide = if shown == Sheet::Keys { 960.0 } else { 680.0 };
+    let wide = match shown {
+        Sheet::Keys => 960.0,
+        Sheet::Remote => 1000.0,
+        _ => 680.0,
+    };
     let head = row().w_full().gap(space::S3).center_y().child(text(title).font(type_::HEADING).color(k.c.text_base).grow(1.0)).child(btn(t::BTN_CLOSE()).icon(&icons::CLOSE).hint("Esc").focusable().build(k, |s, tx| {
         s.close_sheet();
         tx.blur();
@@ -852,137 +856,122 @@ fn screens(s: &App, k: &Kit) -> El {
     body
 }
 
+/// Phones: the switch that lets them in, the one for phones on other networks, and both codes side by side.
 fn remote(s: &App, k: &Kit) -> El {
+    use crate::firewall::Standing;
     // On while the firewall step is still answering: the remote starts after it.
-    let on = s.remote.is_some() || s.firewall != crate::firewall::Standing::Idle;
-    let mut body = col().child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Phone)).w_full().gap(space::S4).child(
-        row()
-            .w_full()
-            .gap(space::S3)
-            .center_y()
-            .child(text(t::REMOTE_SWITCH_DETAIL()).font(type_::BODY).color(k.c.text_base).grow(1.0))
-            .child(
-                Switch::new(on)
-                    .label(t::REMOTE_SWITCH())
-                    .hide_label()
-                    .on_toggle(|s: &mut App| {
-                        let on = !(s.remote.is_some() || s.firewall != crate::firewall::Standing::Idle);
-                        s.set_remote(on);
-                    })
-                    .build(k)
-                    .key("remote-switch")
-                    .autofocus(),
-            ),
-    );
+    let on = s.remote.is_some() || s.firewall != Standing::Idle;
+    let trouble = s.remote_problem.as_ref().map(|problem| t::remote_failed(problem));
     // What Windows is about to ask comes before its box; the warning replaces it when the answer was no.
-    match s.firewall {
-        crate::firewall::Standing::Asking => body = body.child(crate::ui::widgets::wrapped(t::REMOTE_FIREWALL_ASKING()).font(type_::BODY).color(k.c.text_muted).wrap()),
-        crate::firewall::Standing::Refused => body = body.child(crate::ui::widgets::wrapped(t::REMOTE_FIREWALL_REFUSED()).font(type_::BODY).color(theme::warn_ink()).wrap()),
-        _ => {}
-    }
-    if let Some(problem) = &s.remote_problem {
-        body = body.child(crate::ui::widgets::wrapped(t::remote_failed(problem)).font(type_::BODY).color(theme::warn_ink()).wrap());
-    }
-    if let Some(server) = s.remote.as_ref() {
-        body = body.child(codes(s, k, server)).children(phones_part(s.remote_code, k, server));
-    }
-    body
+    let first = match s.firewall {
+        Standing::Asking => Some((t::REMOTE_FIREWALL_ASKING().to_string(), false)),
+        Standing::Refused => Some((t::REMOTE_FIREWALL_REFUSED().to_string(), true)),
+        _ => trouble.map(|words| (words, true)),
+    };
+    let far = match s.relay_reach.filter(|_| s.remote.is_some() && s.settings.phones_far) {
+        Some(artosia_remote::Reach::Open) => Some((t::PHONE_FAR_READY().to_string(), false)),
+        Some(artosia_remote::Reach::Lost) => Some((t::PHONE_FAR_LOST().to_string(), true)),
+        Some(artosia_remote::Reach::Opening) => Some((t::PHONE_FAR_WAITING().to_string(), false)),
+        None => None,
+    };
+    let master = Switch::new(on).label(t::REMOTE_SWITCH()).hide_label().on_toggle(|s: &mut App| {
+        let on = !(s.remote.is_some() || s.firewall != crate::firewall::Standing::Idle);
+        s.set_remote(on);
+    });
+    let anywhere = Switch::new(s.settings.phones_far).label(t::PHONE_FAR()).hide_label().on_toggle(|s: &mut App| s.set_phones_far(!s.settings.phones_far));
+    let switches = col()
+        .w_full()
+        .child(phone_switch(k, t::REMOTE_SWITCH_DETAIL(), first, master.build(k).key("remote-switch").autofocus()))
+        .child(phone_switch(k, t::PHONE_FAR(), far, anywhere.build(k).key("far-switch")));
+    col()
+        .w_full()
+        .gap(space::S3)
+        .child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Phone))
+        .child(switches)
+        .child(row().w_full().h(PHONE_CARDS).gap(space::S4).child(watch_card(s, k)).child(lead_card(s, k)))
 }
 
-/// One code at a time, for the kind of phone that is to scan it: the pews', which only reads along, a
-/// controlling phone's, and one that may change words.
-fn codes(s: &App, k: &Kit, server: &artosia_remote::RemoteServer) -> El {
+/// The height of the two cards at any count of phones, so nothing on the page moves.
+const PHONE_CARDS: f32 = 350.0;
+
+/// A switch with the line of its state under its name; the line keeps its place while it has no words.
+fn phone_switch(k: &Kit, name: &'static str, state: Option<(String, bool)>, switch: El) -> El {
+    let (words, warns) = state.unwrap_or_default();
+    let ink = if warns { theme::warn_ink() } else { k.c.text_muted };
+    let mut line = row().h(16.0).gap(6.0).center_y();
+    if warns {
+        line = line.child(rune::icon(&icons::ALERT, 16.0).color(ink).a11y_hidden());
+    }
+    let words = line.child(text(words).font(type_::SMALL).color(ink).truncate().min_w(0.0));
+    row().w_full().min_h(40.0).gap(space::S3).center_y().child(col().grow(1.0).min_w(0.0).child(text(name).font(type_::BODY_STRONG).color(k.c.text_base)).child(words)).child(switch)
+}
+
+fn phone_card(k: &Kit, name: &'static str) -> El {
+    row().h_full().padding(space::S3).gap(space::S4).radius(k.radius.lg).fill(k.c.layer_02).role("group").label(name)
+}
+
+/// A card's title over its code. Without phones let in, the title is grey over an empty square.
+fn phone_code(s: &App, k: &Kit, who: crate::phone_code::For, name: &'static str, count: Option<String>) -> El {
+    use crate::phone_code::CODE_FRAME;
+    let on = s.remote.is_some();
+    let title = text(name).font(type_::TITLE).color(if on { k.c.text_base } else { k.c.text_muted }).grow(1.0);
+    let mut frame = el().size(CODE_FRAME, CODE_FRAME).center().radius(k.radius.md).fill(if on { rune::Color::WHITE } else { k.c.layer_03 });
+    if let Some((_, picture, side)) = s.remote_qr[who as usize].as_ref().filter(|_| on) {
+        frame = frame.child(el().size(*side, *side).pixels(picture).role("img").label(name));
+    }
+    let head = row().w_full().h(20.0).gap(space::S2).center_y().child(title).children(count.map(|count| text(count).font(type_::SMALL).color(k.c.text_muted)));
+    col().w(CODE_FRAME).gap(space::S2).child(head).child(frame)
+}
+
+fn watch_card(s: &App, k: &Kit) -> El {
     use crate::phone_code::For;
-    let who = s.remote_code;
-    let mut part = col().w_full().gap(space::S3).child(section_label(k, t::PHONE_CODE_FOR())).child(
-        SegmentedControl::new(&[t::PHONE_WATCH(), t::PHONE_CONTROL(), t::PHONE_EDIT()], For::ALL.iter().position(|one| *one == who))
-            .label(t::PHONE_CODE_FOR())
-            .on_pick(|s: &mut App, picked, _: &mut Tx| s.remote_code = For::ALL[picked.min(2)])
-            .build(k)
-            .key("phone-code-for"),
-    );
-    let switch = |label: &'static str, on: bool, key: &'static str, turn: fn(&mut App)| {
-        row().w_full().gap(space::S3).center_y().child(text(label).font(type_::BODY).color(k.c.text_base).grow(1.0)).child(Switch::new(on).label(label).hide_label().on_toggle(turn).build(k).key(key))
-    };
-    match who {
-        For::Watch => part = part.child(switch(t::PHONE_WATCH_SWITCH(), s.settings.follow_on, "follow-switch", |s| s.set_follow(!s.settings.follow_on))),
-        For::Edit => part = part.child(switch(t::PHONE_EDIT_PIN(), s.remote_edit_pin.is_some(), "remote-edit-pin-switch", |s| s.set_remote_edit_pin(s.remote_edit_pin.is_none()))),
-        For::Control => {}
-    }
-    part = part.child(switch(t::PHONE_FAR(), s.settings.phones_far, "far-switch", |s| s.set_phones_far(!s.settings.phones_far)));
-    if s.far_is_lost() {
-        part = part.child(crate::ui::widgets::wrapped(t::PHONE_FAR_LOST()).font(type_::BODY).color(theme::warn_ink()).wrap());
-    } else if s.settings.phones_far {
-        part = part.child(crate::ui::widgets::wrapped(t::PHONE_FAR_HINT()).font(type_::SMALL).color(k.c.text_muted).wrap());
-    }
-    let Some(url) = s.code_url(who) else { return part };
-    let mut card = row().w_full().padding(space::S4).gap(space::S4).center_y().radius(k.radius.lg).fill(k.c.layer_02);
-    let mut frame = el().size(168.0, 168.0).padding(8.0).radius(k.radius.md).fill(rune::Color::WHITE);
-    if let Some((_, code)) = s.remote_qr.as_ref().filter(|(drawn, _)| *drawn == url) {
-        frame = frame.child(el().size(152.0, 152.0).pixels(code));
-    }
-    card = card.child(frame);
-    let plain = s.code_address(who).unwrap_or_default();
-    let mut words = col().grow(1.0).min_w(0.0).gap(space::S2).child(section_label(k, t::REMOTE_SCAN())).child(text(plain).font(type_::BODY_STRONG).color(k.c.text_base).selectable(true).wrap_anywhere());
-    let pin = match who {
-        For::Watch => None,
-        For::Control => Some(s.remote_pin.clone()),
-        For::Edit => s.remote_edit_pin.clone(),
-    };
-    words = match pin {
-        Some(pin) => words.child(el().h(space::S1)).child(section_label(k, t::REMOTE_PIN())).child(text(pin).font(type_::TIMER).color(k.c.text_base)),
-        None => words.child(crate::ui::widgets::wrapped(t::PHONE_WATCH_HINT()).font(type_::BODY).color(k.c.text_muted).wrap()),
-    };
-    let count = if s.settings.phones_far && s.relay_reach == Some(artosia_remote::Reach::Opening) {
-        t::PHONE_FAR_WAITING().to_string()
-    } else if who == For::Watch {
-        t::watchers(s.reading_along())
-    } else {
-        t::phones(server.paired_count())
-    };
-    words = words.child(text(count).font(type_::SMALL).color(k.c.text_muted));
-    if let Some(address) = s.wifi_address(who) {
-        words = words.child(el().h(space::S1)).child(section_label(k, t::PHONE_ON_WIFI())).child(text(address).font(type_::BODY).color(k.c.text_base).selectable(true).wrap_anywhere());
-    }
-    part = part.child(card.child(words));
-    if who == For::Watch {
-        let shown = s.join.is_some();
-        part = part.child(row().child(btn(if shown { t::PHONE_HIDE_CODE() } else { t::PHONE_SHOW_CODE() }).icon(&icons::SCREEN).active(shown).focusable().build(k, |s, _| s.toggle_join()).key("join-show")));
-    }
-    part
+    // Phones on other networks only listen, so there is a count only while the codes are the Wi-Fi's.
+    let count = (s.remote.is_some() && !s.is_far()).then(|| t::watchers(s.reading_along()));
+    let shown = s.join.is_some();
+    let show = btn(if shown { t::PHONE_HIDE_CODE() } else { t::PHONE_SHOW_CODE() }).icon(&icons::SCREEN).active(shown).disabled(s.remote.is_none()).grow().focusable().build(k, |s, _| s.toggle_join()).key("join-show");
+    phone_card(k, t::PHONE_WATCH()).child(phone_code(s, k, For::Watch, t::PHONE_WATCH(), count).child(row().w_full().child(show)))
 }
 
-/// The paired phones with their Control or Edit choice, and the rule line.
-fn phones_part(who: crate::phone_code::For, k: &Kit, server: &artosia_remote::RemoteServer) -> Vec<El> {
-    let mut parts = Vec::new();
-    let phones = server.phones();
-    if !phones.is_empty() {
-        let mut list = col().w_full().gap(space::S2).child(section_label(k, t::PHONE_PAIRED()));
-        for phone in &phones {
-            let (id, name) = (phone.id, t::phone_label(phone.id, &phone.agent));
-            let at = usize::from(phone.level == artosia_remote::Level::Edit);
-            list = list.child(
-                row()
-                    .w_full()
-                    .gap(space::S3)
-                    .center_y()
-                    .child(text(name.clone()).font(type_::BODY).color(k.c.text_base).grow(1.0).min_w(0.0).wrap_anywhere())
-                    .child(
-                        SegmentedControl::new(&[t::PHONE_CONTROL(), t::PHONE_EDIT()], Some(at))
-                            .label(name)
-                            .fit()
-                            .on_pick(move |s: &mut App, picked, _: &mut Tx| s.set_phone_level(id, if picked == 1 { artosia_remote::Level::Edit } else { artosia_remote::Level::Control }))
-                            .build(k),
-                    )
-                    .key(format!("phone-{id}")),
-            );
-        }
-        parts.push(list);
+fn lead_card(s: &App, k: &Kit) -> El {
+    use crate::phone_code::For;
+    let mut code = phone_code(s, k, For::Lead, t::PHONE_CONTROL_EDIT(), None);
+    let card = phone_card(k, t::PHONE_CONTROL_EDIT()).grow(1.0).min_w(0.0);
+    let Some(server) = &s.remote else { return card.child(code) };
+    let mut foot = row().w_full().h(44.0).gap(space::S3);
+    let mut address = col().grow(1.0).min_w(0.0);
+    if let Some(typed) = s.wifi_address() {
+        address = address.child(section_label(k, t::PHONE_ON_WIFI())).child(text(typed).font(type_::BODY_STRONG).color(k.c.text_base).selectable(true));
     }
-    if who != crate::phone_code::For::Watch {
-        parts.push(crate::ui::widgets::wrapped(t::PHONE_EDIT_RULE()).font(type_::SMALL).color(k.c.text_muted).wrap());
+    let (left, right) = s.remote_pin.split_at_checked(3).unwrap_or((&s.remote_pin, ""));
+    foot = foot.child(address).child(col().items_end().child(section_label(k, t::REMOTE_PIN())).child(text(format!("{left} {right}")).font(type_::TIMER).color(k.c.text_base).label(s.remote_pin.clone())));
+    code = code.child(foot);
+    let mut rows = col().key("phone-list").role("list").label(t::PHONE_PAIRED()).w_full().grow(1.0).min_h(0.0).gap(space::S1).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE);
+    for phone in server.phones() {
+        rows = rows.child(phone_row(k, &phone));
     }
-    parts
+    let head = row().h(20.0).center_y().child(section_label(k, &t::phones(server.paired_count())));
+    card.child(code).child(col().grow(1.0).min_w(0.0).h_full().gap(space::S2).child(head).child(rows.scroll_bar(k)))
+}
+
+/// One paired phone: grey while it is not there, held to slides or allowed words too, and its way out.
+fn phone_row(k: &Kit, phone: &artosia_remote::PhoneInfo) -> El {
+    use artosia_remote::Level;
+    let (id, name) = (phone.id, t::phone_label(phone.id, &phone.agent));
+    row()
+        .w_full()
+        .h(36.0)
+        .gap(space::S2)
+        .center_y()
+        .child(text(name.clone()).font(type_::BODY).color(if phone.active { k.c.text_base } else { k.c.text_muted }).truncate().grow(1.0).min_w(0.0))
+        .child(
+            SegmentedControl::new(&[t::PHONE_CONTROL(), t::PHONE_EDIT()], Some(usize::from(phone.level == Level::Edit)))
+                .label(name.clone())
+                .fit()
+                .on_pick(move |s: &mut App, picked, _: &mut Tx| s.set_phone_level(id, if picked == 1 { Level::Edit } else { Level::Control }))
+                .build(k),
+        )
+        .child(btn(t::PHONE_REMOVE()).ghost().small().focusable().build(k, move |s, _| s.remove_phone(id)).label(t::phone_remove(&name)))
+        .key(format!("phone-{id}"))
 }
 
 fn import(s: &App, k: &Kit, layer: &mut Vec<El>) {

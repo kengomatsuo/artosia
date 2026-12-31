@@ -14,6 +14,7 @@ mod index;
 mod lines;
 mod lists;
 mod page;
+mod parts;
 mod songbase;
 mod text;
 mod titles;
@@ -75,20 +76,28 @@ pub enum LyricsError {
 }
 
 /// The words of one pick. Songbase's come from its file in `dir`, where [`read_titles`] keeps it;
-/// any other song's page is read, five seconds at most.
+/// any other song's page is read, five seconds at most. A page that names no part takes the
+/// names from the same song at another source.
 pub fn words(dir: &Path, found: &Found) -> Result<Fetched, LyricsError> {
     let read = |copy: &Found| {
         if page::site_of(&copy.url) == songbase::HOST { songbase::words(dir, &copy.url) } else { page::from_page(&copy.url) }
     };
+    let mut copies = found.others.iter().filter(|copy| copy.lang == found.lang || copy.lang.is_empty() || found.lang.is_empty());
     let mut fetched = read(found);
     // A page that lost its words says nothing about the same song at another source.
-    for copy in found.others.iter().filter(|copy| copy.lang == found.lang || copy.lang.is_empty() || found.lang.is_empty()) {
-        if !matches!(fetched, Err(LyricsError::NotFound | LyricsError::BadAnswer(_) | LyricsError::RateLimited(_))) {
-            break;
-        }
+    while matches!(fetched, Err(LyricsError::NotFound | LyricsError::BadAnswer(_) | LyricsError::RateLimited(_))) {
+        let Some(copy) = copies.next() else { break };
         fetched = read(copy).or(fetched);
     }
     let mut fetched = fetched?;
+    let own = page::site_of(&fetched.url);
+    if !parts::named(&fetched.text)
+        && let Some(copy) = copies.find(|copy| page::site_of(&copy.url) != own)
+        && let Ok(other) = read(copy)
+        && let Some(text) = parts::named_as(&fetched.text, &other.text)
+    {
+        fetched.text = text;
+    }
     if found.source != PASTED {
         // The list names the song alone; a page's heading may add the book or the site.
         fetched.title = found.title.clone();

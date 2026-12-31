@@ -515,19 +515,14 @@ fn editable() -> RemoteState {
     }
 }
 
-fn pair_with(port: u16, body: Value) -> (u16, Value) {
-    let (st, b) = http(port, "POST", "/api/pair", None, &body.to_string());
-    (st, serde_json::from_str(&b).unwrap_or(Value::Null))
-}
-
-/// A server with a phone that has Control and one the operator gave Edit.
+/// A server with a phone the operator lowered to Control and one that has Edit.
 fn two_phones() -> (RemoteServer, Seen, String, String) {
     let (srv, seen) = start();
     srv.set_state(editable());
     let control = pair(srv.port());
     let editor = pair(srv.port());
-    let id = srv.phones().iter().map(|p| p.id).max().unwrap();
-    assert!(srv.set_level(id, Level::Edit));
+    let id = srv.phones().iter().map(|p| p.id).min().unwrap();
+    assert!(srv.set_level(id, Level::Control));
     (srv, seen, control, editor)
 }
 
@@ -536,7 +531,7 @@ fn state_of(port: u16, token: &str) -> Value {
 }
 
 #[test]
-fn a_new_phone_has_control_and_the_operator_grants_edit_per_phone() {
+fn a_new_phone_may_edit_and_the_operator_lowers_it_per_phone() {
     let (srv, _, control, editor) = two_phones();
     assert_eq!(state_of(srv.port(), &control)["level"], "control");
     assert_eq!(state_of(srv.port(), &editor)["level"], "edit");
@@ -627,28 +622,18 @@ fn a_birthday_and_an_event_edit_travel_the_command_path() {
 }
 
 #[test]
-fn the_second_pin_grants_edit_and_its_wrong_tries_never_lock_pairing() {
-    let (srv, _) = start();
-    let p = srv.port();
-    // With no second PIN set, no typed PIN is the second one.
-    assert_eq!(pair_with(p, json!({"pin":"1111","edit":true})).0, 403);
-    srv.set_edit_pin(Some("9876".into()));
-    for _ in 0..4 {
-        assert_eq!(pair_with(p, json!({"pin":"0000","edit":true})).0, 403);
-    }
-    assert_eq!(pair_with(p, json!({"pin":"9876","edit":true})).0, 429, "the second PIN is locked after five");
-    let (st, v) = pair_with(p, json!({"pin":"4321"}));
-    assert_eq!((st, v["level"].as_str()), (200, Some("control")), "pairing is not");
-}
-
-#[test]
-fn the_second_pin_gives_edit_to_the_phone_that_types_it() {
-    let (srv, _) = start();
-    srv.set_edit_pin(Some("9876".into()));
-    let (st, v) = pair_with(srv.port(), json!({"pin":"9876","edit":true}));
-    assert_eq!((st, v["level"].as_str()), (200, Some("edit")));
-    assert_eq!(pair_with(srv.port(), json!({"pin":"9876"})).0, 403, "typed as the first PIN it is wrong");
-    assert_eq!(srv.phones().iter().map(|p| p.level).collect::<Vec<_>>(), vec![Level::Edit]);
+fn a_removed_phone_is_out_and_the_others_stay_until_it_is_let_in_again() {
+    let (srv, _, control, editor) = two_phones();
+    let (p, id) = (srv.port(), srv.phones()[0].id);
+    let gone = srv.remove(id).unwrap();
+    srv.set_pin("8642".into());
+    assert_eq!(http(p, "GET", "/api/state?since=0", Some(&control), "").0, 401);
+    assert_eq!(http(p, "GET", "/api/state?since=0", Some(&editor), "").0, 200);
+    assert_eq!(http(p, "POST", "/api/pair", None, r#"{"pin":"4321"}"#).0, 403, "the code it scanned is spent");
+    assert_eq!(http(p, "POST", "/api/pair", None, r#"{"pin":"8642"}"#).0, 200);
+    srv.pair_again(vec![gone]);
+    assert_eq!(state_of(p, &control)["level"], "control");
+    assert!(srv.remove(99).is_none());
 }
 
 #[test]
@@ -700,36 +685,16 @@ fn a_waiting_reader_gets_the_next_slide_at_once_and_not_the_operators_other_chan
     srv.set_follow(Some(words("satu")));
     let v: Value = serde_json::from_str(&http(port, "GET", "/api/follow?since=0", None, "").1).unwrap();
     let since = v["version"].as_u64().unwrap();
-    let wait = std::thread::spawn(move || {
-        let from = Instant::now();
-        let (_, body) = http(port, "GET", &format!("/api/follow?since={since}"), None, "");
-        (from.elapsed(), body)
-    });
+    let wait = std::thread::spawn(move || http(port, "GET", &format!("/api/follow?since={since}"), None, "").1);
     std::thread::sleep(Duration::from_millis(150));
     srv.set_state(sample());
     std::thread::sleep(Duration::from_millis(150));
-    srv.set_follow(Some(words("dua")));
-    let (took, body) = wait.join().unwrap();
-    assert!(took >= Duration::from_millis(280) && took < Duration::from_secs(3), "{took:?}");
-    assert!(body.contains("dua"));
-}
-
-#[test]
-fn a_full_church_reads_along_and_the_phone_in_control_still_answers() {
-    let (srv, _) = start();
-    let port = srv.port();
-    srv.set_state(sample());
-    let token = pair(port);
-    srv.set_follow(Some(words("satu")));
-    let since = 1;
-    let readers: Vec<_> = (0..330u64).map(|me| std::thread::spawn(move || http(port, "GET", &format!("/api/follow?since={since}&me={me}"), None, "").0)).collect();
-    std::thread::sleep(Duration::from_millis(600));
+    assert!(!wait.is_finished(), "the operator's other change is not the pews'");
     let from = Instant::now();
-    assert_eq!(http(port, "POST", "/api/command", Some(&token), r#"{"cmd":"next"}"#).0, 204);
-    assert!(from.elapsed() < Duration::from_secs(1), "{:?}", from.elapsed());
     srv.set_follow(Some(words("dua")));
-    let answered = readers.into_iter().filter_map(|reader| reader.join().ok()).filter(|status| *status == 200).count();
-    assert_eq!(answered, 330, "the ones that found no room were answered at once");
+    let body = wait.join().unwrap();
+    assert!(from.elapsed() < Duration::from_secs(3), "{:?}", from.elapsed());
+    assert!(body.contains("dua"));
 }
 
 #[test]

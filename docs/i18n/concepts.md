@@ -18,7 +18,7 @@ A second reader of a finished language found one thing under two or three names,
 
 **Names that must not collide.** The word chosen for `design` must not be a form of the verb chosen for `on_projector`, and must not be the word for a preview of the projector's picture. The word for `divider` must not be the word for a whole service of the day. The word for `tour` steps (back, next) must not be the words for moving a slide back and forward.
 
-**One feature, one name.** The listener, the phone remote, the stream and the design each have one name, and the name is a noun: a bare imperative verb on a button in the top bar reads as an order to the volunteer. Its button in the top bar, the title of its dialog and its command in search all read as that same name. A switch inside the dialog says the state (on), not a third form of the name. Do not mix an English word with a local abbreviation in one name.
+**One feature, one name.** The listener, the phones, the stream and the design each have one name, and the name is a noun: a bare imperative verb on a button in the top bar reads as an order to the volunteer. Its button in the top bar, the title of its dialog and its command in search all read as that same name. A switch inside the dialog says the state (on), not a third form of the name. Do not mix an English word with a local abbreviation in one name.
 
 **Windows of the program.** The word for `program_window` (the windows reached by the tabs) is the language's word for a window of a computer program. It is never the word used for what the projector shows, for the picture on a monitor, or for the monitor itself.
 
@@ -168,7 +168,7 @@ A second reader of a finished language found one thing under two or three names,
 
 ## Outside the window
 
-**`phone_remote`** A web page opened on a volunteer's phone over the church's wireless network, which moves the slides, picks plan items, searches, sends notices and starts a countdown. It joins by a number shown on the computer. It has its own few words, listed in `brief-phone.json`.
+**`phone_remote`** A web page opened on a phone, from any network, by scanning one of two codes. The first lets anyone read along with the words on the projector. The second lets whoever leads move the slides, pick plan items, search, send notices, start a countdown and change words; it carries the number shown on the computer. It has its own few words, listed in `brief-phone.json`.
 
 **`stream`** Broadcasting the projector's picture, with the room's sound, live to a video website, and optionally keeping a file of it. It needs an address and a secret code from the video website.
 
