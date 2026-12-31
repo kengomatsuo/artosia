@@ -52,7 +52,6 @@
 ## Waiting on the owner
 
 - Tailscale sign-in for SSH to the Mac (check mode) [read: ssh mac printed the login link; two 20-minute waits expired].
-- Microsoft Store developer account [card: STORE1].
 
 ## Gotchas
 
@@ -71,4 +70,4 @@
 
 ## Skills to load
 
-`perfect-build`, `design-research`, `house-design-language`, `blind-translation` (every new string in ten languages), `board`, `prior-art`, `ui-patterns`, `house-commit`.
+`design-research`, `blind-translation` (every new string in ten languages), `board`, `prior-art`, `code-rules`, `screen-rules`.

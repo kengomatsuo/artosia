@@ -139,15 +139,12 @@ the page asks for a string nobody wrote, or when a string is never shown.
 
 | Check | Command | Last result (2026-11-11) |
 |---|---|---|
-| Banned patterns in the source | `node ~/.claude/skills/site-design/scripts/lint.mjs target/site/index.html site/style.css site/script.js` | 0 fail; the brand's nav line, footer line and glow border are marked as kept |
-| The rendered page at 1440, 768 and 390 | `node ~/.claude/skills/site-design/scripts/inspect.mjs http://localhost:47932/ --allow hairline,gradient,button-fx` | 0 fail, 1 warning (no video) in both languages |
 | Machine-prose tells in the English | `bun ~/.claude/skills/human-prose/scripts/ai-prose-scan.ts` on the strings | 0 banned, 4 capped lists, all real inventories |
 
-The warning stands: no honest clip of the program exists yet, and the stepped window does
+No honest clip of the program exists yet, and the stepped window does
 that job. The page has not been opened on a real phone.
 
 ## References
 
 The mock the download area was ported from is in `target/site-mock/a/site/`, its pictures in
 `~/Shared/inspo/artosia-site-downloads/mocks/` (`a-hero-1440.png`, `a-hero-390.png`, `a-get-1440.png`).
-The inspector's last result for the area (2026-11-12): 0 FAIL, 1 WARN (no video) with and without the Mac row.
