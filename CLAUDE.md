@@ -11,7 +11,7 @@ A free worship presentation app (songs, Bible verses, video backgrounds) for Win
 ## Commands
 
 ```bash
-cargo build                                   # everything but artosia-video; needs no GStreamer
+cargo build                                   # operator, projector, remote and their libraries, not video, stream or setup; needs no GStreamer
 cargo run -p artosia -- --practice            # practice library in memory, projector off
 cargo run -p artosia -- --snap out.png [--scene <name>] [--query "<text>"] [--light|--dark] [--indonesian]
 tools/snap.sh <folder>                        # every operator scene to PNG
@@ -27,7 +27,7 @@ tools/site-shots.sh                           # the homepage's pictures, rendere
 tools/publish-site.sh                         # builds the homepage and deploys it with wrangler
 ```
 
-The `.ps1` tools, `publish.sh`, `store-package.sh` and `site-shots.sh` need Windows: the release PC is reached from the Mac as `ssh win-pc` (PowerShell). `publish-site.sh` deploys with `CLOUDFLARE_API_TOKEN` when it is set, else with wrangler's own sign-in.
+The `.ps1` tools, `publish.sh`, `store-package.sh` and `site-shots.sh` need Windows: the release PC is reached from the Mac as `ssh win-pc` (PowerShell). `publish-site.sh` deploys with `CLOUDFLARE_API_TOKEN`, from the shell or else from the Mac's gitignored `.env`, and with wrangler's own sign-in when neither has it.
 
 With GStreamer's development files (variables in `crates/artosia-video/README.md`):
 

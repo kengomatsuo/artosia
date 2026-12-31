@@ -3,6 +3,7 @@
   // The homepage, served by Cloudflare at artosia.matsuokengo.com (docs/site.md).
   "name": "artosia-site",
   "compatibility_date": "2026-11-12",
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 }, "traces": { "enabled": true, "head_sampling_rate": 0.01 } },
   // No code: every request is answered from the built folder beside this file.
   "assets": { "directory": "./public" },
   // A custom domain makes its own DNS record and certificate.
