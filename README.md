@@ -18,7 +18,7 @@ Artosia puts song words, Bible verses and announcements on a church's projector.
 | Announcements | Slides that loop before the service, typed in or brought in from a PowerPoint file or a birthday list |
 | Phone | A web page on the same Wi-Fi moves the slides |
 | Languages | English and Indonesian |
-| Updates | Each copy fetches the newest release by itself and checks its signature |
+| Updates | Artosia says when a newer version is out, and checks its signature before it installs it |
 
 ## Getting it
 

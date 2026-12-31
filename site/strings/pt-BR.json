@@ -55,7 +55,7 @@
  "fact_language_term": "Idiomas",
  "fact_language_text": "Português, indonésio, inglês, chinês (simplificado e tradicional), coreano, japonês, espanhol, francês, vietnamita",
  "fact_updates_term": "Atualizações",
- "fact_updates_text": "Cada cópia instalada baixa a versão mais nova sozinha e confere a assinatura digital",
+ "fact_updates_text": "O Artosia avisa quando sai uma versão nova e confere a assinatura digital antes de instalar",
  "fact_price_term": "Preço",
  "fact_price_text": "Grátis, com código aberto sob a licença GPL-3.0-or-later",
  "footer_source": "Código-fonte",

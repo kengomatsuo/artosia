@@ -55,7 +55,7 @@
   "fact_language_term": "言語",
   "fact_language_text": "日本語、インドネシア語、英語、中国語（簡体字と繁体字）、韓国語、スペイン語、ポルトガル語、フランス語、ベトナム語",
   "fact_updates_term": "更新",
-  "fact_updates_text": "入れたものは自動で最新版を取得し、デジタル署名を確認します",
+  "fact_updates_text": "新しい版が出るとお知らせし、入れる前にデジタル署名を確認します",
   "fact_price_term": "価格",
   "fact_price_text": "無料です。ソースコードはGPL-3.0-or-laterで公開しています",
   "footer_source": "ソースコード",

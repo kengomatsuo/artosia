@@ -55,7 +55,7 @@
  "fact_language_term": "语言",
  "fact_language_text": "简体中文、繁体中文、印尼语、英语、韩语、日语、西班牙语、葡萄牙语、法语、越南语",
  "fact_updates_term": "程序更新",
- "fact_updates_text": "每个已安装的程序会自己取得最新版本，并检查它的数字签名",
+ "fact_updates_text": "有新版本时 Artosia 会提醒你，安装前先检查它的数字签名",
  "fact_price_term": "价格",
  "fact_price_text": "免费，源代码以 GPL-3.0-or-later 许可开放",
  "footer_source": "源代码",

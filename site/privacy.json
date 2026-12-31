@@ -14,7 +14,7 @@
       "heading": "What leaves the computer, and when",
       "paragraphs": [
         "Artosia talks to the internet in the cases below and no others. Each one is a plain request for a file or a list. Every web server sees the internet address of the computer that asks, and Artosia cannot hide that.",
-        "Updates (direct download only). Each time it starts, the direct download looks at the project's releases page on GitHub for a newer version. It asks for two small files and sends nothing from your library. If a newer version is there, Artosia downloads it beside the program and swaps it in the next time it starts. The command Check for updates does the same on your press. The Microsoft Store edition never does this; the Store updates it.",
+        "Updates (direct download only). Each time it starts, the direct download looks at the project's releases page on GitHub for a newer version. It asks for two small files and sends nothing from your library. If a newer version is there, Artosia shows what is new and asks. It downloads and installs the version only after you press Update now. To stop the look at each start, turn off Check for updates at start in Settings under About. Check for a new version, in the same place, looks when you press it. The Microsoft Store edition never does this; the Store updates it.",
         "Song words from the web. When you open Songs from the internet, or type a title of four letters or more for a new song, Artosia fetches lists of song titles from sites of Christian songs: liriklagukristen.id, gema.sabda.org, songbase.life, thanhca.httlvn.org and kidung.web.id, a Pakpak hymn book on banurea.github.io, and eleven blogs of Christian songs on blogspot.com, most of them in one of Indonesia's regional languages. It keeps the lists on your computer and fetches them again after a week. From songbase.life it asks for the songs in the window's language and the languages your church sings in. The search runs on your computer, so the title you type is not sent to anyone. When you pick a song, Artosia reads that song's page, and the same song at another of these sites when the first page does not say which part is the chorus. If you paste the address of a page, Artosia reads that page. Search in my browser opens your own browser on a Google search for the words you typed.",
         "Bibles. Opening the Bibles window asks ebible.org and the Beblia project on GitHub (api.github.com and raw.githubusercontent.com) for their lists of translations. Artosia keeps the lists on your computer for a week. Choosing a translation from Beblia reads the start of its file to show the copyright line. Pressing the download button fetches the Bible.",
         "Backdrop pictures and videos. The list of backdrops is inside Artosia. Opening the backdrops window fetches small previews of the tiles on screen from Wikimedia (thumb.wikimedia.org). Pressing Use on one fetches the full picture from thumb.wikimedia.org or the full video from upload.wikimedia.org. The file is then kept on your computer.",
@@ -55,6 +55,12 @@
       "paragraphs": [
         "The Store edition is the same program, packaged for the Microsoft Store. It differs in three ways. It never checks for or downloads updates itself, because the Store does that. It keeps the library in Documents\\Artosia so that an uninstall does not erase the church's songs. It asks Windows, in its package, to list the microphone and camera in Windows privacy settings, where you can turn each off for Artosia.",
         "Microsoft handles the install and its updates. What Microsoft collects when you get an app from the Store is covered by Microsoft's own privacy statement, not by this page."
+      ]
+    },
+    {
+      "heading": "This website",
+      "paragraphs": [
+        "The website artosia.matsuokengo.com counts its visits with Cloudflare Web Analytics. Your browser tells Cloudflare which page you opened, the page you came from and how fast it loaded, and Cloudflare works out the country, browser and kind of device. It sets no cookies and does not follow you to other sites. The program itself has no such counter."
       ]
     },
     {

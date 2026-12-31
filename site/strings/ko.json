@@ -55,7 +55,7 @@
  "fact_language_term": "언어",
  "fact_language_text": "한국어, 영어, 인도네시아어, 중국어(간체, 번체), 일본어, 스페인어, 포르투갈어, 프랑스어, 베트남어",
  "fact_updates_term": "업데이트",
- "fact_updates_text": "설치된 프로그램이 알아서 최신 버전을 받고 디지털 서명을 확인해요",
+ "fact_updates_text": "새 버전이 나오면 알려 주고, 설치하기 전에 디지털 서명을 확인해요",
  "fact_price_term": "가격",
  "fact_price_text": "무료예요. 소스 코드는 GPL-3.0-or-later 라이선스로 공개돼 있어요",
  "footer_source": "소스 코드",

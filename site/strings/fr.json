@@ -76,7 +76,7 @@
  "fact_language_term": "Langues",
  "fact_language_text": "Français, indonésien, anglais, chinois (simplifié et traditionnel), coréen, japonais, espagnol, portugais, vietnamien",
  "fact_updates_term": "Mises à jour",
- "fact_updates_text": "Chaque copie récupère seule la dernière version et vérifie sa signature numérique.",
+ "fact_updates_text": "Artosia signale chaque nouvelle version et vérifie sa signature numérique avant l’installation.",
  "fact_price_term": "Prix",
  "fact_price_text": "Gratuit ; code source ouvert sous la licence GPL-3.0-or-later",
  "footer_source": "Code source",
