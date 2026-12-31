@@ -3,7 +3,7 @@ paths:
   - "crates/artosia/**"
 ---
 
-- No real song lyrics and none of a church's own files (bulletin, birthday list) enter the repository; the church's library stays in gitignored `fixtures/`.
+- No real song lyrics and none of a church's own files (bulletin, birthday list) enter the repository; the church's library stays in gitignored `fixtures/church/` (EasiSlides files in `fixtures/easislides/`).
 - Nothing seeds or clears a church's library: the tour runs on the practice library and gives the church's own back unchanged (`ui/tour.rs`).
 - A click in preview, on a plan row or on a search result never reaches the projector, and an offer or a dropped file only fills preview or the library (`state.rs` `select_at`, `suggest.rs`).
 - Main-window buttons never take keyboard focus, because Rune presses the focused control on Space and Space means next slide; dialogs ask for focus with `.focusable()` (`ui/widgets.rs` `Btn`).

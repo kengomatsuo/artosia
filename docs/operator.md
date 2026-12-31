@@ -479,7 +479,7 @@ The fourth test (2026-11-11, on the build with the changes above, one tester wit
 | The button for what was shown before read as a label cut short in Indonesian | Its brief asks for a name that is complete as it stands |
 | The practice announcements were English in the Indonesian window | They are written in the window's language and follow a switch while nobody has changed them (`strings::PRACTICE_NOTICES`) |
 
-Left as it was: Backspace and the Earlier menu fill Preview and wait for Enter, which is the owner's rule; a toast lies over the tiles under Preview for the seconds it shows. The practice songs and the bundled Bible are English in every language.
+Left as it was: Backspace and the Earlier menu fill Preview and wait for Enter, which is the owner's rule; a toast lies over the tiles under Preview for the seconds it shows. Five of the seven practice songs and the bundled Bible are English in every language.
 
 The test of weekly plans (2026-11-11, one tester with the pointer in Indonesian, one with keys). The pointer did all eight goals in 31 steps and told the dividers from the items at once; the keys did one goal in thirty steps. What they met:
 
