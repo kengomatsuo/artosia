@@ -466,8 +466,7 @@ impl Listener { pub fn start(device: Option<&str>, model: &Path, language: &str,
 
 It compiles and runs. The build needs two tools, both found by `tools/speech-env.sh`:
 
-- **CMake**, the copy inside Visual Studio 2022 Community
-  (`Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin`).
+- **CMake**, the standalone one in `C:\Program Files\CMake`.
 - **libclang**, for `bindgen`: `libclang.dll` and clang's own headers unpacked from LLVM's
   23.1.5 release into `~/.artosia-tools/llvm-23.1.5/bin`, named by `LIBCLANG_PATH`.
 
