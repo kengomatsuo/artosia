@@ -17,8 +17,8 @@ members = [
     "crates/artosia-warp",
 ]
 exclude = ["vendor"]
-# A bare `cargo build` skips artosia-video, the only crate that needs GStreamer's development
-# files; build it with `-p artosia-output --features video` where GStreamer is installed.
+# A bare `cargo build` skips artosia-video and artosia-stream, which need GStreamer's development
+# files, and artosia-setup; build video with `-p artosia-output --features video` and the others with `-p`.
 default-members = [
     "crates/artosia",
     "crates/artosia-core",
