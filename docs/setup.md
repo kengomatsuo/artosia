@@ -236,8 +236,8 @@ can gain reputation / trust with Windows".
 What follows for Artosia: a person is warned at the first download only, because every later
 version arrives through the program's own updater and never through a browser. The warning
 on that first download lasts until the one setup file has been downloaded often enough,
-which is why the file is kept unchanged. The Microsoft Store is the channel with no warning;
-the owner wants a Store edition, which now exists as a package, not yet submitted ([store.md](store.md)).
+which is why the file is kept unchanged. The Microsoft Store is the channel with no warning,
+and the Store edition is live ([store.md](store.md)).
 
 ## Signing (dropped by the owner, 2026-11-12)
 

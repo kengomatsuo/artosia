@@ -1,7 +1,6 @@
-//! The languages the operator window can speak, and how a language other than English and
-//! Indonesian is read. English and Indonesian are written in `strings.rs`, because they are the
-//! two that were reviewed. Every other language is a table, `docs/i18n/<code>.json`, with the
-//! shape of `docs/i18n/id.json`: a key to `{"text": ...}`. A missing key falls back to English.
+//! The languages the operator window can speak. English is written in `strings.rs`; every other
+//! language is a table, `docs/i18n/<code>.json`: a key to `{"text": ...}`. A missing key falls
+//! back to `strings.rs`, to its Indonesian for Indonesian and to English for the rest.
 //!
 //! A table entry's `text` is one of:
 //! - a string with named placeholders, `"{count} slides"`;

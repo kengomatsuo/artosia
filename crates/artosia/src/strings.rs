@@ -71,7 +71,7 @@ macro_rules! text {
         pub fn $name() -> &'static str {
             match language() {
                 ENGLISH => $en,
-                // Indonesian reads its table once it has one, and what is written here until then.
+                // The Indonesian written here shows only for a key its table lacks.
                 INDONESIAN => languages::text(INDONESIAN, stringify!($name)).unwrap_or($id),
                 other => languages::text(other, stringify!($name)).unwrap_or($en),
             }
@@ -79,8 +79,8 @@ macro_rules! text {
     };
 }
 
-/// A sentence of a table language. None for English and Indonesian, which the function writes
-/// itself, and for a key the table lacks, which the function then writes in English.
+/// A sentence of a table language. None for English and for a key the table lacks, which the
+/// function then writes itself.
 fn say(key: &str, case: Option<&str>, count: Option<usize>, args: &[(&str, Arg)]) -> Option<String> {
     let lang = language();
     if !languages::has_table(lang) {
@@ -512,7 +512,7 @@ text!(PLAN_HEADING_NEW, "Heading", "Pemisah baru");
 text!(PLAN_HEADING_RENAME, "Rename", "Rename");
 text!(PLAN_HEADING_WORSHIP, "Worship", "Pujian");
 text!(PLAN_HEADING_WORD, "Word", "Firman");
-// Several plans, one for each service. The Indonesian slots hold the English until a person writes them from the briefs.
+// Several plans, one for each service.
 text!(PLANS_TITLE, "Plans", "Plans");
 text!(PLANS_TODAY, "Today", "Today");
 text!(PLANS_NO_DAY, "No day yet", "No day yet");
@@ -556,7 +556,7 @@ pub fn service_slot(day: &str, time: &str) -> String {
     }
     format!("{day} {time}")
 }
-// A plan's own look. The Indonesian slots hold the English until a person writes them from the briefs.
+// A plan's own look.
 text!(LOOK_FOR_USUAL, "The usual look", "The usual look");
 text!(LOOK_FOR_PLAN, "This plan's own look", "This plan's own look");
 text!(PLAN_OWN_LOOK, "Has its own look", "Has its own look");
@@ -1395,10 +1395,9 @@ pub fn screen_detail(width: u32, height: u32, scale: f32) -> String {
 text!(REMOTE_SWITCH, "Let phones connect", "Izinkan ponsel tersambung");
 text!(REMOTE_SWITCH_DETAIL, "Let phones connect", "Izinkan ponsel tersambung");
 text!(REMOTE_PIN, "PIN", "PIN");
-// The Indonesian argument of the next two is the English again, until a writer who never sees it fills `docs/i18n/id.json`.
 text!(REMOTE_FIREWALL_ASKING, "Windows will ask for permission once, so phones can connect", "Windows akan minta izin sekali, agar ponsel bisa tersambung");
 text!(REMOTE_FIREWALL_REFUSED, "Windows is not letting phones in. Switch this off and on to be asked again", "Pengaman komputer menolak ponsel. Matikan lalu nyalakan lagi, dan beri izin.");
-// What a paired phone may do, set in the Phone dialog (PHONEEDIT1). English twice until a writer fills the tables.
+// What a paired phone may do, set in the Phone dialog (PHONEEDIT1).
 text!(PHONE_PAIRED, "Paired phones", "Paired phones");
 text!(BACKUPS, "Backups", "Backups");
 text!(BACKUPS_HINT, "Artosia copies your library every day and keeps the last 14 days on this computer.", "Artosia copies your library every day and keeps the last 14 days on this computer.");
@@ -1748,8 +1747,7 @@ pub fn birthdays_imported(count: usize, unread: usize) -> String {
 }
 text!(ANNOUNCEMENT_PREVIEW, "On the projector", "Pratinjau");
 
-// Cards that fill themselves: a Bible passage and the birthdays. Indonesian is written later
-// from the brief; English stands in both.
+// Cards that fill themselves: a Bible passage and the birthdays.
 text!(ANNOUNCEMENT_PASSAGE, "Bible reference", "Bible reference");
 text!(PASSAGE_NO_BIBLE, "No Bible is installed, so this card has no words", "No Bible is installed, so this card has no words");
 text!(PASSAGE_UNREADABLE, "The Bible has no verse at that reference", "The Bible has no verse at that reference");
@@ -2124,7 +2122,7 @@ text!(LOOK_LANGUAGE, "Language", "Bahasa");
 pub const LANGUAGE_ENGLISH: &str = "English";
 pub const LANGUAGE_INDONESIAN: &str = "Bahasa Indonesia";
 
-// What the search learned. Indonesian is written later from the brief; English stands in both.
+// What the search learned.
 text!(LEARN_SECTION, "Search", "Pencarian");
 text!(LEARN_ON, "Learn from use", "Ingat pilihan di PC ini");
 text!(LEARN_ON_HINT, "Songs you pick often come first among equal matches", "Hanya mengurutkan hasil yang sama cocok, acara tetap di atas");
@@ -2229,7 +2227,7 @@ pub fn starts_line(section: &str, times: u32, of: u32) -> String {
     format!("Usually started at {section}, {times} of {of} times")
 }
 
-// Where a song of the plan begins. Indonesian is written later from the brief; English stands in both.
+// Where a song of the plan begins.
 text!(TIP_START_HERE, "Start the song at this slide", "Start the song at this slide");
 text!(PLAN_STARTS_AT, "Starts at", "Starts at");
 text!(PLAN_START_BEGINNING, "The beginning", "The beginning");
@@ -2364,7 +2362,7 @@ pub fn bibles_file_failed(why: &str) -> String {
     format!("Could not add the Bible: {why}")
 }
 
-// The first run (`ui/onboard.rs`). English stands in both slots until the brief is written for each language.
+// The first run (`ui/onboard.rs`).
 text!(ONBOARD_SKIP, "Skip setup", "Skip setup");
 text!(ONBOARD_BACK, "Back", "Back");
 text!(ONBOARD_YES, "Yes", "Yes");
@@ -3159,8 +3157,6 @@ mod tests {
         }
     }
 
-    /// The Indonesian in this file is the Indonesian that was reviewed (`docs/i18n/id.json`).
-    /// A line changed here and not there, or there and not here, fails.
     /// The Indonesian table against the briefs it was written from: every brief has a text,
     /// no text is longer than its brief allows, and a variable the brief names is in the text.
     #[test]
