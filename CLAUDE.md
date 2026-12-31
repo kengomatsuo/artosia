@@ -1,6 +1,6 @@
 # Artosia
 
-A free worship presentation app (songs, Bible verses, video backgrounds) for Windows, macOS and Linux, built for an Indonesian-speaking church moving off EasiSlides. The target machine is an old budget Windows PC, so RAM with a looping video background is the first constraint.
+A free worship presentation app (songs, Bible verses, video backgrounds) for Windows, macOS and Linux, built for an Indonesian-speaking church moving off EasiSlides. The target machine is an old budget Windows PC, so RAM with a looping video background is the first constraint, except that the video picture's quality comes before it (owner, 2026-12-29).
 
 - Licence GPL-3.0-or-later, so GPL code from FreeShow and OpenLP can be used.
 - UI is Rune, a pre-release git dependency pinned to a `dev` rev in the root `Cargo.toml`; its docs are `crates/rune/README.md` and `examples/` at that rev. Decisions: `docs/architecture.md`.
