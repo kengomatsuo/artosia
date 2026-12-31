@@ -131,16 +131,17 @@ if [ "$finish" = 0 ]; then
         cp "$built" "$setup"
         sign "$setup"
         echo "This release carries a newly built, signed setup."
-    elif [ "${ARTOSIA_NEW_SETUP:-0}" != "1" ] && gh release download --pattern Artosia-setup.exe --dir "$builds/$version" 2>/dev/null; then
+    elif [ "${ARTOSIA_NEW_SETUP:-0}" = "1" ]; then
+        cp "$built" "$setup"
+        echo "This release carries a NEW setup file."
+    else
+        gh release download --pattern Artosia-setup.exe --dir "$builds/$version" || { echo "Stopped: the last release's setup did not download."; exit 1; }
         if cmp -s "$setup" "$built"; then
             echo "The setup is the last release's file, and a new build gives the same bytes."
         else
             echo "The setup is the last release's file. A new build DIFFERS: if the setup's own code"
             echo "changed, run again with ARTOSIA_NEW_SETUP=1; a new file starts from no trust."
         fi
-    else
-        cp "$built" "$setup"
-        echo "This release carries a NEW setup file."
     fi
 
     # What a person reads first on the release page: the one file to download. The page lists
