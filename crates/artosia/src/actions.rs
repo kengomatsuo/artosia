@@ -1828,7 +1828,7 @@ impl App {
         }
         if let Some(live) = &self.live {
             state.item_title = live.deck.title.clone();
-            state.slides = live.deck.slides.iter().map(|slide| RemoteSlide { label: slide.label.clone(), text: slide.text.clone(), more: slide.more.iter().map(|voice| voice.text.clone()).chain(Some(slide.second.clone()).filter(|second| !second.is_empty())).collect() }).collect();
+            state.slides = live.deck.slides.iter().map(|slide| RemoteSlide { label: slide.label.clone(), text: if slide.text.is_empty() { slide.image_words.clone() } else { slide.text.clone() }, more: slide.more.iter().map(|voice| voice.text.clone()).chain(Some(slide.second.clone()).filter(|second| !second.is_empty())).collect() }).collect();
             state.live_index = Some(live.index);
             state.next_title = self.next_item_title().unwrap_or_default();
             state.languages = self.live_languages().into_iter().filter(|(code, ..)| !code.is_empty()).map(|(code, name, _)| artosia_remote::RemoteLanguage { code, name }).collect();

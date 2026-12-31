@@ -494,6 +494,26 @@
   "back": "Other",
   "why": "Fits any other item"
  },
+ "kind_slides": {
+  "text": "PowerPoint",
+  "back": "PowerPoint",
+  "why": "The program's name"
+ },
+ "kind_video": {
+  "text": "影片",
+  "back": "Video",
+  "why": "The operator window's word"
+ },
+ "kind_audio": {
+  "text": "音訊",
+  "back": "Audio",
+  "why": "The operator window's word"
+ },
+ "kind_scene": {
+  "text": "場景",
+  "back": "Scene",
+  "why": "The operator window's word"
+ },
  "follow_wait": {
   "text": "投影機播出歌詞或經文時，這裡會自動顯示",
   "back": "When the projector shows lyrics or scripture, it appears here automatically",

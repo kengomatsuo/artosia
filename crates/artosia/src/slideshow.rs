@@ -39,6 +39,7 @@ pub fn deck_of(entry: &PlanEntry) -> Option<Deck> {
     let drawn = slides.iter().enumerate().map(|(at, slide)| Slide {
         label: if slide.title.is_empty() { t::stage_place(&(at + 1).to_string(), &count) } else { slide.title.clone() },
         image: picture(&slide.picture).to_string_lossy().into_owned(),
+        image_words: [slide.title.as_str(), slide.text.as_str()].into_iter().filter(|words| !words.is_empty()).collect::<Vec<_>>().join("\n"),
         note: slide.note.clone(),
         ..Slide::default()
     });
@@ -380,7 +381,7 @@ mod tests {
     fn with_deck(app: &mut App, name: &str) -> u64 {
         let folder = std::env::temp_dir().join(format!("artosia-slideshow-{}-{name}", std::process::id()));
         std::fs::create_dir_all(&folder).expect("folder");
-        let slides: Vec<DeckSlide> = [1, 3, 4].map(|number| DeckSlide { number, picture: format!("slide-{number:03}.png"), title: if number == 3 { "Seeds".into() } else { String::new() }, note: format!("Say {number}") }).into();
+        let slides: Vec<DeckSlide> = [1, 3, 4].map(|number| DeckSlide { number, picture: format!("slide-{number:03}.png"), title: if number == 3 { "Seeds".into() } else { String::new() }, text: if number == 3 { "Sown on good soil".into() } else { String::new() }, note: format!("Say {number}") }).into();
         for slide in &slides {
             std::fs::write(folder.join(&slide.picture), b"x").expect("picture");
         }
@@ -396,6 +397,8 @@ mod tests {
         let slide = state.slide.expect("a slide is live");
         assert!(slide.image.ends_with("slide-001.png") && slide.text.is_empty(), "the room sees the picture alone");
         assert_eq!((slide.note.as_str(), state.stage.count), ("Say 1", 3));
+        let words: Vec<&str> = app.live.as_ref().expect("live").deck.slides.iter().map(|slide| slide.image_words.as_str()).collect();
+        assert_eq!(words, ["", "Seeds\nSown on good soil", ""]);
         app.next();
         assert_eq!(app.output_state().slide.map(|slide| slide.label), Some("Seeds".to_string()));
         app.next();

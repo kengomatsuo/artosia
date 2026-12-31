@@ -494,6 +494,26 @@
   "back": "Other",
   "why": "Fits any other item"
  },
+ "kind_slides": {
+  "text": "PowerPoint",
+  "back": "PowerPoint",
+  "why": "The program's name"
+ },
+ "kind_video": {
+  "text": "Vidéo",
+  "back": "Video",
+  "why": "The operator window's word"
+ },
+ "kind_audio": {
+  "text": "Son",
+  "back": "Sound",
+  "why": "The operator window's word"
+ },
+ "kind_scene": {
+  "text": "Scène",
+  "back": "Scene",
+  "why": "The operator window's word"
+ },
  "follow_wait": {
   "text": "Les textes s'afficheront ici dès qu'ils seront projetés",
   "back": "The texts will appear here as soon as they are projected",

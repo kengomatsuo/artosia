@@ -494,6 +494,26 @@
   "back": "Other item",
   "why": "기타 would also read as guitar"
  },
+ "kind_slides": {
+  "text": "PowerPoint",
+  "back": "PowerPoint",
+  "why": "The program's name"
+ },
+ "kind_video": {
+  "text": "영상",
+  "back": "Video",
+  "why": "The operator window's word"
+ },
+ "kind_audio": {
+  "text": "소리",
+  "back": "Sound",
+  "why": "The operator window's word"
+ },
+ "kind_scene": {
+  "text": "장면",
+  "back": "Scene",
+  "why": "The operator window's word"
+ },
  "follow_wait": {
   "text": "프로젝터에 가사나 말씀이 나오면 여기에 저절로 보여요",
   "back": "When lyrics or scripture come up on the projector they show here by themselves",

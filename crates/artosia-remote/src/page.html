@@ -172,8 +172,10 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .prow .t { font-size: 1.0625rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prow .d { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
 .prow .stack { display: none; }
-/* The item on the projector is a red row, as in the plan on the computer. */
+/* The item on the projector is a red row, as in the plan on the computer; yellow while the room does not see it. */
 .prow.live { background: var(--live); }
+#plan-list.kept .prow.live, #plan-list.kept .prow.live .d, #plan-list.kept .prow.live .th { color: var(--on-warn); }
+#plan-list.kept .prow.live { background: var(--warn); }
 .prow.live .d, .prow.live .th { color: #fff; }
 .prow.live .th { background: rgba(0,0,0,0.25); }
 .prow.live .th .pill { display: none; }
@@ -493,7 +495,7 @@ const STR = {
     edit_person: "Birthday", edit_event: "Event", name: "Name", day: "Day", month: "Month",
     date: "Date", starts: "Start", ends: "End", this_date: "Changes this date only",
     delete: "Delete", ask_delete_person: "Delete {0}?", ask_delete_event: "Delete {0} on this date?",
-    live_language: "Language on the screen", all_languages: "All", kind_song: "Song", kind_passage: "Bible passage", kind_item: "Other",
+    live_language: "Language on the screen", all_languages: "All", kind_song: "Song", kind_passage: "Bible passage", kind_item: "Other", kind_slides: "PowerPoint", kind_video: "Video", kind_audio: "Sound", kind_scene: "Scene",
     follow_wait: "The words show up here by themselves", follow_off: "The church has closed this page for now",
     follow_language: "The language you read in", follow_bigger: "Larger text", follow_smaller: "Smaller text"
   },
@@ -591,6 +593,10 @@ const STR = {
     kind_song: "Lagu",
     kind_passage: "Ayat Alkitab",
     kind_item: "Lainnya",
+    kind_slides: "PowerPoint",
+    kind_video: "Video",
+    kind_audio: "Suara",
+    kind_scene: "Gabungan",
     follow_wait: "Lirik dan ayat akan muncul sendiri di sini saat ditayangkan",
     follow_off: "Halaman ini sedang ditutup",
     follow_language: "Bahasa bacaan di ponsel ini",
@@ -1003,7 +1009,7 @@ function icon(name) {
 }
 const groupClass = (group) => " g" + Math.min(Math.max(group | 0, 0), 5);
 const kindIcon = (kind) => (["song", "passage", "announcements"].includes(kind) ? kind : "item");
-const KINDS = { song: "kind_song", passage: "kind_passage", announcements: "edit_cards", item: "kind_item" };
+const KINDS = { song: "kind_song", passage: "kind_passage", announcements: "edit_cards", slides: "kind_slides", video: "kind_video", audio: "kind_audio", scene: "kind_scene" };
 
 /* What the room sees: red while it sees the slide, yellow for what keeps it away. */
 function view(s) {
@@ -1153,7 +1159,7 @@ function renderPlan(s) {
       row.tabIndex = 0; row.setAttribute("role", "button"); row.dataset.id = p.id;
       const th = el("div", "th"); th.append(icon(kindIcon(p.kind)));
       if (p.live) th.append(el("span", "pill live", t("plan_live")));
-      const meta = el("div", "meta"); meta.append(el("div", "t", p.title), el("div", "d", t(KINDS[kindIcon(p.kind)])));
+      const meta = el("div", "meta"); meta.append(el("div", "t", p.title), el("div", "d", t(KINDS[p.kind] || "kind_item")));
       const stack = el("div", "stack");
       const go = el("button", "sp go press", t("show")); go.type = "button";
       go.setAttribute("aria-label", t("plan_show", p.title));
@@ -1167,6 +1173,7 @@ function renderPlan(s) {
       list.append(row);
     });
   }
+  list.classList.toggle("kept", view(s).kept);
   const liveId = (s.plan.find((p) => p.live) || {}).id;
   list.querySelectorAll(".prow").forEach((b) => {
     const isLive = String(liveId) === b.dataset.id;

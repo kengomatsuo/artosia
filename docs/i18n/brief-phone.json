@@ -1793,7 +1793,75 @@
   "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The small grey word under the title of a line of the plan.",
   "moment": "The person reads through the plan.",
   "role": "label",
-  "does": "Says that the line is something other than a song, a Bible text or announcements, such as a video or a sound.",
+  "does": "Says that the line is something no other word of the plan fits.",
+  "budget": 14,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One word that fits any of them."
+ },
+ {
+  "key": "kind_slides",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The small grey word under the title of a line of the plan.",
+  "moment": "The person reads through the plan.",
+  "role": "label",
+  "does": "Says that the line is a deck made in PowerPoint; the name of that program.",
+  "budget": 14,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One word that fits any of them."
+ },
+ {
+  "key": "kind_video",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The small grey word under the title of a line of the plan.",
+  "moment": "The person reads through the plan.",
+  "role": "label",
+  "does": "Says that the line is a film.",
+  "budget": 14,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One word that fits any of them."
+ },
+ {
+  "key": "kind_audio",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The small grey word under the title of a line of the plan.",
+  "moment": "The person reads through the plan.",
+  "role": "label",
+  "does": "Says that the line is music or a recording with nothing to see.",
+  "budget": 14,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One word that fits any of them."
+ },
+ {
+  "key": "kind_scene",
+  "kind": "phone",
+  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. The small grey word under the title of a line of the plan.",
+  "moment": "The person reads through the plan.",
+  "role": "label",
+  "does": "Says that the line is a set of things shown together: a background, a film, music, the logo.",
   "budget": 14,
   "variables": [],
   "cases": [],

@@ -494,6 +494,26 @@
   "back": "Other item",
   "why": "Fits any other item"
  },
+ "kind_slides": {
+  "text": "PowerPoint",
+  "back": "PowerPoint",
+  "why": "The program's name"
+ },
+ "kind_video": {
+  "text": "Video",
+  "back": "Video",
+  "why": "The operator window's word"
+ },
+ "kind_audio": {
+  "text": "Âm thanh",
+  "back": "Sound",
+  "why": "The operator window's word"
+ },
+ "kind_scene": {
+  "text": "Cảnh",
+  "back": "Scene",
+  "why": "The operator window's word"
+ },
  "follow_wait": {
   "text": "Lời hát và Kinh Thánh sẽ tự hiện ở đây khi được chiếu",
   "back": "Lyrics and Bible texts will appear here by themselves when projected",

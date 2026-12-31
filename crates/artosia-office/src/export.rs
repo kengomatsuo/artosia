@@ -39,6 +39,8 @@ pub struct Drawn {
     pub number: usize,
     pub picture: PathBuf,
     pub title: String,
+    /// The words on it apart from its title, a paragraph a line; empty for a file this crate cannot read.
+    pub text: String,
     pub notes: String,
 }
 
@@ -145,15 +147,15 @@ fn finish(tool: Tool, out: &Path, read: Option<&Pptx>) -> Result<Exported, Error
     let slides = drawn
         .into_iter()
         .map(|(number, picture)| {
-            let (title, notes) = match read.and_then(|deck| deck.slides.iter().find(|slide| slide.number == number)) {
-                Some(slide) => (slide.title.clone().unwrap_or_default(), slide.notes.clone()),
+            let (title, text, notes) = match read.and_then(|deck| deck.slides.iter().find(|slide| slide.number == number)) {
+                Some(slide) => (slide.title.clone().unwrap_or_default(), slide.paragraphs.iter().map(|paragraph| paragraph.text.as_str()).collect::<Vec<_>>().join("\n"), slide.notes.clone()),
                 None => {
                     let words = std::fs::read_to_string(picture.with_extension("txt")).unwrap_or_default();
                     let (title, notes) = words.split_once('\n').unwrap_or_default();
-                    (title.to_string(), notes.to_string())
+                    (title.to_string(), String::new(), notes.to_string())
                 }
             };
-            Drawn { number, picture, title: title.trim().to_string(), notes: notes.trim().to_string() }
+            Drawn { number, picture, title: title.trim().to_string(), text: text.trim().to_string(), notes: notes.trim().to_string() }
         })
         .collect();
     Ok(Exported { tool, slides })

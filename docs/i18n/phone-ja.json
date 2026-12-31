@@ -494,6 +494,26 @@
   "back": "Other",
   "why": "Fits any other item"
  },
+ "kind_slides": {
+  "text": "PowerPoint",
+  "back": "PowerPoint",
+  "why": "The program's name"
+ },
+ "kind_video": {
+  "text": "動画",
+  "back": "Video",
+  "why": "The operator window's word"
+ },
+ "kind_audio": {
+  "text": "音声",
+  "back": "Sound",
+  "why": "The operator window's word"
+ },
+ "kind_scene": {
+  "text": "場面",
+  "back": "Scene",
+  "why": "The operator window's word"
+ },
  "follow_wait": {
   "text": "歌詞や聖書の言葉が映ると、ここに自動で表示されます",
   "back": "When lyrics or Bible words are shown, they appear here automatically",
