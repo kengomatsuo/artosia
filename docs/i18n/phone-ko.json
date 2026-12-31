@@ -304,21 +304,6 @@
   "back": "{number}{name}, as in 1절",
   "why": "Same order as the computer"
  },
- "pair_second": {
-  "text": "편집용 PIN으로 연결",
-  "back": "Connect with the editing PIN",
-  "why": "link label"
- },
- "pair_first": {
-  "text": "기본 PIN으로 연결",
-  "back": "Connect with the basic PIN",
-  "why": "the PIN every phone starts with"
- },
- "pin_hint_second": {
-  "text": "컴퓨터의 휴대폰 리모컨 창에 나온 편집용 번호를 입력하세요",
-  "back": "Type the editing number shown in the phone remote window on the computer",
-  "why": "same verb 입력하세요 as the ordinary line"
- },
  "edit": {
   "text": "편집",
   "back": "Edit",

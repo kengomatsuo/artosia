@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src 'self'; connect-src 'self' wss://relay.nostr.com wss://nostr.hifish.org wss://relay.snort.social wss://nostr.bitcoiner.social wss://relay.nostrfeed.com wss://nostrelay.circum.space; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0a">
+<title>Artosia remote</title>
+<style>
+/* The operator window's own look (docs/remote.md): black and white, one condensed face, flat plates with
+   nearly square corners. A colour always says something: red is what the room sees, yellow is hidden or a
+   warning, a section carries the colour it has on the computer. White is what to press. The skeleton is
+   Proclaim Remote's: a two-part switch on top, the slide full width, a drawer of slides. Dark only. */
+@font-face { font-family: Archivo; font-weight: 400 599; src: url("phone/font-500.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: Archivo; font-weight: 600 900; src: url("phone/font-700.ttf") format("truetype"); font-display: swap; }
+:root {
+  --bar: #0a0a0a; --field: #1c1c1c; --deep: #000; --band: #0a0a0a; --row: #1c1c1c; --line: #000; --pill: #363636; --picked: #363636;
+  --text: #f4f4f4; --muted: #b4b4b4; --faint: #8f8f8f;
+  --go: #f4f4f4; --on-go: #111;
+  --live: #cc0022; --warn: #f7cd3a; --on-warn: #111;
+  --font: Archivo, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; background: var(--field); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.3; -webkit-font-smoothing: antialiased; }
+body { overscroll-behavior: none; }
+[hidden] { display: none !important; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; padding: 0; }
+button:focus-visible, input:focus-visible, .prow:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: default; }
+/* With the line lost nothing is pressed (send refuses it); what a button knew about itself is left alone. */
+#remote.lost button:not([data-keep]) { opacity: 0.45; pointer-events: none; }
+svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* A pressed control moves a hair; the look never waits on the network. */
+.press { transition: transform 80ms, filter 80ms; }
+/* What covers the screen comes from the foot of it, where the thumb asked for it, and goes back there.
+   A change of screen or of slide is there at once. */
+@keyframes from-foot { from { transform: translateY(100%); } }
+@keyframes darken { from { background-color: transparent; } }
+#sheet { animation: from-foot 220ms cubic-bezier(0, 0, 0, 1); }
+#confirm { animation: darken 160ms; }
+#confirm .card { animation: from-foot 180ms cubic-bezier(0, 0, 0, 1); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.press:not(:disabled):active { transform: scale(0.97); filter: brightness(0.88); }
+.pill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 3px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.pill:empty { display: none; }
+.pill.live { background: var(--live); color: #fff; }
+.pill.warn { background: var(--warn); color: var(--on-warn); }
+.note { color: var(--muted); font-size: 0.8125rem; margin: 0; overflow-wrap: anywhere; }
+.note:empty { display: none; }
+.scroll { overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+
+/* The stacked pills of a row: Follow over Control in the source, Show over Not now or Add here. */
+.stack { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; width: 96px; }
+.sp { min-height: 44px; border-radius: 3px; background: var(--pill); font-weight: 600; font-size: 0.9375rem; padding: 0 8px; overflow-wrap: anywhere; line-height: 1.15; }
+.sp.go { background: var(--go); color: var(--on-go); }
+.sp.go:disabled { background: var(--pill); color: var(--muted); opacity: 1; }
+
+/* pairing: the PIN in one row, as it is read out */
+#pair { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 28px 24px; max-width: 420px; margin: 0 auto; background: var(--field); }
+#pair h1 { margin: 0; font-size: 2.25rem; line-height: 1.05; font-weight: 700; text-align: center; }
+#pair p.lead { margin: 0; color: var(--muted); text-align: center; }
+.cells { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 54px)); justify-content: center; gap: 6px; }
+.cells .cell { height: 72px; border-radius: 3px; background: var(--deep); display: grid; place-items: center; font-size: 2.25rem; font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--pill); }
+.cells:focus-within .cell.at { border-color: var(--go); }
+#pin { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; background: none; }
+#pair-error { margin: 0; min-height: 1.3em; color: var(--warn); font-weight: 600; font-size: 0.875rem; text-align: center; }
+.cta { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 3px; background: var(--go); color: var(--on-go); font-weight: 700; font-size: 1.0625rem; width: 100%; }
+.cta:disabled { background: var(--pill); color: var(--muted); opacity: 1; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--deep); border-radius: 3px; }
+.seg-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: 3px; color: var(--muted); font-weight: 600; font-size: 0.9375rem; line-height: 1.15; overflow-wrap: anywhere; }
+.seg-btn.on { background: var(--go); color: var(--on-go); }
+
+/* 100vh stands first for a phone from before 2022, which does not know dvh. */
+#remote { height: 100vh; height: 100dvh; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--field); }
+/* top bar: grouped round-rect buttons, a two-segment pill between them */
+#top { flex: 0 0 auto; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 10px; background: var(--bar); }
+.grp { display: flex; align-items: center; background: var(--deep); border-radius: 3px; height: 48px; padding: 0 2px; grid-column: 3; }
+.grp button { width: 46px; height: 44px; display: grid; place-items: center; border-radius: 3px; }
+.grp.solo { width: 48px; padding: 0; justify-content: center; }
+#back-grp, #spacer { grid-column: 1; }
+#seg2 { grid-column: 2; justify-self: center; display: flex; height: 48px; padding: 3px; background: var(--deep); border-radius: 3px; max-width: 100%; min-width: 0; }
+#seg2 button { min-width: 0; padding: 0 18px; border-radius: 3px; font-weight: 600; color: var(--muted); font-size: 1rem; overflow: hidden; text-overflow: ellipsis; }
+#seg2 button[aria-selected="true"] { background: var(--go); color: var(--on-go); }
+/* A narrow phone gives up the spacer and some padding so the longest word of a language still fits whole. */
+@media (max-width: 379px) { #top { grid-template-columns: minmax(0, 1fr) auto; } .grp { grid-column: 2; } #back-grp, #seg2 { grid-column: 1; } #spacer { display: none; } #seg2 button { padding: 0 12px; } }
+
+#lost { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; margin: 10px 12px 0; padding: 10px 14px; border-radius: 3px; background: color-mix(in srgb, var(--warn) 18%, var(--field)); color: var(--text); }
+#lost svg.ic { color: var(--warn); }
+#lost b { display: block; font-size: 0.9375rem; }
+#lost small { color: var(--muted); font-size: 0.8125rem; }
+
+#screens { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.screen { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+
+/* live: the head filled with its state, the slide, what Next will show, the four states, and Back and Next
+   where the thumb rests, just over the drawer */
+#stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+#now { display: flex; align-items: center; gap: 10px; padding: 8px 14px 9px; min-height: 60px; background: var(--field); }
+#now.onair { background: var(--live); color: #fff; }
+#now.kept { background: var(--warn); color: var(--on-warn); }
+#now .who { flex: 1 1 auto; min-width: 0; }
+#now #live-state { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
+#now #live-state:empty { display: none; }
+#now b { display: block; font-size: 1.375rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#now #count { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#now .pill.warn { border: 1px solid var(--on-warn); }
+#slide { flex: 0 0 auto; position: relative; margin: 0; background: #000; aspect-ratio: 16 / 9; max-height: 42vh; width: 100%; display: flex; align-items: center; justify-content: center; padding: 14px 18px; text-align: center; }
+#upnext { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; text-align: left; background: var(--field); border-top: 2px solid #000; }
+#upnext .cap { flex: 0 0 84px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-weight: 600; color: var(--muted); }
+#upnext .words { min-width: 0; font-size: 1.125rem; line-height: 1.3; font-weight: 600; }
+#upnext .further { display: none; }
+#slide p, #slide .voices { margin: 0; font-weight: 700; font-size: clamp(1.15rem, 5.4vw, 1.75rem); line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere; transition: opacity 120ms; }
+#slide.kept .voices { opacity: 0.4; }
+#slide .voices { display: flex; flex-direction: column; gap: 0.5em; min-width: 0; }
+.block { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#slide .block.further { font-size: 0.8em; font-weight: 600; opacity: 0.72; }
+.tile .block.further { font-size: 0.85em; opacity: 0.72; }
+.tile .block { margin-top: 0.25em; }
+.tile .block:first-child { margin-top: 0; }
+#now .tag { flex: 0 0 auto; max-width: 34%; background: #fff; }
+/* A section's plate, in the colour the computer gives that section. */
+.plate { display: inline-block; max-width: 100%; padding: 2px 7px; border-radius: 2px; background: #a5a8ae; color: #111; font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plate:empty { display: none; }
+#steps { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px; padding: 0 4px 4px; background: #000; }
+#steps button { min-height: 84px; border-radius: 3px; background: var(--pill); font-weight: 700; font-size: 1.125rem; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+#steps button span { overflow-wrap: anywhere; }
+#steps button.go { background: var(--go); color: var(--on-go); font-size: 1.5rem; }
+/* The languages of the song that is showing: one alone, or all of them. */
+#langs { flex: 0 0 auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 4px 0; background: #000; }
+#langs::-webkit-scrollbar { display: none; }
+.lang { flex: 1 0 auto; min-height: 44px; padding: 0 14px; border-radius: 3px; background: #262626; color: var(--text); font-weight: 600; font-size: 0.9375rem; white-space: nowrap; }
+.lang[aria-pressed="true"] { background: var(--go); color: var(--on-go); }
+#flags { flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); background: #000; padding: 4px; gap: 4px; }
+.flag { min-height: 60px; background: #262626; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.875rem; font-weight: 600; color: var(--text); padding: 2px; text-align: center; line-height: 1.1; min-width: 0; }
+.flag span { max-width: 100%; overflow-wrap: anywhere; }
+.flag svg.ic { width: 22px; height: 22px; }
+.flag.hides.on { background: var(--warn); color: var(--on-warn); }
+.flag.onair.on { background: var(--live); color: #fff; }
+
+#drawer { flex: 0 0 auto; background: var(--bar); border-radius: 0; display: flex; flex-direction: column; max-height: 100%; }
+#handle { display: grid; place-items: center; height: 26px; width: 100%; }
+#handle i { display: block; width: 44px; height: 5px; border-radius: 2px; background: #6a6a6a; }
+#sections { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 0 12px 8px; flex: 0 0 auto; }
+#sections::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; min-height: 48px; padding: 0 16px; border-radius: 3px; font-weight: 600; font-size: 1rem; white-space: nowrap; color: #111; background: #a5a8ae; }
+.s-verse { background: #5eaaf6; } .s-chorus { background: #ff9d3f; } .s-bridge { background: #b48bf2; } .s-pre { background: #41c4c6; }
+#drawer.onair .chip.live { background: var(--live); color: #fff; }
+#drawer.kept .chip.live { background: var(--warn); color: var(--on-warn); }
+#list { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px 12px calc(12px + env(safe-area-inset-bottom)); }
+#list::-webkit-scrollbar { display: none; }
+/* Folded, the drawer is the sections alone: the next slide is already read over the buttons. */
+#drawer:not(.open) #list { display: none; }
+#drawer:not(.open) { padding-bottom: env(safe-area-inset-bottom); }
+.thumb { flex: 0 0 132px; display: flex; flex-direction: column; gap: 6px; text-align: left; min-width: 0; }
+.thumb .cap { font-size: 0.8125rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thumb .tile { display: block; aspect-ratio: 16 / 9; border-radius: 2px; background: #000; padding: 6px 8px; font-size: 0.6875rem; line-height: 1.25; overflow: hidden; outline: 3px solid transparent; outline-offset: 0; }
+#drawer.onair .thumb.live .tile { outline-color: var(--live); }
+#drawer.kept .thumb.live .tile { outline-color: var(--warn); }
+#drawer.open { position: absolute; left: 0; right: 0; bottom: 0; top: 0; border-radius: 0; z-index: 4; }
+#drawer.open #list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; overflow-y: auto; flex: 1 1 0; min-height: 0; align-content: start; }
+#drawer.open .thumb { flex: initial; }
+#drawer.open .thumb .tile { font-size: 0.8125rem; }
+
+/* plan: headed groups, thumbnail rows */
+#plan-list { flex: 1 1 0; padding-bottom: 96px; }
+.band { padding: 12px 16px; background: var(--band); font-weight: 600; font-size: 0.9375rem; color: var(--muted); }
+.prow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 84px; padding: 10px 14px; text-align: left; background: var(--row); border-bottom: 1px solid var(--line); cursor: pointer; }
+.prow .th { position: relative; flex: 0 0 76px; height: 54px; border-radius: 2px; background: var(--pill); display: grid; place-items: center; color: var(--muted); }
+.prow .th .pill { position: absolute; left: 4px; bottom: 4px; height: 18px; font-size: 0.6875rem; padding: 0 6px; }
+.prow .meta { flex: 1 1 auto; min-width: 0; }
+.prow .t { font-size: 1.0625rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow .d { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+.prow .stack { display: none; }
+/* The item on the projector is a red row, as in the plan on the computer; yellow while the room does not see it. */
+.prow.live { background: var(--live); }
+#plan-list.kept .prow.live, #plan-list.kept .prow.live .d, #plan-list.kept .prow.live .th { color: var(--on-warn); }
+#plan-list.kept .prow.live { background: var(--warn); }
+.prow.live .d, .prow.live .th { color: #fff; }
+.prow.live .th { background: rgba(0,0,0,0.25); }
+.prow.live .th .pill { display: none; }
+.prow.picked:not(.live) { background: var(--picked); }
+.prow.picked .stack { display: flex; }
+.fab { position: absolute; z-index: 3; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border-radius: 3px; background: var(--go); color: var(--on-go); display: grid; place-items: center; }
+.fab svg.ic { width: 30px; height: 30px; stroke-width: 2.4; }
+
+/* search */
+.sbox { flex: 0 0 auto; padding: 12px 14px; background: var(--field); }
+.field { width: 100%; height: 48px; border-radius: 3px; border: 0; background: var(--deep); padding: 0 14px; font-size: 1rem; }
+.field::placeholder { color: var(--faint); opacity: 1; }
+.field:focus { outline: 2px solid var(--go); }
+.lang-pick { appearance: none; -webkit-appearance: none; color: var(--text); font: inherit; font-weight: 600; padding-right: 40px; }
+[data-lang-switch] { position: relative; }
+[data-lang-switch]::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+.lang-pick option { color: #111; background: #fff; }
+#search-hint { padding: 0 16px 8px; }
+#hits { flex: 1 1 0; }
+.hit { display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 10px 14px; background: var(--row); border-bottom: 1px solid var(--line); }
+.hit .th { flex: 0 0 76px; height: 54px; border-radius: 2px; background: var(--pill); display: grid; place-items: center; color: var(--muted); }
+.hit .meta { flex: 1 1 auto; min-width: 0; }
+.hit .t { font-size: 1.0625rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hit .d { color: var(--muted); font-size: 0.875rem; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* more: message, countdown, language, keys */
+#pane-more { padding: 14px; gap: 14px; display: flex; flex-direction: column; }
+.group { background: var(--row); border-radius: 3px; padding: 14px; display: flex; flex-direction: column; gap: 12px; flex: 0 0 auto; }
+.group h2 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two .sp { width: 100%; min-height: 48px; }
+#msg-hide.on { background: var(--warn); color: var(--on-warn); }
+.dial { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; gap: 10px; }
+.dial .step { width: 52px; height: 52px; border-radius: 3px; background: var(--pill); display: grid; place-items: center; }
+.dial .mid { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+[data-clock]:empty::before { content: "0:00"; color: var(--faint); }
+.pill[data-clock]:empty::before { content: none; }
+.dial [data-clock] { font-size: 2.25rem; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 2.9rem; line-height: 1.3; }
+.dial .box { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.875rem; }
+#minutes { width: 72px; height: 44px; border-radius: 3px; border: 0; background: var(--deep); color: var(--text); text-align: center; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+#keys-card { display: none; }
+@media (hover: hover) and (pointer: fine) { #keys-card { display: flex; } }
+#keys-text { line-height: 1.5; }
+
+/* editing (PHONEEDIT1): the Edit pill on the live card, the lists, and one sheet over everything */
+#edit-pill { flex: 0 0 auto; min-width: 92px; height: 44px; padding: 0 16px; border-radius: 3px; background: var(--pill); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 1.0625rem; }
+#edit-pill svg.ic { width: 18px; height: 18px; }
+#now #edit-pill { margin-left: 8px; }
+#now #count { margin-left: auto; }
+#now.has-edit #count { margin-left: 0; }
+#now.has-edit b { flex: 1 1 auto; }
+#edit-list { padding-bottom: 24px; }
+.band.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.band.head .sp { min-height: 44px; width: auto; min-width: 72px; }
+.erow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; background: var(--row); border-bottom: 1px solid var(--line); border-left: 5px solid transparent; }
+.erow.soon { border-left-color: var(--go); }
+.erow.soon .t { font-weight: 800; }
+.erow .meta { flex: 1 1 auto; min-width: 0; }
+.erow .t { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+.erow .d { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+.erow svg.ic { color: var(--muted); transform: rotate(180deg); }
+#sheet { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; z-index: 20; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--field); border-radius: 0; overflow: hidden; }
+#sheet-head { flex: 0 0 auto; display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr) minmax(84px, auto); align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: var(--bar); }
+#sheet-title { text-align: center; font-weight: 700; font-size: 1.0625rem; overflow-wrap: anywhere; line-height: 1.15; }
+.hbtn { min-height: 44px; padding: 0 16px; border-radius: 3px; background: var(--deep); font-weight: 600; font-size: 1.0625rem; }
+.hbtn.go { background: var(--go); color: var(--on-go); }
+.hbtn.go:disabled { background: var(--pill); color: var(--muted); opacity: 1; }
+#sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
+#sheet-conflict { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 3px; background: var(--warn); color: var(--on-warn); }
+#sheet-conflict b { font-size: 1.0625rem; }
+#sheet-conflict .two .sp { min-height: 44px; font-size: 1.0625rem; background: rgba(32, 26, 9, 0.16); color: var(--on-warn); }
+#sheet-conflict .two .sp.go { background: var(--on-warn); color: var(--warn); }
+#sheet-conflict .cmp { color: var(--text); }
+#sheet-conflict .note { color: var(--on-warn); }
+.cmp { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 3px; background: var(--deep); }
+.cmp small { color: var(--muted); font-size: 0.8125rem; }
+.cmp span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.warnline { margin: 0; color: var(--warn); font-weight: 600; font-size: 0.9375rem; }
+.pv { background: #000; border-radius: 2px; padding: 12px 14px; text-align: center; display: flex; flex-direction: column; gap: 6px; max-height: 26vh; overflow: hidden; }
+.pv b { font-size: 1.375rem; line-height: 1.2; overflow-wrap: anywhere; }
+.pv span { font-size: 1.0625rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea.field { height: auto; min-height: 132px; padding: 12px 14px; font-size: 1.125rem; line-height: 1.35; resize: none; }
+.lbl { display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; color: var(--muted); font-weight: 600; }
+.lbl .field { font-size: 1.125rem; color: var(--text); font-weight: 400; }
+select.field { appearance: none; -webkit-appearance: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
+.dangerbtn { min-height: 48px; border-radius: 3px; background: var(--deep); color: var(--warn); font-weight: 600; font-size: 1.0625rem; }
+#confirm { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; background: rgba(0,0,0,0.5); }
+#confirm .card { width: 100%; background: var(--bar); border-radius: 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+#confirm p { margin: 0; font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+
+/* The page for the pews: the words of the moment and nothing to press but this phone's own language and size. */
+#follow { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #000; }
+#follow-title { flex: 0 0 auto; margin: 0; padding: max(14px, env(safe-area-inset-top)) 20px 10px; font-size: 0.9375rem; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 2.6rem; }
+#follow-lost { flex: 0 0 auto; margin: 0 20px 8px; color: var(--warn); font-weight: 600; font-size: 0.9375rem; }
+#follow-words { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 8px 20px 24px; display: flex; flex-direction: column; }
+#follow-words p { margin: auto 0; font-size: calc(1.75rem * var(--size, 1)); font-weight: 600; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+#follow-words p.quiet { font-size: 1.125rem; font-weight: 500; color: var(--muted); text-align: center; text-wrap: balance; }
+#follow-foot { flex: 0 0 auto; display: flex; gap: 4px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--bar); }
+#follow-langs { flex: 1 1 0; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+#follow-langs::-webkit-scrollbar { display: none; }
+#follow-foot .lang, #follow-foot .size { min-height: 52px; font-size: 1.0625rem; }
+.size { flex: 0 0 52px; border-radius: 3px; background: var(--pill); font-weight: 700; }
+#follow-foot #size-up { font-size: 1.5rem; }
+
+/* A short phone: the slide gives up height before the buttons do. */
+@media (max-height: 700px) { #steps button { min-height: 60px; } .flag { min-height: 52px; } #slide { max-height: 34vh; overflow: hidden; } }
+/* A phone on its side: the slide at the left, the keys at the right under the thumb. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #remote { max-width: none; }
+  #top { padding-bottom: 8px; }
+  #stage { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); }
+  #now { grid-column: 1 / 3; min-height: 0; padding: 4px 14px; }
+  #slide { grid-area: 2 / 1 / 4 / 2; height: 100%; max-height: none; aspect-ratio: auto; overflow: hidden; }
+  #upnext, #logo-note { display: none; }
+  #langs { display: none; }
+  #flags { grid-area: 2 / 2; } #steps { grid-area: 3 / 2; }
+  #slide p, #slide .voices { font-size: 1.05rem; }
+  .flag { min-height: 0; }
+  .chip { min-height: 44px; }
+}
+</style>
+</head>
+<body>
+
+<!-- The icons, drawn once. Each is used by its name. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M6 6h12M12 6v12M4 20L20 4"/></symbol>
+  <symbol id="i-black" viewBox="0 0 24 24"><rect x="4" y="6.5" width="16" height="11" rx="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.2 7.6 20l4.4-2 4.4 2L15 13.2"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-song" viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/></symbol>
+  <symbol id="i-passage" viewBox="0 0 24 24"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13H6.5A1.5 1.5 0 0 0 5 18.5zM5 18.5A1.5 1.5 0 0 0 6.5 20H19"/></symbol>
+  <symbol id="i-announcements" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6l-7 4zM17.5 9.5a4 4 0 0 1 0 5"/></symbol>
+  <symbol id="i-item" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-lost" viewBox="0 0 24 24"><path d="M4.5 9.5a11 11 0 0 1 15 0M7.5 13a7 7 0 0 1 9 0M12 17h.01M4 4l16 16"/></symbol>
+</svg>
+
+<main id="pair" hidden>
+  <h1 data-i="pair_title">Artosia remote</h1>
+  <p class="lead" id="pair-lead" data-i="pin_hint"></p>
+  <div class="cells" id="cells"><div class="cell at"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+    <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" data-i-aria="pin"></div>
+  <p id="pair-error" role="alert"></p>
+  <button id="pair-btn" class="cta press" type="button" data-i="connect">Connect</button>
+  <div data-lang-switch></div>
+</main>
+
+<main id="follow" hidden>
+  <h1 id="follow-title"></h1>
+  <p id="follow-lost" role="status" hidden data-i="lost"></p>
+  <div id="follow-words" aria-live="polite"></div>
+  <div id="follow-foot">
+    <div id="follow-langs" role="group" data-i-aria="follow_language"></div>
+    <button id="size-down" class="size press" type="button" data-i-aria="follow_smaller">A</button>
+    <button id="size-up" class="size press" type="button" data-i-aria="follow_bigger">A</button>
+  </div>
+</main>
+
+<main id="remote" hidden>
+  <div id="top">
+    <div class="grp solo" id="back-grp" hidden><button type="button" id="back" data-keep data-i-aria="tab_live"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button></div>
+    <span id="spacer"></span>
+    <div id="seg2" role="tablist">
+      <button type="button" role="tab" data-screen="live" data-keep data-i="tab_live"></button>
+      <button type="button" role="tab" data-screen="plan" data-keep data-i="tab_plan"></button>
+    </div>
+    <div class="grp">
+      <button type="button" id="go-search" data-keep data-i-aria="tab_search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button type="button" id="go-more" data-keep data-i-aria="tab_more"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
+    </div>
+  </div>
+  <div id="lost" role="status" hidden><svg class="ic" aria-hidden="true"><use href="#i-lost"/></svg><div><b data-i="lost"></b><small data-i="retrying"></small></div></div>
+
+  <div id="screens">
+    <section id="pane-live" class="screen" role="tabpanel">
+      <div id="stage">
+        <div id="now"><div class="who"><span id="live-state"></span><b id="title"></b></div><span class="pill warn" id="clock-pill" data-clock-pill data-clock hidden></span><span class="plate tag" id="live-tag"></span><span id="count"></span><button id="edit-pill" class="press" type="button" data-keep hidden><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg><span data-i="edit"></span></button></div>
+        <div id="slide"><div id="live-text" class="voices"></div></div>
+        <button id="upnext" type="button" data-act="next" hidden><span class="cap"><span data-i="next_btn"></span><span class="plate" id="next-tag"></span></span><span class="words" id="next-text"></span></button>
+        <p id="logo-note" class="note" style="padding:0 16px" hidden data-i="logo_needs"></p>
+        <div id="langs" role="group" data-i-aria="live_language" hidden></div>
+        <div id="flags">
+          <button class="flag hides press" type="button" data-toggle="text" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg><span data-i="clear_text"></span></button>
+          <button class="flag hides press" type="button" data-toggle="black" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-black"/></svg><span data-i="black"></span></button>
+          <button class="flag hides press" type="button" data-toggle="logo" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-logo"/></svg><span data-i="logo"></span></button>
+          <button class="flag onair press" type="button" data-toggle="live" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg><span data-i="live"></span></button>
+        </div>
+        <div id="steps">
+          <button class="press" type="button" data-act="prev"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg><span data-i="back"></span></button>
+          <button class="go press" type="button" data-act="next"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span data-i="next_btn"></span></button>
+        </div>
+      </div>
+      <div id="drawer">
+        <button id="handle" type="button" data-keep aria-expanded="false" data-i-aria="jump"><i></i></button>
+        <div id="sections" data-i-aria="jump"></div>
+        <div id="list"></div>
+      </div>
+    </section>
+
+    <section id="pane-plan" class="screen" role="tabpanel" hidden>
+      <div id="plan-list" class="scroll"></div>
+      <button class="fab press" type="button" id="fab" data-keep data-i-aria="tab_search"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </section>
+
+    <section id="pane-search" class="screen" role="tabpanel" hidden>
+      <div class="sbox"><input id="search" class="field" type="search" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-i-ph="search_ph" data-i-aria="search_ph"></div>
+      <p id="search-hint" class="note"></p>
+      <div id="hits" class="scroll"></div>
+    </section>
+
+    <section id="pane-edit" class="screen scroll" role="tabpanel" hidden>
+      <div id="edit-list"></div>
+    </section>
+
+    <section id="pane-more" class="screen scroll" role="tabpanel" hidden>
+      <section class="group" id="edit-group" hidden>
+        <h2 data-i="edit"></h2>
+        <button class="sp press" type="button" data-edit-open="cards" data-i="edit_cards"></button>
+        <button class="sp press" type="button" data-edit-open="people" data-i="edit_birthdays"></button>
+        <button class="sp press" type="button" data-edit-open="events" data-i="edit_week"></button>
+      </section>
+      <section class="group">
+        <h2 data-i="message"></h2>
+        <input id="msg" class="field" maxlength="200" autocomplete="off" data-i-ph="message_ph" data-i-aria="message">
+        <div class="two">
+          <button id="msg-show" class="sp go press" type="button" data-i="message_show"></button>
+          <button id="msg-hide" class="sp press" type="button" data-i="message_hide"></button>
+        </div>
+        <p id="msg-state" class="note"></p>
+      </section>
+      <section class="group">
+        <h2 data-i="countdown"></h2>
+        <div class="dial">
+          <button class="step press" type="button" id="m-less" data-keep data-i-aria="minutes"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
+          <div class="mid"><span data-clock></span><div class="box"><input id="minutes" inputmode="numeric" maxlength="3" value="5" data-i-aria="minutes"><span data-i="minutes"></span></div></div>
+          <button class="step press" type="button" id="m-more" data-keep data-i-aria="minutes"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="two">
+          <button id="cd-start" class="sp go press" type="button" data-i="start"></button>
+          <button id="cd-stop" class="sp press" type="button" data-i="stop"></button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 data-i="language"></h2>
+        <div data-lang-switch></div>
+      </section>
+      <section class="group" id="keys-card">
+        <h2 data-i="keys_title"></h2>
+        <p id="keys-text" class="note" data-i="keys_text"></p>
+      </section>
+    </section>
+  </div>
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true" hidden>
+  <div id="sheet-head">
+    <button id="sheet-cancel" class="hbtn press" type="button" data-keep data-i="sheet_cancel"></button>
+    <div id="sheet-title"></div>
+    <button id="sheet-done" class="hbtn go press" type="button" data-keep data-i="done"></button>
+  </div>
+  <div id="sheet-body"></div>
+  <div id="confirm" hidden>
+    <div class="card"><p id="confirm-text"></p>
+      <div class="two"><button id="confirm-no" class="sp press" type="button" data-keep data-i="sheet_cancel"></button><button id="confirm-yes" class="sp go press" type="button" data-keep data-i="delete"></button></div>
+    </div>
+  </div>
+</div>
+
+<script>/*! noble-secp256k1 3.3.0, schnorr only. MIT License, (c) 2019 Paul Miller (paulmillr.com) */
+(()=>{/*! noble-secp256k1 - MIT License (c) 2019 Paul Miller (paulmillr.com) */var X=Object.freeze,A=0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn,U=0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n,W=0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n,J=0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n,bt=X({p:A,n:U,h:1n,a:0n,b:7n,Gx:W,Gy:J});var M=(t)=>t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"&&t.BYTES_PER_ELEMENT===1,g=(t,n,e="")=>{if(M(t)&&(n===void 0||t.length===n))return t;let r=M(t),s=n!==void 0?` of length ${n}`:"",c=r?`length=${t.length}`:`type=${typeof t}`,i=(e?`"${e}" `:"")+"expected Uint8Array"+s+", got "+c;if(!r)throw TypeError(i);throw RangeError(i)},C=(t,n)=>{if(typeof t!=="boolean")throw TypeError(`"${n}" expected boolean, got type=${typeof t}`);return t},Et=(t)=>Uint8Array.from(t),K=(t,n,e)=>Et(g(t,e,n)),tt=(t,n)=>t.toString(16).padStart(n,"0"),At=Array.from({length:256},(t,n)=>tt(n,2)),nt=(t)=>{let n=[],e="";for(let r of g(t))if(n.push(At[r]),n.length===4096)e+=n.join(""),n.length=0;return e+n.join("")},et=(t)=>{if(typeof t!=="string")throw TypeError("hex invalid");if(t.length%2||!/^[\da-f]*$/i.test(t))throw RangeError("hex invalid");let e=new Uint8Array(t.length/2);for(let r=0,s=0;r<e.length;r++,s+=2){let c=t.charCodeAt(s),i=t.charCodeAt(s+1);e[r]=((c&15)+(c>>6)*9)*16+(i&15)+(i>>6)*9}return e},D=()=>{let t=globalThis?.crypto?.subtle;if(t)return t;throw Error("crypto.subtle must be defined, consider polyfill")},v=(...t)=>{let n=0;for(let s of t)n+=g(s).length;let e=new Uint8Array(n),r=0;for(let s of t)e.set(s,r),r+=s.length;return e},j=(t=32)=>{if(typeof t!=="number")throw TypeError('"len" expected number, got '+typeof t);if(!Number.isSafeInteger(t)||t<0)throw RangeError('"len" expected non-negative safe integer, got '+t);let n=globalThis?.crypto;if(typeof n?.getRandomValues!=="function")throw Error("crypto.getRandomValues must be defined, consider polyfill");return n.getRandomValues(new Uint8Array(t))},xt=BigInt,L=(t,n,e,r="bad number: out of range")=>{if(typeof t!=="bigint")throw TypeError("bad number: expected bigint, got "+typeof t);if(n<=t&&t<e)return t;throw RangeError(r)},o=(t,n=A)=>(t%=n)>=0n?t:n+t,N=(t)=>o(t,U),Bt=(t,n)=>{if(t===0n)throw Error("invert: expected non-zero number");if(n<=1n)throw Error("invert: expected modulus > 1, got "+n);let e=o(t,n),r=n,s=0n,c=1n;while(e!==0n){let u=r/e,l=r-e*u,f=s-c*u;r=e,e=l,s=c,c=f}if(r!==1n)throw Error("invert: does not exist");return o(s,n)},rt=(t)=>{let n=_t[t];if(typeof n!=="function")throw Error("hashes."+t+" not set");return n},G=(t,n,e)=>g(rt(t)(n,e),32,"digest"),z=async(t,n,e)=>g(await rt(t)(n,e),32,"digest");var I=(t)=>{if(t instanceof w)return t;throw TypeError("Point expected")};var st=(t)=>o(o(t*t)*t+7n),P=(t)=>L(t,0n,A),R=(t)=>L(t,1n,A),ot=(t)=>L(t,1n,U),V=(t)=>!(t&1n),St=(t)=>Uint8Array.of(V(t)?2:3),ct=(t)=>{let n=st(R(t)),e=1n;for(let r=n,s=(A+1n)/4n;s>0n;s>>=1n){if(s&1n)e=e*r%A;r=r*r%A}if(o(e*e)!==n)throw Error("sqrt invalid");return new w(t,V(e)?e:o(-e),1n)};class w{static BASE;static ZERO;X;Y;Z;constructor(t,n,e){this.X=P(t),this.Y=R(n),this.Z=P(e),X(this)}static CURVE(){return bt}static fromAffine(t){let{x:n,y:e}=t;return n===0n&&e===0n?S:new w(n,e,1n)}static fromBytes(t){g(t);let n=t.length,e=t[0],r=O(t,1,33);try{if(n===33&&(e===2||e===3)){let s=ct(r);return e===3?s.negate():s}if(n===65&&e===4)return new w(r,O(t,33,65),1n).assertValidity()}catch(s){throw Error("bad point: not on curve")}throw Error("bad point: not on curve")}static fromHex(t){return w.fromBytes(et(t))}get x(){return this.toAffine().x}get y(){return this.toAffine().y}equals(t){let{X:n,Y:e,Z:r}=this,{X:s,Y:c,Z:i}=I(t);return o(n*i)===o(s*r)&&o(e*i)===o(c*r)}is0(){return this.Z===0n}negate(){return new w(this.X,o(-this.Y),this.Z)}double(){return this.add(this)}add(t){let{X:n,Y:e,Z:r}=this,{X:s,Y:c,Z:i}=I(t),u=0n,l=7n,f=0n,d=0n,a=0n,_=o(l*3n),h=o(n*s),p=o(e*c),m=o(r*i),B=o(n+e),y=o(s+c);B=o(B*y),y=o(h+p),B=o(B-y),y=o(n+r);let b=o(s+i);return y=o(y*b),b=o(h+m),y=o(y-b),b=o(e+r),f=o(c+i),b=o(b*f),f=o(p+m),b=o(b-f),a=o(u*y),f=o(_*m),a=o(f+a),f=o(p-a),a=o(p+a),d=o(f*a),p=o(h+h),p=o(p+h),m=o(u*m),y=o(_*y),p=o(p+m),m=o(h-m),m=o(u*m),y=o(y+m),h=o(p*y),d=o(d+h),h=o(b*y),f=o(B*f),f=o(f-h),h=o(B*p),a=o(b*a),a=o(a+h),new w(f,d,a)}subtract(t){return this.add(I(t).negate())}multiply(t,n=!0){if(C(n,"safe"),!n&&t===0n)return S;if(ot(t),t===1n)return this;if(this.equals(T))return Kt(t).p;let e=S,r=S,s=this;for(let c=0;n?c<256:t>0n;c++){if(t&1n)e=e.add(s);else if(n)r=r.add(s);s=s.double(),t>>=1n}return e}multiplyUnsafe(t){return this.multiply(t,!1)}toAffine(){let{X:t,Y:n,Z:e}=this;if(e===0n)return{x:0n,y:0n};if(e===1n)return{x:t,y:n};let r=Bt(e,A);if(o(e*r)!==1n)throw Error("inverse invalid");return{x:o(t*r),y:o(n*r)}}assertValidity(){if(this.is0())throw RangeError("bad point: ZERO");let{x:t,y:n}=this.toAffine();if(R(t),R(n),o(n*n)!==st(t))throw RangeError("bad point: not on curve");return this}toBytes(t=!0){C(t,"isCompressed");let{x:n,y:e}=this.assertValidity().toAffine(),r=E(n);if(t)return v(St(e),r);return v(Uint8Array.of(4),r,E(e))}toHex(t){return nt(this.toBytes(t))}}var T=new w(W,J,1n),S=new w(0n,1n,0n);w.BASE=T;w.ZERO=S;var vt=(t,n,e)=>T.multiply(n,!1).add(t.multiply(e,!1)).assertValidity(),x=(t)=>xt("0x"+(nt(t)||"0")),O=(t,n,e)=>x(t.subarray(n,e)),E=(t)=>et(tt(L(t,0n,2n**256n),64)),Tt=(t)=>{let n=x(g(t,32,"secret key"));return L(n,1n,U,"invalid secret key: outside of range")};var F="SHA-256",_t={hmacSha256Async:async(t,n)=>{g(t,void 0,"key");let e=D(),r=K(n,"message");try{let s={name:"HMAC",hash:F,length:t.length*8},c=await e.importKey("raw",t,s,!1,["sign"]);return new Uint8Array(await e.sign("HMAC",c,r))}finally{r.fill(0)}},hmacSha256:void 0,sha256Async:async(t)=>new Uint8Array(await D().digest(F,g(t,void 0,"message"))),sha256:void 0};var Rt=(t)=>{if(t=t===void 0?j(48):t,g(t),t.length<48||t.length>1024)throw RangeError("expected 48-1024b");let n=o(x(t),U-1n);return E(n+1n)},Ut=(t)=>(n)=>{let e=Rt(n);return{secretKey:e,publicKey:t(e)}};var it=(t)=>Uint8Array.from("BIP0340/"+t,(n)=>n.charCodeAt(0)),Z=(t,...n)=>{let e=G("sha256",it(t));return G("sha256",v(e,e,...n))},Y=(t,...n)=>z("sha256Async",it(t)).then((e)=>z("sha256Async",v(e,e,...n))),k=(t)=>{let n=Tt(t),e=T.multiply(n),{x:r,y:s}=e.assertValidity().toAffine(),c=V(s)?n:N(-n),i=E(r);return{d:c,px:i}},H=(t)=>N(x(t)),ft=(...t)=>H(Z("challenge",...t)),at=async(...t)=>H(await Y("challenge",...t)),ut=(t)=>k(t).px,Lt=Ut(ut),lt=(t,n,e)=>{let r=K(t,"message"),{px:s,d:c}=k(n);return{m:r,px:s,d:c,a:K(e,"auxRand",32)}},yt=(t)=>{let n=H(t);if(n===0n)throw Error("sign failed: k is zero");let{px:e,d:r}=k(E(n));return{rx:e,k:r}},ht=(t,n,e,r)=>v(n,E(N(t+e*r))),dt="invalid signature produced",Ot=(t,n,e=j(32))=>{let{m:r,px:s,d:c,a:i}=lt(t,n,e),u=E(c^x(Z("aux",i))),{rx:l,k:f}=yt(Z("nonce",u,s,r)),d=ht(f,l,ft(l,s,r),c);if(!wt(d,r,s))throw Error(dt);return d},Nt=async(t,n,e=j(32))=>{let{m:r,px:s,d:c,a:i}=lt(t,n,e),u=E(c^x(await Y("aux",i))),{rx:l,k:f}=yt(await Y("nonce",u,s,r)),d=ht(f,l,await at(l,s,r),c);if(!await pt(d,r,s))throw Error(dt);return d},Vt=(t,n)=>t instanceof Promise?t.then(n):n(t),gt=(t,n,e,r)=>{let s=g(t,64,"signature"),c=g(n,void 0,"message"),i=g(e,32,"publicKey"),u,l,f,d;try{let a=x(i);u=ct(a),l=R(O(s,0,32)),f=ot(O(s,32,64)),d=v(E(l),i,c)}catch(a){return!1}return Vt(r(d),(a)=>{try{let{x:_,y:h}=vt(u,f,N(-a)).toAffine();if(!V(h)||_!==l)return!1;return!0}catch(_){return!1}})},wt=(t,n,e)=>gt(t,n,e,ft),pt=async(t,n,e)=>gt(t,n,e,at),mt=X({keygen:Lt,getPublicKey:ut,sign:Ot,verify:wt,signAsync:Nt,verifyAsync:pt}),It=()=>{let t=[],n=T,e=n;for(let r=0;r<33;r++){e=n,t.push(e);for(let s=1;s<128;s++)e=e.add(n),t.push(e);n=e.double()}return t},q=void 0,Q=(t,n)=>{let e=n.negate();return t?e:n},Kt=(t)=>{let n=q||(q=It()),e=S,r=T;for(let s=0;s<33;s++){let c=Number(t&255n);if(t>>=8n,c>128)c-=256,t+=1n;let i=s*128,u=i+Math.abs(c)-1,l=s%2!==0,f=c<0;if(c===0)r=r.add(Q(l,n[i]));else e=e.add(Q(f,n[u]))}if(t!==0n)throw Error("invalid wnaf");return{p:e,f:r}};globalThis.nobleSchnorr=mt;})();
+</script>
+<script>
+"use strict";
+
+/* Every word the page shows, in one table. Indonesian is written for a volunteer at the
+   console, not translated from the English: "Reff" for the chorus, "Tayangkan" for show. */
+const STR = {
+  en: {
+    pair_title: "Artosia remote", pin: "PIN", pin_hint: "Type the PIN shown on the computer", connect: "Connect",
+    wrong_pin: "Wrong PIN", too_many: "Too many tries. Wait a minute.", unreachable: "Cannot reach the computer",
+    tab_live: "Live", tab_plan: "Plan", tab_search: "Search", tab_more: "More",
+    live: "Live", next_btn: "Next", back: "Back",
+    nothing_open: "Nothing open", nothing_live: "Nothing live",
+    n_of: "{0} of {1}", n_slides: "{0} slides",
+    clear_text: "Clear text", black: "Black", logo: "Logo",
+    logo_needs: "Set a logo picture in Artosia first",
+    text_cleared: "Text is cleared", screen_black: "Screen is black", logo_showing: "Logo is showing",
+    projector_off: "Projector is off",
+    jump: "Jump to a section",
+    plan_show: "Show {0}", plan_live: "Live", plan_empty: "The plan is empty",
+    search_ph: "Search songs and verses", search_hint: "Type a title, a line or a verse like John 3 16",
+    searching: "Searching", no_results: "No results",
+    show: "Show", add: "Add", added: "Added", cancel: "Not now", show_aria: "Show {0} now", add_aria: "Add {0} to the plan",
+    message: "Message to the room", message_ph: "Write a message", message_show: "Show", message_hide: "Hide",
+    message_showing: "Showing: {0}",
+    countdown: "Countdown", minutes: "Minutes", start: "Start", stop: "Stop",
+    language: "Language",
+    keys_title: "Keys",
+    keys_text: "Space or the down arrow: next. Up arrow: back. / : search. C: chorus. V: next verse. B: bridge. 1 to 9: that section. F1 no text, F2 black, F3 logo, F6 projector.",
+    lost: "Lost connection", retrying: "Trying again",
+   
+    edit: "Edit", edit_text: "Edit text", sheet_cancel: "Cancel", done: "Done",
+    field_title: "Title", field_body: "Body", after_done: "The room sees this after Done",
+    changed: "Changed on the computer", use_theirs: "Use theirs", keep_mine: "Keep mine",
+    on_computer: "On the computer", yours: "Your text",
+    busy: "Being edited on the computer. Try again in a moment.", too_long: "Too long to change on a phone. Change it on the computer.", gone: "Removed on the computer",
+    edit_cards: "Announcements", edit_birthdays: "Birthdays", edit_week: "This week", edit_none: "Nothing here yet",
+    edit_person: "Birthday", edit_event: "Event", name: "Name", day: "Day", month: "Month",
+    date: "Date", starts: "Start", ends: "End", this_date: "Changes this date only",
+    delete: "Delete", ask_delete_person: "Delete {0}?", ask_delete_event: "Delete {0} on this date?",
+    live_language: "Language on the screen", all_languages: "All", kind_song: "Song", kind_passage: "Bible passage", kind_item: "Other", kind_slides: "PowerPoint", kind_video: "Video", kind_audio: "Sound", kind_scene: "Scene",
+    follow_wait: "The words show up here by themselves", follow_off: "The church has closed this page for now",
+    follow_language: "The language you read in", follow_bigger: "Larger text", follow_smaller: "Smaller text"
+  },
+  id: {
+    too_long: "Teksnya terlalu panjang untuk ponsel. Ubah di komputer saja.",
+    pair_title: "Remote Artosia",
+    pin_hint: "Nomor PIN ada di komputer, di jendela Remote ponsel.",
+    pin: "PIN",
+    connect: "Sambungkan",
+    wrong_pin: "PIN salah",
+    too_many: "Terlalu banyak percobaan. Tunggu semenit.",
+    unreachable: "Komputer tidak bisa dihubungi",
+    tab_live: "Tayang",
+    tab_plan: "Susunan",
+    tab_search: "Cari",
+    tab_more: "Lainnya",
+    live: "Tayang",
+    next_btn: "Maju",
+    back: "Mundur",
+    nothing_open: "Belum ada yang dibuka",
+    nothing_live: "Belum ada yang tayang",
+    n_of: "{0} dari {1}",
+    n_slides: "{0} slide",
+    clear_text: "Tanpa teks",
+    black: "Hitam",
+    logo: "Logo",
+    logo_needs: "Pilih logo dulu lewat Tema di komputer",
+    text_cleared: "Teks disembunyikan",
+    screen_black: "Layar hitam",
+    logo_showing: "Logo sedang tayang",
+    projector_off: "Proyektor mati",
+    jump: "Loncat ke bagian lagu",
+    plan_show: "Tayangkan {0}",
+    plan_live: "Tayang",
+    plan_empty: "Susunan masih kosong",
+    search_ph: "Cari lagu atau ayat",
+    search_hint: "Judul lagu, sebaris lirik, atau ayat, contoh Mazmur 23 1",
+    searching: "Mencari",
+    no_results: "Tidak ditemukan",
+    show: "Tayangkan",
+    cancel: "Batal",
+    add: "Tambah",
+    added: "Ditambah",
+    show_aria: "Tayangkan {0} sekarang",
+    add_aria: "Tambah {0} ke susunan",
+    message: "Pesan ke jemaat",
+    message_ph: "Tulis pesan di sini",
+    message_show: "Tayangkan",
+    message_hide: "Sembunyikan",
+    message_showing: "Sedang tayang: “{0}”",
+    countdown: "Hitung mundur",
+    minutes: "menit",
+    start: "Mulai",
+    stop: "Hentikan",
+    language: "Bahasa",
+    keys_title: "Pintasan",
+    keys_text: "Spasi atau panah bawah maju, panah atas mundur. Tombol / membuka pencarian. R ke reff, B ke bridge. Angka 1 sampai 9 ke bagian itu. F1 sembunyikan teks, F2 hitam, F3 logo, F6 nyalakan atau matikan proyektor",
+    lost: "Terputus dari komputer",
+    retrying: "Mencoba tersambung lagi",
+    pair_first: "Pakai PIN biasa",
+    edit: "Ubah",
+    edit_text: "Ubah teks",
+    sheet_cancel: "Batal",
+    done: "Kirim",
+    field_title: "Judul",
+    field_body: "Isi",
+    after_done: "Proyektor baru berubah setelah Kirim ditekan",
+    changed: "Sudah diubah di komputer",
+    use_theirs: "Pakai komputer",
+    keep_mine: "Pakai ponsel",
+    on_computer: "Di komputer",
+    yours: "Dari ponsel ini",
+    busy: "Sedang diubah di komputer, belum tersimpan. Coba lagi sebentar.",
+    gone: "Sudah dihapus di komputer",
+    edit_cards: "Pengumuman",
+    edit_birthdays: "Ulang tahun",
+    edit_week: "Kegiatan 7 hari",
+    edit_none: "Kosong",
+    edit_person: "Ulang tahun",
+    edit_event: "Kegiatan",
+    name: "Nama",
+    day: "Tanggal",
+    month: "Bulan",
+    date: "Tanggal",
+    starts: "Mulai",
+    ends: "Selesai",
+    this_date: "Hanya tanggal ini, yang lain tetap",
+    delete: "Hapus",
+    ask_delete_person: "Hapus {0} dari daftar ulang tahun?",
+    ask_delete_event: "Hapus {0} hanya di tanggal ini?",
+    live_language: "Bahasa lirik yang tayang",
+    all_languages: "Semua",
+    kind_song: "Lagu",
+    kind_passage: "Ayat Alkitab",
+    kind_item: "Lainnya",
+    kind_slides: "PowerPoint",
+    kind_video: "Video",
+    kind_audio: "Suara",
+    kind_scene: "Gabungan",
+    follow_wait: "Lirik dan ayat akan muncul sendiri di sini saat ditayangkan",
+    follow_off: "Halaman ini sedang ditutup",
+    follow_language: "Bahasa bacaan di ponsel ini",
+    follow_bigger: "Perbesar teks",
+    follow_smaller: "Perkecil teks"
+  }
+};
+/* Names the operator sends in English, shown in the volunteer's own words. */
+const LABELS_ID = [
+  [/^Verse (\d+)$/i, "Bait $1"], [/^Chorus$/i, "Reff"], [/^Pre-?chorus$/i, "Pra-reff"],
+  [/^Bridge( \d+)?$/i, "Bridge$1"], [/^Intro$/i, "Intro"], [/^(Ending|Outro)$/i, "Penutup"]
+];
+/* The languages by code. A language outside this file is added by the server below, from its table. */
+const LABELS = { id: LABELS_ID };
+const LANGS = [["en", "English"], ["id", "Bahasa Indonesia"]];
+function addLanguage(code, name, table) {
+  LANGS.push([code, name]);
+  STR[code] = table;
+  if (Array.isArray(table.labels)) LABELS[code] = table.labels.map(([pattern, to]) => [new RegExp(pattern, "i"), to]);
+  else if (table["label.verse"]) LABELS[code] = labelRules(table);
+}
+/* A table names the parts of a song in plain keys. A numbered part follows label.numbered,
+   where {0} is the name and {1} the number. */
+function labelRules(table) {
+  const part = (key, english) => table["label." + key] || english;
+  const numbered = (name) => (table["label.numbered"] || "{0} {1}").replace("{0}", name).replace("{1}", "$1");
+  return [
+    [/^Verse (\d+)$/i, numbered(part("verse", "Verse"))],
+    [/^Chorus$/i, part("chorus", "Chorus")],
+    [/^Chorus (\d+)$/i, numbered(part("chorus", "Chorus"))],
+    [/^Pre-?chorus$/i, part("pre_chorus", "Pre-chorus")],
+    [/^Pre-?chorus (\d+)$/i, numbered(part("pre_chorus", "Pre-chorus"))],
+    [/^Bridge$/i, part("bridge", "Bridge")],
+    [/^Bridge (\d+)$/i, numbered(part("bridge", "Bridge"))],
+    [/^Intro$/i, part("intro", "Intro")],
+    [/^(Ending|Outro)$/i, part("ending", "Ending")]
+  ];
+}
+addLanguage("zh-Hans", "简体中文", {"add":"添加","add_aria":"把“{0}”添加到流程","added":"已添加","after_done":"按“完成”之前，输入的内容不会上屏","all_languages":"全部","ask_delete_event":"要删除这一天的{0}吗？其他日期保留","ask_delete_person":"要从生日名单中删除{0}吗？","back":"上一张","black":"黑屏","busy":"电脑那边正在改同一项，没有保存。请稍后再试。","cancel":"取消","changed":"电脑上刚被改过，还没有发送","clear_text":"隐藏文字","connect":"连接","countdown":"倒计时","date":"日期","day":"日","delete":"删除","done":"完成","edit":"编辑","edit_birthdays":"生日","edit_cards":"公告","edit_event":"活动","edit_none":"还没有内容","edit_person":"生日","edit_text":"编辑文字","edit_week":"未来7天活动","ends":"结束","field_body":"内容","field_title":"标题","follow_bigger":"放大文字","follow_language":"这部手机上的阅读语言","follow_off":"这个页面暂时关闭了","follow_smaller":"缩小文字","follow_wait":"投影屏上有歌词或经文时，这里会自动显示","gone":"电脑上已经没有这一项了","jump":"跳到段落","keep_mine":"保留我的","keys_text":"按空格键或向下箭头，前进一张幻灯片。按向上箭头，退回一张。按 / 键，打开搜索。按 C 跳到副歌，按 V 跳到下一段主歌，按 B 跳到桥段。按数字 1 到 9，跳到对应的段落。按 F1 隐藏文字，按 F2 变黑屏，按 F3 显示标志，按 F6 开启或关闭投影屏。","keys_title":"快捷键","kind_audio":"音频","kind_item":"其他","kind_passage":"经文","kind_scene":"场景","kind_slides":"PowerPoint","kind_song":"诗歌","kind_video":"视频","label.bridge":"桥段","label.chorus":"副歌","label.ending":"结尾","label.intro":"前奏","label.numbered":"{0} {1}","label.pre_chorus":"导歌","label.verse":"主歌","language":"语言","live":"上屏中","live_language":"投影屏上显示的歌词语言","logo":"标志","logo_needs":"请先在电脑上设置标志图片","logo_showing":"标志已上屏","lost":"与电脑的连接中断了","message":"现场通知","message_hide":"隐藏","message_ph":"输入通知内容","message_show":"上屏","message_showing":"通知已上屏：“{0}”","minutes":"分钟","month":"月","n_of":"{0}/{1}","n_slides":"{0}张","name":"名字","next_btn":"下一张","no_results":"没有找到结果","nothing_live":"投影屏上什么都没有","nothing_open":"电脑上还没有打开内容","on_computer":"电脑上的","pair_title":"Artosia手机遥控","pin":"PIN码","pin_hint":"输入电脑上“手机遥控”窗口里显示的数字","plan_empty":"流程里还没有内容","plan_live":"上屏中","plan_show":"把“{0}”上屏","projector_off":"投影屏已关闭","retrying":"正在重新连接","screen_black":"投影屏黑屏中","search_hint":"输入诗歌名、歌词中的一句或经文，如 诗篇 23 1","search_ph":"输入诗歌或经文","searching":"正在搜索","sheet_cancel":"取消","show":"上屏","show_aria":"把“{0}”上屏","start":"开始","starts":"开始","stop":"停止","tab_live":"上屏中","tab_more":"更多功能","tab_plan":"流程","tab_search":"搜索诗歌和经文","text_cleared":"文字已隐藏","this_date":"只改这一天，其他日期不变","too_long":"文字太长，不能在手机上修改。请在电脑上编辑。","too_many":"尝试次数太多，请等一分钟","unreachable":"连不上电脑","use_theirs":"用电脑上的","wrong_pin":"PIN码不对","yours":"手机上的"});
+addLanguage("zh-Hant", "繁體中文", {"add":"新增","add_aria":"把「{0}」新增到流程","added":"已新增","after_done":"按下「完成」之前，輸入的內容不會投影","all_languages":"全部","ask_delete_event":"要刪除這一天的{0}嗎？其他日期保留","ask_delete_person":"要從生日名單中刪除{0}嗎？","back":"上一張","black":"全黑","busy":"電腦那邊正在改同一項，尚未儲存。請稍後再試","cancel":"取消","changed":"電腦上剛改過，你的修改還沒送出","clear_text":"文字隱藏","connect":"連線","countdown":"倒數","date":"日期","day":"日","delete":"刪除","done":"完成","edit":"編輯","edit_birthdays":"生日","edit_cards":"公告","edit_event":"活動","edit_none":"目前沒有內容","edit_person":"生日","edit_text":"編輯文字","edit_week":"未來 7 天活動","ends":"結束","field_body":"內容","field_title":"標題","follow_bigger":"放大文字","follow_language":"這支手機上的閱讀語言","follow_off":"這個頁面暫時關閉了","follow_smaller":"縮小文字","follow_wait":"投影機播出歌詞或經文時，這裡會自動顯示","gone":"電腦上已經沒有這一項了","jump":"跳到段落","keep_mine":"保留我的","keys_text":"按空白鍵（Space）或 ↓ 前進一張，按 ↑ 後退一張。按 / 開啟搜尋。C 跳到副歌，V 跳到下一段主歌，B 跳到橋段。1 到 9 跳到那一段。F1 隱藏文字，F2 全黑，F3 投影標誌，F6 開關投影機。","keys_title":"快捷鍵","kind_audio":"音訊","kind_item":"其他","kind_passage":"經文","kind_scene":"場景","kind_slides":"PowerPoint","kind_song":"詩歌","kind_video":"影片","label.bridge":"橋段","label.chorus":"副歌","label.ending":"結尾","label.intro":"前奏","label.numbered":"{0}{1}","label.pre_chorus":"導歌","label.verse":"主歌","language":"語言","live":"投影中","live_language":"投影機上的歌詞語言","logo":"標誌","logo_needs":"請先在電腦上設定標誌圖片","logo_showing":"標誌投影中","lost":"與電腦的連線中斷","message":"給現場的訊息","message_hide":"撤下","message_ph":"輸入訊息內容","message_show":"投影","message_showing":"正在投影「{0}」","minutes":"分鐘","month":"月","n_of":"{0} / {1}","n_slides":"{0} 張投影片","name":"名字","next_btn":"下一張","no_results":"找不到結果","nothing_live":"投影機目前沒有內容","nothing_open":"尚未開啟任何項目","on_computer":"電腦上的","pair_title":"Artosia 手機遙控","pin":"PIN 碼","pin_hint":"輸入電腦上手機遙控視窗顯示的數字","plan_empty":"流程裡還沒有項目","plan_live":"投影中","plan_show":"投影「{0}」","projector_off":"投影機已關閉","retrying":"正在重新連線","screen_black":"畫面全黑","search_hint":"輸入詩歌名稱、一句歌詞或經文，例如 詩篇 23 1","search_ph":"搜尋詩歌或經文","searching":"搜尋中","sheet_cancel":"取消","show":"投影","show_aria":"立即投影「{0}」","start":"開始","starts":"開始","stop":"停止","tab_live":"投影中","tab_more":"更多功能","tab_plan":"流程","tab_search":"搜尋","text_cleared":"文字已隱藏","this_date":"只改這一天，其他日期不變","too_long":"文字太長，不能在手機上修改。請在電腦上編輯。","too_many":"嘗試太多次，請等一分鐘","unreachable":"連不上電腦","use_theirs":"用電腦上的","wrong_pin":"PIN 碼不正確","yours":"手機上的"});
+addLanguage("ko", "한국어", {"add":"추가","add_aria":"“{0}” 예배 순서에 추가","added":"추가됨","after_done":"“완료”를 누르기 전에는 프로젝터에 안 나가요","all_languages":"모두","ask_delete_event":"이 날짜의 “{0}”만 삭제할까요? 다른 날짜는 그대로예요","ask_delete_person":"생일 목록에서 “{0}” 삭제할까요?","back":"이전","black":"검정","busy":"컴퓨터에서 편집 중이라 저장 못 했어요. 잠시 뒤 다시 해 보세요","cancel":"취소","changed":"컴퓨터에서 먼저 바뀌었어요","clear_text":"글자 숨김","connect":"연결","countdown":"카운트다운","date":"날짜","day":"일","delete":"삭제","done":"완료","edit":"편집","edit_birthdays":"생일","edit_cards":"공지","edit_event":"일정","edit_none":"아직 없어요","edit_person":"생일","edit_text":"글자 편집","edit_week":"앞으로 7일 일정","ends":"종료","field_body":"내용","field_title":"제목","follow_bigger":"글자 크게","follow_language":"이 휴대폰에서 읽을 언어","follow_off":"지금은 이 페이지가 닫혀 있어요","follow_smaller":"글자 작게","follow_wait":"프로젝터에 가사나 말씀이 나오면 여기에 저절로 보여요","gone":"컴퓨터에서 이미 삭제됐어요","jump":"부분으로 이동","keep_mine":"내 것 유지","keys_text":"Space와 아래 화살표는 다음, 위 화살표는 이전 슬라이드예요. / 키는 검색이에요. C는 후렴, V는 다음 절, B는 브리지로 가요. 숫자 1부터 9는 그 번호의 부분으로 가요. F1은 글자 숨김, F2는 검정, F3은 로고, F6은 프로젝터 켜고 끄기예요.","keys_title":"단축키","kind_audio":"소리","kind_item":"그 밖의 항목","kind_passage":"성경 구절","kind_scene":"장면","kind_slides":"PowerPoint","kind_song":"곡","kind_video":"영상","label.bridge":"브리지","label.chorus":"후렴","label.ending":"마무리","label.intro":"전주","label.numbered":"{1}{0}","label.pre_chorus":"후렴 앞","label.verse":"절","language":"언어","live":"프로젝터","live_language":"프로젝터에 나오는 가사 언어","logo":"로고","logo_needs":"먼저 컴퓨터에서 로고를 정해 주세요","logo_showing":"프로젝터에 로고 띄움","lost":"컴퓨터와 연결이 끊겼어요","message":"안내 문구","message_hide":"숨기기","message_ph":"안내할 내용 입력","message_show":"띄우기","message_showing":"띄운 안내: “{0}”","minutes":"분","month":"월","n_of":"{0} / {1}","n_slides":"슬라이드 {0}","name":"이름","next_btn":"다음","no_results":"결과가 없어요","nothing_live":"프로젝터에 아무것도 없어요","nothing_open":"열린 항목이 없어요","on_computer":"컴퓨터에 있는 내용","pair_title":"휴대폰 리모컨","pin":"PIN","pin_hint":"컴퓨터의 휴대폰 리모컨 창에 나온 번호를 입력하세요","plan_empty":"예배 순서가 비어 있어요","plan_live":"띄움","plan_show":"“{0}” 띄우기","projector_off":"프로젝터 꺼짐","retrying":"다시 연결하는 중","screen_black":"프로젝터 화면이 까매요","search_hint":"곡 제목, 가사 한 줄, 성경 구절(예: 요 3 16) 입력","search_ph":"곡이나 성경 구절 입력","searching":"찾고 있어요","sheet_cancel":"취소","show":"띄우기","show_aria":"“{0}” 지금 띄우기","start":"시작","starts":"시작","stop":"종료","tab_live":"프로젝터","tab_more":"그 밖의 기능","tab_plan":"순서","tab_search":"곡과 성경 찾기","text_cleared":"글자가 숨겨져 있어요","this_date":"이 날짜만 바뀌고 다른 날짜는 그대로예요","too_long":"글자가 너무 많아 휴대폰에서는 못 바꿔요. 컴퓨터에서 편집하세요","too_many":"시도가 너무 많아요. 1분 뒤에 다시 해 보세요","unreachable":"컴퓨터에 연결할 수 없어요","use_theirs":"컴퓨터 것 쓰기","wrong_pin":"번호가 맞지 않아요","yours":"내가 입력한 내용"});
+addLanguage("ja", "日本語", {"add":"追加","add_aria":"{0}を式次第に追加","added":"追加済み","after_done":"「完了」を押すまで、会場の画面は変わりません","all_languages":"すべて","ask_delete_event":"この日の「{0}」を削除しますか？ほかの日は残ります","ask_delete_person":"{0}を誕生日の一覧から削除しますか？","back":"前へ","black":"黒画面","busy":"パソコンで編集中のため保存されません。少し待ってもう一度どうぞ","cancel":"やめる","changed":"パソコンで先に変更されました","clear_text":"文字なし","connect":"接続","countdown":"カウントダウン","date":"日付","day":"日","delete":"削除","done":"完了","edit":"編集","edit_birthdays":"誕生日","edit_cards":"お知らせ","edit_event":"予定","edit_none":"まだありません","edit_person":"誕生日","edit_text":"文字を編集","edit_week":"今後7日間の予定","ends":"終了","field_body":"本文","field_title":"見出し","follow_bigger":"文字を大きくする","follow_language":"このスマホで読む言語","follow_off":"このページはただいま閉じています","follow_smaller":"文字を小さくする","follow_wait":"歌詞や聖書の言葉が映ると、ここに自動で表示されます","gone":"パソコンから削除されています","jump":"曲の部分へ移動","keep_mine":"スマホ側を残す","keys_text":"Spaceと下矢印で次へ、上矢印で前へ進みます。/で検索を開きます。Cでサビ、Vで次の番、Bでブリッジへ飛びます。1～9でその番号の部分へ飛びます。F1で文字を消し、F2で黒画面、F3でロゴを映します。F6でプロジェクターをオン、オフします。","keys_title":"キー操作","kind_audio":"音声","kind_item":"その他","kind_passage":"聖書","kind_scene":"場面","kind_slides":"PowerPoint","kind_song":"曲","kind_video":"動画","label.bridge":"ブリッジ","label.chorus":"サビ","label.ending":"結び","label.intro":"前奏","label.numbered":"{1}{0}","label.pre_chorus":"サビ前","label.verse":"番","language":"言語","live":"会場","live_language":"会場に映す歌詞の言語","logo":"ロゴ","logo_needs":"先にパソコンでロゴを設定してください","logo_showing":"ロゴを映しています","lost":"接続が切れました","message":"会場へメッセージ","message_hide":"消す","message_ph":"メッセージを入力","message_show":"映す","message_showing":"「{0}」を映しています","minutes":"分","month":"月","n_of":"{0}/{1}","n_slides":"{0}枚","name":"名前","next_btn":"次へ","no_results":"見つかりません","nothing_live":"何も映っていません","nothing_open":"何も開いていません","on_computer":"パソコンの内容","pair_title":"スマホリモコン","pin":"PIN","pin_hint":"パソコンのスマホリモコン画面に出ている数字を入力","plan_empty":"項目がありません","plan_live":"会場","plan_show":"{0}を映す","projector_off":"プロジェクターはオフ","retrying":"再接続しています","screen_black":"黒画面です","search_hint":"曲名、歌詞の一行、聖書箇所（例：詩篇 23 1）","search_ph":"曲名や聖書箇所を入力","searching":"検索中","sheet_cancel":"やめる","show":"映す","show_aria":"{0}を今すぐ映す","start":"開始","starts":"開始","stop":"終了","tab_live":"会場","tab_more":"その他の機能","tab_plan":"式次第","tab_search":"曲と聖書を探す","text_cleared":"文字が消えています","this_date":"この日だけ変更します。ほかの日はそのまま","too_long":"長すぎてスマホでは変更できません。パソコンで編集してください","too_many":"試した回数が多すぎます。1分お待ちください","unreachable":"パソコンに届きません","use_theirs":"パソコン側を使う","wrong_pin":"PINが違います","yours":"スマホで入力した内容"});
+addLanguage("es", "Español", {"add":"Agregar","add_aria":"Al culto: «{0}»","added":"Agregado","after_done":"Nada llega al proyector hasta que presiones Listo","all_languages":"Todos","ask_delete_event":"¿Eliminar «{0}» solo de este día?","ask_delete_person":"¿Eliminar a {0} de los cumpleaños?","back":"Atrás","black":"Negro","busy":"No se guardó: lo editan en la computadora. Prueba en un rato","cancel":"Cancelar","changed":"Cambió en la computadora","clear_text":"Sin texto","connect":"Conectar","countdown":"Cuenta regresiva","date":"Fecha","day":"Día","delete":"Eliminar","done":"Listo","edit":"Editar","edit_birthdays":"Cumpleaños","edit_cards":"Anuncios","edit_event":"Evento","edit_none":"Aún no hay nada","edit_person":"Persona","edit_text":"Editar texto","edit_week":"Próximos 7 días","ends":"Fin","field_body":"Detalles","field_title":"Título","follow_bigger":"Agrandar el texto","follow_language":"Idioma en que lees","follow_off":"Esta página está cerrada por ahora","follow_smaller":"Reducir el texto","follow_wait":"La letra y los pasajes aparecerán aquí en cuanto se muestren","gone":"Ya no existe en la computadora","jump":"Saltar a una parte","keep_mine":"Mantener el mío","keys_text":"Espacio o flecha abajo avanzan. Flecha arriba retrocede. La / abre la búsqueda. C va al coro, V a la estrofa siguiente, B al puente. 1 a 9 va a esa parte. F1 oculta el texto, F2 negro, F3 el logo, F6 enciende o apaga el proyector.","keys_title":"Atajos","kind_audio":"Audio","kind_item":"Otro","kind_passage":"Pasaje bíblico","kind_scene":"Escena","kind_slides":"PowerPoint","kind_song":"Canción","kind_video":"Video","label.bridge":"Puente","label.chorus":"Coro","label.ending":"Final","label.intro":"Intro","label.numbered":"{0} {1}","label.pre_chorus":"Pre-coro","label.verse":"Estrofa","language":"Idioma","live":"En vivo","live_language":"Idioma que se muestra en el proyector","logo":"Logo","logo_needs":"Primero elige un logo en la computadora","logo_showing":"Mostrando el logo","lost":"Conexión perdida","message":"Mensaje a todos","message_hide":"Quitar","message_ph":"Escribe el mensaje","message_show":"Mostrar","message_showing":"Mostrando: «{0}»","minutes":"minutos","month":"Mes","n_of":"{0} de {1}","n_slides":"Diapos: {0}","name":"Nombre","next_btn":"Adelante","no_results":"Sin resultados","nothing_live":"No hay nada en el proyector","nothing_open":"Nada abierto","on_computer":"En la computadora","pair_title":"Control remoto","pin":"PIN","pin_hint":"Escribe el PIN que muestra Artosia en la computadora","plan_empty":"Aún no hay nada en el culto","plan_live":"En vivo","plan_show":"Mostrar «{0}»","projector_off":"Proyector apagado","retrying":"Reconectando","screen_black":"Proyector en negro","search_hint":"Título, una línea de la letra o un pasaje: Juan 3 16","search_ph":"Canción o pasaje bíblico","searching":"Buscando","sheet_cancel":"Cancelar","show":"Mostrar","show_aria":"Mostrar «{0}» ahora","start":"Iniciar","starts":"Inicio","stop":"Detener","tab_live":"En vivo","tab_more":"Más opciones","tab_plan":"Culto","tab_search":"Buscar","text_cleared":"Texto oculto","this_date":"Solo cambia esta fecha, las demás quedan igual","too_long":"Texto demasiado largo para el teléfono. Edítalo en la computadora","too_many":"Demasiados intentos. Espera un minuto","unreachable":"No se encuentra la computadora","use_theirs":"Usar el actual","wrong_pin":"PIN incorrecto","yours":"En tu teléfono"});
+addLanguage("pt-BR", "Português (Brasil)", {"add":"Incluir","add_aria":"Incluir {0} no roteiro","added":"Incluído","after_done":"Nada chega ao projetor até você tocar em Pronto","all_languages":"Todos","ask_delete_event":"Apagar “{0}” só deste dia?","ask_delete_person":"Apagar {0} dos aniversariantes?","back":"Anterior","black":"Preto","busy":"Não salvou: estão editando isso no computador. Tente já já","cancel":"Cancelar","changed":"Mudou no computador","clear_text":"Sem texto","connect":"Conectar","countdown":"Contagem regressiva","date":"Data","day":"Dia","delete":"Apagar","done":"Pronto","edit":"Editar","edit_birthdays":"Aniversariantes","edit_cards":"Avisos","edit_event":"Evento","edit_none":"Nada por aqui ainda","edit_person":"Pessoa","edit_text":"Editar texto","edit_week":"Próximos 7 dias","ends":"Fim","field_body":"Texto","field_title":"Título","follow_bigger":"Aumentar o texto","follow_language":"Idioma da sua leitura","follow_off":"Esta página está fechada no momento","follow_smaller":"Diminuir o texto","follow_wait":"Os textos vão aparecer aqui assim que forem exibidos","gone":"Não existe mais no computador","jump":"Ir para a parte","keep_mine":"Manter o meu","keys_text":"Espaço e seta para baixo avançam. Seta para cima volta. A tecla / abre a busca. C vai ao refrão, V à próxima estrofe, B à ponte. 1 a 9 vão à parte. F1 oculta o texto, F2 deixa preto, F3 exibe o logo, F6 liga ou desliga o projetor.","keys_title":"Atalhos","kind_audio":"Som","kind_item":"Outro","kind_passage":"Texto bíblico","kind_scene":"Cena","kind_slides":"PowerPoint","kind_song":"Música","kind_video":"Vídeo","label.bridge":"Ponte","label.chorus":"Refrão","label.ending":"Final","label.intro":"Introdução","label.numbered":"{0} {1}","label.pre_chorus":"Pré-refrão","label.verse":"Estrofe","language":"Idioma","live":"Ao vivo","live_language":"Idioma da letra no projetor","logo":"Logo","logo_needs":"Escolha o logo no computador antes","logo_showing":"Logo exibido","lost":"Conexão perdida","message":"Mensagem para a igreja","message_hide":"Tirar","message_ph":"Escreva a mensagem","message_show":"Exibir","message_showing":"Mensagem na tela: “{0}”","minutes":"minutos","month":"Mês","n_of":"{0} de {1}","n_slides":"{0} slides","name":"Nome","next_btn":"Próximo","no_results":"Nada encontrado","nothing_live":"Nada no projetor agora","nothing_open":"Nada aberto","on_computer":"No computador","pair_title":"Controle pelo celular","pin":"PIN","pin_hint":"Digite o PIN mostrado no computador","plan_empty":"Roteiro vazio","plan_live":"Ao vivo","plan_show":"Exibir {0}","projector_off":"Projetor desligado","retrying":"Reconectando","screen_black":"Projetor preto","search_hint":"Nome, uma linha da letra ou referência, como João 3 16","search_ph":"Música ou versículo","searching":"Buscando","sheet_cancel":"Cancelar","show":"Exibir","show_aria":"Exibir {0} agora","start":"Iniciar","starts":"Início","stop":"Parar","tab_live":"Ao vivo","tab_more":"Mais opções","tab_plan":"Roteiro","tab_search":"Buscar músicas e Bíblia","text_cleared":"Texto oculto","this_date":"Muda só esta data, as outras ficam iguais","too_long":"Texto longo demais para o celular. Edite no computador","too_many":"Muitas tentativas. Espere um minuto.","unreachable":"Computador fora de alcance","use_theirs":"Usar o atual","wrong_pin":"PIN incorreto","yours":"No seu celular"});
+addLanguage("fr", "Français", {"add":"Ajouter","add_aria":"Ajouter {0}","added":"Ajouté","after_done":"Rien n'est projeté avant d'appuyer sur Envoyer","all_languages":"Toutes","ask_delete_event":"Supprimer {0} à cette date seulement ?","ask_delete_person":"Supprimer {0} des anniversaires ?","back":"Retour","black":"Noir","busy":"Non enregistré, l'ordinateur modifie la même chose. Réessayez.","cancel":"Annuler","changed":"Modifié sur l'ordinateur","clear_text":"Texte caché","connect":"Connecter","countdown":"Décompte","date":"Date","day":"Jour","delete":"Supprimer","done":"Envoyer","edit":"Modifier","edit_birthdays":"Anniversaires","edit_cards":"Annonces","edit_event":"Événement","edit_none":"Vide","edit_person":"Anniversaire","edit_text":"Modifier le texte","edit_week":"7 prochains jours","ends":"Fin","field_body":"Texte","field_title":"Titre","follow_bigger":"Agrandir le texte","follow_language":"Votre langue de lecture","follow_off":"Cette page est fermée pour le moment","follow_smaller":"Réduire le texte","follow_wait":"Les textes s'afficheront ici dès qu'ils seront projetés","gone":"Supprimé sur l'ordinateur","jump":"Aller à une partie","keep_mine":"Garder le mien","keys_text":"Espace ou flèche bas : suivante. Flèche haut : précédente. / : recherche. C : refrain. V : couplet suivant. B : pont. 1 à 9 : partie. F1 : cacher le texte. F2 : écran noir. F3 : logo. F6 : allumer ou éteindre le projecteur.","keys_title":"Raccourcis","kind_audio":"Son","kind_item":"Autre","kind_passage":"Texte biblique","kind_scene":"Scène","kind_slides":"PowerPoint","kind_song":"Chant","kind_video":"Vidéo","label.bridge":"Pont","label.chorus":"Refrain","label.ending":"Fin","label.intro":"Intro","label.numbered":"{0} {1}","label.pre_chorus":"Pré-refrain","label.verse":"Couplet","language":"Langue","live":"Direct","live_language":"Langue des paroles projetées","logo":"Logo","logo_needs":"Choisissez d'abord un logo sur l'ordinateur","logo_showing":"Logo projeté","lost":"Connexion perdue","message":"Message pour la salle","message_hide":"Retirer","message_ph":"Écrire un message","message_show":"Projeter","message_showing":"Projeté : « {0} »","minutes":"minutes","month":"Mois","n_of":"{0} sur {1}","n_slides":"Diapos : {0}","name":"Nom","next_btn":"Suivant","no_results":"Aucun résultat","nothing_live":"Rien n'est projeté","nothing_open":"Rien d'ouvert","on_computer":"Sur l'ordinateur","pair_title":"Télécommande Artosia","pin":"Code PIN","pin_hint":"Le code s'affiche sur l'ordinateur, dans Télécommande","plan_empty":"Programme vide","plan_live":"Direct","plan_show":"Projeter {0}","projector_off":"Projecteur éteint","retrying":"Reconnexion en cours","screen_black":"Projecteur noir","search_hint":"Titre, ligne chantée ou référence, comme Jean 3 16","search_ph":"Chant ou verset","searching":"Recherche en cours","sheet_cancel":"Annuler","show":"Projeter","show_aria":"Projeter aussitôt {0}","start":"Lancer","starts":"Début","stop":"Arrêter","tab_live":"Direct","tab_more":"Autres outils","tab_plan":"Liste","tab_search":"Recherche","text_cleared":"Texte caché","this_date":"Cette date seulement, les autres restent","too_long":"Texte trop long pour le téléphone. Modifiez-le sur l'ordinateur.","too_many":"Trop d'essais. Attendez une minute.","unreachable":"Ordinateur injoignable","use_theirs":"Garder l'autre","wrong_pin":"Code incorrect","yours":"Sur ce téléphone"});
+addLanguage("vi", "Tiếng Việt", {"add":"Thêm","add_aria":"Thêm {0} vào thứ tự lễ","added":"Đã thêm","after_done":"Máy chiếu chỉ đổi sau khi bấm Gửi","all_languages":"Tất cả","ask_delete_event":"Xóa {0} chỉ ở ngày này?","ask_delete_person":"Xóa {0} khỏi danh sách sinh nhật?","back":"Trước","black":"Màn đen","busy":"Máy tính đang sửa mục này nên chưa lưu. Thử lại sau ít phút.","cancel":"Thôi","changed":"Máy tính đã sửa mục này","clear_text":"Ẩn chữ","connect":"Kết nối","countdown":"Đếm ngược","date":"Ngày","day":"Ngày","delete":"Xóa","done":"Gửi","edit":"Sửa","edit_birthdays":"Sinh nhật","edit_cards":"Thông báo","edit_event":"Sự kiện","edit_none":"Trống","edit_person":"Sinh nhật","edit_text":"Sửa chữ","edit_week":"Sự kiện 7 ngày tới","ends":"Kết thúc","field_body":"Nội dung","field_title":"Tiêu đề","follow_bigger":"Phóng to chữ","follow_language":"Ngôn ngữ đọc trên điện thoại này","follow_off":"Trang này hiện đang đóng","follow_smaller":"Thu nhỏ chữ","follow_wait":"Lời hát và Kinh Thánh sẽ tự hiện ở đây khi được chiếu","gone":"Mục này đã bị xóa trên máy tính","jump":"Nhảy tới phần","keep_mine":"Giữ bản của tôi","keys_text":"Phím cách hoặc mũi tên xuống: trang sau. Mũi tên lên: trang trước. Phím /: tìm kiếm. C: tới Điệp khúc. V: tới Lời sau. B: tới Đoạn nối. 1 đến 9: tới phần đó. F1: ẩn chữ. F2: màn đen. F3: chiếu huy hiệu. F6: bật hoặc tắt máy chiếu.","keys_title":"Phím tắt","kind_audio":"Âm thanh","kind_item":"Mục khác","kind_passage":"Kinh Thánh","kind_scene":"Cảnh","kind_slides":"PowerPoint","kind_song":"Bài hát","kind_video":"Video","label.bridge":"Đoạn nối","label.chorus":"Điệp khúc","label.ending":"Đoạn kết","label.intro":"Dạo đầu","label.numbered":"{0} {1}","label.pre_chorus":"Tiền điệp","label.verse":"Lời","language":"Ngôn ngữ","live":"Màn lớn","live_language":"Ngôn ngữ hát trên màn lớn","logo":"Huy hiệu","logo_needs":"Hãy chọn huy hiệu trên máy tính trước","logo_showing":"Đang chiếu huy hiệu","lost":"Mất kết nối với máy tính","message":"Lời nhắn cho mọi người","message_hide":"Ẩn","message_ph":"Gõ lời nhắn","message_show":"Chiếu","message_showing":"Đang chiếu: “{0}”","minutes":"phút","month":"Tháng","n_of":"{0}/{1}","n_slides":"{0} trang","name":"Tên","next_btn":"Tiếp","no_results":"Không tìm thấy gì","nothing_live":"Chưa chiếu gì cả","nothing_open":"Chưa mở mục nào","on_computer":"Trên máy tính","pair_title":"Điều khiển Artosia","pin":"Mã PIN","pin_hint":"Gõ mã PIN hiện ở Điện thoại điều khiển trên máy tính","plan_empty":"Thứ tự lễ còn trống","plan_live":"Màn lớn","plan_show":"Chiếu {0}","projector_off":"Máy chiếu đang tắt","retrying":"Đang kết nối lại","screen_black":"Đang chiếu màn đen","search_hint":"Tên bài, một dòng lời hát hoặc câu như Thi Thiên 23 1","search_ph":"Tìm bài hát, Kinh Thánh","searching":"Đang tìm","sheet_cancel":"Hủy","show":"Chiếu","show_aria":"Chiếu {0} ngay","start":"Bắt đầu","starts":"Bắt đầu","stop":"Dừng","tab_live":"Màn lớn","tab_more":"Công cụ khác","tab_plan":"Thứ tự","tab_search":"Tìm kiếm","text_cleared":"Đang ẩn chữ","this_date":"Chỉ ngày này, các ngày khác giữ nguyên","too_long":"Chữ quá dài để sửa trên điện thoại. Hãy sửa trên máy tính.","too_many":"Thử quá nhiều lần. Hãy chờ một phút.","unreachable":"Không tìm thấy máy tính","use_theirs":"Lấy bản máy tính","wrong_pin":"Mã PIN chưa đúng","yours":"Trên điện thoại này"});
+
+
+let KEY = "artosia-remote-token";
+const LANG_KEY = "artosia-remote-lang";
+const $ = (id) => document.getElementById(id);
+const $$ = (sel) => document.querySelectorAll(sel);
+let token = null;
+let version = 0;
+let state = null;
+let lost = false;
+let polling = false;
+let lang = "en";
+let screen = "live";
+let picked = null;
+let clockOffset = 0;
+let searchTimer = null;
+let sentSearch = "";
+let msgDirty = false;
+let clockTimer = null;
+let wake = null;
+
+function store(name, get, value) {
+  try {
+    if (get) return localStorage.getItem(name);
+    if (value) localStorage.setItem(name, value); else localStorage.removeItem(name);
+  } catch (e) { /* storage blocked: the choice lasts for this page only */ }
+  return null;
+}
+
+function t(key, ...args) {
+  let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+  args.forEach((a, i) => { s = s.replace("{" + i + "}", a); });
+  return s;
+}
+function nice(label) {
+  const rules = LABELS[lang];
+  if (!rules || !label) return label;
+  for (const [re, to] of rules) if (re.test(label)) return label.replace(re, to).trim();
+  return label;
+}
+
+/* The listed language that fits a tag as a phone writes it ("zh-TW", "pt-PT"): the same code
+   first, Chinese by its script, then any language with the same first part. The rule of
+   crates/artosia-locale, kept the same here. */
+function fit(tag) {
+  const wanted = String(tag || "").replace(/_/g, "-").toLowerCase();
+  const codes = LANGS.map(([c]) => c);
+  const same = codes.find((c) => c.toLowerCase() === wanted);
+  if (same) return same;
+  const parts = wanted.split("-");
+  const first = parts[0] === "in" ? "id" : parts[0];
+  if (first === "zh") {
+    const names = (list) => parts.slice(1).some((p) => list.includes(p));
+    const script = !names(["hans"]) && names(["hant", "tw", "hk", "mo"]) ? "zh-hant" : "zh-hans";
+    const chinese = codes.find((c) => c.toLowerCase() === script);
+    if (chinese) return chinese;
+  }
+  return codes.find((c) => c.toLowerCase().split("-")[0] === first) || null;
+}
+function pickLang() {
+  const saved = store(LANG_KEY, true);
+  if (LANGS.some(([c]) => c === saved)) return saved;
+  const asked = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+  for (const tag of asked) {
+    const code = fit(tag);
+    if (code) return code;
+  }
+  return "en";
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$("[data-i]").forEach((el) => { el.textContent = t(el.dataset.i); });
+  $$("[data-i-ph]").forEach((el) => { el.placeholder = t(el.dataset.iPh); });
+  $$("[data-i-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.iAria)); });
+  // Ten languages do not fit a row of buttons on a phone: one picker, each in its own name.
+  $$("[data-lang-switch]").forEach((box) => {
+    box.replaceChildren();
+    const pick = document.createElement("select");
+    pick.className = "field lang-pick"; pick.dataset.keep = "";
+    pick.setAttribute("aria-label", t("language"));
+    for (const [code, name] of LANGS) {
+      const option = document.createElement("option");
+      option.value = code; option.textContent = name; option.lang = code; option.selected = lang === code;
+      pick.append(option);
+    }
+    pick.addEventListener("change", () => setLang(pick.value));
+    box.append(pick);
+  });
+  resetRenderCache();
+  paintScreens();
+  if (state) render();
+  refreshSearchHint();
+  tickClock();
+}
+function setLang(code) {
+  lang = code;
+  store(LANG_KEY, false, code);
+  applyLang();
+}
+
+/* ---------- screens ---------- */
+
+function show(which) {
+  $("pair").hidden = which !== "pair";
+  $("remote").hidden = which !== "remote";
+  if (which !== "remote") setLost(false);
+}
+
+/* Live and Plan are the two segments of the top bar; Search and More open from its icons and bring a back arrow. */
+function setScreen(name) {
+  screen = name;
+  paintScreens();
+  if (name === "search") $("search").focus();
+}
+function paintScreens() {
+  for (const n of ["live", "plan", "search", "more", "edit"]) $("pane-" + n).hidden = n !== screen;
+  $$("#seg2 button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.screen === screen)));
+  const sub = screen === "search" || screen === "more" || screen === "edit";
+  $("back-grp").hidden = !sub;
+  $("spacer").hidden = sub;
+  $("seg2").hidden = sub;
+}
+
+function setLost(v) {
+  lost = v;
+  $("lost").hidden = !v;
+  $("remote").classList.toggle("lost", v);
+  /* A search whose answer went with the line is asked again when the line is back. */
+  if (v) sentSearch = ""; else askSearch();
+}
+
+/* wake lock: only exists in secure contexts, so plain http on a LAN usually has none */
+async function keepAwake() {
+  try {
+    if ("wakeLock" in navigator && document.visibilityState === "visible" && !wake) {
+      wake = await navigator.wakeLock.request("screen");
+      wake.addEventListener("release", () => { wake = null; });
+    }
+  } catch (e) { wake = null; }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (token) keepAwake();
+  askAfresh();
+});
+window.addEventListener("online", () => askAfresh());
+
+/* The question that waits for the next change. What it waits on may be a line that died while the phone
+   was in a pocket, so it is let go and asked again from nothing, which the computer answers at once. */
+let asking = null;
+function askAfresh() {
+  version = 0;
+  if (asking) { asking.afresh = true; asking.abort(); }
+}
+/* A question that waits is held 20 s by the computer; any other is answered at once or not at all. */
+function question(waits) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), waits ? 30000 : 8000);
+  return { ctl, over: () => clearTimeout(timer) };
+}
+
+/* ---------- without the same Wi-Fi ---------- */
+/* The relays' addresses in the copy that stands on the internet, false in the one the church's computer
+   serves. There the page's questions go sealed through two public relays at once (nostr.rs), so one that
+   stops is not missed. The key is made from the code after the address's #, which the browser sends to
+   nobody (relay.rs has the other half). */
+const RELAY = ["wss://relay.nostr.com","wss://nostr.hifish.org","wss://relay.snort.social","wss://nostr.bitcoiner.social","wss://relay.nostrfeed.com","wss://nostrelay.circum.space"], NOTE = 27417;
+const bytesOf = (text) => new TextEncoder().encode(text);
+const toBase64 = (bytes) => { let out = ""; for (const b of bytes) out += String.fromCharCode(b); return btoa(out); };
+const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+const toHex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+const random = (many) => crypto.getRandomValues(new Uint8Array(many));
+const LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+let line = null; /* the open line, as farOpen makes it */
+/* What the address asks for: the pews' code, or a controlling phone's code with its PIN. */
+function farCode() {
+  const m = /^#(?:(c)-)?([0-9a-z-]{12,})$/i.exec(decodeURIComponent(location.hash).replace(/\s/g, ""));
+  if (!m) return null;
+  const letters = m[2].toUpperCase().replace(/-/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  const code = letters.slice(0, 12), pin = letters.slice(12);
+  return code.length === 12 ? { code, pin, two: !!m[1] } : null;
+}
+async function stretch(salt, secret, bytes) {
+  const base = await crypto.subtle.importKey("raw", secret, "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytesOf(salt), iterations: 600000 }, base, bytes * 8));
+}
+const aesKey = (bytes) => crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+async function farOpen(code, two, onWords) {
+  const bits = await stretch("artosia room 2", bytesOf(code), 64);
+  const first = RELAY.slice(0, 4), spare = RELAY.slice(4);
+  const mixed = (list) => list.map((one) => [Math.random(), one]).sort((a, b) => a[0] - b[0]).map((pair) => pair[1]);
+  line = {
+    code, two, onWords, onHost: null,
+    room: toHex(bits.slice(0, 16)), desk: toHex(bits.slice(16, 32)), key: await aesKey(bits.slice(32)),
+    relays: mixed(first).concat(mixed(spare)), links: [null, null], wait: 500, drift: await farDrift(),
+    computer: null, newest: 0, heard: 0, there: false, parts: new Map(),
+    /* A controlling phone's own: its mark, its half of the key, the key once both halves met. */
+    me: toHex(random(16)), pair: null, half: "", own: null, count: 0, waiting: new Map(), sent: Promise.resolve(), signer: random(32),
+  };
+  farDial(0); farDial(1);
+  setInterval(farWatch, 1000);
+  const back = () => { if (document.visibilityState === "visible") { line.wait = 500; [0, 1].forEach((at) => { if (!line.links[at]) farDial(at); }); } };
+  document.addEventListener("visibilitychange", back);
+  window.addEventListener("online", back);
+}
+/* Relays refuse a note a minute off, and some phones' clocks are: the page's own server says the time. */
+async function farDrift() {
+  try {
+    const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" });
+    const at = Date.parse(r.headers.get("date")) + 1000 * (Number(r.headers.get("age")) || 0);
+    return at ? Math.round((at - Date.now()) / 1000) : 0;
+  } catch (e) { return 0; }
+}
+const farNow = () => Math.floor(Date.now() / 1000) + line.drift;
+async function sealWith(key, way, text) {
+  const nonce = random(12);
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, additionalData: bytesOf(way) }, key, bytesOf(text)));
+  const all = new Uint8Array(12 + data.length); all.set(nonce); all.set(data, 12);
+  return toBase64(all);
+}
+async function unsealWith(key, text) {
+  const all = fromBase64(text);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12), additionalData: bytesOf("host") }, key, all.slice(12)));
+}
+/* Everyone in the pews holds the key, so what says it is the computer must be signed by the key the code is made from. */
+async function farSigned(text) {
+  const { key, sig, body } = JSON.parse(text), raw = fromBase64(key);
+  if (!line.computer) {
+    const letters = Array.from(await stretch("artosia code 2", raw, 12), (b) => LETTERS[b % 32]).join("");
+    if (letters !== line.code) throw new Error("not the computer");
+    line.computer = { name: key, key: await crypto.subtle.importKey("raw", raw, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]) };
+  }
+  if (key !== line.computer.name || !await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, line.computer.key, fromBase64(sig), bytesOf(body))) throw new Error("not the computer");
+  const dot = body.indexOf(".");
+  return { at: Number(body.slice(0, dot)), told: JSON.parse(body.slice(dot + 1)) };
+}
+function farDial(at) {
+  /* The next relay the other link does not hold. */
+  const held = line.links[1 - at];
+  const host = line.relays.find((one) => !held || held.host !== one);
+  if (!host) return;
+  line.relays = line.relays.filter((one) => one !== host).concat(host);
+  const socket = new WebSocket(host), link = { host, socket, open: 0, alive: Date.now(), refused: 0 };
+  line.links[at] = link;
+  const drop = () => {
+    if (line.links[at] !== link) return;
+    line.links[at] = null;
+    try { socket.close(); } catch (e) { /* it is closed */ }
+    if (line.links.every((one) => !one || !one.open)) farAway();
+    if (document.visibilityState === "visible") setTimeout(() => { if (!line.links[at]) farDial(at); }, line.wait + Math.random() * 500);
+    line.wait = Math.min(line.wait * 2, 15000);
+  };
+  link.drop = drop;
+  setTimeout(() => { if (!link.open) drop(); }, 10000);
+  socket.onclose = drop;
+  socket.onopen = () => {
+    link.open = Date.now(); line.wait = 500;
+    socket.send(JSON.stringify(["REQ", "a", { kinds: [NOTE], "#x": line.two ? [line.room, line.me] : [line.room], since: farNow() - (line.two ? 5 : 90) }]));
+    if (line.two && !line.own) farGreet();
+  };
+  socket.onmessage = (event) => {
+    link.alive = Date.now();
+    const said = JSON.parse(event.data);
+    if (said[0] === "EVENT") farHear(said[2].content).catch(() => { /* a stranger's note */ });
+    if (said[0] === "CLOSED" || (said[0] === "OK" && said[2] === false && ++link.refused > 1)) drop();
+  };
+}
+function farAway() {
+  line.there = false;
+  if (line.onHost) line.onHost(false);
+}
+/* A computer that says nothing for three beats is away; a link that brings nothing while it is gives way to another relay. */
+function farWatch() {
+  if (document.visibilityState !== "visible") return;
+  if (line.two) {
+    if (!line.own && line.greeted && Date.now() - line.greeted > 4000) farGreet();
+    return;
+  }
+  if (line.there && Date.now() - line.heard > 80000) farAway();
+  line.links.forEach((link) => { if (link && link.open && Date.now() - Math.max(link.open, line.heard) > 40000 && !line.there) link.drop(); });
+}
+async function farHear(content) {
+  const [from, id, at, many] = content.split("/", 4), data = content.slice([from, id, at, many].join("/").length + 1);
+  /* Each note comes by two relays: the first is taken. */
+  const kept = line.parts.get(id) || [];
+  if (kept[at] !== undefined || many > 40) return;
+  kept[at] = data; line.parts.set(id, kept);
+  if (line.parts.size > 200) line.parts.delete(line.parts.keys().next().value);
+  if (kept.filter((part) => part !== undefined).length < many) return;
+  const whole = kept.join("");
+  line.parts.set(id, kept.map(() => ""));
+  if (from) {
+    if (from !== line.me || !line.own) return;
+    const told = JSON.parse(await unsealWith(line.own, whole)), one = line.waiting.get(told.n);
+    if (one) { line.waiting.delete(told.n); one.yes({ ok: told.status >= 200 && told.status < 300, status: told.status, json: async () => told.body }); }
+    return;
+  }
+  const { at: when, told } = await farSigned(await unsealWith(line.key, whole));
+  if (told.half) {
+    if (told.for === line.half && !line.own) await farMeet(told.half);
+    return;
+  }
+  /* Relays keep notes a few minutes, so an old one may come after a new one. */
+  if (when <= line.newest) return;
+  line.newest = when; line.heard = Date.now();
+  if (told.up || told.again) { if (line.own) { line.own = null; farGreet(); } return; }
+  if (told.bye) return line.two ? undefined : farAway();
+  if (!told.words || !line.onWords) return;
+  line.there = true;
+  if (line.onHost) line.onHost(true);
+  line.onWords(told.words);
+}
+/* A controlling phone sends its half of a key and gets the computer's, so what it says next no other phone reads. */
+async function farGreet() {
+  line.greeted = Date.now();
+  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+  const half = toBase64(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)));
+  line.pair = pair; line.half = half;
+  const hello = await sealWith(line.key, "phone", JSON.stringify({ me: line.me, half, at: Date.now() }));
+  farSend("", hello).catch(() => { /* asked again in a moment */ });
+}
+async function farMeet(half) {
+  const theirs = await crypto.subtle.importKey("raw", fromBase64(half), { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = await crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "ECDH", public: theirs }, line.pair.privateKey, 256), "HKDF", false, ["deriveBits"]);
+  line.own = await aesKey(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: bytesOf("artosia room 2"), info: bytesOf("artosia guest 2") }, shared, 256));
+  /* What was asked under the key before is asked again. */
+  for (const one of [...line.waiting.values()]) one.go();
+}
+async function farSend(from, sealed) {
+  const author = toHex(nobleSchnorr.getPublicKey(line.signer)), at = farNow(), tags = [["x", line.desk]];
+  const content = [from, toHex(random(8)), 0, 1, sealed].join("/");
+  const name = new Uint8Array(await crypto.subtle.digest("SHA-256", bytesOf(JSON.stringify([0, author, at, NOTE, tags, content]))));
+  const sig = toHex(await nobleSchnorr.signAsync(name, line.signer));
+  const note = JSON.stringify(["EVENT", { id: toHex(name), pubkey: author, created_at: at, kind: NOTE, tags, content, sig }]);
+  let gone = 0;
+  for (const link of line.links) if (link && link.socket.readyState === 1) { link.socket.send(note); gone++; }
+  if (!gone) throw new Error("the line is lost");
+}
+/* As fetch, for the page's own questions: in the building it is fetch. */
+function ask(path, options) {
+  if (!RELAY) return fetch(path, options);
+  return new Promise((yes, no) => {
+    let key = Symbol("not sent yet");
+    const one = { yes, no, go: () => {
+      line.waiting.delete(key); key = ++line.count; line.waiting.set(key, one);
+      const auth = ((options.headers || {}).Authorization || "").replace(/^Bearer /, "");
+      const text = JSON.stringify({ n: key, method: options.method || "GET", path, auth, body: options.body || "", agent: navigator.userAgent });
+      /* One after the other: the computer refuses a number lower than one it has seen, and sealing takes its own time. */
+      const own = line.own;
+      line.sent = line.sent.then(() => sealWith(own, "phone", text)).then((sealed) => farSend(line.me, sealed)).catch(() => { line.waiting.delete(key); no(new Error("the line is lost")); });
+    } };
+    if (options.signal) options.signal.addEventListener("abort", () => { line.waiting.delete(key); no(new Error("too late")); });
+    line.waiting.set(key, one);
+    if (line.own) one.go();
+  });
+}
+
+async function pair(pin) {
+  $("pair-error").textContent = "";
+  try {
+    /* An iPad calls itself a Macintosh; only its touch screen tells it apart. */
+    const r = await ask("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, touch: navigator.maxTouchPoints > 1 }) });
+    if (r.ok) {
+      token = (await r.json()).token;
+      store(KEY, false, token);
+      start();
+      return;
+    }
+    $("pair-error").textContent = r.status === 429 ? t("too_many") : t("wrong_pin");
+  } catch (e) {
+    $("pair-error").textContent = t("unreachable");
+  }
+  show("pair");
+  $("pin").value = "";
+  paintCells("");
+}
+
+function start() {
+  show("remote");
+  paintScreens();
+  keepAwake();
+  if (!polling) { polling = true; poll(); }
+}
+
+function unpair() {
+  token = null; version = 0; state = null; sentSearch = "";
+  store(KEY, false, null);
+  $("pin").value = "";
+  paintCells("");
+  show("pair");
+}
+
+async function poll() {
+  while (token) {
+    const { ctl, over } = question(version > 0), mine = token;
+    asking = ctl;
+    try {
+      const r = await ask("/api/state?since=" + version, { headers: { Authorization: "Bearer " + mine }, signal: ctl.signal, cache: "no-store" });
+      if (r.status === 401) { if (token === mine) unpair(); continue; }
+      if (!r.ok) throw new Error("status " + r.status);
+      const s = await r.json();
+      if (lost) setLost(false);
+      if (s.version !== version) {
+        version = s.version; state = s;
+        if (typeof s.now === "number") clockOffset = s.now - Date.now() / 1000;
+        render();
+      }
+    } catch (e) {
+      if (ctl.afresh) continue;
+      version = 0;
+      setLost(true);
+      await new Promise((res) => setTimeout(res, 1500));
+    } finally {
+      over();
+    }
+  }
+  polling = false;
+}
+
+async function send(cmd, quiet) {
+  if (!token || lost) return;
+  if (!quiet && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* ignore */ } }
+  const { ctl, over } = question(false), mine = token;
+  try {
+    const r = await ask("/api/command", { method: "POST", headers: { Authorization: "Bearer " + mine, "Content-Type": "application/json" }, body: JSON.stringify(cmd), signal: ctl.signal });
+    if (r.status === 401) { if (token === mine) unpair(); return; }
+    if (!r.ok && r.status !== 400) throw new Error("status " + r.status);
+  } catch (e) {
+    /* Whether the press arrived is not known: what the computer says next shows it, and ends this. */
+    setLost(true);
+    askAfresh();
+  } finally {
+    over();
+  }
+}
+
+/* ---------- rendering ---------- */
+
+const cache = {};
+function resetRenderCache() { for (const k of Object.keys(cache)) delete cache[k]; }
+function changed(key, value) {
+  const sig = JSON.stringify(value);
+  if (cache[key] === sig) return false;
+  cache[key] = sig;
+  return true;
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function icon(name) {
+  /* The namespace is read off the page's own drawing: the page names no address at all. */
+  const ns = document.querySelector("svg").namespaceURI;
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "ic");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", "#i-" + name);
+  svg.append(use);
+  return svg;
+}
+const groupClass = (group) => " g" + Math.min(Math.max(group | 0, 0), 5);
+const kindIcon = (kind) => (["song", "passage", "announcements"].includes(kind) ? kind : "item");
+const KINDS = { song: "kind_song", passage: "kind_passage", announcements: "edit_cards", slides: "kind_slides", video: "kind_video", audio: "kind_audio", scene: "kind_scene" };
+
+/* What the room sees: red while it sees the slide, yellow for what keeps it away. */
+function view(s) {
+  const n = s.slides.length, live = s.live;
+  const cur = live !== null ? s.slides[live] : null;
+  const kept = !cur || s.off || s.hidden || s.black || s.logo;
+  return {
+    live, cur, kept, onair: !kept,
+    title: s.title || t("nothing_open"),
+    count: n && live !== null ? t("n_of", live + 1, n) : (n ? t("n_slides", n) : ""),
+    label: cur && cur.label ? nice(cur.label) : "",
+    text: cur ? cur.text : t("nothing_live"),
+    why: s.off ? t("projector_off") : (s.logo ? t("logo_showing") : (s.black ? t("screen_black") : (s.hidden ? t("text_cleared") : ""))),
+    at: live === null ? -1 : s.sections.reduce((at, x, i) => (x.slide <= live ? i : at), -1),
+  };
+}
+
+/* A slide's languages as blocks in the order the room reads them: the first as it is, the further ones dimmer and smaller. */
+function fillBlocks(box, sl, fallback) {
+  const all = sl ? [sl.text].concat(sl.more || []) : [fallback];
+  box.replaceChildren(...all.map((text, i) => el("p", "block" + (i ? " further" : ""), text)));
+}
+
+/* The computer names a section in English whatever this phone speaks; its colour follows that name. */
+function sectionClass(label) {
+  const kind = /^(verse|chorus|bridge|pre)/i.exec(label || "");
+  return kind ? "s-" + kind[1].toLowerCase() : "";
+}
+function plate(box, sl) {
+  box.className = "plate " + (box.classList.contains("tag") ? "tag " : "") + sectionClass(sl && sl.label);
+  box.textContent = sl && sl.label ? nice(sl.label) : "";
+}
+
+function render() {
+  const s = state;
+  const v = view(s);
+  $("title").textContent = v.title;
+  $("count").textContent = v.count;
+  fillBlocks($("live-text"), v.cur, v.text);
+  plate($("live-tag"), v.cur);
+  $("slide").classList.toggle("kept", v.kept && !!v.cur);
+  $("now").classList.toggle("onair", v.onair);
+  $("now").classList.toggle("kept", !v.onair && !!v.why);
+  $("live-state").textContent = v.onair ? t("live") : v.why;
+  const next = v.live === null ? null : s.slides[v.live + 1];
+  $("upnext").hidden = !next;
+  if (next) { plate($("next-tag"), next); fillBlocks($("next-text"), next, ""); }
+  $("drawer").classList.toggle("onair", v.onair);
+  $("drawer").classList.toggle("kept", v.kept);
+  renderSections(s, v);
+  renderSlides(s, v);
+  renderToggles(s);
+  renderLanguages(s);
+  renderPlan(s);
+  renderHits(s);
+  renderMessage(s);
+  renderEdit(s);
+  tickClock();
+}
+
+function renderSections(s, v) {
+  const box = $("sections");
+  box.hidden = !s.sections.length;
+  if (changed("sections", [s.sections, lang])) {
+    box.replaceChildren();
+    s.sections.forEach((x) => {
+      const b = el("button", "chip press " + sectionClass(x.label), nice(x.label) || x.short);
+      b.type = "button";
+      b.setAttribute("aria-label", nice(x.label));
+      b.addEventListener("click", () => send({ cmd: "goto", index: x.slide }));
+      box.append(b);
+    });
+  }
+  [...box.children].forEach((b, i) => {
+    b.classList.toggle("live", i === v.at);
+    if (i === v.at) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+  });
+  /* The chip of the part being sung stays in view when the row is longer than the phone. */
+  const liveChip = box.children[v.at];
+  if (liveChip && changed("liveChip", [v.at, s.sections.length]) && box.scrollWidth > box.clientWidth) {
+    box.scrollTo({ left: liveChip.offsetLeft - (box.clientWidth - liveChip.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" });
+  }
+}
+
+function tile(sl) {
+  const box = el("span", "tile");
+  fillBlocks(box, sl, "");
+  return box;
+}
+
+/* The slides as labelled thumbnails: a strip in the drawer, two columns when it is pulled up. */
+function renderSlides(s, v) {
+  const list = $("list");
+  if (changed("slides", [s.slides, s.sections, lang])) {
+    list.replaceChildren();
+    s.slides.forEach((sl, i) => {
+      const b = el("button", "thumb press");
+      b.type = "button";
+      b.append(el("span", "cap", (i + 1) + (sl.label ? " " + nice(sl.label) : "")), tile(sl));
+      b.addEventListener("click", () => send({ cmd: "goto", index: i }));
+      list.append(b);
+    });
+  }
+  let liveEl = null;
+  [...list.children].forEach((e, i) => {
+    const on = i === v.live;
+    e.classList.toggle("live", on);
+    if (on) { e.setAttribute("aria-current", "true"); liveEl = e; } else e.removeAttribute("aria-current");
+  });
+  if (liveEl && changed("liveIdx", v.live)) liveEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function renderToggles(s) {
+  const on = toggles(s);
+  $$("[data-toggle]").forEach((b) => {
+    const lit = on[b.dataset.toggle];
+    b.classList.toggle("on", lit); b.setAttribute("aria-pressed", String(lit));
+  });
+  const logo = document.querySelector("[data-toggle=logo]");
+  logo.disabled = !s.logo_ready;
+  $("logo-note").hidden = s.logo_ready;
+}
+
+function renderLanguages(s) {
+  const box = $("langs");
+  box.hidden = !s.languages || s.languages.length < 2;
+  if (!box.hidden && changed("langs", [s.languages, s.only_language, lang])) {
+    const one = (code, name) => {
+      const b = el("button", "lang press", name);
+      b.type = "button"; b.setAttribute("aria-pressed", String(s.only_language === code));
+      b.addEventListener("click", () => send({ cmd: "language", code }));
+      return b;
+    };
+    box.replaceChildren(one(null, t("all_languages")), ...s.languages.map((x) => one(x.code, x.name)));
+  }
+}
+function renderPlan(s) {
+  if (picked !== null && !s.plan.some((p) => p.id === picked && p.kind !== "heading")) picked = null;
+  const list = $("plan-list");
+  if (changed("plan", [s.plan, lang])) {
+    list.replaceChildren();
+    if (!s.plan.length) list.append(el("p", "note", t("plan_empty")));
+    s.plan.forEach((p) => {
+      if (p.kind === "heading") { list.append(el("div", "band", p.title)); return; }
+      /* A div, not a button: the row holds the two stacked buttons that open when it is picked. */
+      const row = el("div", "prow press");
+      row.tabIndex = 0; row.setAttribute("role", "button"); row.dataset.id = p.id;
+      const th = el("div", "th"); th.append(icon(kindIcon(p.kind)));
+      if (p.live) th.append(el("span", "pill live", t("plan_live")));
+      const meta = el("div", "meta"); meta.append(el("div", "t", p.title), el("div", "d", t(KINDS[p.kind] || "kind_item")));
+      const stack = el("div", "stack");
+      const go = el("button", "sp go press", t("show")); go.type = "button";
+      go.setAttribute("aria-label", t("plan_show", p.title));
+      go.addEventListener("click", (e) => { e.stopPropagation(); showPicked(); });
+      const no = el("button", "sp press", t("cancel")); no.type = "button";
+      no.addEventListener("click", (e) => { e.stopPropagation(); pick(p.id); });
+      stack.append(go, no);
+      row.append(th, meta, stack);
+      row.addEventListener("click", () => pick(p.id));
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pick(p.id); } });
+      list.append(row);
+    });
+  }
+  list.classList.toggle("kept", view(s).kept);
+  const liveId = (s.plan.find((p) => p.live) || {}).id;
+  list.querySelectorAll(".prow").forEach((b) => {
+    const isLive = String(liveId) === b.dataset.id;
+    b.classList.toggle("live", isLive);
+    if (isLive) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+  });
+  markPicked();
+}
+function pick(id) { picked = picked === id ? null : id; markPicked(); }
+function markPicked() {
+  $$("#plan-list .prow").forEach((b) => {
+    const on = String(picked) === b.dataset.id;
+    b.classList.toggle("picked", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+function showPicked() {
+  if (picked === null) return;
+  send({ cmd: "plan", id: picked });
+  picked = null; markPicked(); setScreen("live");
+}
+
+function typedSearch() { return $("search").value.trim(); }
+function askSearch() {
+  const q = typedSearch();
+  if (!token || lost || !q || q === sentSearch) return;
+  sentSearch = q;
+  send({ cmd: "search", text: q }, true);
+}
+function resultsReady(s) { return typedSearch() !== "" && s && s.hits_for.trim().toLowerCase() === typedSearch().toLowerCase(); }
+
+function renderHits(s) {
+  const list = $("hits");
+  const ready = resultsReady(s);
+  if (changed("hits", [ready ? s.hits : [], ready, lang])) {
+    list.replaceChildren();
+    if (ready) s.hits.forEach((h) => {
+      const row = el("div", "hit");
+      const th = el("div", "th"); th.append(icon(kindIcon(h.kind)));
+      const meta = el("div", "meta"); meta.append(el("div", "t", h.title), el("div", "d", h.detail));
+      const stack = el("div", "stack");
+      const showBtn = el("button", "sp go press", t("show"));
+      showBtn.type = "button"; showBtn.setAttribute("aria-label", t("show_aria", h.title));
+      showBtn.addEventListener("click", () => { send({ cmd: "hit", id: h.id }); setScreen("live"); });
+      const add = el("button", "sp press", t("add"));
+      add.type = "button"; add.setAttribute("aria-label", t("add_aria", h.title));
+      add.addEventListener("click", () => {
+        send({ cmd: "add", id: h.id });
+        add.textContent = t("added"); add.disabled = true;
+        setTimeout(() => { add.textContent = t("add"); add.disabled = false; }, 1500);
+      });
+      stack.append(showBtn, add);
+      row.append(th, meta, stack);
+      list.append(row);
+    });
+  }
+  refreshSearchHint();
+}
+function refreshSearchHint() {
+  const typed = typedSearch();
+  let msg = "";
+  if (!typed) msg = t("search_hint");
+  else if (!resultsReady(state)) msg = t("searching");
+  else if (!state.hits.length) msg = t("no_results");
+  $("search-hint").textContent = msg;
+}
+
+function renderMessage(s) {
+  $("msg-state").textContent = s.message ? t("message_showing", s.message) : "";
+  $("msg-hide").classList.toggle("on", !!s.message);
+  $("msg-hide").disabled = !s.message;
+  if (changed("message", s.message)) { msgDirty = false; }
+  if (!msgDirty && document.activeElement !== $("msg")) $("msg").value = s.message;
+  refreshMsgShow();
+}
+function refreshMsgShow() { $("msg-show").disabled = !$("msg").value.trim(); }
+
+/* the countdown ticks on the phone; the computer's clock is the reference */
+function secondsLeft() {
+  if (!state || state.countdown_ends_at === null || state.countdown_ends_at === undefined) return null;
+  return Math.max(0, Math.ceil(state.countdown_ends_at - (Date.now() / 1000 + clockOffset)));
+}
+function fmt(sec) { return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+function tickClock() {
+  const left = secondsLeft();
+  $$("[data-clock-pill]").forEach((e) => { e.hidden = left === null; });
+  $$("[data-clock]").forEach((e) => { e.textContent = left === null ? "" : fmt(left); });
+  $("cd-stop").disabled = left === null;
+  if (left !== null && !clockTimer) clockTimer = setInterval(tickClock, 250);
+  if (left === null && clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+}
+function minutesValue() {
+  const m = parseInt($("minutes").value, 10);
+  return Number.isFinite(m) && m >= 1 && m <= 180 ? m : null;
+}
+function nudge(by) {
+  $("minutes").value = Math.min(180, Math.max(1, (parseInt($("minutes").value, 10) || 1) + by));
+  $("cd-start").disabled = false;
+}
+
+/* ---------- editing (PHONEEDIT1) ---------- */
+
+/* A phone sees the Edit controls only when the computer says its level is edit; the server checks it again on every edit. */
+let sheet = null; /* the open sheet: { kind, id, rev, once, fields, original, field, conflict, note, busy } */
+/* An add carries a mark of its sheet, so one whose answer was lost and is sent again lands once. */
+const mark = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+function renderEdit(s) {
+  const on = s.level === "edit";
+  $("edit-group").hidden = !on;
+  const card = on && s.live_card !== null && s.live_card !== undefined && (s.cards || []).some((c) => c.id === s.live_card);
+  $("edit-pill").hidden = !card;
+  $("now").classList.toggle("has-edit", !!card);
+  if (!on) {
+    if (sheet) closeSheet();
+    if (screen === "edit") setScreen("live");
+    return;
+  }
+  if (changed("editlists", [s.cards, s.people, s.events, lang])) paintEditLists(s);
+}
+
+const monthName = (m, style) => {
+  try { return new Intl.DateTimeFormat(lang, { month: style }).format(new Date(2024, m - 1, 1)); } catch (e) { return String(m); }
+};
+function dayMonth(d, m) {
+  try { return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(2024, m - 1, d)); } catch (e) { return d + "/" + m; }
+}
+const localDate = (code) => { const p = code.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+function dateText(code) {
+  try { return new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" }).format(localDate(code)); } catch (e) { return code; }
+}
+const hhmm = (min) => String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");
+const minutesOf = (text) => { const p = String(text).split(":"); return p.length === 2 ? Number(p[0]) * 60 + Number(p[1]) : NaN; };
+const todayCode = () => {
+  const d = new Date((Date.now() / 1000 + clockOffset) * 1000);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
+
+function paintEditLists(s) {
+  const box = $("edit-list");
+  box.replaceChildren();
+  const head = (key, text, add) => {
+    const h = el("div", "band head"); h.dataset.part = key; h.append(el("span", "", text));
+    if (add) {
+      const b = el("button", "sp go press", t("add")); b.type = "button";
+      b.setAttribute("aria-label", t("add") + " " + text); b.addEventListener("click", add); h.append(b);
+    }
+    box.append(h);
+  };
+  const row = (title, sub, soon, open) => {
+    const r = el("button", "erow press" + (soon ? " soon" : "")); r.type = "button";
+    const meta = el("span", "meta"); meta.append(el("div", "t", title), el("div", "d", sub));
+    r.append(meta, icon("back")); r.addEventListener("click", open); box.append(r);
+  };
+  const none = (list) => { if (!list.length) { const p = el("p", "note", t("edit_none")); p.style.padding = "12px 16px"; box.append(p); } };
+  head("cards", t("edit_cards"), null);
+  s.cards.forEach((c) => row(c.title || c.body.split("\n")[0] || t("edit_none"), c.body_editable ? c.body.split("\n")[0] : "", false, () => openCard(c.id)));
+  none(s.cards);
+  head("people", t("edit_birthdays"), () => openPerson(0));
+  s.people.forEach((p) => row(p.name, dayMonth(p.day, p.month), p.next < 7, () => openPerson(p.id)));
+  none(s.people);
+  head("events", t("edit_week"), () => openEvent(null));
+  s.events.forEach((e) => row(e.name, dateText(e.date) + ", " + hhmm(e.start) + "-" + hhmm(e.end), false, () => openEvent(e)));
+  none(s.events);
+}
+function openEditList(part) {
+  setScreen("edit");
+  const h = document.querySelector('#edit-list [data-part="' + part + '"]');
+  if (h) h.scrollIntoView({ block: "start" });
+}
+
+function openCard(id) {
+  const c = (state.cards || []).find((x) => x.id === id);
+  if (!c) return;
+  const f = { title: c.title, body: c.body };
+  sheet = { kind: "card", id, rev: c.rev, fields: { ...f }, original: { ...f }, editBody: c.body_editable, field: "title", conflict: null, note: "", busy: false };
+  paintSheet(true);
+}
+function openPerson(id) {
+  const p = id ? (state.people || []).find((x) => x.id === id) : null;
+  if (id && !p) return;
+  const today = todayCode().split("-").map(Number);
+  const f = p ? { name: p.name, day: p.day, month: p.month } : { name: "", day: today[2], month: today[1] };
+  sheet = { kind: "person", id, rev: p ? p.rev : 0, once: mark(), fields: { ...f }, original: { ...f }, conflict: null, note: "", busy: false };
+  paintSheet(true);
+}
+function openEvent(e) {
+  const f = e ? { name: e.name, date: e.date, start: e.start, end: e.end } : { name: "", date: todayCode(), start: 600, end: 660 };
+  sheet = { kind: "event", id: e ? e.id : 0, rev: e ? e.rev : 0, once: mark(), when: e ? e.original : "", repeats: !!(e && e.repeats), fields: { ...f }, original: { ...f }, conflict: null, note: "", busy: false };
+  paintSheet(true);
+}
+
+function sheetValid() {
+  const f = sheet.fields;
+  if (sheet.kind === "card") return !!(f.title.trim() || f.body.trim());
+  if (sheet.kind === "person") return !!f.name.trim() && Number.isFinite(f.day) && Number.isFinite(f.month);
+  return !!f.name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && Number.isFinite(f.start) && Number.isFinite(f.end) && f.end > f.start;
+}
+function sheetDirty() { return JSON.stringify(sheet.fields) !== JSON.stringify(sheet.original); }
+function refreshDone() { $("sheet-done").disabled = sheet.busy || !!sheet.conflict || !sheetValid(); }
+
+function summary(kind, f) {
+  if (kind === "card") return [f.title, f.body].filter(Boolean).join("\n");
+  if (kind === "person") return f.name + ", " + dayMonth(f.day, f.month);
+  return f.name + ", " + dateText(f.date) + ", " + hhmm(f.start) + "-" + hhmm(f.end);
+}
+
+function field(label, control) {
+  const l = el("label", "lbl"); l.append(el("span", "", label), control); return l;
+}
+function input(type, value, max) {
+  const i = document.createElement("input");
+  i.className = "field"; i.type = type; i.value = value; if (max) i.maxLength = max; i.autocomplete = "off";
+  return i;
+}
+function select(options, value) {
+  const s = document.createElement("select"); s.className = "field";
+  options.forEach(([v, text]) => { const o = document.createElement("option"); o.value = v; o.textContent = text; o.selected = String(v) === String(value); s.append(o); });
+  return s;
+}
+
+function paintSheet(focus) {
+  const body = $("sheet-body");
+  const f = sheet.fields;
+  body.replaceChildren();
+  $("sheet-title").textContent = t(sheet.kind === "card" ? "edit_text" : (sheet.kind === "person" ? "edit_person" : "edit_event"));
+  if (sheet.conflict) body.append(conflictBox());
+  if (sheet.note) body.append(el("p", "warnline", sheet.note));
+  let first = null;
+  if (sheet.kind === "card") {
+    const pv = el("div", "pv"); pv.id = "pv"; body.append(pv);
+    if (sheet.editBody) {
+      const seg = el("div", "seg"); seg.setAttribute("role", "tablist");
+      for (const key of ["title", "body"]) {
+        const b = el("button", "seg-btn" + (sheet.field === key ? " on" : ""), t("field_" + key)); b.type = "button"; b.dataset.keep = "";
+        b.addEventListener("click", () => { sheet.field = key; paintSheet(true); });
+        seg.append(b);
+      }
+      body.append(seg);
+    }
+    const ta = document.createElement("textarea");
+    ta.className = "field"; ta.id = "sheet-text"; ta.lang = lang; ta.autocapitalize = "sentences";
+    ta.rows = sheet.field === "body" ? 6 : 3; ta.maxLength = sheet.field === "body" ? 600 : 120; ta.value = f[sheet.field];
+    ta.setAttribute("aria-label", t("field_" + sheet.field));
+    ta.addEventListener("input", () => { f[sheet.field] = ta.value; paintPreview(); refreshDone(); });
+    /* A title is one line: Return does not add a second. */
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && sheet.field === "title") e.preventDefault(); });
+    body.append(ta, el("p", "note", t("after_done")));
+    first = ta;
+    paintPreview();
+  } else if (sheet.kind === "person") {
+    const name = input("text", f.name, 80); name.autocapitalize = "words"; name.lang = lang;
+    name.addEventListener("input", () => { f.name = name.value; refreshDone(); });
+    const day = select(Array.from({ length: 31 }, (_, i) => [i + 1, String(i + 1)]), f.day);
+    const month = select(Array.from({ length: 12 }, (_, i) => [i + 1, monthName(i + 1, "long")]), f.month);
+    day.addEventListener("change", () => { f.day = Number(day.value); refreshDone(); });
+    month.addEventListener("change", () => { f.month = Number(month.value); refreshDone(); });
+    const two = el("div", "row2"); two.append(field(t("day"), day), field(t("month"), month));
+    body.append(field(t("name"), name), two);
+    first = f.name ? null : name;
+  } else {
+    const name = input("text", f.name, 80); name.autocapitalize = "sentences"; name.lang = lang;
+    const date = input("date", f.date); const start = input("time", hhmm(f.start)); const end = input("time", hhmm(f.end));
+    name.addEventListener("input", () => { f.name = name.value; refreshDone(); });
+    date.addEventListener("input", () => { f.date = date.value; refreshDone(); });
+    start.addEventListener("input", () => { f.start = minutesOf(start.value); refreshDone(); });
+    end.addEventListener("input", () => { f.end = minutesOf(end.value); refreshDone(); });
+    const two = el("div", "row2"); two.append(field(t("starts"), start), field(t("ends"), end));
+    body.append(field(t("name"), name), field(t("date"), date), two);
+    if (sheet.repeats) body.append(el("p", "note", t("this_date")));
+    first = f.name ? null : name;
+  }
+  if (sheet.kind !== "card" && sheet.id) {
+    const del = el("button", "dangerbtn press", t("delete")); del.type = "button"; del.dataset.keep = "";
+    del.addEventListener("click", askDelete);
+    body.append(del);
+  }
+  $("sheet").hidden = false;
+  fitSheet();
+  refreshDone();
+  if (focus && first) first.focus();
+}
+function paintPreview() {
+  const f = sheet.fields, pv = $("pv");
+  if (!pv) return;
+  pv.replaceChildren(...[f.title && el("b", "", f.title), f.body && el("span", "", f.body)].filter(Boolean));
+  pv.hidden = !pv.childNodes.length;
+}
+
+function conflictBox() {
+  const box = el("div"); box.id = "sheet-conflict";
+  box.append(el("b", "", t("changed")));
+  const cur = sheet.conflict.current;
+  const cmp = (label, text) => { const c = el("div", "cmp"); c.append(el("small", "", label), el("span", "", text)); return c; };
+  if (!cur) { box.append(el("p", "note", t("gone"))); return box; }
+  const theirs = sheet.kind === "card" ? { title: cur.title, body: cur.body } : (sheet.kind === "person" ? { name: cur.name, day: cur.day, month: cur.month } : { name: cur.name, date: cur.date, start: cur.start, end: cur.end });
+  box.append(cmp(t("on_computer"), summary(sheet.kind, theirs)), cmp(t("yours"), summary(sheet.kind, sheet.fields)));
+  const two = el("div", "two");
+  const use = el("button", "sp press", t("use_theirs")); use.type = "button"; use.dataset.keep = "";
+  const keep = el("button", "sp go press", t("keep_mine")); keep.type = "button"; keep.dataset.keep = "";
+  use.addEventListener("click", () => { sheet.rev = cur.rev; sheet.fields = { ...theirs }; sheet.original = { ...theirs }; sheet.conflict = null; paintSheet(true); });
+  keep.addEventListener("click", () => { sheet.rev = cur.rev; sheet.original = { ...theirs }; sheet.conflict = null; paintSheet(true); });
+  two.append(use, keep);
+  box.append(two);
+  return box;
+}
+
+function sheetCommand() {
+  const f = sheet.fields, o = sheet.original;
+  if (sheet.kind === "card") {
+    const c = { cmd: "edit", kind: "card", id: sheet.id, rev: sheet.rev };
+    if (f.title !== o.title) c.title = f.title;
+    if (f.body !== o.body) c.body = f.body;
+    return "title" in c || "body" in c ? c : null;
+  }
+  if (sheet.id && !sheetDirty()) return null;
+  if (sheet.kind === "person") return { cmd: "edit", kind: "person", id: sheet.id, rev: sheet.rev, once: sheet.once, name: f.name, day: f.day, month: f.month };
+  return { cmd: "edit", kind: "event", id: sheet.id, original: sheet.when, rev: sheet.rev, once: sheet.once, name: f.name, date: f.date, start: f.start, end: f.end };
+}
+
+/* One edit, sent once: the sheet closes on the computer's yes and keeps the draft on any refusal. */
+async function sendEdit(cmd) {
+  if (!sheet || sheet.busy) return;
+  sheet.busy = true; sheet.note = ""; refreshDone();
+  const { ctl, over } = question(false);
+  try {
+    const r = await ask("/api/command", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(cmd), signal: ctl.signal });
+    if (r.status === 204) { closeSheet(); return; }
+    if (r.status === 401) { closeSheet(); unpair(); return; }
+    if (r.status === 403) { closeSheet(); return; }
+    const info = await r.json().catch(() => ({}));
+    $("confirm").hidden = true;
+    if (r.status === 409 && info.error === "stale") sheet.conflict = { current: info.current };
+    else sheet.note = t(r.status === 409 ? "busy" : "too_long");
+  } catch (e) {
+    if (sheet) sheet.note = t("unreachable");
+  } finally {
+    over();
+  }
+  if (!sheet) return;
+  sheet.busy = false;
+  paintSheet(false);
+}
+function doneSheet() {
+  if (!sheet || sheet.busy || sheet.conflict || !sheetValid()) return;
+  const cmd = sheetCommand();
+  if (!cmd) closeSheet(); else sendEdit(cmd);
+}
+function askDelete() {
+  $("confirm-text").textContent = sheet.kind === "person" ? t("ask_delete_person", sheet.fields.name) : t("ask_delete_event", sheet.fields.name);
+  $("confirm").hidden = false;
+}
+function confirmDelete() {
+  if (!sheet) return;
+  sendEdit(sheet.kind === "person"
+    ? { cmd: "edit", kind: "person_delete", id: sheet.id, rev: sheet.rev }
+    : { cmd: "edit", kind: "event_delete", id: sheet.id, original: sheet.when, rev: sheet.rev });
+}
+const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+/* One movement of an element, or none where the phone asks for stillness. */
+const slide = (e, frames, ms) => still.matches || !e.animate ? null : e.animate(frames, { duration: ms, easing: "cubic-bezier(0, 0, 0, 1)", fill: "forwards" });
+function closeSheet() {
+  sheet = null;
+  const gone = () => { if (!sheet) { $("sheet").hidden = true; $("confirm").hidden = true; } };
+  const leaving = slide($("sheet"), [{ transform: "none" }, { transform: "translateY(100%)" }], 140);
+  if (leaving) leaving.onfinish = () => { gone(); leaving.cancel(); }; else gone();
+}
+/* The sheet is as tall as what the keyboard leaves, so its header and the field stay in view. */
+function fitSheet() {
+  const sh = $("sheet"), vv = window.visualViewport;
+  sh.style.height = vv ? vv.height + "px" : "";
+  sh.style.top = vv ? vv.offsetTop + "px" : "0";
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", fitSheet);
+  window.visualViewport.addEventListener("scroll", fitSheet);
+}
+$("sheet-cancel").addEventListener("click", closeSheet);
+$("sheet-done").addEventListener("click", doneSheet);
+$("confirm-no").addEventListener("click", () => { $("confirm").hidden = true; });
+$("confirm-yes").addEventListener("click", confirmDelete);
+$("edit-pill").addEventListener("click", () => { if (state) openCard(state.live_card); });
+$$("[data-edit-open]").forEach((b) => b.addEventListener("click", () => openEditList(b.dataset.editOpen)));
+
+/* ---------- controls ---------- */
+
+const next = () => send({ cmd: "next" });
+const back = () => send({ cmd: "prev" });
+$$("[data-act=next]").forEach((b) => b.addEventListener("click", next));
+$$("[data-act=prev]").forEach((b) => b.addEventListener("click", back));
+/* What is wanted is said, not "the other way", so two phones or two presses at once never undo each other. */
+const toggles = (s) => ({ text: s.hidden, black: s.black, logo: s.logo, live: !s.off });
+const toggle = (name) => { if (state) send({ cmd: name, on: !toggles(state)[name] }); };
+$$("[data-toggle]").forEach((b) => b.addEventListener("click", () => toggle(b.dataset.toggle)));
+$$("#seg2 button").forEach((b) => b.addEventListener("click", () => setScreen(b.dataset.screen)));
+$("back").addEventListener("click", () => setScreen("live"));
+$("go-search").addEventListener("click", () => setScreen("search"));
+$("go-more").addEventListener("click", () => setScreen("more"));
+$("fab").addEventListener("click", () => setScreen("search"));
+$("handle").addEventListener("click", () => {
+  const from = $("drawer").getBoundingClientRect().top;
+  const open = $("drawer").classList.toggle("open");
+  const moved = slide($("drawer"), [{ transform: `translateY(${from - $("drawer").getBoundingClientRect().top}px)` }, { transform: "none" }], 220);
+  if (moved) moved.onfinish = () => moved.cancel();
+  $("handle").setAttribute("aria-expanded", String(open));
+});
+$("msg").addEventListener("input", () => { msgDirty = true; refreshMsgShow(); });
+$("msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && !lost && !$("msg-show").disabled) $("msg-show").click(); });
+$("msg-show").addEventListener("click", () => { send({ cmd: "message", text: $("msg").value }); msgDirty = false; });
+$("msg-hide").addEventListener("click", () => { send({ cmd: "message", text: "" }); $("msg").value = ""; msgDirty = false; refreshMsgShow(); });
+$("minutes").addEventListener("input", () => {
+  const v = $("minutes").value.replace(/\D/g, "").slice(0, 3);
+  if (v !== $("minutes").value) $("minutes").value = v;
+  $("cd-start").disabled = minutesValue() === null;
+});
+$("m-less").addEventListener("click", () => nudge(-1));
+$("m-more").addEventListener("click", () => nudge(1));
+$("cd-start").addEventListener("click", () => { const m = minutesValue(); if (m !== null) send({ cmd: "countdown", minutes: m }); });
+$("cd-stop").addEventListener("click", () => send({ cmd: "countdown", minutes: 0 }));
+
+$("search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  refreshSearchHint();
+  if (state) renderHits(state);
+  searchTimer = setTimeout(askSearch, 300);
+});
+$("search").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { clearTimeout(searchTimer); sentSearch = ""; askSearch(); e.target.blur(); }
+});
+
+/* a mouse click must not leave focus on a button: Space would press it again */
+document.addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("button")) e.preventDefault(); });
+
+function jumpTo(key) {
+  if (!state || !state.sections.length) return;
+  const k = key === "r" ? "c" : key.toLowerCase();
+  if (/^[0-9]$/.test(k)) {
+    /* as on the operator: a digit is that section counted in sung order, 0 the tenth */
+    const nth = state.sections[k === "0" ? 9 : Number(k) - 1];
+    if (nth) send({ cmd: "goto", index: nth.slide });
+    return;
+  }
+  const match = (x) => (x.short || "").toLowerCase().startsWith(k);
+  const hits = state.sections.filter(match);
+  if (!hits.length) return;
+  const here = state.live === null ? -1 : state.live;
+  const target = hits.find((x) => x.slide > here) || hits[0];
+  send({ cmd: "goto", index: target.slide });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (sheet) { if (e.key === "Escape") closeSheet(); return; }
+  if (!token || $("remote").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tg = e.target;
+  const typing = tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable);
+  if (typing) {
+    if (e.key === "Escape") { tg.blur(); if (tg.id === "search") setScreen("live"); }
+    return;
+  }
+  const k = e.key;
+  let handled = true;
+  if (k === " " || k === "ArrowDown" || k === "ArrowRight" || k === "PageDown") { if (!e.repeat) next(); }
+  else if (k === "ArrowUp" || k === "ArrowLeft" || k === "PageUp") { if (!e.repeat) back(); }
+  else if (k === "/") { setScreen("search"); }
+  else if (k === "F1") toggle("text");
+  else if (k === "F2") toggle("black");
+  else if (k === "F6") toggle("live");
+  else if (k === "F3") { if (state && state.logo_ready) toggle("logo"); }
+  else if (k.length === 1 && /[a-z0-9]/i.test(k) && !e.repeat) jumpTo(k);
+  else handled = false;
+  if (handled) e.preventDefault();
+});
+/* releasing Space on a focused button would click it */
+document.addEventListener("keyup", (e) => {
+  if (e.key === " " && token && e.target && e.target.tagName === "BUTTON") e.preventDefault();
+});
+
+/* The PIN is typed into a hidden box; a cell shows each figure. */
+const PIN_LONG = $$("#cells .cell").length;
+function paintCells(v) {
+  $$("#cells .cell").forEach((c, i) => { c.textContent = v[i] || ""; c.classList.toggle("at", i === Math.min(v.length, PIN_LONG - 1)); });
+}
+$("pair-btn").addEventListener("click", () => pair($("pin").value.trim()));
+$("pin").addEventListener("input", () => {
+  const v = $("pin").value.replace(/\D/g, "").slice(0, PIN_LONG);
+  if (v !== $("pin").value) $("pin").value = v;
+  paintCells(v);
+  if (v.length === PIN_LONG) pair(v);
+});
+$("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") pair($("pin").value.trim()); });
+
+/* ---------- reading along from the pews ---------- */
+const VOICE_KEY = "artosia-reads", SIZE_KEY = "artosia-size", SIZES = [0.7, 0.85, 1, 1.2, 1.45, 1.75];
+let words = null, readsIn = null, sizeAt = 2;
+function followStart() {
+  show("follow");
+  $("follow").hidden = false;
+  readsIn = store(VOICE_KEY, true);
+  const kept = parseInt(store(SIZE_KEY, true), 10);
+  if (SIZES[kept]) sizeAt = kept;
+  const resize = (by) => { sizeAt = Math.min(SIZES.length - 1, Math.max(0, sizeAt + by)); store(SIZE_KEY, false, String(sizeAt)); paintFollow(); };
+  $("size-down").addEventListener("click", () => resize(-1));
+  $("size-up").addEventListener("click", () => resize(1));
+  paintFollow();
+  if (!RELAY) { followPoll(Math.floor(Math.random() * 1e15)); return; }
+  line.onWords = (told) => { words = told; paintFollow(); };
+  line.onHost = (there) => { if (!there) { words = null; paintFollow(); } $("follow-lost").hidden = there || line.links.some((one) => one && one.open); };
+}
+/* The language this person picked, else the phone's own when the words have it, else what the room reads first. */
+function voiceOf(list) {
+  const same = (tag) => list.find((v) => v.code && tag && v.code.toLowerCase() === tag.toLowerCase())
+    || list.find((v) => v.code && tag && v.code.split("-")[0].toLowerCase() === tag.split("-")[0].toLowerCase());
+  return same(readsIn) || (readsIn ? null : (navigator.languages || [navigator.language]).map(same).find(Boolean)) || list[0];
+}
+function paintFollow() {
+  const list = words && words.voices ? words.voices : [];
+  const mine = list.length ? voiceOf(list) : null;
+  $("follow").style.setProperty("--size", SIZES[sizeAt]);
+  $("follow-title").textContent = mine ? [words.title, nice(words.label)].filter((x, i, all) => x && all.indexOf(x) === i).join(", ") : "";
+  const box = $("follow-words");
+  const text = mine ? mine.text : t(words && words.off ? "follow_off" : "follow_wait");
+  if (changed("follow", [text, !!mine])) {
+    const p = el("p", mine ? "" : "quiet", text);
+    if (mine && /^[a-z]{2,3}(-|$)/i.test(mine.code)) p.lang = mine.code;
+    box.replaceChildren(p); box.scrollTop = 0;
+  }
+  $("size-down").disabled = sizeAt === 0; $("size-up").disabled = sizeAt === SIZES.length - 1;
+  const langs = $("follow-langs");
+  if (changed("followLangs", [list.map((v) => [v.code, v.name]), mine && mine.code])) {
+    langs.replaceChildren(...(list.length < 2 ? [] : list.map((v) => {
+      const b = el("button", "lang press", v.name);
+      b.type = "button"; b.setAttribute("aria-pressed", String(v === mine));
+      b.addEventListener("click", () => { readsIn = v.code; store(VOICE_KEY, false, v.code); paintFollow(); });
+      return b;
+    })));
+    const own = langs.querySelector('[aria-pressed="true"]');
+    if (own) own.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+}
+async function followPoll(me) {
+  const rest = (ms) => new Promise((done) => setTimeout(done, ms));
+  let since = 0;
+  for (;;) {
+    /* A phone in a pocket asks nothing: the battery is its owner's. */
+    if (document.visibilityState === "hidden") {
+      await new Promise((done) => document.addEventListener("visibilitychange", done, { once: true }));
+      since = 0;
+      continue;
+    }
+    const { ctl, over } = question(since > 0);
+    asking = ctl;
+    try {
+      const r = await fetch("/api/follow?since=" + since + "&me=" + me, { signal: ctl.signal, cache: "no-store" });
+      $("follow-lost").hidden = true;
+      if (r.status === 403) {
+        words = { off: true }; since = 0; paintFollow();
+        await rest(5000);
+        continue;
+      }
+      if (!r.ok) throw new Error("status " + r.status);
+      words = await r.json();
+      since = words.version;
+      paintFollow();
+      if (words.ask_after) await rest(words.ask_after * 1000);
+    } catch (e) {
+      /* The computer may come back with its count of slides started over. */
+      since = 0;
+      if (ctl.afresh) continue;
+      $("follow-lost").hidden = false;
+      await rest(1500 + Math.random() * 1500);
+    } finally {
+      over();
+    }
+  }
+}
+
+async function farStart() {
+  window.addEventListener("hashchange", () => location.reload());
+  const asked = farCode();
+  if (!asked) { show("follow"); $("follow").hidden = false; words = { off: true }; paintFollow(); return; }
+  if (!asked.two) {
+    await farOpen(asked.code, false, () => {});
+    followStart();
+    return;
+  }
+  /* The PIN leaves the address once it is used; the code stays, so the page can be opened again. */
+  try { history.replaceState(null, "", "#c-" + asked.code); } catch (e) { /* ignore */ }
+  KEY = KEY + "-" + asked.code.slice(0, 4);
+  await farOpen(asked.code, true, null);
+  if (asked.pin) { pair(asked.pin); return; }
+  token = store(KEY, true);
+  if (token) start(); else { show("pair"); $("pin").focus(); }
+}
+
+(function init() {
+  lang = pickLang();
+  applyLang();
+  if (RELAY) { farStart(); return; }
+  if (location.pathname === "/follow") { followStart(); return; }
+  const q = new URLSearchParams(location.search).get("pin");
+  if (q) {
+    try { history.replaceState(null, "", location.pathname); } catch (e) { /* ignore */ }
+    pair(q.trim());
+    return;
+  }
+  token = store(KEY, true);
+  if (token) start(); else { show("pair"); $("pin").focus(); }
+})();
+</script>
+</body>
+</html>

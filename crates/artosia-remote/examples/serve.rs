@@ -1,7 +1,7 @@
 //! Run the remote with placeholder content: `cargo run -p artosia-remote --example serve [port]`.
 //! It listens on this computer only; add `--lan` to open it from a phone on the same Wi-Fi,
-//! which is when Windows Firewall asks whether to allow it. `--relay ws://127.0.0.1:8787` also opens
-//! the two rooms of the way over the internet there (`bunx --no-install wrangler dev` in `relay/`).
+//! which is when Windows Firewall asks whether to allow it. `--relay <address>` also opens the two rooms of
+//! the way over the internet at that relay, and `--relay public` at the public ones.
 //!
 //! The state covers every control of the page: a plan with headings, sections, search hits,
 //! the logo, a message and a countdown. All text is made up for this example.
@@ -77,11 +77,12 @@ fn main() -> std::io::Result<()> {
         println!("{u}?pin={pin}");
     }
     let relay = std::env::args().skip_while(|arg| arg != "--relay").nth(1);
-    let open = |two: bool| relay.as_ref().and_then(|host| {
+    let open = |two: bool| relay.as_ref().and_then(|named| {
+        let hosts: Vec<String> = if named == "public" { RELAYS.iter().map(ToString::to_string).collect() } else { vec![named.clone()] };
         let room = Room::new();
         let (mark, pin) = if two { ("c-", pin.as_str()) } else { ("", "") };
-        println!("{}/#{mark}{}{pin}", host.replacen("ws", "http", 1), room.code);
-        Relay::open(host, &room, two.then_some(server.port())).ok()
+        println!("far: #{mark}{}{pin}", room.code);
+        Relay::open(&hosts, &room, two.then_some(server.port())).ok()
     });
     let (pews_far, _control_far) = (open(false), open(true));
     let tell = |s: &RemoteState| {

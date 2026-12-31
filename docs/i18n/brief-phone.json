@@ -1111,57 +1111,6 @@
   "notes": "A short statement without a full stop, with the same word for off that the operator's window uses for the projector."
  },
  {
-  "key": "pair_second",
-  "kind": "phone",
-  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. Pairing screen: a centred title, one line of help, four cells for the number, a wide Connect button, and under it one plain blue link.",
-  "moment": "The person was told to use a second number to be allowed to change words from this phone.",
-  "role": "link",
-  "does": "Switches the pairing screen to ask for the extra number that also allows changing words, in place of the ordinary one.",
-  "budget": 32,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "A label of a link, not a sentence; it wraps on a narrow phone."
- },
- {
-  "key": "pair_first",
-  "kind": "phone",
-  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. Pairing screen after the person chose the extra number: the same screen with the same blue link under Connect.",
-  "moment": "The person asked for the extra number and now wants the ordinary one again.",
-  "role": "link",
-  "does": "Goes back to asking for the ordinary number that every phone starts with.",
-  "budget": 28,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "The same link as the sibling with the other direction."
- },
- {
-  "key": "pin_hint_second",
-  "kind": "phone",
-  "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. Pairing screen after the person chose the extra number: a centred title, then one grey line of help, then four cells.",
-  "moment": "The person is about to type the extra number.",
-  "role": "line of help",
-  "does": "Asks for the extra number that the computer's phone window shows for editing, and not the ordinary one.",
-  "budget": 60,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The page speaks to a volunteer holding a phone at the console or standing beside the stage: any age, no time to read, thumb-sized buttons. Plain, short, polite and familiar. No honorifics, no jargon.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "Replaces the sibling line that asks for the ordinary number, so it uses the same verb."
- },
- {
   "key": "edit",
   "kind": "phone",
   "screen": "The phone remote: a web page opened on the volunteer's own phone (about 360 points wide, one hand, often in the dark), joined to the operator computer over the church's wireless network. Dark screens. Live screen: a rounded pill with a small pencil at the right end of the line that holds the title and the slide counter. The same word also heads a group of buttons on the More screen.",

@@ -175,8 +175,6 @@ pub struct Settings {
     /// empty for a church that was never asked. It only orders the Bibles on offer.
     pub country: String,
     pub remote_on: bool,
-    /// The words of the moment may be read on every phone in the room, with no PIN.
-    pub follow_on: bool,
     /// Phones may join over the internet, from any network (`artosia_remote::Relay`).
     pub phones_far: bool,
     /// The rooms they join in: the pews', and the one a controlling phone uses. Kept, so a printed code works again.
@@ -272,8 +270,7 @@ impl Default for Settings {
             first_run_open: false,
             country: String::new(),
             remote_on: false,
-            follow_on: false,
-            phones_far: false,
+            phones_far: true,
             far_pews: artosia_remote::Room::default(),
             far_control: artosia_remote::Room::default(),
             audience_screen: None,
@@ -353,6 +350,8 @@ pub fn marker_letter(tag: artosia_core::song::Tag) -> char {
 }
 
 pub enum Undo {
+    /// A phone taken out of the paired ones, and the PIN there was then.
+    Phone(artosia_remote::Paired, String),
     /// An item taken out of a plan, with the plan it was in and whether it was live.
     PlanItem { plan: i64, at: usize, item: PlanItem, live: bool },
     Song(Box<Song>),
@@ -858,8 +857,6 @@ pub struct App {
     pub remote_pin: String,
     /// The phones to let in again when the remote starts after a crash.
     pub phones_again: Vec<artosia_remote::Paired>,
-    /// The second PIN that gives a phone the Edit level when it pairs with it; None while it is off.
-    pub remote_edit_pin: Option<String>,
     /// The phones the Phone dialog last drew, so a phone that joins or leaves redraws it.
     pub remote_phones: Vec<artosia_remote::PhoneInfo>,
     pub remote_problem: Option<String>,
@@ -870,9 +867,7 @@ pub struct App {
     /// What each phone last searched for and what was found, the newest last.
     pub remote_answers: Vec<artosia_remote::RemoteAnswer>,
     /// The code the Phone dialog shows, for the address it was drawn from.
-    pub remote_qr: Option<(String, rune::Pixels)>,
-    /// Whom the code in the Phone dialog is for.
-    pub remote_code: crate::phone_code::For,
+    pub remote_qr: [Option<crate::phone_code::Code>; 2],
     /// The code for the pews while it is on the projector in place of the words.
     pub join: Option<artosia_slides::frame::JoinCode>,
     /// How many phones read along, as the Phone dialog last said it.
@@ -1019,6 +1014,10 @@ impl App {
         let stored = stored_settings(&store);
         let first_run = crate::onboard::opens_at_start(folder.is_some(), stored.is_some(), stored.as_ref().is_some_and(|settings| settings.first_run_open), rune::is_headless());
         let mut settings: Settings = stored.unwrap_or_default();
+        // No rooms yet: nobody has had the choice, so phones may join from any network.
+        if !settings.far_control.is_ready() {
+            settings.phones_far = true;
+        }
         // The practice library's song in three languages shows all three, so the feature can be seen without setting anything up.
         if practice {
             settings.song_languages = vec!["id".to_string(), "en".to_string(), "zh-Hans".to_string()];
@@ -1158,14 +1157,12 @@ impl App {
             remote: None,
             remote_pin: String::new(),
             phones_again: Vec::new(),
-            remote_edit_pin: None,
             remote_phones: Vec::new(),
             remote_problem: None,
             firewall: Default::default(),
             remote_round: 0,
             remote_answers: Vec::new(),
-            remote_qr: None,
-            remote_code: crate::phone_code::For::Control,
+            remote_qr: [None, None],
             join: None,
             remote_reading: 0,
             relays: [None, None],

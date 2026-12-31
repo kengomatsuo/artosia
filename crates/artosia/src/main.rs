@@ -734,34 +734,31 @@ Until we reach the house
         s.sheet = Sheet::Screens;
     }),
     ("remote", |s| s.sheet = Sheet::Remote),
-    ("remote-watch", |s| {
-        s.set_remote(true);
-        s.set_follow(true);
-        s.remote_code = phone_code::For::Watch;
-        s.sheet = Sheet::Remote;
-    }),
     ("remote-far", |s| {
         s.set_remote(true);
-        s.set_follow(true);
-        s.set_phones_far(true);
         s.settings.far_pews.code = "ABCDEFGHJKMN".into();
-        s.remote_code = phone_code::For::Watch;
+        s.settings.far_control.code = "NMKJHGFEDCBA".into();
+        s.remote_pin = "441627".into();
+        s.relay_reach = Some(artosia_remote::Reach::Open);
         s.sheet = Sheet::Remote;
     }),
-    ("remote-control", |s| {
+    ("remote-lost", |s| {
         s.set_remote(true);
+        s.relay_reach = Some(artosia_remote::Reach::Lost);
         s.sheet = Sheet::Remote;
     }),
-    ("remote-edit", |s| {
+    ("remote-phones", |s| {
         s.set_remote(true);
-        s.set_follow(true);
-        s.set_remote_edit_pin(true);
-        s.remote_code = phone_code::For::Edit;
+        s.relay_reach = Some(artosia_remote::Reach::Open);
+        if let Some(server) = &s.remote {
+            let phone = |id: u32| artosia_remote::Paired { token: format!("drawn-{id}"), id, agent: ["iPhone", "Android", ""][id as usize % 3].into(), level: if id % 2 == 0 { artosia_remote::Level::Control } else { artosia_remote::Level::Edit } };
+            server.pair_again((1..=12).map(phone).collect());
+        }
+        s.toggle_join();
         s.sheet = Sheet::Remote;
     }),
     ("live-join", |s| {
         s.set_remote(true);
-        s.set_follow(true);
         s.start_service();
         s.toggle_join();
     }),
@@ -1460,6 +1457,7 @@ fn claim_instance(handed: &[std::path::PathBuf]) -> Instance {
 }
 
 fn main() {
+    artosia_warp::shaders::install();
     // Before the claim on the library and any window: a check that runs inside a package.
     if store::report_if_asked() {
         return;

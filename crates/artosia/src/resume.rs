@@ -42,12 +42,11 @@ struct OnAir {
     phones: Option<Phones>,
 }
 
-/// The phones that are paired and the PINs they used, so no leader walks back to the computer.
+/// The phones that are paired and the PIN they used, so no leader walks back to the computer.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 struct Phones {
     pin: String,
-    edit_pin: Option<String>,
     paired: Vec<artosia_remote::Paired>,
 }
 
@@ -149,7 +148,7 @@ impl App {
             message: shown(self.message_on, &self.message),
             stage_message: shown(self.stage_message_on, &self.stage_message),
             countdown: self.countdown.clone(),
-            phones: self.remote.as_ref().map(|server| Phones { pin: self.remote_pin.clone(), edit_pin: self.remote_edit_pin.clone(), paired: server.paired() }),
+            phones: self.remote.as_ref().map(|server| Phones { pin: self.remote_pin.clone(), paired: server.paired() }),
         }
     }
 
@@ -243,8 +242,8 @@ impl App {
             }
         }
         self.countdown = held.countdown;
-        if let Some(Phones { pin, edit_pin, paired }) = held.phones {
-            (self.remote_pin, self.remote_edit_pin, self.phones_again) = (pin, edit_pin, paired);
+        if let Some(Phones { pin, paired }) = held.phones {
+            (self.remote_pin, self.phones_again) = (pin, paired);
         }
         if self.live.is_some() {
             self.open = None;

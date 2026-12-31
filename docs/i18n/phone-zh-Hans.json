@@ -304,21 +304,6 @@
   "back": "the part's name and its number, in the order the window uses",
   "why": "carried from section_numbered so the phone and the window agree"
  },
- "pair_second": {
-  "text": "改用编辑PIN码",
-  "back": "Use the editing PIN code instead",
-  "why": "link label, same words as the computer"
- },
- "pair_first": {
-  "text": "改回普通PIN码",
-  "back": "Back to the ordinary PIN code",
-  "why": "opposite direction of the sibling"
- },
- "pin_hint_second": {
-  "text": "输入电脑上手机遥控窗口里显示的编辑PIN码",
-  "back": "Type the editing PIN code shown in the phone remote window on the computer",
-  "why": "same verb 输入 as the ordinary line"
- },
  "edit": {
   "text": "编辑",
   "back": "Edit",

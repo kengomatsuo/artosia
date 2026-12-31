@@ -9,13 +9,22 @@ use artosia_slides::frame::JoinCode;
 use crate::state::{App, Sheet};
 use crate::strings as t;
 
-/// Where phones that are not on the church's Wi-Fi meet this computer (`relay/`).
-const RELAY: &str = "live.artosia.matsuokengo.com";
+/// The phone page on the internet: `docs/index.html` of the public repository, on GitHub Pages. Its address
+/// stays this short, or a code with a PIN needs finer squares.
+const PAGE: &str = "https://kengomatsuo.github.io/artosia/";
 
-/// `wss://` and a name; `ARTOSIA_RELAY` names another one, such as `ws://127.0.0.1:8787` for a test.
-fn relay_host() -> String {
-    std::env::var("ARTOSIA_RELAY").unwrap_or_else(|_| format!("wss://{RELAY}"))
+/// The relays phones and this computer meet at. For a test `ARTOSIA_RELAY` names others, with a space between
+/// them, and `ARTOSIA_PHONE_PAGE` the page written for those.
+fn relays() -> Vec<String> {
+    std::env::var("ARTOSIA_RELAY").map_or_else(|_| artosia_remote::RELAYS.iter().map(ToString::to_string).collect(), |named| named.split_whitespace().map(str::to_string).collect())
 }
+
+fn page() -> String {
+    std::env::var("ARTOSIA_PHONE_PAGE").unwrap_or_else(|_| PAGE.to_string())
+}
+
+/// The white square a code stands in on the Phone page.
+pub const CODE_FRAME: f32 = 246.0;
 
 /// The PIN of this sitting. A practice server that listens on this computer only takes a known one, for tests.
 pub fn first_pin() -> String {
@@ -23,87 +32,94 @@ pub fn first_pin() -> String {
 }
 
 /// Whom a code is for.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum For {
     /// Reads along; needs no PIN and can press nothing.
     Watch,
-    #[default]
-    Control,
-    Edit,
+    /// Changes slides and words. The Phone page can hold one phone to slides alone.
+    Lead,
 }
 
 impl For {
-    pub const ALL: [For; 3] = [For::Watch, For::Control, For::Edit];
+    pub const ALL: [For; 2] = [For::Watch, For::Lead];
 }
+
+/// A code as the Phone page draws it: what it says, its picture, and the picture's side in points.
+pub type Code = (String, rune::Pixels, f32);
 
 impl App {
     /// The address behind a code, or None while that kind of phone is not let in.
     pub fn code_url(&self, who: For) -> Option<String> {
         self.remote.as_ref()?;
         // Far phones need no address in the building, so a computer on a cable of its own still has a code.
-        let address = if self.settings.phones_far { String::new() } else { self.remote_address()? };
-        let far = self.settings.phones_far.then(|| relay_host().replacen("ws", "http", 1));
-        let control = |mark: &str, pin: &str| match &far {
-            Some(host) => format!("{host}/#{mark}-{}{pin}", self.settings.far_control.code),
-            None => format!("{address}?{}={pin}", if mark == "e" { "edit" } else { "pin" }),
-        };
-        match who {
-            For::Watch => self.settings.follow_on.then(|| match &far {
-                Some(host) => format!("{host}/#{}", artosia_remote::grouped(&self.settings.far_pews.code)),
-                None => format!("{address}follow"),
-            }),
-            For::Control => Some(control("c", &self.remote_pin)),
-            For::Edit => self.remote_edit_pin.as_ref().map(|pin| control("e", pin)),
-        }
+        let far = self.is_far().then(page);
+        let address = if far.is_some() { String::new() } else { self.remote_address()? };
+        Some(match (who, &far) {
+            (For::Watch, Some(page)) => format!("{page}#{}", artosia_remote::grouped(&self.settings.far_pews.code)),
+            (For::Watch, None) => format!("{address}follow"),
+            (For::Lead, Some(page)) => format!("{page}#c-{}{}", self.settings.far_control.code, self.remote_pin),
+            (For::Lead, None) => format!("{address}?pin={}", self.remote_pin),
+        })
     }
 
-    /// What a person without a camera types: the address of a code with nothing secret in it but the pews' own code.
-    pub fn code_address(&self, who: For) -> Option<String> {
-        let url = self.code_url(who)?;
-        let plain = if who == For::Watch { url.as_str() } else { url.split(['?', '#']).next().unwrap_or(&url) };
-        Some(plain.trim_start_matches("https://").to_string())
+    /// The codes go over the internet: it is wanted, and there. Without it they name the church's own Wi-Fi, so
+    /// a code on screen always works.
+    pub fn is_far(&self) -> bool {
+        self.settings.phones_far && (!self.far_is_lost() || self.remote_address().is_none())
     }
 
-    /// The address on the church's own Wi-Fi, for a code that goes over the internet: a leader's phone
-    /// keeps its control there when the internet dies. None while the code itself is that address.
-    pub fn wifi_address(&self, who: For) -> Option<String> {
-        if !self.settings.phones_far || (who == For::Watch && !self.settings.follow_on) || (who == For::Edit && self.remote_edit_pin.is_none()) {
-            return None;
-        }
-        self.remote_address().map(|address| if who == For::Watch { format!("{address}follow") } else { address })
+    /// What a leader's phone without a camera types on the church's Wi-Fi.
+    pub fn wifi_address(&self) -> Option<String> {
+        self.remote_address().map(|address| address.trim_start_matches("http://").trim_end_matches('/').to_string())
     }
 
     /// Lets phones join from any network, or only from the church's again. The codes on screen change with it.
     pub fn set_phones_far(&mut self, on: bool) {
         self.settings.phones_far = on;
-        for room in [&mut self.settings.far_pews, &mut self.settings.far_control] {
-            if on && !room.is_ready() {
-                *room = Room::new();
-            }
-        }
+        self.ready_rooms();
         self.touch_settings();
         self.join = None;
     }
 
+    /// Makes the rooms far phones join in, once: their codes are kept, so a printed one works again.
+    pub(crate) fn ready_rooms(&mut self) {
+        for room in [&mut self.settings.far_pews, &mut self.settings.far_control] {
+            if self.settings.phones_far && !room.is_ready() {
+                *room = Room::new();
+                self.settings_dirty = true;
+            }
+        }
+    }
+
     /// Opens and closes the ways over the internet as the switches stand. True when the dialog has something new to say.
     pub(crate) fn keep_relays(&mut self) -> bool {
-        let port = self.remote.as_ref().map(artosia_remote::RemoteServer::port).filter(|_| self.settings.phones_far && !rune::is_headless() && !cfg!(test));
-        let wanted = [(self.settings.far_pews.clone(), port.filter(|_| self.settings.follow_on), None), (self.settings.far_control.clone(), port, port)];
+        // A picture or a test of the window asks nothing of the internet.
+        if rune::is_headless() || cfg!(test) {
+            return false;
+        }
+        let port = self.remote.as_ref().map(artosia_remote::RemoteServer::port).filter(|_| self.settings.phones_far);
+        let wanted = [(self.settings.far_pews.clone(), port, None), (self.settings.far_control.clone(), port, port)];
         for (relay, (room, open, port)) in self.relays.iter_mut().zip(wanted) {
-            if open.is_none() || !room.is_ready() {
+            if open.is_none() {
                 *relay = None;
             } else if relay.as_ref().is_none_or(|relay| relay.code() != room.code) {
-                *relay = Relay::open(&relay_host(), &room, port).ok();
+                *relay = Relay::open(&relays(), &room, port).ok();
             }
         }
         // The controlling phones' way is open whenever either is, so it speaks for both.
         let reach = self.relays[1].as_ref().map(Relay::reach);
-        std::mem::replace(&mut self.relay_reach, reach) != reach && self.sheet == Sheet::Remote
+        let was_far = self.is_far();
+        let changed = std::mem::replace(&mut self.relay_reach, reach) != reach;
+        // The code on the projector follows the way that works.
+        if self.is_far() != was_far && self.join.is_some() {
+            self.join = self.join_code();
+        }
+        changed && self.sheet == Sheet::Remote
     }
 
-    /// The phones reading along, in the building and far away.
+    /// The phones reading along in the building. The ones elsewhere only listen, so nobody can count them.
     pub fn reading_along(&self) -> usize {
-        self.remote.as_ref().map_or(0, artosia_remote::RemoteServer::reading) + self.relays[0].as_ref().map_or(0, Relay::guests)
+        self.remote.as_ref().map_or(0, artosia_remote::RemoteServer::reading)
     }
 
     /// True while the dialog should say that the internet is away.
@@ -111,23 +127,47 @@ impl App {
         self.settings.phones_far && self.relay_reach == Some(Reach::Lost)
     }
 
-    /// Draws the Phone dialog's code when the one it shows is for another address.
+    /// Draws the Phone page's codes when what they say has changed.
     pub(crate) fn refresh_code(&mut self) -> bool {
-        let wanted = if self.sheet == Sheet::Remote { self.code_url(self.remote_code) } else { None };
-        if self.remote_qr.as_ref().map(|(url, _)| url) == wanted.as_ref() {
-            return false;
+        let mut changed = false;
+        for (at, who) in For::ALL.into_iter().enumerate() {
+            let wanted = if self.sheet == Sheet::Remote { self.code_url(who) } else { None };
+            if self.remote_qr[at].as_ref().map(|(url, _, _)| url) != wanted.as_ref() {
+                self.remote_qr[at] = wanted.and_then(|url| crate::actions::qr_picture(&url, CODE_FRAME).map(|(picture, side)| (url, picture, side)));
+                changed = true;
+            }
         }
-        self.remote_qr = wanted.and_then(|url| crate::actions::qr_picture(&url).map(|picture| (url, picture)));
-        true
+        changed
     }
 
-    /// Lets the whole room read along, or closes that again.
-    pub fn set_follow(&mut self, on: bool) {
-        self.settings.follow_on = on;
-        self.touch_settings();
-        if !on {
-            self.join = None;
+    /// Takes a phone's pass away, and the PIN with it, so the code it scanned opens nothing any more.
+    pub fn remove_phone(&mut self, id: u32) {
+        let Some(phone) = self.remote.as_ref().and_then(|server| server.remove(id)) else { return };
+        let before = self.renew_pin(loop {
+            let pin = artosia_remote::new_pin();
+            if pin != self.remote_pin {
+                break pin;
+            }
+        });
+        self.say(t::phone_removed(&t::phone_label(phone.id, &phone.agent)), Some(crate::state::Undo::Phone(phone, before)));
+    }
+
+    /// Lets a removed phone in again, with the PIN of before.
+    pub(crate) fn restore_phone(&mut self, phone: artosia_remote::Paired, pin: String) {
+        if self.remote.is_some() {
+            self.renew_pin(pin);
         }
+        if let Some(server) = &self.remote {
+            server.pair_again(vec![phone]);
+        }
+    }
+
+    /// Returns the PIN there was.
+    fn renew_pin(&mut self, pin: String) -> String {
+        if let Some(server) = &self.remote {
+            server.set_pin(pin.clone());
+        }
+        std::mem::replace(&mut self.remote_pin, pin)
     }
 
     /// Puts the code for the pews on the projector, or takes it off. Like Show, it lifts what hides the screen.
@@ -135,11 +175,17 @@ impl App {
         if self.join.take().is_some() {
             return;
         }
-        let Some(url) = self.code_url(For::Watch) else { return };
-        let Some(rows) = artosia_remote::qr_modules(&url) else { return };
-        self.join = Some(JoinCode { rows, title: t::JOIN_TITLE().to_string(), how: if self.settings.phones_far { t::JOIN_FAR() } else { t::JOIN_WIFI() }.to_string(), address: self.code_address(For::Watch).unwrap_or_default().trim_start_matches("http://").to_string() });
+        let Some(join) = self.join_code() else { return };
+        self.join = Some(join);
         self.black = false;
         self.logo_on = false;
+    }
+
+    fn join_code(&self) -> Option<JoinCode> {
+        let url = self.code_url(For::Watch)?;
+        let rows = artosia_remote::qr_modules(&url)?;
+        let how = if self.is_far() { t::JOIN_FAR() } else { t::JOIN_WIFI() };
+        Some(JoinCode { rows, title: t::JOIN_TITLE().to_string(), how: how.to_string(), address: url.trim_start_matches("https://").trim_start_matches("http://").to_string() })
     }
 
     /// The words the room sees now, in every language they exist in; no words while something hides them.
@@ -213,6 +259,14 @@ mod tests {
     }
 
     #[test]
+    fn both_codes_over_the_internet_are_drawn_in_squares_of_one_size() {
+        let codes = [format!("{PAGE}#ABCD-EFGH-JKMN"), format!("{PAGE}#c-ABCDEFGHJKMN441627"), format!("{PAGE}#c-0A1B2C3D4E5F907182")];
+        for code in codes {
+            assert_eq!(artosia_remote::qr_modules(&code).map(|rows| rows.len()), Some(33), "{code}");
+        }
+    }
+
+    #[test]
     fn the_projector_only_ever_shows_the_code_that_can_press_nothing() {
         let mut app = live_in_three_languages();
         app.remote_pin = "1234".into();
@@ -223,7 +277,7 @@ mod tests {
         app.next();
         assert!(app.output_state().join.is_none(), "the next slide takes its place");
         app.join = Some(JoinCode::default());
-        app.set_follow(false);
+        app.set_remote(false);
         assert!(app.join.is_none());
         assert_eq!(app.code_url(For::Watch), None);
     }

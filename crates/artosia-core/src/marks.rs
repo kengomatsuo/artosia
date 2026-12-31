@@ -18,7 +18,7 @@
 //!    are ignored. When several stanzas repeat, the one sung most often is the chorus, the
 //!    earliest on a tie. A stanza that repeats a stanza marked by hand takes that stanza's mark.
 //! 3. **Sung once, the chorus is the stanza that says the title or is sung to another pattern**, when no
-//!    stanza repeats or is named (`sung_once`). A page that gives the song in two languages one
+//!    stanza repeats or is named and the signs together make it likely (`likely_chorus`). A page that gives the song in two languages one
 //!    after the other has a chorus in each, at the same place.
 //! 4. **A short stanza that comes once late in the song is a bridge**, when the song has a
 //!    chorus and at least four stanzas: it has fewer lines than the median of the stanzas sung once
@@ -44,7 +44,8 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::song::{SectionKind, Tag, heading, is_note, words_key};
-use crate::spelling::{Tongue, tongue};
+use crate::spelling::tongue;
+use crate::text::normalize;
 
 /// Why a stanza has its tag.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -208,12 +209,28 @@ fn cut_shared_ending(raws: Vec<Raw>) -> Vec<Raw> {
         .collect()
 }
 
-/// A title as words only, without a number of a hymn book, and what stands in brackets after it.
+/// A title as words only: without its number in a hymn book, and cut where a second name, a
+/// singer or a note begins.
 fn title_keys(title: &str) -> Vec<String> {
-    let key = |part: &str| words_key(&[part.to_string()]).replace(' ', "");
-    let (name, aside) = title.split_once('(').unwrap_or((title, ""));
+    let title = book_number(title).map_or(title, |end| &title[end..]);
+    let parts = title.split(['(', '-', '|', '"', '\u{2013}', '\u{201c}', '\u{201d}', ':']);
     // Shorter than this it is a word any verse may say.
-    [key(name), key(aside)].into_iter().filter(|key| key.chars().count() >= 8).collect()
+    parts.map(words_only).filter(|key| key.chars().count() >= 5).collect()
+}
+
+/// Where the name begins in a title that opens with its book and number, such as `KJ. 258 - `.
+fn book_number(title: &str) -> Option<usize> {
+    let book = title.find(|c: char| !(c.is_ascii_alphabetic() || c == '.')).filter(|end| (2..=5).contains(end))?;
+    let from = book + (title[book..].len() - title[book..].trim_start().len());
+    let digits = from + title[from..].find(|c: char| !c.is_ascii_digit()).filter(|count| *count > 0)?;
+    let letter = title[digits..].strip_prefix(|c: char| c.is_ascii_lowercase()).unwrap_or(&title[digits..]);
+    let rest = letter.trim_start().strip_prefix(['.', '-'])?;
+    Some(title.len() - rest.trim_start().len())
+}
+
+/// Letters and digits alone, without accents.
+fn words_only(text: &str) -> String {
+    normalize(text).chars().filter(|c| c.is_alphanumeric()).collect()
 }
 
 /// How far two stanzas are from being sung to the same tune, from 0 up: the syllables that differ
@@ -251,39 +268,119 @@ fn syllables(line: &str) -> usize {
 }
 
 /// The chorus of a song that sings it only once on the page, one for each language of the page.
-///
-/// Measured on songs whose pages name their parts: see `docs/song-library.md`.
 fn sung_once(raws: &[Raw], title: &str) -> Vec<(usize, Basis)> {
     let tongues: Vec<_> = raws.iter().map(|raw| tongue(&raw.body.join("\n"))).collect();
     let half = raws.len() / 2;
     let twice = raws.len() >= 4 && raws.len().is_multiple_of(2) && tongues[..half].iter().all(|one| one.is_some() && *one == tongues[0]) && tongues[half..].iter().all(|one| one.is_some() && *one == tongues[half]) && tongues[0] != tongues[half];
     let size = if twice { half } else { raws.len() };
-    let names = title_keys(title);
-    let said: Vec<String> = raws.iter().map(|raw| words_key(&raw.body).replace(' ', "")).collect();
-    let lines = |at: usize| raws[at].body.len();
     let blocks = (0..raws.len()).step_by(size.max(1));
-    let found = blocks.clone().find_map(|from| {
-        let block = from..from + size;
-        let alike = size >= 3 && block.clone().all(|at| lines(at) == lines(from));
-        let by_title = names.iter().find_map(|name| {
-            let mut says = block.clone().filter(|at| said[*at].contains(name.as_str()));
-            let only = says.next().filter(|_| says.next().is_none())?;
-            (only > from && !(alike && size > 3)).then_some((only - from, Basis::Title))
-        });
-        let away: Vec<f32> = block.clone().map(|at| apart(&raws[from].body, &raws[at].body)).collect();
-        let furthest = |of: &[f32]| of.iter().copied().fold(0.0, f32::max);
-        // Two stanzas alone say too little in English, where hymns are printed two verses long.
-        let native = tongues[from] == Some(Tongue::Indonesian);
-        let by_tune = || match away[..] {
-            [_, second] => (native && second > ANOTHER_TUNE).then_some(1),
-            [_, second, last] if native && second <= ANOTHER_TUNE && last > ANOTHER_TUNE * 2.0 => Some(2),
-            [_, second, ref rest @ ..] => (second > ANOTHER_TUNE && second > furthest(rest) * 2.0).then_some(1),
-            _ => None,
-        };
-        by_title.or_else(|| by_tune().map(|at| (at, Basis::Shape)))
-    });
+    let found = blocks.clone().find_map(|from| likely_chorus(&raws[from..from + size], title));
     found.map_or(Vec::new(), |(at, basis)| blocks.map(|from| (from + at, basis)).collect())
 }
+
+/// More stanzas than this are several songs on one page.
+const MOST_STANZAS: usize = 12;
+
+/// The chorus is named only when it is this likely.
+const SURE: f32 = 0.7;
+
+/// The stanza that is the chorus, when the signs make it likely enough.
+///
+/// Every sign has a weight learnt from songs whose pages name their parts
+/// (`artosia-lyrics/README.md`); the likelihoods of all stanzas and of "none of them" add up to one.
+fn likely_chorus(raws: &[Raw], title: &str) -> Option<(usize, Basis)> {
+    let count = raws.len();
+    if !(2..=MOST_STANZAS).contains(&count) {
+        return None;
+    }
+    let names = title_keys(title);
+    let named_by: HashSet<String> = normalize(title).split(|c: char| !c.is_alphanumeric()).filter(|word| word.chars().count() > 2).map(str::to_string).collect();
+    let said: Vec<String> = raws.iter().map(|raw| words_only(&raw.body.join(" "))).collect();
+    let says_title: Vec<bool> = said.iter().map(|said| names.iter().any(|name| said.contains(name.as_str()))).collect();
+    let title_share: Vec<f32> = raws
+        .iter()
+        .map(|raw| {
+            let text = normalize(&raw.body.join(" "));
+            let words: HashSet<&str> = text.split(|c: char| !c.is_alphanumeric()).collect();
+            named_by.iter().filter(|word| words.contains(word.as_str())).count() as f32 / named_by.len().max(1) as f32
+        })
+        .collect();
+    let sung: Vec<f32> = raws.iter().map(|raw| raw.body.iter().map(|line| syllables(line)).sum::<usize>().max(1) as f32).collect();
+    // Lines that begin with the same two words as another line of the stanza.
+    let echoes: Vec<f32> = raws
+        .iter()
+        .map(|raw| {
+            let begins: HashSet<String> = raw.body.iter().map(|line| normalize(line).split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty()).take(2).collect::<Vec<_>>().join(" ")).collect();
+            1.0 - begins.len() as f32 / raw.body.len().max(1) as f32
+        })
+        .collect();
+    let far = |a: usize, b: usize| apart(&raws[a].body, &raws[b].body);
+    let yes = |sign: bool| f32::from(u8::from(sign));
+    let weigh = |at: usize| {
+        let place = match (count, at) {
+            (_, 0) => PLACE_FIRST,
+            (2, _) => PLACE_SECOND_OF_TWO,
+            (3, _) => PLACE_IN_THREE[at - 1],
+            (4, _) => PLACE_IN_FOUR[at - 1],
+            (_, 1..=3) => PLACE_IN_MORE[at - 1],
+            _ => PLACE_LATE,
+        };
+        let others: Vec<usize> = (0..count).filter(|other| *other != at).collect();
+        let nearest = others.iter().map(|other| far(*other, at)).fold(1.0, f32::min);
+        // How alike the two most alike of the other stanzas are: the verses, when this is the chorus.
+        let verses = others.iter().flat_map(|a| others.iter().filter(move |b| a < *b).map(move |b| (*a, *b))).map(|(a, b)| far(a, b)).fold(1.0, f32::min);
+        let verses = if count > 2 { verses } else { 0.5 };
+        let most_elsewhere = others.iter().map(|other| title_share[*other]).fold(0.0, f32::max);
+        let later = at > 0;
+        let signs = [
+            (yes(count > 4 && at == count - 1), LAST),
+            (yes(says_title[at]), SAYS_TITLE),
+            (yes(says_title[at] && says_title.iter().filter(|says| **says).count() == 1), ALONE_SAYS_TITLE),
+            (title_share[at] - most_elsewhere, TITLE_WORDS),
+            (yes(later && says_title[0]), FIRST_SAYS_TITLE),
+            (nearest, UNLIKE_OTHERS),
+            (verses, OTHERS_UNLIKE),
+            (yes(count > 2 && nearest > ANOTHER_TUNE && verses <= ANOTHER_TUNE), ALONE_UNLIKE),
+            (yes(later && raws[at].body.len() == raws[0].body.len()), AS_MANY_LINES),
+            (yes(later && far(0, at) <= 0.1), LIKE_FIRST),
+            (if later { (sung[at] / sung[0]).ln().clamp(-1.0, 1.0) } else { 0.0 }, LONGER),
+            (echoes[at] - if later { echoes[0] } else { 0.0 }, MORE_ECHOES),
+            (echoes[at], ECHOES),
+            (yes(["haleluya", "halleluya", "haleluja", "halleluja", "hosana", "hosian"].iter().any(|praise| said[at].contains(praise))), PRAISE),
+        ];
+        (place + signs.iter().map(|(sign, weight)| sign * weight).sum::<f32>()).exp()
+    };
+    let weights: Vec<f32> = (0..count).map(weigh).collect();
+    let none = (NONE + NONE_BY_COUNT[count.min(5) - 2]).exp();
+    let (at, best) = weights.iter().copied().enumerate().max_by(|a, b| a.1.total_cmp(&b.1))?;
+    let basis = if says_title[at] { Basis::Title } else { Basis::Shape };
+    (best / (none + weights.iter().sum::<f32>()) >= SURE).then_some((at, basis))
+}
+
+/// The weights `likely_chorus` adds, as learnt; a sign above zero speaks for the chorus.
+const PLACE_FIRST: f32 = -4.35;
+const PLACE_SECOND_OF_TWO: f32 = 1.93;
+const PLACE_LATE: f32 = -0.87;
+const LAST: f32 = -0.88;
+const SAYS_TITLE: f32 = 0.54;
+const ALONE_SAYS_TITLE: f32 = 1.00;
+const TITLE_WORDS: f32 = 0.90;
+const FIRST_SAYS_TITLE: f32 = -0.74;
+const UNLIKE_OTHERS: f32 = 1.60;
+const OTHERS_UNLIKE: f32 = 1.76;
+const ALONE_UNLIKE: f32 = 1.42;
+const AS_MANY_LINES: f32 = -0.24;
+const LIKE_FIRST: f32 = -1.86;
+const LONGER: f32 = 0.44;
+const MORE_ECHOES: f32 = 1.29;
+const ECHOES: f32 = 1.08;
+const PRAISE: f32 = 0.53;
+const NONE: f32 = 1.32;
+const PLACE_IN_THREE: [f32; 2] = [1.34, 1.27];
+const PLACE_IN_FOUR: [f32; 3] = [1.39, 0.88, 0.27];
+const PLACE_IN_MORE: [f32; 3] = [1.55, 1.07, 0.90];
+/// For two, three, four and more stanzas.
+const NONE_BY_COUNT: [f32; 4] = [-0.26, 0.68, 0.33, 0.45];
 
 /// The next verse number after `previous` that no mark in the text uses.
 fn next_verse(previous: u8, taken: &HashSet<u8>) -> u8 {
@@ -401,6 +498,24 @@ impl Proposal {
     /// The marker lines to write: one before each stanza that has none.
     pub fn changes(&self) -> Vec<Change> {
         self.stanzas.iter().filter(|stanza| stanza.is_pending()).map(change_of).collect()
+    }
+
+    /// Nothing in the text says what the parts are: no name, and no stanza sung again.
+    pub fn is_guess(&self) -> bool {
+        self.stanzas.len() > 1 && !self.stanzas.iter().any(|stanza| matches!(stanza.basis, Basis::Marked | Basis::Named | Basis::Repeat))
+    }
+
+    /// Makes the stanza a chorus, or a verse again, and numbers the parts anew in the order they come.
+    pub fn turn(&mut self, stanza: usize) {
+        if let Some(this) = self.stanzas.get_mut(stanza) {
+            this.tag.kind = if this.tag.kind == SectionKind::Chorus { SectionKind::Verse } else { SectionKind::Chorus };
+        }
+        let mut counts: HashMap<SectionKind, u8> = HashMap::new();
+        for stanza in &mut self.stanzas {
+            let count = counts.entry(stanza.tag.kind).or_default();
+            *count = count.saturating_add(1);
+            stanza.tag.number = *count;
+        }
     }
 
     /// The stanza the caret is in, for a caret at `byte`.
@@ -558,7 +673,7 @@ mod tests {
 
     #[test]
     fn two_stanzas_without_a_repeat_are_two_verses() {
-        let proposal = propose("Only the first\nof two\n\nOnly the second\nof two\n", "");
+        let proposal = propose("Only the second\nof two\n\nOnly the other\nof two\n", "");
         assert_eq!(tags(&proposal), ["V1", "V2"]);
         assert!(proposal.stanzas.iter().all(|stanza| stanza.basis == Basis::Order));
     }
@@ -631,6 +746,17 @@ mod tests {
         assert_eq!(tags(&propose(words, "Lentera Kasih")), ["V1", "C", "V2"]);
         let shape = "Lampu menyala di tepi laut\nPerahu pulang waktu senja\n\nTerang\nTerang selalu\n\nAngin bertiup di atas bukit\nBurung kembali ke sarangnya\n";
         assert_eq!(tags(&propose(shape, "")), ["V1", "C", "V2"]);
+    }
+
+    #[test]
+    fn a_guess_is_turned_by_the_person() {
+        let mut proposal = propose("Only the second\nof two\n\nOnly the other\nof two\n\nOnly the lantern\nof two\n", "");
+        assert!(proposal.is_guess());
+        proposal.turn(1);
+        assert_eq!(tags(&proposal), ["V1", "C", "V2"]);
+        proposal.turn(1);
+        assert_eq!(tags(&proposal), ["V1", "V2", "V3"]);
+        assert!(!propose("[1]\nOne\nTwo\n\n[chorus]\nThree\nFour\n", "").is_guess());
     }
 
     #[test]

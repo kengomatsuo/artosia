@@ -9,13 +9,15 @@ mod edit;
 mod follow;
 mod languages;
 mod net;
+mod nostr;
 mod relay;
 mod server;
 
 pub use edit::{Level, MAX_BODY_CHARS, MAX_NAME_CHARS, MAX_TITLE_CHARS, RemoteCard, RemoteEdit, RemoteEvent, RemotePerson, card_key, event_key, person_key, revision};
 pub use follow::{FollowState, FollowVoice};
 pub use languages::{page, relay_page};
-pub use relay::{Reach, Relay, Room, grouped};
+pub use nostr::{RELAYS, Reach};
+pub use relay::{Relay, Room, grouped};
 pub use server::{FONT_STRONG, FONT_WORDS};
 use server::{Conn, Guards, MAX_CONNECTIONS, Shared};
 use std::collections::{HashMap, VecDeque};
@@ -201,15 +203,14 @@ impl RemoteServer {
         let listener = TcpListener::bind((if local_only { Ipv4Addr::LOCALHOST } else { Ipv4Addr::UNSPECIFIED }, config.port))?;
         let port = listener.local_addr()?.port();
         let shared = Arc::new(Shared {
-            pin: config.pin,
             on_command: Box::new(on_command),
             inner: Mutex::new(server::Inner {
                 state: RemoteState::default(),
                 version: 1,
                 tokens: HashMap::new(),
+                pin: config.pin,
                 guards: Guards::default(),
                 adds: VecDeque::new(),
-                edit_pin: None,
                 follow: follow::Follow::default(),
                 next_phone: 0,
                 shutdown: false,
@@ -247,7 +248,7 @@ impl RemoteServer {
         self.shared.lock().follow.reading()
     }
 
-    /// The phones paired in the last 45 seconds, oldest first, with their levels.
+    /// Every paired phone, in the order they joined, with its level and whether it is there now.
     pub fn phones(&self) -> Vec<PhoneInfo> {
         server::phones(&self.shared)
     }
@@ -281,9 +282,20 @@ impl RemoteServer {
         true
     }
 
-    /// The second PIN: a phone that types it when pairing gets the Edit level. None turns it off.
-    pub fn set_edit_pin(&self, pin: Option<String>) {
-        self.shared.lock().edit_pin = pin;
+    /// Takes a phone's pass away; None when no phone has that id. Its page asks for the PIN again.
+    pub fn remove(&self, id: u32) -> Option<Paired> {
+        let phone = self.paired().into_iter().find(|phone| phone.id == id)?;
+        let mut g = self.shared.lock();
+        g.tokens.remove(&phone.token);
+        g.version += 1;
+        drop(g);
+        self.shared.changed.notify_all();
+        Some(phone)
+    }
+
+    /// The PIN new phones pair with from now on; the paired ones stay.
+    pub fn set_pin(&self, pin: String) {
+        self.shared.lock().pin = pin;
     }
 
     pub fn port(&self) -> u16 {

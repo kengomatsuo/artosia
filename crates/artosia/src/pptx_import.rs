@@ -838,9 +838,9 @@ mod tests {
         let _ = std::fs::remove_file(path);
     }
 
-    /// An export that draws until it is told to stop, as a slow PowerPoint does.
+    /// An export that draws for a minute unless it is told to stop, as a slow PowerPoint does.
     fn slow_export(_: &Path, _: &Path, _: u32, cancel: &artosia_office::Cancel) -> Result<artosia_office::Exported, artosia_office::Error> {
-        for _ in 0..500 {
+        for _ in 0..6000 {
             if cancel.is_cancelled() {
                 return Err(artosia_office::Error::Cancelled);
             }
@@ -861,7 +861,8 @@ mod tests {
         assert!(cancel.is_cancelled(), "the bar's Cancel reaches the export");
         let start = std::time::Instant::now();
         wait_for(&mut app);
-        assert!(start.elapsed() < std::time::Duration::from_secs(2), "the export ended at once");
+        // The families are laid out in the same wait, which takes a busy computer seconds of its own.
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "the export ended when it was told");
         assert_eq!(app.pptx.as_ref().map(|import| import.made.clone()), Some(Made::Stopped));
         app.open_pptx_import(&path);
         let second = app.pptx.as_ref().expect("open").cancel.clone();

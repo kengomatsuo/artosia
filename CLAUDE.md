@@ -16,6 +16,7 @@ cargo run -p artosia -- --practice            # practice library in memory, proj
 cargo run -p artosia -- --snap out.png [--scene <name>] [--query "<text>"] [--light|--dark] [--indonesian]
 tools/snap.sh <folder>                        # every operator scene to PNG
 cargo run -p artosia-output -- --window audience --scene lyrics --snap out.png --size 1920x1080 --scale 1
+tools/make-shaders.sh [--check]                # Windows: compiles every shader the programs draw with; run after a .wgsl, Rune or wgpu change
 tools/make-fixture.sh                         # needs ffmpeg on PATH or FFMPEG=<path>
 tools/publish.sh <version> "<notes>"          # release PC: builds and publishes a GitHub release (signs only if ARTOSIA_SIGN_SHA1 is set)
 tools/publish.sh <version> --finish           # release PC: uploads what a stopped release lacks

@@ -30,28 +30,21 @@ const TEMPO_STALE: f64 = 2.5;
 /// A reading within this share of the one a person corrected is still the same song.
 const TEMPO_SAME: f32 = 0.06;
 
-/// A QR code as a picture, eight pixels to a module, black on white.
-pub(crate) fn qr_picture(text: &str) -> Option<rune::Pixels> {
+/// A QR code as a picture, black on white, and its side in points: whole points to a module, and at least
+/// four modules of the frame's white left on every side, which a phone's camera needs.
+pub(crate) fn qr_picture(text: &str, frame: f32) -> Option<(rune::Pixels, f32)> {
     let modules = artosia_remote::qr_modules(text)?;
-    let (count, unit) = (modules.len(), 8usize);
-    let side = count * unit;
+    let unit = (frame as usize / (modules.len() + 8)).max(1);
+    let side = modules.len() * unit;
     let mut rgba = vec![255u8; side * side * 4];
-    for (y, line) in modules.iter().enumerate() {
-        for (x, dark) in line.iter().enumerate() {
-            if !*dark {
-                continue;
-            }
-            for py in 0..unit {
-                for px in 0..unit {
-                    let at = ((y * unit + py) * side + x * unit + px) * 4;
-                    rgba[at..at + 3].fill(0);
-                }
-            }
+    for (at, point) in rgba.chunks_exact_mut(4).enumerate() {
+        if modules[at / side / unit][at % side / unit] {
+            point[..3].fill(0);
         }
     }
     let picture = rune::Pixels::new();
     picture.set(side as u32, side as u32, rgba);
-    Some(picture)
+    Some((picture, side as f32))
 }
 
 impl App {
@@ -278,6 +271,7 @@ impl App {
             Some(Undo::Series { before, added }) => self.restore_series(before, added),
             Some(Undo::EventBack(event) | Undo::Moved { before: event, .. }) => self.put_back_event(event),
             Some(Undo::Calendar(calendar, events)) => self.restore_calendar(calendar, events),
+            Some(Undo::Phone(phone, pin)) => self.restore_phone(phone, pin),
             Some(Undo::Person(person)) => self.restore_person(person),
             Some(Undo::People(people)) => self.restore_people(people),
             Some(Undo::Gift(gift)) => self.restore_gift(gift),
@@ -1696,8 +1690,6 @@ impl App {
             self.remote_round += 1;
             self.firewall = Standing::Idle;
             self.remote = None;
-            // Every phone's Edit level went with the server; the second PIN goes too.
-            self.remote_edit_pin = None;
             self.join = None;
             return;
         }
@@ -1767,7 +1759,7 @@ impl App {
         });
         match started {
             Ok(server) => {
-                server.set_edit_pin(self.remote_edit_pin.clone());
+                self.ready_rooms();
                 server.pair_again(std::mem::take(&mut self.phones_again));
                 // A new server counts its phones from one again.
                 self.remote_answers.clear();
@@ -2316,11 +2308,11 @@ impl App {
         }
         if let Some(remote) = &self.remote {
             remote.set_state(self.remote_state());
-            let words = self.settings.follow_on.then(|| self.follow_words());
-            if let (Some(relay), Some(words)) = (&self.relays[0], &words) {
-                relay.say(words);
+            let words = self.follow_words();
+            if let Some(relay) = &self.relays[0] {
+                relay.say(&words);
             }
-            remote.set_follow(words);
+            remote.set_follow(Some(words));
             let reading = self.reading_along();
             if self.sheet == Sheet::Remote && reading != self.remote_reading {
                 self.remote_reading = reading;

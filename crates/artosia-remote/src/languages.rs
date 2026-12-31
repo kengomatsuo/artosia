@@ -30,9 +30,15 @@ pub fn page_with(template: &str, extra: &[(&str, &str, &str)]) -> String {
     template.replacen(MARKER, &script, 1)
 }
 
-/// The page as the relay serves it to phones that are not on the church's Wi-Fi.
-pub fn relay_page() -> String {
-    page().replacen("const RELAY = false;", "const RELAY = true;", 1)
+/// The page as it stands on the internet for phones that are not on the church's Wi-Fi: it knows the
+/// relays, signs what it sends, and may talk to them and to nobody else.
+pub fn relay_page(relays: &[&str]) -> String {
+    let rules = format!("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src 'self'; connect-src 'self' {}; base-uri 'none'; form-action 'none'", relays.join(" "));
+    page()
+        .replacen("<head>", &format!("<head>\n<meta http-equiv=\"Content-Security-Policy\" content=\"{rules}\">\n<meta name=\"referrer\" content=\"no-referrer\">"), 1)
+        .replacen("const RELAY = false,", &format!("const RELAY = {},", serde_json::json!(relays)), 1)
+        .replacen("/*SCHNORR*/", include_str!("schnorr.js"), 1)
+        .replace("/font-", "phone/font-")
 }
 
 /// The page as served.
@@ -62,6 +68,20 @@ mod tests {
         assert!(page.contains("const STR = {"));
         assert!(page.contains("[\"id\", \"Bahasa Indonesia\"]"));
         assert!(!page.contains(MARKER), "the marker is replaced");
+    }
+
+    #[test]
+    fn the_page_on_the_internet_knows_the_relays_and_the_computers_own_does_not() {
+        let far = relay_page(crate::RELAYS);
+        assert!(far.contains(&format!("const RELAY = {}, NOTE = {};", serde_json::json!(crate::RELAYS), crate::nostr::KIND)));
+        assert!(far.contains("nobleSchnorr=") && !page().contains("nobleSchnorr="));
+        assert!(!far.contains("\"/font-"), "it stands in a folder of the site");
+    }
+
+    #[test]
+    fn the_page_online_is_the_one_in_this_program() {
+        let online = include_str!("../../../docs/index.html").replace("\r\n", "\n");
+        assert!(online == relay_page(crate::RELAYS).replace("\r\n", "\n"), "write it again: cargo run -p artosia-remote --example page");
     }
 
     #[test]

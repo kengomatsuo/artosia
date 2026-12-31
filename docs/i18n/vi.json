@@ -220,14 +220,14 @@
   "why": "hội chúng is the congregation"
  },
  "CMD_REMOTE": {
-  "text": "Điện thoại điều khiển",
-  "back": "Remote control",
-  "why": "What volunteers say for a remote"
+  "text": "Điện thoại",
+  "back": "Phone",
+  "why": "The device word, the same as the status bar button"
  },
  "CMD_REMOTE_DETAIL": {
-  "text": "Điện thoại cùng Wi-Fi có thể chuyển trang",
-  "back": "Phones on the same Wi-Fi can change the slides",
-  "why": "Full sentence"
+  "text": "Cùng đọc hoặc điều khiển buổi lễ bằng điện thoại",
+  "back": "Read along or control the service with a phone",
+  "why": "Cùng đọc as on the projector's invitation"
  },
  "CMD_IMPORT_FOLDER": {
   "text": "Lấy bài hát từ thư mục",
@@ -740,9 +740,9 @@
   "why": "State"
  },
  "REMOTE_ON": {
-  "text": "Điện thoại điều khiển đang bật",
-  "back": "Remote control is on",
-  "why": "bật is the on of the on/off pair"
+  "text": "Điện thoại đã có thể kết nối",
+  "back": "Phones can now connect",
+  "why": "A state; kết nối as in the count of phones"
  },
  "output_on_screen": {
   "text": "Máy chiếu ở màn hình {number}",
@@ -1949,19 +1949,14 @@
   "why": "Thu phóng is the Windows word"
  },
  "REMOTE_SWITCH": {
-  "text": "Điện thoại điều khiển",
-  "back": "Remote control",
-  "why": "Same as the dialog title"
+  "text": "Cho điện thoại kết nối",
+  "back": "Let phones connect",
+  "why": "The same words as the drawn label"
  },
  "REMOTE_SWITCH_DETAIL": {
-  "text": "Điện thoại cùng Wi-Fi có thể chuyển trang",
-  "back": "Phones on the same Wi-Fi can change the slides",
-  "why": "Full sentence"
- },
- "REMOTE_SCAN": {
-  "text": "Quét mã QR bằng điện thoại hoặc gõ địa chỉ",
-  "back": "Scan the QR code with the phone or type the address",
-  "why": "An instruction"
+  "text": "Cho điện thoại kết nối",
+  "back": "Let phones connect",
+  "why": "Cho for giving permission"
  },
  "REMOTE_PIN": {
   "text": "Mã PIN",
@@ -1974,9 +1969,9 @@
   "why": "Names no button"
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "Tường lửa đang chặn điện thoại. Hãy tắt rồi bật lại điện thoại điều khiển để hỏi lại.",
-  "back": "The firewall is blocking phones. Switch the phone remote off and on again to be asked again.",
-  "why": "Problem then a known switch"
+  "text": "Tường lửa đang chặn điện thoại. Hãy tắt rồi bật lại công tắc này để được hỏi lại.",
+  "back": "The firewall is blocking phones. Turn this switch off then on again to be asked again.",
+  "why": "Points at the switch instead of naming it"
  },
  "phones": {
   "text": {
@@ -1987,9 +1982,9 @@
   "why": "Zero is its own statement"
  },
  "remote_failed": {
-  "text": "Không bật được điện thoại điều khiển: {problem}",
-  "back": "Could not switch on the remote: {problem}",
-  "why": "Reason after colon"
+  "text": "Điện thoại không kết nối được: {problem}",
+  "back": "Phones cannot connect: {problem}",
+  "why": "Phones as subject, reason after the colon"
  },
  "IMPORT_FOUND": {
   "text": "Sẽ chép mọi bài hát và Kinh Thánh. Phần mềm cũ vẫn nguyên.",
@@ -5205,9 +5200,9 @@
   "why": "purpose of the dialog"
  },
  "HELP_PHONE": {
-  "text": "Cầm điện thoại chuyển trang từ bất cứ chỗ nào trong nhà thờ. Không phải cài gì, chỉ cần trình duyệt có sẵn.",
-  "back": "Change slides with a phone in hand from anywhere in the church. Nothing to install, the browser already there is enough.",
-  "why": "freedom, then no installing"
+  "text": "Mọi người cùng đọc trên điện thoại của mình, còn người dẫn lễ chuyển trang và sửa chữ ngay trên điện thoại. Không phải cài gì.",
+  "back": "Everyone reads along on their own phone, while the person leading the service turns pages and corrects text right on a phone. Nothing to install.",
+  "why": "Readers, then the leader, then nothing to install"
  },
  "HELP_LISTEN": {
   "text": "Artosia nghe trong phòng rồi gợi ý bài đang hát hay câu đang đọc. Có chiếu hay không luôn do bạn quyết định.",
@@ -5230,9 +5225,9 @@
   "why": "button by name and place"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "Điện thoại phải vào cùng Wi-Fi với máy tính này. Sau đó bạn chuyển trang, tìm bài hát, gửi lời nhắn ngay trên điện thoại.",
-  "back": "The phone must be on the same Wi-Fi as this computer. After that you change slides, find songs and send messages right on the phone.",
-  "why": "condition, then abilities"
+  "text": "Sau đó điện thoại có thể cùng đọc, hoặc chuyển trang.",
+  "back": "After that phones can read along, or turn the pages.",
+  "why": "No Wi-Fi condition any more"
  },
  "GUIDE_PHONE_SWITCH": {
   "text": "Bật công tắc, rồi đưa điện thoại quét mã QR",
@@ -5240,9 +5235,9 @@
   "why": "two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Một trang web mở ra trên điện thoại. Gõ mã PIN đang hiện trên máy tính này là dùng được.",
-  "back": "A web page opens on the phone. Type the PIN showing on this computer and it works.",
-  "why": "Number of digits removed"
+  "text": "Mã bên trái để mọi người cùng đọc. Mã bên phải dành cho người dẫn lễ.",
+  "back": "The code on the left is for everyone to read along. The code on the right is for the person leading the service.",
+  "why": "Tells the two codes apart by side"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "Bấm nút Micro ở mép dưới cửa sổ",
@@ -5717,15 +5712,10 @@
   "back": "Edit",
   "why": "Same as the computer's Sửa"
  },
- "PHONE_EDIT_PIN": {
-  "text": "Mã PIN thứ hai để sửa chữ",
-  "back": "Second PIN to edit words",
-  "why": "Label; chữ is the table's word for text on screen"
- },
- "PHONE_EDIT_RULE": {
-  "text": "Phải cho phép ở đây thì điện thoại mới sửa được chữ. Tắt điều khiển là thu hết quyền.",
-  "back": "Only when allowed here can a phone edit words. Turning remote off takes all permissions back.",
-  "why": "Two sentences"
+ "PHONE_CONTROL_EDIT": {
+  "text": "Điều khiển và sửa",
+  "back": "Control and edit",
+  "why": "The two words of the row's switch"
  },
  "PHONE_EDIT_BUSY": {
   "text": "Đã bỏ thay đổi từ điện thoại vì máy tính đang sửa mục này",
@@ -5747,6 +5737,21 @@
    "kind": "Phone {number}, {kind}"
   },
   "why": "Table's word for phone"
+ },
+ "PHONE_REMOVE": {
+  "text": "Gỡ",
+  "back": "Detach",
+  "why": "The usual word for taking a device off a list; Xóa deletes a song"
+ },
+ "phone_remove": {
+  "text": "Gỡ {name}",
+  "back": "Detach {name}",
+  "why": "Verb of the button, then the row's name"
+ },
+ "phone_removed": {
+  "text": "Đã gỡ {name}",
+  "back": "Detached {name}",
+  "why": "Đã for the finished act, like the other notices with Undo"
  },
  "STYLE_GREIGE": {
   "text": "Bản tin",
@@ -6580,34 +6585,19 @@
   "why": "Same form as the logo state"
  },
  "PHONE_WATCH": {
-  "text": "Chỉ đọc",
-  "back": "Only read",
-  "why": "Contrasts with Điều khiển and Sửa"
- },
- "PHONE_CODE_FOR": {
-  "text": "Quyền của điện thoại quét mã",
-  "back": "Rights of the phone that scans the code",
-  "why": "Quyền is the table's word"
- },
- "PHONE_WATCH_SWITCH": {
-  "text": "Mọi người cùng đọc trên điện thoại của mình",
-  "back": "Everyone reads together on their own phone",
-  "why": "Says it is for all"
- },
- "PHONE_WATCH_HINT": {
-  "text": "Không cần mã PIN. Mỗi người tự chọn ngôn ngữ để đọc.",
-  "back": "No PIN needed. Each person chooses the language to read.",
-  "why": "Two short facts"
+  "text": "Cùng đọc",
+  "back": "Read together",
+  "why": "The words of the projector's invitation"
  },
  "PHONE_SHOW_CODE": {
-  "text": "Chiếu mã QR lên màn lớn",
-  "back": "Project the QR code on the big screen",
-  "why": "Table words chiếu and màn lớn"
+  "text": "Chiếu lên màn lớn",
+  "back": "Project onto the big screen",
+  "why": "Chiếu is the one verb for showing to the room; màn lớn as the old button said"
  },
  "PHONE_HIDE_CODE": {
-  "text": "Ẩn mã QR trên màn lớn",
-  "back": "Hide the QR code on the big screen",
-  "why": "Ẩn as for messages"
+  "text": "Ẩn khỏi màn lớn",
+  "back": "Hide from the big screen",
+  "why": "Ẩn as the old button said"
  },
  "watchers": {
   "text": {
@@ -6632,20 +6622,20 @@
   "back": "Can connect even without the church Wi-Fi",
   "why": "Names the freedom"
  },
- "PHONE_FAR_HINT": {
-  "text": "Máy tính này cần có mạng. Nội dung gửi đi được khóa lại, chỉ điện thoại có mã QR mới mở được.",
-  "back": "This computer needs internet. What is sent is locked, only a phone with the QR code can open it.",
-  "why": "Khóa is an everyday word"
- },
  "PHONE_FAR_WAITING": {
-  "text": "Đang mở kết nối qua mạng",
-  "back": "Opening the connection over the internet",
-  "why": "Mạng as in the table"
+  "text": "Đang mở kết nối",
+  "back": "Opening the connection",
+  "why": "Kept apart from đang kết nối, which the table uses for phones already joined"
+ },
+ "PHONE_FAR_READY": {
+  "text": "Đã kết nối",
+  "back": "Connected",
+  "why": "Đã for the finished state"
  },
  "PHONE_FAR_LOST": {
-  "text": "Máy tính chưa có mạng. Chỉ điện thoại dùng Wi-Fi nhà thờ còn kết nối được. Vẫn đang thử lại.",
-  "back": "The computer has no internet. Only phones using the church Wi-Fi can still connect. Still retrying.",
-  "why": "Calm, says what still works"
+  "text": "Không có mạng. Các mã chỉ dùng được trên Wi-Fi nhà thờ.",
+  "back": "No internet. The codes can be used only on the church Wi-Fi.",
+  "why": "Mạng is the table's word for the internet"
  },
  "JOIN_FAR": {
   "text": "Đưa camera điện thoại quét mã này",
@@ -6876,6 +6866,16 @@
   "back": "As the page has it",
   "why": "No full stop"
  },
+ "WEB_MAKE_CHORUS": {
+  "text": "Đổi thành điệp khúc",
+  "back": "Make it the chorus",
+  "why": "The table's own name for the part"
+ },
+ "WEB_MAKE_VERSE": {
+  "text": "Đổi thành lời",
+  "back": "Make it a verse",
+  "why": "The table's own name for the part"
+ },
  "WEB_MEND_SPELLING": {
   "text": "Sửa chính tả",
   "back": "Correct the spelling",
@@ -6944,8 +6944,8 @@
   "why": "Plain fact, with the song and lyrics words of the table"
  },
  "PHONE_ON_WIFI": {
-  "text": "Qua Wi-Fi nhà thờ, không cần internet",
-  "back": "On the church's Wi-Fi, also without internet",
-  "why": "Label over the second address"
+  "text": "Qua Wi-Fi nhà thờ",
+  "back": "Over the church Wi-Fi",
+  "why": "Label over the address"
  }
 }

@@ -311,6 +311,14 @@ impl<S: 'static> Compositor<S> for LiveCompositor {
     }
 }
 
+/// Makes the pipeline of every kind.
+pub(crate) fn make_every(device: &wgpu::Device, queue: &wgpu::Queue, format: wgpu::TextureFormat) {
+    let layers: Vec<FxLayer> = LiveKind::ALL.into_iter().filter_map(|kind| fill(kind, live::COLOUR_SETS[0].1, 100.0)).map(|fx| fx.on(Shape::rounded(0.0, 0.0, 100.0, 100.0, 0.0))).collect();
+    let mut fx = FxRenderer::new(device, format, FxOptions { dither: true });
+    fx.prepare_with_slots(device, queue, &FxFrame { viewport: [100, 100], scale: 1.0, layers: &layers, backdrop: None, sources: &[] }, &vec![FxSlot::default().clip([0.0, 0.0, 100.0, 100.0], [0; 4]); layers.len()]);
+    Own::new(device, 1).pipeline(device, format);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

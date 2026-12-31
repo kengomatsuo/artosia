@@ -265,19 +265,6 @@ impl App {
             server.set_level(id, level);
         }
     }
-
-    /// The Phone dialog's second PIN switch: a number that is not the first PIN, or none.
-    pub fn set_remote_edit_pin(&mut self, on: bool) {
-        self.remote_edit_pin = on.then(|| loop {
-            let pin = artosia_remote::new_pin();
-            if pin != self.remote_pin {
-                break pin;
-            }
-        });
-        if let Some(server) = &self.remote {
-            server.set_edit_pin(self.remote_edit_pin.clone());
-        }
-    }
 }
 
 #[cfg(test)]
@@ -511,17 +498,5 @@ mod tests {
             .unwrap_or_default();
         eprintln!("phone edit: rows for 600 people, {} cards and {} events in {took:?}", app.announcements.len(), app.events.len());
         assert!(took.as_millis() < 8, "took {took:?}");
-    }
-
-    #[test]
-    fn switching_phone_off_forgets_the_second_pin() {
-        let mut app = App::practice();
-        app.remote_pin = "123456".into();
-        app.set_remote_edit_pin(true);
-        let pin = app.remote_edit_pin.clone().expect("on");
-        assert_eq!(pin.len(), 6);
-        assert_ne!(pin, app.remote_pin);
-        app.set_remote(false);
-        assert_eq!(app.remote_edit_pin, None);
     }
 }
