@@ -385,10 +385,9 @@ enum Tone {
     On(Color, Color),
 }
 
-/// A button of the strips under the lists: an icon over one word, its key in a corner. Tiles
-/// of one set are the same size, which comes from the strip and never from the word, so a
-/// longer language changes nothing; the preferred one differs by fill, never by size (Apple's
-/// guidelines on buttons: "Use style, not size, to visually distinguish the preferred choice").
+/// A button of the strips under the lists: an icon over one word, its key in a corner. A
+/// tile's width is its share of the strip and never comes from the word, so a longer language
+/// changes nothing; the preferred one is filled and may take more shares.
 pub struct Tile {
     label: String,
     icon: Option<&'static Icon>,
