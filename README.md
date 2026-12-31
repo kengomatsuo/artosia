@@ -52,7 +52,7 @@ cargo test
 
 [docs/features.md](docs/features.md) says what is built and what was never tried on real hardware. [docs/architecture.md](docs/architecture.md) holds the decisions, [docs/operator.md](docs/operator.md) how the window works.
 
-Windows is the edition a church runs. Linux is built with every release and was checked in WSL only, never on a Linux desktop ([docs/linux.md](docs/linux.md)). The Mac edition is built with every release too, and was built and tested on one Mac over SSH: nobody has yet looked at its window ([docs/macos.md](docs/macos.md)).
+Windows is the edition a church runs. Linux builds are paused since 0.1.31 and were checked in WSL only, never on a Linux desktop ([docs/linux.md](docs/linux.md)). The Mac edition is built with every release too, and was built and tested on one Mac over SSH: nobody has yet looked at its window ([docs/macos.md](docs/macos.md)).
 
 ## Licence
 

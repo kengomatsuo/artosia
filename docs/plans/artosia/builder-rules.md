@@ -1,6 +1,6 @@
 # Rules for a builder of an Artosia overhaul card
 
-Artosia is a Rust worship presentation program at F:\Repositories\artosia, on Rune (UI framework; its docs and source are the pinned checkout under `~/.cargo/git/checkouts/rune-c9b805e9ed8a3730/70eff81/`, `crates/rune/README.md`, `crates/rune-kit/src/`). The owner picked direction B of the overhaul: the church's data in its own windows, one tab each.
+Artosia is a Rust worship presentation program on Rune (UI framework; its docs and source are the pinned checkout under `~/.cargo/git/checkouts/rune-c9b805e9ed8a3730/70eff81/`, `crates/rune/README.md`, `crates/rune-kit/src/`). The owner picked direction B of the overhaul: the church's data in its own windows, one tab each.
 
 ## Read first
 - Your card's section in `docs/plans/artosia/overhaul-build.md`. Build exactly that.
@@ -16,8 +16,8 @@ Artosia is a Rust worship presentation program at F:\Repositories\artosia, on Ru
 - The practice library (`--practice` and headless runs) gets made-up data for the card; no real church data, no real song lyrics, and the church's own files (in `fixtures/`, gitignored) never enter the repository.
 - Add a scene in `crates/artosia/src/main.rs` `SCENES` for each screen and dialog state the card names.
 - Check every screen by rendering it: `cargo run -p artosia -- --snap out.png --scene <name>` plus `--indonesian` and `--light`, at the default 1366x768. Look at each PNG and fix what clips or misaligns.
-- Every check runs as `bun ~/.claude/scripts/limit.ts <seconds> <command>` (e.g. `bun ~/.claude/scripts/limit.ts 900 cargo test -q -p artosia`). That wrapper splits quoted arguments on this PC.
-- Never run WSL in any form. Never commit. Other sessions edit this tree too: touch only what the card needs, never revert a change you did not make, never `git stash`.
+- Every check runs as `bun ~/.claude/scripts/limit.ts <seconds> <command>` (e.g. `bun ~/.claude/scripts/limit.ts 900 cargo test -q -p artosia`).
+- Never commit. Other sessions edit this tree too: touch only what the card needs, never revert a change you did not make, never `git stash`.
 - Comments English and at most a line.
 
 ## Report

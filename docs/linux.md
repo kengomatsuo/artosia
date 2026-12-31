@@ -62,9 +62,9 @@ The list is a superset: it was written from Rune's and GStreamer's documentation
 
 ## How a release carries it
 
-**Paused since 2026-11-14.** The Linux edition was built in the release PC's WSL, and the owner put WSL off limits that day (it is suspected of dropping the F drive, where its disk lives). Until another Linux builder exists, a release carries no Linux files, the homepage and the one-line install take the newest release that has them (0.1.31), and installed copies keep that version.
+**Paused since 2026-11-14.** The Linux edition was built in the release PC's WSL until then. Until a Linux builder is set up again, a release carries no Linux files, the homepage and the one-line install take the newest release that has them (0.1.31), and installed copies keep that version.
 
-Until then, `tools/publish.sh` ran in WSL, from the release's tag:
+Before the pause, `tools/publish.sh` ran this in WSL, from the release's tag:
 
 ```bash
 cd ~/artosia && git fetch -q origin --tags --force && git checkout -q --detach v<version> && bash tools/package-linux.sh <version> --out <the Windows build folder, tools/build-dir.sh>/<version>/linux --key-file <the signing key> --notes-file <notes>
