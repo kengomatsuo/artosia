@@ -45,7 +45,7 @@ Nothing to make it compile: every Windows-only path was already behind `cfg(wind
 
 ## Preparing a machine to build it
 
-Done once on the release PC's WSL (Ubuntu 26.04), as `target/port/wsl-setup.sh` did it:
+Done once on the release PC's Debian 13 (2026-12-31; on Ubuntu 26.04 before that). `libclang-dev`, `cmake` and the GStreamer `-dev` packages are the ones a new machine lacks most often:
 
 ```bash
 sudo apt-get install -y build-essential pkg-config cmake clang libclang-dev curl git \
@@ -55,22 +55,20 @@ sudo apt-get install -y build-essential pkg-config cmake clang libclang-dev curl
   libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxcb1-dev \
   libfontconfig1-dev libfreetype-dev libvulkan1 mesa-vulkan-drivers libgtk-3-dev ffmpeg
 curl -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --profile minimal
-gh repo clone kengomatsuo/artosia ~/artosia     # rust-toolchain.toml then fetches 1.99.1
+# the checkout Windows builds in is read under /mnt; rust-toolchain.toml then fetches 1.99.1
 ```
 
 The list is a superset: it was written from Rune's and GStreamer's documentation before the first build, and the build passed with it. Which of the windowing packages a build can do without was not narrowed down. `cmake`, `clang` and `libclang-dev` are for speech recognition; `ffmpeg` only makes the test video (`tools/make-fixture.sh`).
 
 ## How a release carries it
 
-**Paused since 2026-11-14.** The Linux edition was built in the release PC's WSL until then. Until a Linux builder is set up again, a release carries no Linux files, the homepage and the one-line install take the newest release that has them (0.1.31), and installed copies keep that version.
+`tools/publish.sh` builds it in the release PC's Debian, from the shared checkout the Windows programs were built from, with Debian's own build folder (`~/.cache/artosia-target`), so the two systems never write into one `target`. It uploads `Artosia-linux-x86_64.tar.gz` and the signed update list to the same release. A release that went out without it, or stopped as a draft, takes it with `tools/publish.sh <version> --finish`, as long as the programs' code is still that version's.
 
-Before the pause, `tools/publish.sh` ran this in WSL, from the release's tag:
+From 2026-11-14 to 2026-12-31 no release carried a Linux edition: Ubuntu's WSL was off limits, and 0.1.32 to 0.1.36 have none. The owner has since made Debian the PC's place for Linux jobs (2026-12-15).
 
-```bash
-cd ~/artosia && git fetch -q origin --tags --force && git checkout -q --detach v<version> && bash tools/package-linux.sh <version> --out <the Windows build folder, tools/build-dir.sh>/<version>/linux --key-file <the signing key> --notes-file <notes>
-```
+## Checked on 2027-01-01 (0.1.37)
 
-and uploaded `Artosia-linux-x86_64.tar.gz` and everything in `<tools/build-dir.sh>/<version>/linux/feed` to the same release. A release that stopped as a draft is finished with `tools/publish.sh <version> --finish`, which builds only the systems the draft lacks.
+The published package, on the release PC's Debian 13 and an `Xvfb` screen: it needs glibc 2.39 or newer (0.1.31 needed 2.43), opens on the first-start page, and with a set-up library shows a waiting version in the update window. "Update now" downloaded, installed and reopened it with the plan kept. The run was in a network of its own (`unshare -n`): that Debian's own firewall dropped the refusal of every closed local port, so the reopened copy sat without a window in its connect to the projector's port. `link.rs` `reach_output` now waits at most half a second there; 0.1.37 itself waits as long as the system does.
 
 ## Checked on 2026-11-12
 

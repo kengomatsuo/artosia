@@ -28,9 +28,9 @@ Artosia needs the base, good and bad plugin sets and a decoder for H.264 video.
 
 Updates
 -------
-Artosia looks for a newer version by itself a few seconds after it starts, fetches it into
-this folder and uses it the next time it starts. The folder must stay writable by you, so
-keep it in your home folder.
+Artosia looks for a newer version a few seconds after it starts, shows what is new and asks.
+Update now downloads it into this folder. The folder must stay writable by you, so keep it in
+your home folder.
 
 Remove
 ------
