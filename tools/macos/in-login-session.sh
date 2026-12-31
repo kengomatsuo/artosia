@@ -29,13 +29,10 @@ run="$work/Artosia signing.command"
     printf 'echo $? > %q\n' "$work/done"
 } > "$run"
 chmod +x "$run"
+# The Terminal writes the exit code into this pipe, and the read below ends with it.
+mkfifo "$work/done"; exec 3<>"$work/done"
 open -g -a Terminal "$run"
-waited=0
-while [ ! -f "$work/done" ]; do
-    sleep 5; waited=$((waited + 5))
-    [ $waited -lt 6000 ] || { echo "The signing did not finish in 100 minutes."; cat "$work/log" 2>/dev/null | tail -20; exit 1; }
-done
+read -r -t 6000 code <&3 || { echo "The signing did not finish in 100 minutes."; cat "$work/log" 2>/dev/null | tail -20; exit 1; }
 cat "$work/log"
-code="$(cat "$work/done")"
 rm -rf "$work"
 exit "$code"

@@ -73,7 +73,6 @@ while read -r sum name <&3; do
             continue 2
         fi
         echo "Part $name of the site reached the Mac damaged or not at all (try $try of 5)."
-        sleep 5
     done
     echo "The site could not be copied to the Mac." >&2
     exit 1
