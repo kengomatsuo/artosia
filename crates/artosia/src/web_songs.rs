@@ -54,17 +54,22 @@ pub struct Ready {
     pub fixes: Vec<Fix>,
     /// The words stand as the page has them.
     pub as_written: bool,
+    /// No page says which part is the chorus, so the person may.
+    pub guessed: bool,
+    /// The parts the person turned from verse to chorus or back.
+    turned: Vec<usize>,
 }
 
 impl Ready {
     fn of(fetched: Fetched) -> Box<Ready> {
-        Ready::spelt(fetched, false)
+        Ready::spelt(fetched, false, Vec::new())
     }
 
-    fn spelt(fetched: Fetched, as_written: bool) -> Box<Ready> {
+    fn spelt(fetched: Fetched, as_written: bool, turned: Vec<usize>) -> Box<Ready> {
         let (text, fixes) = mend(&fetched.text);
-        let song = if as_written { song_of(&fetched) } else { song_of(&Fetched { title: mend_title(&fetched.title, &text), text, ..fetched.clone() }) };
-        Box::new(Ready { sections: song.sections(), song, fetched, fixes, as_written })
+        let page = if as_written { fetched.clone() } else { Fetched { title: mend_title(&fetched.title, &text), text, ..fetched.clone() } };
+        let (song, guessed) = made_of(&page, &turned);
+        Box::new(Ready { sections: song.sections(), song, fetched, fixes, as_written, guessed, turned })
     }
 }
 
@@ -126,15 +131,25 @@ impl WebSongs {
 /// The song a page or record makes: the first line is its title, as in a pasted song, and the
 /// artist is its author. The preview and Import both read this, so what is shown is what is made.
 pub fn song_of(fetched: &Fetched) -> Song {
+    made_of(fetched, &[]).0
+}
+
+/// The song with some parts turned from verse to chorus or back, and whether its parts are a guess.
+fn made_of(fetched: &Fetched, turned: &[usize]) -> (Song, bool) {
     let title = fetched.title.trim();
     let text = if title.is_empty() { fetched.text.clone() } else { format!("{title}\n\n{}", fetched.text) };
     let mut song = song_from_paste(&text);
     // A page seldom names its parts: they get their marks here, where the preview shows them.
-    song.lyrics = marks::apply(&song.lyrics, &marks::propose(&song.lyrics, &song.title).changes());
+    let mut proposal = marks::propose(&song.lyrics, &song.title);
+    let guessed = proposal.is_guess();
+    if guessed {
+        turned.iter().for_each(|at| proposal.turn(*at));
+    }
+    song.lyrics = marks::apply(&song.lyrics, &proposal.changes());
     song.author = fetched.artist.trim().to_string();
     // The page it came from is what the song is known by, and what its credit is read from.
     song.source = fetched.url.clone();
-    song
+    (song, guessed)
 }
 
 /// A Google search for the typed words and "lirik", as an address for the person's browser.
@@ -371,7 +386,20 @@ impl App {
     pub fn web_spelling(&mut self) {
         let Some(web) = self.web.as_mut() else { return };
         if let Words::Ready(ready) = &web.words {
-            web.words = Words::Ready(Ready::spelt(ready.fetched.clone(), !ready.as_written));
+            web.words = Words::Ready(Ready::spelt(ready.fetched.clone(), !ready.as_written, ready.turned.clone()));
+        }
+    }
+
+    /// Makes a guessed part the chorus, or a verse again.
+    pub fn web_part(&mut self, at: usize) {
+        let Some(web) = self.web.as_mut() else { return };
+        if let Words::Ready(ready) = &web.words {
+            let mut turned = ready.turned.clone();
+            match turned.iter().position(|one| *one == at) {
+                Some(place) => drop(turned.remove(place)),
+                None => turned.push(at),
+            }
+            web.words = Words::Ready(Ready::spelt(ready.fetched.clone(), ready.as_written, turned));
         }
     }
 
@@ -433,7 +461,9 @@ impl App {
                 web.query.replace_text("https://lyrics.example.test/lantern-song");
                 web.found = vec![song("https://lyrics.example.test/lantern-song", PASTED, "https://lyrics.example.test/lantern-song")];
                 web.picked = Some(0);
-                web.words = ready(Fetched { source: "Lyrics Example".into(), url: "https://lyrics.example.test/lantern-song".into(), ..sample });
+                // A page that prints the chorus once and names no part.
+                let text = sample.text.trim_end().rsplit_once("\n\n").map(|(before, _)| before.to_string()).unwrap_or_default();
+                web.words = ready(Fetched { source: "Lyrics Example".into(), url: "https://lyrics.example.test/lantern-song".into(), text, ..sample });
             }
             "offline" => {
                 web.query.replace_text("lantern");
@@ -488,6 +518,17 @@ mod tests {
         assert_eq!(song.title, "Lantern Song");
         assert_eq!(song.sections().len(), 2);
         assert_eq!(song_of(&fetched("", "One\nTwo\n\nThree")).title, "One");
+    }
+
+    #[test]
+    fn a_guessed_part_is_turned_and_a_named_one_is_not() {
+        let labels = |ready: &Ready| ready.sections.iter().map(|part| part.tag.label()).collect::<Vec<_>>();
+        let page = fetched("Lantern Song", "Only the second\nof two\n\nOnly the other\nof two\n");
+        assert_eq!(labels(&Ready::of(page.clone())), ["Verse 1", "Verse 2"]);
+        let turned = Ready::spelt(page, false, vec![1]);
+        assert!(turned.guessed);
+        assert_eq!(labels(&turned), ["Verse 1", "Chorus"]);
+        assert!(!Ready::of(fetched("Lantern Song", "[Verse 1]\nOne\nTwo\n\n[Chorus]\nThree\nFour\n")).guessed);
     }
 
     #[test]

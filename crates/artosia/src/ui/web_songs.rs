@@ -109,13 +109,35 @@ fn status(s: &App, k: &Kit) -> El {
     note
 }
 
+/// A part no page names: outlined, as the editor draws a mark it only proposes, and a press turns it.
+fn guessed_chip(k: &Kit, at: usize, tag: artosia_core::song::Tag) -> El {
+    let ink = theme::ink_of(artosia_slides::stage::group_color(artosia_core::deck::tag_group(tag)));
+    let turn = if tag.kind == artosia_core::song::SectionKind::Chorus { t::WEB_MAKE_VERSE() } else { t::WEB_MAKE_CHORUS() };
+    let name = t::section_label(tag);
+    el().key(format!("web-part-{at}"))
+        .role("button")
+        .label(format!("{name}, {turn}"))
+        .px(7.0)
+        .h(20.0)
+        .center()
+        .radius(2.0)
+        .border(1.0, ink.alpha(0.6))
+        .hover(k.c.hover)
+        .cursor(Cursor::Pointer)
+        .help(turn)
+        .focusable(true)
+        .on_key(enter_key)
+        .on_press(move |s: &mut App| s.web_part(at))
+        .child(text(name).font(type_::TINY).color(ink).a11y_hidden())
+}
+
 /// One section: its chip and its lines, as the slides will carry them.
-fn section(k: &Kit, at: usize, section: &artosia_core::song::Section) -> El {
+fn section(k: &Kit, at: usize, section: &artosia_core::song::Section, guessed: bool) -> El {
     let mut lines = col().min_w(0.0).grow(1.0);
     for line in &section.lines {
         lines = lines.child(wrapped(line.clone()).font(type_::BODY).color(k.c.text_base).wrap());
     }
-    row().key(format!("web-section-{at}")).w_full().gap(space::S3).child(el().w(CHIPS).child(section_chip(section.tag))).child(lines)
+    row().key(format!("web-section-{at}")).w_full().gap(space::S3).child(el().w(CHIPS).child(if guessed { guessed_chip(k, at, section.tag) } else { section_chip(section.tag) })).child(lines)
 }
 
 /// What was spelt anew, on one line, and the way back to the page's own spelling.
@@ -145,7 +167,7 @@ fn preview_of(k: &Kit, ready: &Ready, copies: &[artosia_lyrics::Found]) -> El {
     }
     let mut sections = col().key("web-sections").role("list").w_full().px(space::S3).py(space::S2).gap(space::S3);
     for (at, one) in ready.sections.iter().enumerate() {
-        sections = sections.child(section(k, at, one));
+        sections = sections.child(section(k, at, one, ready.guessed));
     }
     // The same title at other sources: a name twice is two pages of one source.
     let mut others = row().key("web-others").w_full().gap(space::S2).center_y().child(text(t::WEB_OTHERS()).font(type_::SMALL).color(k.c.text_muted));
