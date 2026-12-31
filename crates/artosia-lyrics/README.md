@@ -31,7 +31,7 @@ Titles tried by title alone, exact match, 10 Indonesian and 10 English worship s
 
 `assets/blocked.txt` names the few secular and holiday songs LirikLaguKristen.ID holds. Add a line when another turns up.
 
-Measured 2026-12-31 on 24,712 titles and 11,435 pages: 6,000 titles typed without accents, with a letter missing or behind "lirik lagu rohani" gave the right song first 5,872 times. Of 253 regional titles found by a browser search, in 23 languages and dialects, 238 are found and read. Rote, Sabu and Kupang Malay have no source; a pasted address is read.
+Measured 2026-12-31 on 24,712 titles and 12,428 pages: 6,000 titles typed without accents, with a letter missing or behind "lirik lagu rohani" gave the right song first 5,872 times. Of 253 regional titles found by a browser search, in 23 languages and dialects, 238 are found and read. Rote, Sabu and Kupang Malay have no source; a pasted address is read.
 
 There is no Japanese source, and none for modern worship in Spanish, Portuguese, French, Korean or Chinese.
 
