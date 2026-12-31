@@ -10,7 +10,7 @@
 | 0.1.31 | Published with Windows, Linux and the Mac edition, added later with `--finish` | [read: `gh release view v0.1.31` lists Artosia-macos-aarch64.dmg] |
 | Linux one-line install | Live: `curl -fsSL https://artosia.matsuokengo.com/install.sh \| bash`, homepage row with copy button, ten languages | [commit 211d426] [card: LINUXSH1] |
 | Release finish | `tools/publish.sh <version> --finish` builds only what a release lacks, from the tag | [commit 211d426] [card: RELFIN1] |
-| Linux builds | Paused since 0.1.31; no builder is set up | [read: docs/linux.md] [card: NOWSL1] |
+| Linux builds | Built with every release again since 0.1.37, in the release PC's Debian by `tools/publish.sh` | [read: docs/linux.md] [commit 8e63fef] |
 | Mac | Reached over Tailscale SSH at 100.120.153.35 (`Host mac` in `C:\Users\kenne\.ssh\config`); Tailscale's check mode wants the owner's Tailscale sign-in, then 12 hours free | [read: ssh mac printed "Tailscale SSH requires an additional check"] |
 | PowerPoint import | Works (6 of 6 Warta slides); redraws text only; picture-only card now named | [commit c2f10e6] [card: PPTX1] |
 | UI overhaul | In Review, redrawn by REWORK1: tabs c7ff4e7, colour picker e63fb2c, calendar 30ff5d9, members b300540, offerings 9435328, templates 7318e0d, rundown items ebeb24c with playback 1671469 and thumbnails 24a39ee, PowerPoint 8bd3111 with export f059ebe | [card: UIOVER1] [rule: .claude/rules/operator.md, last lines] |
