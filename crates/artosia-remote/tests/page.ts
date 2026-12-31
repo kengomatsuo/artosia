@@ -13,7 +13,7 @@ if (!chrome) throw new Error("no Chrome found: set CHROME");
 const computer = String.raw`
 window.pc = { version: 5, line: "up", answers: {}, black: false, commands: [], holds: [], asked: 0 };
 pc.state = () => ({ version: pc.version, now: Date.now() / 1000, title: "Sample", slides: [{ label: "Verse 1", text: "one", more: [] }, { label: "Verse 2", text: "two", more: [] }], live: 0,
-  next_title: "", hidden: false, black: pc.black, off: false, logo: false, logo_ready: true, plan: [], sections: [], languages: [], only_language: null,
+  next_title: "", hidden: false, black: pc.black, off: !!pc.off, logo: false, logo_ready: true, plan: pc.plan || [], sections: [], languages: [], only_language: null,
   hits: pc.found ? [{ id: "song:1", title: "Other", detail: "", kind: "song" }] : [], hits_for: pc.found || "", message: "", countdown_ends_at: null, level: "control" });
 pc.change = () => { pc.version++; pc.holds.splice(0).forEach((go) => go()); };
 pc.cut = () => { pc.line = "down"; pc.holds.splice(0).forEach((go) => go(true)); };
@@ -37,6 +37,12 @@ Object.defineProperty(window, "localStorage", { value: { getItem: (key) => (key.
 `;
 
 const cases: [string, string][] = [
+  ["the plan names a PowerPoint, and its live row is yellow while the projector is off", `
+    const row = () => document.querySelector("#plan-list .prow"), colour = () => getComputedStyle(row()).backgroundColor;
+    pc.plan = [{ id: 1, title: "Lesson", kind: "slides", live: true }, { id: 2, title: "Film", kind: "video", live: false }]; pc.change(); await wait(200);
+    check([...document.querySelectorAll("#plan-list .d")].map((d) => d.textContent).join() === "PowerPoint,Video", "each line says what it is");
+    const red = colour(); pc.off = true; pc.change(); await wait(200);
+    check(colour() !== red && row().parentElement.classList.contains("kept"), "off the projector it is not red");`],
   ["after a loss of several tries every button works again", `
     pc.cut(); await wait(5000);
     check(isLost(), "the banner is up while the line is down");

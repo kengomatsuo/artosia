@@ -3159,6 +3159,16 @@
   "back": "This part repeats exactly the same",
   "why": "-"
  },
+ "MARKS_WHY_TITLE": {
+  "text": "A parte que canta o título",
+  "back": "The part that sings the song’s title",
+  "why": "No full stop"
+ },
+ "MARKS_WHY_SHAPE": {
+  "text": "Canta-se diferente das estrofes",
+  "back": "Sung differently from the verses",
+  "why": "No full stop"
+ },
  "MARKS_WHY_BRIDGE": {
   "text": "Parte curta, só uma vez e perto do fim",
   "back": "Short part, only once and near the end",
@@ -6887,6 +6897,16 @@
   "text": "Montando a lista de músicas. Só nesta primeira vez leva um ou dois minutos",
   "back": "Building the list of songs. Only this first time takes one or two minutes",
   "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_AS_WRITTEN": {
+  "text": "Como na página",
+  "back": "As the page has it",
+  "why": "No full stop"
+ },
+ "WEB_MEND_SPELLING": {
+  "text": "Corrigir ortografia",
+  "back": "Correct the spelling",
+  "why": "No full stop"
  },
  "WEB_OTHERS": {
   "text": "Também em",

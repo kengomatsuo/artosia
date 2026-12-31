@@ -3128,6 +3128,16 @@
   "back": "This part is sung again exactly",
   "why": "No full stop"
  },
+ "MARKS_WHY_TITLE": {
+  "text": "Phần hát tên bài",
+  "back": "The part that sings the song’s title",
+  "why": "No full stop"
+ },
+ "MARKS_WHY_SHAPE": {
+  "text": "Phần hát khác nhịp với các câu",
+  "back": "Sung differently from the verses",
+  "why": "No full stop"
+ },
  "MARKS_WHY_BRIDGE": {
   "text": "Phần ngắn, chỉ một lần, ở gần cuối bài",
   "back": "A short part, once only, near the end",
@@ -6860,6 +6870,16 @@
   "text": "Đang gom danh sách bài hát. Chỉ lần đầu mới mất một hai phút",
   "back": "Gathering the list of songs. Only the first time takes a minute or two",
   "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_AS_WRITTEN": {
+  "text": "Như trên trang",
+  "back": "As the page has it",
+  "why": "No full stop"
+ },
+ "WEB_MEND_SPELLING": {
+  "text": "Sửa chính tả",
+  "back": "Correct the spelling",
+  "why": "No full stop"
  },
  "WEB_OTHERS": {
   "text": "Cũng có ở",

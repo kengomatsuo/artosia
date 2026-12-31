@@ -1012,6 +1012,8 @@ text!(WEB_NOTHING, "No song found. Try other words, or search in your browser an
 text!(WEB_PICK_HINT, "Choose a song to see its words as Artosia will show them", "Choose a song to see its words as Artosia will show them");
 text!(WEB_LIST_LOADING, "Getting the list of songs. The first time takes a minute or two", "Getting the list of songs. The first time takes a minute or two");
 text!(WEB_OTHERS, "Also from", "Also from");
+text!(WEB_AS_WRITTEN, "Spell as on the page", "Spell as on the page");
+text!(WEB_MEND_SPELLING, "Correct the spelling", "Correct the spelling");
 text!(START_WEB_DETAIL, "Find the words by title or page", "Find the words by title or page");
 text!(KEY_IMPORT, "Ctrl Enter", "Ctrl Enter");
 text!(WEB_BROWSER, "Search in my browser", "Search in my browser");
@@ -1050,6 +1052,8 @@ text!(MARKS_HIDE, "Hide suggestions", "Hide suggestions");
 text!(MARKS_THIS, "This stanza", "This stanza");
 text!(MARKS_WHY_NAMED, "Read from the name written in the words", "Read from the name written in the words");
 text!(MARKS_WHY_REPEAT, "Sung again word for word", "Sung again word for word");
+text!(MARKS_WHY_TITLE, "The part that sings the title", "The part that sings the title");
+text!(MARKS_WHY_SHAPE, "Sung differently from the verses", "Sung differently from the verses");
 text!(MARKS_WHY_BRIDGE, "Short, and sung once near the end", "Short, and sung once near the end");
 text!(MARKS_WHY_ORDER, "The next verse in order", "The next verse in order");
 text!(BTN_SAVE, "Save", "Simpan");

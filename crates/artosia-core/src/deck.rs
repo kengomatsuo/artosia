@@ -252,6 +252,9 @@ pub struct Slide {
     /// A picture shown with the words, or alone when there are none, as a path; empty for none.
     #[serde(default)]
     pub image: String,
+    /// The words that are part of `image`, for the phone of whoever leads; never drawn.
+    #[serde(default)]
+    pub image_words: String,
     /// The language code of `text` on a song's slide; empty when unknown or not a song.
     #[serde(default)]
     pub lang: String,

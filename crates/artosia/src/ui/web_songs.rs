@@ -118,6 +118,19 @@ fn section(k: &Kit, at: usize, section: &artosia_core::song::Section) -> El {
     row().key(format!("web-section-{at}")).w_full().gap(space::S3).child(el().w(CHIPS).child(section_chip(section.tag))).child(lines)
 }
 
+/// What was spelt anew, on one line, and the way back to the page's own spelling.
+fn spelling(k: &Kit, ready: &Ready) -> El {
+    let told = ready.fixes.iter().map(|fix| format!("{} \u{2192} {}", fix.was, fix.now)).collect::<Vec<_>>().join(", ");
+    let turn = if ready.as_written { t::WEB_MEND_SPELLING() } else { t::WEB_AS_WRITTEN() };
+    row()
+        .key("web-spelling")
+        .w_full()
+        .gap(space::S2)
+        .center_y()
+        .child(text(told).font(type_::SMALL).color(if ready.as_written { k.c.text_faint } else { k.c.text_muted }).truncate().min_w(0.0).grow(1.0))
+        .child(btn(turn).small().ghost().focusable().build(k, |s, _| s.web_spelling()).key("web-spelling-turn"))
+}
+
 /// Other copies offered under a song at most: one line of buttons.
 const MOST_COPIES: usize = 3;
 
@@ -126,6 +139,9 @@ fn preview_of(k: &Kit, ready: &Ready, copies: &[artosia_lyrics::Found]) -> El {
     let mut head = col().w_full().px(space::S3).pt(space::S3).pb(space::S2).child(text(ready.song.title.clone()).font(type_::BODY_STRONG).color(k.c.text_base).truncate());
     if !ready.song.author.is_empty() {
         head = head.child(text(ready.song.author.clone()).font(type_::SMALL).color(k.c.text_muted).truncate());
+    }
+    if !ready.fixes.is_empty() {
+        head = head.child(spelling(k, ready));
     }
     let mut sections = col().key("web-sections").role("list").w_full().px(space::S3).py(space::S2).gap(space::S3);
     for (at, one) in ready.sections.iter().enumerate() {

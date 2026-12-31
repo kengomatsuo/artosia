@@ -56,6 +56,9 @@ pub struct DeckSlide {
     pub picture: String,
     #[serde(default)]
     pub title: String,
+    /// The words on it apart from its title, for the phone of whoever leads.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub text: String,
     #[serde(default)]
     pub note: String,
 }
@@ -440,7 +443,7 @@ mod tests {
     #[test]
     fn a_plan_with_a_powerpoint_round_trips_and_its_file_and_switch_are_optional() {
         let mut plan = Plan::named("Sunday");
-        let deck = PlanEntry::Slides { title: "Lesson".into(), folder: "media/Lesson-1".into(), slides: vec![DeckSlide { number: 2, picture: "slide-002.png".into(), title: "Seeds".into(), note: "Hold one up".into() }], file: "Lesson.pptx".into(), play: true };
+        let deck = PlanEntry::Slides { title: "Lesson".into(), folder: "media/Lesson-1".into(), slides: vec![DeckSlide { number: 2, picture: "slide-002.png".into(), title: "Seeds".into(), text: "Sown on good soil".into(), note: "Hold one up".into() }], file: "Lesson.pptx".into(), play: true };
         plan.push(deck.clone());
         let back: Plan = serde_json::from_str(&serde_json::to_string(&plan).expect("written")).expect("read back");
         assert_eq!(back.items[0].entry, deck);

@@ -6,7 +6,8 @@ use artosia_core::song::Song;
 use artosia_core::text::{match_word, normalize, words};
 
 use crate::Found;
-use crate::lists::{List, Listed};
+use crate::blogs::without_kind;
+use crate::lists::{BOOKS, List, Listed};
 use crate::songbase::{self, primary};
 use crate::text::clean_query;
 
@@ -16,8 +17,6 @@ pub const PASTED: &str = "Pasted page";
 const MOST: usize = 30;
 /// Titles the search hands over to be put in order.
 const MOST_RANKED: usize = 300;
-/// Hymn books whose numbers can be typed: Kidung Jemaat, and Thánh Ca.
-const BOOKS: [&str; 2] = ["kj", "tc"];
 
 /// One title of one source.
 pub(crate) struct Title {
@@ -26,7 +25,7 @@ pub(crate) struct Title {
     path: Box<str>,
     source: &'static str,
     /// The language of this song when the source says it, else empty.
-    lang: &'static str,
+    lang: Box<str>,
     /// The languages this source's songs are in.
     langs: &'static [&'static str],
     first_line: Box<str>,
@@ -38,11 +37,13 @@ impl Title {
     pub(crate) fn listed(list: &List, song: &Listed) -> Title {
         let written = song.path.strip_prefix("/thanh-ca-").map(|rest| format!("tc {}", rest.split('/').next().unwrap_or(rest)));
         let number = hymn_number(&written.unwrap_or_else(|| song.title.split(". ").next().unwrap_or_default().to_string()));
-        Title { title: song.title.as_str().into(), base: list.base, path: song.path.as_str().into(), source: list.name, lang: list.lang, langs: list.langs, first_line: "".into(), number: number.map(String::into) }
+        // "Judul | Lirik Lagu Rohani"
+        let title = song.title.split(" | ").next().unwrap_or(&song.title);
+        Title { title: title.into(), base: list.base, path: song.path.as_str().into(), source: list.name, lang: if song.lang.is_empty() { list.lang } else { &song.lang }.into(), langs: list.langs, first_line: "".into(), number: number.map(String::into) }
     }
 
     pub(crate) fn of_songbase(code: &'static str, song: &songbase::Entry) -> Title {
-        Title { title: song.title.as_str().into(), base: "https://songbase.life", path: song.path.as_str().into(), source: songbase::NAME, lang: code, langs: &[], first_line: song.first_line.as_str().into(), number: None }
+        Title { title: song.title.as_str().into(), base: "https://songbase.life", path: song.path.as_str().into(), source: songbase::NAME, lang: code.into(), langs: &[], first_line: song.first_line.as_str().into(), number: None }
     }
 
     /// "KJ 004. Lagu Empat" without its number, so the title alone matches too.
@@ -59,7 +60,7 @@ impl Title {
 
     /// The place of this song's language among `languages`; past the end when it is none of them.
     fn place(&self, languages: &[String]) -> usize {
-        let own = |code: &str| primary(self.lang) == code || self.langs.contains(&code);
+        let own = |code: &str| primary(&self.lang) == code || (self.lang.is_empty() && self.langs.contains(&code));
         languages.iter().position(|language| own(primary(language))).unwrap_or(languages.len())
     }
 }
@@ -107,6 +108,11 @@ impl Index {
         let mut hits = self.search.search_with(query, MOST_RANKED, &ours);
         // A title that lacks one typed word is offered only when none holds them all.
         let complete = hits.iter().any(|hit| hit.complete);
+        // "lirik lagu rohani Contoh", as a browser is asked.
+        let bare = without_kind(query);
+        if !complete && !bare.is_empty() && bare != query {
+            return self.ranked(bare, languages);
+        }
         hits.retain(|hit| if complete { hit.complete } else { hit.words >= 3 && hit.together + 1 >= hit.words });
         let (typed, tokens) = (normalize(query), tokens(query));
         let mut order: Vec<((u8, bool), usize, usize)> = hits
@@ -119,7 +125,27 @@ impl Index {
             })
             .collect();
         order.sort_unstable();
-        order.into_iter().map(|(_, _, song)| &self.titles[song]).collect()
+        let mut ranked = if complete { Vec::new() } else { self.within(&typed, query) };
+        ranked.extend(order.into_iter().map(|(_, _, song)| &self.titles[song]));
+        ranked
+    }
+
+    /// The titles that stand inside what was typed, the longest first: "Lirik Lagu Contoh Kasih -
+    /// Penyanyi" holds "Contoh Kasih". One word is a title only between dashes.
+    fn within(&self, typed: &str, query: &str) -> Vec<&Title> {
+        let typed = format!(" {typed} ");
+        let parts: Vec<String> = query.split(['-', '"', '(', ')', '|']).map(normalize).collect();
+        let mut held: Vec<(usize, &Title)> = self
+            .titles
+            .iter()
+            .map(|title| (normalize(title.bare()), title))
+            .filter(|(name, _)| if name.contains(' ') { typed.contains(&format!(" {name} ")) } else { parts.contains(name) })
+            .map(|(name, title)| (name.len(), title))
+            .collect();
+        held.sort_by_key(|(length, _)| std::cmp::Reverse(*length));
+        // Shorter names inside a longer one ("Kasih Tuhan") are other songs.
+        let longest = held.first().map_or(0, |(length, _)| *length);
+        held.into_iter().filter(|(length, _)| *length == longest).map(|(_, title)| title).collect()
     }
 }
 
@@ -152,10 +178,14 @@ fn squashed(title: &str) -> String {
     normalize(title).replace(' ', "")
 }
 
-/// "KJ 004", "kj4" and "TC 4" as one form, "kj 4"; `None` for anything else.
-fn hymn_number(text: &str) -> Option<String> {
-    let lower = text.trim().to_lowercase();
-    let (book, rest) = BOOKS.iter().find_map(|book| lower.strip_prefix(book).map(|rest| (book, rest.trim_start())))?;
+/// "KJ 004", "kj4", "B.E. 4" and "TC 4" as one form, "kj 4"; `None` for anything else.
+pub(crate) fn hymn_number(text: &str) -> Option<String> {
+    let lower = text.to_lowercase().replace([' ', '.'], "");
+    let (book, rest) = lower.split_at(lower.find(|c: char| !c.is_alphabetic())?);
+    // Thánh Ca numbers its hymns in the address, not in a book of the list.
+    if book != "tc" && !BOOKS.iter().any(|(have, _)| have.eq_ignore_ascii_case(book)) {
+        return None;
+    }
     let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
     let (number, part) = rest.split_at(digits);
     let part_is_a_letter = part.is_empty() || (part.len() == 1 && part.chars().all(|c| c.is_ascii_lowercase()));
@@ -189,7 +219,7 @@ mod tests {
     use crate::lists::LISTS;
 
     fn listed(source: usize, title: &str, path: &str) -> Title {
-        Title::listed(&LISTS[source], &Listed { title: title.to_string(), path: path.to_string() })
+        Title::listed(&LISTS[source], &Listed { title: title.to_string(), path: path.to_string(), lang: String::new() })
     }
 
     fn in_songbase(code: &'static str, title: &str, first_line: &str, id: u32) -> Title {
@@ -228,6 +258,7 @@ mod tests {
         assert_eq!(titles("KJ012", &[]), ["KJ 012. Lagu Satu"]);
         assert_eq!(titles("TC 4", &[]), ["Bài Mẫu Đường Xa"]);
         assert_eq!(hymn_number("KJ 250a").as_deref(), Some("kj 250a"));
+        assert_eq!((hymn_number("B.E. 598").as_deref(), hymn_number("kpka 7").as_deref()), (Some("be 598"), Some("kpka 7")));
         assert_eq!((hymn_number("kjarten 4"), hymn_number("kj"), hymn_number("4")), (None, None, None));
     }
 
@@ -269,6 +300,9 @@ mod tests {
         assert_eq!(titles("carry a lantern", &["en"]), ["Lantern Song"]);
         assert_eq!(titles("terang lentera mu abadi", &["id"]), ["Terang Lentera-Mu"]);
         assert!(titles("tidak ada", &["id"]).is_empty());
+        for asked in ["Lirik Lagu Rohani Terang Lentera-Mu - Penyanyi Satu", "lirik lagu rohani terang"] {
+            assert_eq!(titles(asked, &["id"]), ["Terang Lentera-Mu"], "the title stands among other words");
+        }
     }
 
     #[test]

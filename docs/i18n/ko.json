@@ -3128,6 +3128,16 @@
   "back": "The same words come again",
   "why": ""
  },
+ "MARKS_WHY_TITLE": {
+  "text": "곡 제목을 부르는 부분이에요",
+  "back": "The part that sings the song’s title",
+  "why": "No full stop"
+ },
+ "MARKS_WHY_SHAPE": {
+  "text": "절과 가락이 다른 부분이에요",
+  "back": "Sung differently from the verses",
+  "why": "No full stop"
+ },
  "MARKS_WHY_BRIDGE": {
   "text": "짧고 한 번만, 곡 후반에 나와서 브리지예요",
   "back": "Short, only once, late in the song, so a bridge",
@@ -6847,6 +6857,16 @@
   "text": "곡 목록을 모으고 있어요. 처음 한 번만 1, 2분쯤 걸려요",
   "back": "Collecting the list of songs. Only this first time takes about 1 or 2 minutes",
   "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_AS_WRITTEN": {
+  "text": "페이지 표기대로",
+  "back": "As the page has it",
+  "why": "No full stop"
+ },
+ "WEB_MEND_SPELLING": {
+  "text": "맞춤법 고치기",
+  "back": "Correct the spelling",
+  "why": "No full stop"
  },
  "WEB_OTHERS": {
   "text": "다른 사이트",

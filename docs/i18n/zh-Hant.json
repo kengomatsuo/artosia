@@ -3128,6 +3128,16 @@
   "back": "This part comes again with the same words",
   "why": "無句號"
  },
+ "MARKS_WHY_TITLE": {
+  "text": "這一段唱出了歌名",
+  "back": "The part that sings the song’s title",
+  "why": "No full stop"
+ },
+ "MARKS_WHY_SHAPE": {
+  "text": "這一段的句式和主歌不一樣",
+  "back": "Sung differently from the verses",
+  "why": "No full stop"
+ },
  "MARKS_WHY_BRIDGE": {
   "text": "這一段很短，只出現一次，而且在後面",
   "back": "This part is short, comes once and comes late",
@@ -6847,6 +6857,16 @@
   "text": "正在收集詩歌目錄，只有第一次需要一兩分鐘",
   "back": "Collecting the list of songs, only the first time takes a minute or two",
   "why": "Says it is only the first time, so the wait is expected"
+ },
+ "WEB_AS_WRITTEN": {
+  "text": "照網頁原文",
+  "back": "As the page has it",
+  "why": "No full stop"
+ },
+ "WEB_MEND_SPELLING": {
+  "text": "改正拼字",
+  "back": "Correct the spelling",
+  "why": "No full stop"
  },
  "WEB_OTHERS": {
   "text": "其他網站",

@@ -624,7 +624,7 @@ impl App {
     /// strip was not dismissed for this song.
     pub fn marks_offer(&self) -> Option<marks::Proposal> {
         let editor = self.editor.as_ref().filter(|editor| !editor.marks_hidden)?;
-        let proposal = marks::propose(&editor.lyrics.text);
+        let proposal = marks::propose(&editor.lyrics.text, &editor.title.text);
         (proposal.pending() > 0).then_some(proposal)
     }
 
@@ -638,14 +638,14 @@ impl App {
     /// Writes every proposed marker line into the words, as one edit that Ctrl Z undoes and
     /// with the caret before the same letter.
     pub fn apply_marks(&mut self) {
-        let Some(proposal) = self.editor.as_ref().map(|editor| marks::propose(&editor.lyrics.text)) else { return };
+        let Some(proposal) = self.editor.as_ref().map(|editor| marks::propose(&editor.lyrics.text, &editor.title.text)) else { return };
         self.write_marks(&proposal.changes());
     }
 
     /// Gives the stanza that starts at byte `start` the kind a person picked for it.
     pub fn mark_stanza(&mut self, start: usize, kind: SectionKind) {
         let Some(editor) = self.editor.as_ref() else { return };
-        let proposal = marks::propose(&editor.lyrics.text);
+        let proposal = marks::propose(&editor.lyrics.text, &editor.title.text);
         let Some(at) = proposal.stanzas.iter().position(|stanza| stanza.start == start) else { return };
         let tag = proposal.tag_as(at, kind);
         // A stanza already marked is left to the person's own hands.
@@ -1828,7 +1828,7 @@ impl App {
         }
         if let Some(live) = &self.live {
             state.item_title = live.deck.title.clone();
-            state.slides = live.deck.slides.iter().map(|slide| RemoteSlide { label: slide.label.clone(), text: slide.text.clone(), more: slide.more.iter().map(|voice| voice.text.clone()).chain(Some(slide.second.clone()).filter(|second| !second.is_empty())).collect() }).collect();
+            state.slides = live.deck.slides.iter().map(|slide| RemoteSlide { label: slide.label.clone(), text: if slide.text.is_empty() { slide.image_words.clone() } else { slide.text.clone() }, more: slide.more.iter().map(|voice| voice.text.clone()).chain(Some(slide.second.clone()).filter(|second| !second.is_empty())).collect() }).collect();
             state.live_index = Some(live.index);
             state.next_title = self.next_item_title().unwrap_or_default();
             state.languages = self.live_languages().into_iter().filter(|(code, ..)| !code.is_empty()).map(|(code, name, _)| artosia_remote::RemoteLanguage { code, name }).collect();

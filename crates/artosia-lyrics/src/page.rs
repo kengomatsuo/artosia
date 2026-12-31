@@ -8,7 +8,8 @@
 use scraper::{ElementRef, Html, Node, Selector};
 
 use crate::lines::{self, Stanza};
-use crate::{Fetched, LyricsError, http};
+use crate::lists::LISTS;
+use crate::{Fetched, LyricsError, blogs, books, http};
 
 /// Fewer sung lines than this from a site's own selector or JSON-LD sends the reader on.
 const FEWEST_TRUSTED: usize = 2;
@@ -21,18 +22,92 @@ pub(crate) fn from_page(url: &str) -> Result<Fetched, LyricsError> {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err(LyricsError::BadAnswer("the address does not start with https://".to_string()));
     }
+    if let Some((address, number)) = books::place(url) {
+        return book_song(&http::page(address)?, url, number);
+    }
     let html = http::page(url)?;
     words_of(&html, url)
 }
 
 /// The words of a page already fetched; `url` names the source.
+/// UTF-8 that a site stored as Windows-1252, read back: `heartâ€™s`, `belovÃ¨d`.
+fn rightly_encoded(html: &str) -> std::borrow::Cow<'_, str> {
+    const HIGH: &str = "€\u{81}‚ƒ„…†‡ˆ‰Š‹Œ\u{8d}Ž\u{8f}\u{90}‘’“”•–—˜™š›œ\u{9d}žŸ";
+    if !html.contains("â€") && !html.contains('Ã') {
+        return html.into();
+    }
+    let byte = |c: char| match HIGH.chars().position(|high| high == c) {
+        Some(at) => Some(0x80 + at as u8),
+        None => u8::try_from(c as u32).ok().filter(|byte| (0xa1..0xc0).contains(byte)),
+    };
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html.chars();
+    while let Some(c) = rest.next() {
+        let next: Vec<Option<u8>> = rest.clone().take(2).map(byte).collect();
+        // `Ã` begins a Vietnamese word in capitals; inside a small one it is half a letter.
+        let bytes = match (c, next.as_slice()) {
+            ('â', [Some(0x80), Some(last)]) => vec![0xe2, 0x80, *last],
+            ('Ã', [Some(last), ..]) if out.ends_with(char::is_lowercase) => vec![0xc3, *last],
+            _ => Vec::new(),
+        };
+        match std::str::from_utf8(&bytes) {
+            Ok(read) if !read.is_empty() => {
+                out.push_str(read);
+                rest.nth(bytes.len() - 2);
+            }
+            _ => out.push(c),
+        }
+    }
+    out.into()
+}
+
 pub(crate) fn words_of(html: &str, url: &str) -> Result<Fetched, LyricsError> {
     let site = site_of(url);
-    let doc = Html::parse_document(html);
+    let doc = Html::parse_document(&rightly_encoded(html));
     let (title, artist) = page_title(&doc, &site);
-    let stanzas = by_site(&doc, &site).or_else(|| by_json_ld(&doc)).or_else(|| by_shape(&doc)).ok_or(LyricsError::NotFound)?;
+    // A page of a known site whose own place for the words is empty has none: what else stands on
+    // it is a list of other songs.
+    let stanzas = match by_site(&doc, &site) {
+        Some(stanzas) => Some(stanzas).filter(|stanzas| one_song(stanzas)),
+        None => by_json_ld(&doc).or_else(|| by_shape(&doc)).map(|stanzas| lines::without_title(stanzas, &title)),
+    }
+    .ok_or(LyricsError::NotFound)?;
     Ok(Fetched { title, artist, text: lines::render(&stanzas), source: crate::source_name(url), url: url.to_string() })
 }
+
+/// One song of a book that stands whole on one address.
+pub(crate) fn book_song(body: &str, url: &str, number: &str) -> Result<Fetched, LyricsError> {
+    let song = books::songs(body).into_iter().find(|song| song.number == number).ok_or(LyricsError::NotFound)?;
+    let stanzas = lines::trusted(&song.words);
+    if !one_song(&stanzas) {
+        return Err(LyricsError::NotFound);
+    }
+    Ok(Fetched { title: song.title, artist: String::new(), text: lines::render(&stanzas), source: crate::source_name(url), url: url.to_string() })
+}
+
+/// The text of the first place `css` names, with its lines.
+pub(crate) fn text_at(html: &str, css: &str) -> String {
+    let doc = Html::parse_document(html);
+    select(doc.root_element(), css).next().map(|el| Walk::run(el, &[], false, false).text).unwrap_or_default()
+}
+
+/// The first line of a piece of HTML.
+pub(crate) fn first_line(html: &str) -> Option<String> {
+    let text = Walk::run(Html::parse_fragment(html).root_element(), &[], false, false).text;
+    text.lines().map(clean).find(|line| !line.is_empty())
+}
+
+/// Not an article about music, nor a page of many songs.
+fn one_song(stanzas: &[Stanza]) -> bool {
+    let mut lengths: Vec<usize> = stanzas.iter().flat_map(|stanza| &stanza.lines).map(|line| line.chars().count()).collect();
+    lengths.sort_unstable();
+    stanzas.len() <= MOST_STANZAS && lengths.get(lengths.len() / 2).is_some_and(|middle| *middle <= PROSE)
+}
+
+/// More stanzas than this are several songs.
+const MOST_STANZAS: usize = 40;
+/// Half of the lines longer than this are sentences of an article.
+const PROSE: usize = 120;
 
 /// The host without `www.`: the credit line names the site the words came from.
 pub(crate) fn site_of(url: &str) -> String {
@@ -50,13 +125,16 @@ fn page_title(doc: &Html, site: &str) -> (String, String) {
 fn site_title(doc: &Html, site: &str) -> Option<(String, String)> {
     let on = |host: &str| site == host || site.ends_with(&format!(".{host}"));
     let og = select(doc.root_element(), r#"meta[property="og:title"]"#).next().and_then(|m| m.attr("content")).map(clean);
-    let heading = |css: &str, drop: &[Selector]| select(doc.root_element(), css).next().map(|h1| (clean(&Walk::run(h1, drop, false).text), String::new()));
+    let heading = |css: &str, drop: &[Selector]| select(doc.root_element(), css).next().map(|h1| (clean(&Walk::run(h1, drop, false, false).text), String::new()));
     if on("liriklagukristen.id") {
         return heading(".song-hero h1", &[]);
     }
     if on("thanhca.httlvn.org") {
         // The hymn's number stands small over its name.
         return heading("h1", &Selector::parse("small").into_iter().collect::<Vec<_>>());
+    }
+    if on("blogspot.com") {
+        return og.map(|title| (blogs::song_title(&decode(&title), &[]), String::new()));
     }
     let (title, artist) = if on("chordtela.com") {
         // "Kunci Gitar Artist - Song Chord Dasar ©ChordTela.com"
@@ -111,7 +189,7 @@ fn cut_title(doc: &Html, site: &str) -> String {
             break;
         }
     }
-    let title = title.trim().to_string();
+    let title = blogs::without_more(title.trim()).to_string();
     if title.is_empty() { site.to_string() } else { title }
 }
 
@@ -127,6 +205,8 @@ enum Take {
     All,
     /// Each match is a stanza.
     Paragraphs,
+    /// Each match is a line, but for the one that holds the others.
+    Lines,
     Longest,
 }
 
@@ -138,48 +218,76 @@ struct Site {
     drop: &'static [&'static str],
     /// Text from this marker on is a second copy or a footer.
     stop: Option<&'static str>,
+    /// With fewer lines the site has only the beginning of the song.
+    fewest: usize,
 }
 
 const SITES: &[Site] = &[
-    Site { host: "liriklagukristen.id", pick: "div.lyrics", take: Take::First, drop: &["h2", ".yt-facade"], stop: None },
+    // Each line is a place of its own, and so is the number over a verse. A page without its words
+    // still has the place.
+    Site { host: "kidung.web.id", pick: ".syair-container, .syair-bait-num-label, .syair-line", take: Take::Lines, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
+    Site { host: "liriklagukristen.id", pick: "div.lyrics", take: Take::First, drop: &["h2", ".yt-facade"], stop: None, fewest: 4 },
     // Each paragraph is a line, and an empty one parts two stanzas.
-    Site { host: "thanhca.httlvn.org", pick: "#lyric-content p", take: Take::All, drop: &[], stop: None },
-    Site { host: "gema.sabda.org", pick: "div.field--name-body", take: Take::First, drop: &[], stop: None },
-    Site { host: "lirik.kapanlagi.com", pick: "div.lyric-body", take: Take::First, drop: &[], stop: None },
-    Site { host: "chordtela.com", pick: "div.post-body pre", take: Take::First, drop: &["span.custom"], stop: Some("===ORIGINAL CHORD===") },
+    Site { host: "thanhca.httlvn.org", pick: "#lyric-content p", take: Take::All, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
+    Site { host: "gema.sabda.org", pick: "div.field--name-body", take: Take::First, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
+    Site { host: "lirik.kapanlagi.com", pick: "div.lyric-body", take: Take::First, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
+    Site { host: "chordtela.com", pick: "div.post-body pre", take: Take::First, drop: &["span.custom"], stop: Some("===ORIGINAL CHORD==="), fewest: FEWEST_TRUSTED },
     Site {
         host: "genius.com",
         pick: "[data-lyrics-container=true]",
         take: Take::All,
         drop: &["[class*=LyricsHeader]", "[data-exclude-from-selection=true]"],
         stop: None,
+        fewest: FEWEST_TRUSTED,
     },
-    Site { host: "letras.mus.br", pick: ".lyric-original p", take: Take::Paragraphs, drop: &[], stop: None },
+    Site { host: "letras.mus.br", pick: ".lyric-original p", take: Take::Paragraphs, drop: &[], stop: None, fewest: FEWEST_TRUSTED },
     Site {
         host: "azlyrics.com",
         pick: ".col-xs-12.col-lg-8.text-center > div:not([class]):not([id])",
         take: Take::Longest,
         drop: &[],
         stop: None,
+        fewest: FEWEST_TRUSTED,
     },
 ];
 
 fn by_site(doc: &Html, site: &str) -> Option<Vec<Stanza>> {
     let entry = SITES.iter().find(|s| site == s.host || site.ends_with(&format!(".{}", s.host)))?;
     let drop: Vec<Selector> = entry.drop.iter().filter_map(|css| Selector::parse(css).ok()).collect();
-    let texts = select(doc.root_element(), entry.pick).map(|el| Walk::run(el, &drop, false).text);
-    let text = match entry.take {
-        Take::First => texts.take(1).collect::<String>(),
-        Take::All => texts.collect::<Vec<_>>().join("\n"),
-        Take::Paragraphs => texts.collect::<Vec<_>>().join("
-
-"),
-        Take::Longest => texts.max_by_key(String::len).unwrap_or_default(),
+    let read = |tight: bool| {
+        let texts = select(doc.root_element(), entry.pick).map(|el| Walk::run(el, &drop, false, tight).text);
+        let text = match entry.take {
+            Take::First => texts.take(1).collect::<String>(),
+            Take::All => texts.collect::<Vec<_>>().join("\n"),
+            Take::Paragraphs => texts.collect::<Vec<_>>().join("\n\n"),
+            Take::Lines => texts.skip(1).collect::<Vec<_>>().join("\n"),
+            Take::Longest => texts.max_by_key(String::len).unwrap_or_default(),
+        };
+        let text = entry.stop.and_then(|marker| text.split_once(marker)).map_or(text.as_str(), |(before, _)| before);
+        lines::trusted(text)
     };
-    let text = entry.stop.and_then(|marker| text.split_once(marker)).map_or(text.as_str(), |(before, _)| before);
-    let stanzas = lines::trusted(text);
-    (lines::sung_count(&stanzas) >= FEWEST_TRUSTED).then_some(stanzas)
+    let stanzas = joined(read(false), || read(true));
+    let enough = lines::sung_count(&stanzas) >= entry.fewest;
+    // Without the place it names, the page of another site is of another kind and the next route may
+    // read it; on a source's own page anything else would be the wrong song.
+    let ours = LISTS.iter().any(|list| site_of(list.base) == site);
+    let there = ours || select(doc.root_element(), entry.pick).next().is_some();
+    (enough || there).then(|| if enough { stanzas } else { Vec::new() })
 }
+
+/// The stanzas of a page that puts every line in a paragraph of its own are lines: `tight` reads
+/// it again with only an empty paragraph as a break.
+fn joined(stanzas: Vec<Stanza>, tight: impl FnOnce() -> Vec<Stanza>) -> Vec<Stanza> {
+    let single = stanzas.iter().filter(|stanza| stanza.lines.len() == 1).count();
+    if stanzas.len() < FEWEST_SINGLE || single * 5 < stanzas.len() * 4 {
+        return stanzas;
+    }
+    let again = tight();
+    if lines::sung_count(&again) == lines::sung_count(&stanzas) { again } else { stanzas }
+}
+
+/// So many stanzas of one line are lines, not stanzas.
+const FEWEST_SINGLE: usize = 4;
 
 // ---- route 2: JSON-LD ---------------------------------------------------------------------
 
@@ -233,6 +341,9 @@ fn unlikely(el: ElementRef) -> bool {
     has_any(&mark, NEGATIVE) && !has_any(&mark, POSITIVE)
 }
 
+/// Where Blogger, WordPress and the detik and HaiBunda news sites keep an article's words.
+const ARTICLE: &str = ".post-body, .entry-content, .itp_bodycontent, [itemprop=articleBody]";
+
 fn by_shape(doc: &Html) -> Option<Vec<Stanza>> {
     struct Candidate {
         sung: usize,
@@ -241,12 +352,17 @@ fn by_shape(doc: &Html) -> Option<Vec<Stanza>> {
         stanzas: Vec<Stanza>,
     }
     let mut found: Vec<Candidate> = Vec::new();
-    for el in select(doc.root_element(), "body, div, article, section, main, pre, td, blockquote, p, ul, ol, dd, center") {
-        let walked = Walk::run(el, &[], true);
+    // A blog marks its article; the labels, the comments and the other songs stand outside it.
+    let article = select(doc.root_element(), ARTICLE).max_by_key(|el| el.text().map(str::len).sum::<usize>());
+    let root = article.unwrap_or(doc.root_element());
+    let inside = select(root, "body, div, article, section, main, pre, td, blockquote, p, ul, ol, dd, center");
+    for el in article.into_iter().chain(inside) {
+        let walked = Walk::run(el, &[], true, false);
         if walked.total < 40 || walked.link * LINK_SHARE > walked.total {
             continue;
         }
         if let Some(stanzas) = lines::best_run(&walked.text) {
+            let stanzas = joined(stanzas, || lines::best_run(&Walk::run(el, &[], true, true).text).unwrap_or_default());
             let mark = mark(el);
             let class = i8::from(has_any(&mark, POSITIVE)) - i8::from(has_any(&mark, NEGATIVE));
             found.push(Candidate { sung: lines::sung_count(&stanzas), class, length: walked.text.len(), stanzas });
@@ -275,6 +391,8 @@ const FURNITURE: &[&str] = &["header", "footer", "aside"];
 struct Walk<'a> {
     drop: &'a [Selector],
     loose: bool,
+    /// A paragraph is a line, and an empty one the break between two stanzas.
+    tight: bool,
     text: String,
     /// Characters of text, and how many of them sit inside links.
     total: usize,
@@ -282,8 +400,8 @@ struct Walk<'a> {
 }
 
 impl<'a> Walk<'a> {
-    fn run(root: ElementRef, drop: &'a [Selector], loose: bool) -> Self {
-        let mut walk = Walk { drop, loose, text: String::new(), total: 0, link: 0 };
+    fn run(root: ElementRef, drop: &'a [Selector], loose: bool, tight: bool) -> Self {
+        let mut walk = Walk { drop, loose, tight, text: String::new(), total: 0, link: 0 };
         walk.children(root, root.value().name() == "pre", false);
         walk
     }
@@ -314,6 +432,13 @@ impl<'a> Walk<'a> {
         }
         if name == "br" {
             self.text.push('\n');
+            return;
+        }
+        if self.tight && name == "p" {
+            let empty = el.text().all(|text| text.trim().is_empty());
+            self.gap(if empty { 2 } else { 1 });
+            self.children(el, pre, link);
+            self.gap(1);
             return;
         }
         let gap = match name {
@@ -418,7 +543,7 @@ mod tests {
         assert_eq!(song.source, "Gema SABDA");
         assert_eq!(
             song.text,
-            "Baris satu contoh\nBaris dua contoh\nBaris tiga contoh\nBaris empat contoh\n\nBait dua baris satu\nBait dua baris dua\nBait dua baris tiga\nBait dua baris empat\n\nBait tiga baris satu\nBait tiga baris dua"
+            "[Verse 1]\nBaris satu contoh\nBaris dua contoh\nBaris tiga contoh\nBaris empat contoh\n\n[Verse 2]\nBait dua baris satu\nBait dua baris dua\nBait dua baris tiga\nBait dua baris empat\n\n[Verse 3]\nBait tiga baris satu\nBait tiga baris dua"
         );
     }
 
@@ -429,7 +554,7 @@ mod tests {
 <section class="related"><a href="/lain/"><h3>Lagu lain</h3></a></section></main>"#;
         let song = words_of(html, "https://liriklagukristen.id/lagu-contoh/").unwrap();
         assert_eq!((song.title.as_str(), song.source.as_str()), ("Lagu Contoh - Bagian Dua", "LirikLaguKristen.ID"));
-        assert_eq!(song.text, "Baris satu\nBaris dua\n\n[Chorus]\nReff satu\nReff dua");
+        assert_eq!(song.text, "[Verse 1]\nBaris satu\nBaris dua\n\n[Chorus]\nReff satu\nReff dua");
     }
 
     #[test]
@@ -471,7 +596,7 @@ salinan satu
 salinan dua
 </pre></div>"#;
         let song = words_of(html, "https://www.chordtela.com/2026/11/contoh.html").unwrap();
-        assert_eq!(song.text, "baris satu kata\nbaris dua kata\n\n[Chorus]\nbaris tiga kata\nbaris empat kata");
+        assert_eq!(song.text, "[Verse 1]\nbaris satu kata\nbaris dua kata\n\n[Chorus]\nbaris tiga kata\nbaris empat kata");
     }
 
     #[test]
@@ -514,14 +639,15 @@ Baris satu<br>Baris dua<br><br>Baris tiga<br>Baris empat<br></div><div class="ly
         let song = words_of(&html, "https://www.contoh.example/lirik").unwrap();
         assert_eq!(song.title, "Contoh Pujian");
         assert_eq!(song.source, "contoh.example");
-        assert_eq!(song.text, "Contoh baris satu\nContoh baris dua\nContoh baris tiga\n\n[Reff]\nContoh reff satu\nContoh reff dua");
+        assert_eq!(song.text, "[Verse 1]\nContoh baris satu\nContoh baris dua\nContoh baris tiga\n\n[Reff]\nContoh reff satu\nContoh reff dua");
     }
 
     #[test]
     fn a_site_selector_that_finds_nothing_falls_through_to_the_shape() {
         let html = "<div class=\"post\">Baris satu kata<br>Baris dua kata<br>Baris tiga kata<br>Baris empat kata</div>";
-        let song = words_of(html, "https://gema.sabda.org/lain").unwrap();
+        let song = words_of(html, "https://lirik.kapanlagi.com/lain").unwrap();
         assert_eq!(song.text, "Baris satu kata\nBaris dua kata\nBaris tiga kata\nBaris empat kata");
+        assert_eq!(words_of(html, "https://gema.sabda.org/lain").unwrap_err(), LyricsError::NotFound, "a source's page without its words holds other songs");
     }
 
     #[test]
@@ -546,6 +672,12 @@ Baris satu<br>Baris dua<br><br>Baris tiga<br>Baris empat<br></div><div class="ly
         assert_eq!(title(terjemahan, "https://lirik.kapanlagi.com/artis/x/y-terjemahan/"), pair("Lagu Contoh", "Contoh Band"));
         // A page without the structured source falls back to the cut title.
         assert_eq!(title("<title>Lirik Lagu Contoh - Contoh Band | Situs</title>", "https://www.azlyrics.com/a"), pair("Contoh", ""));
+    }
+
+    #[test]
+    fn letters_stored_in_another_alphabet_are_read_back() {
+        assert_eq!(rightly_encoded("heartâ€™s â€˜belovÃ¨dâ€\u{9d} Haâ€”ti"), "heart’s ‘belovèd” Ha—ti");
+        assert_eq!(rightly_encoded("LÃNH ĐẠO, NGÃ ơi"), "LÃNH ĐẠO, NGÃ ơi");
     }
 
     #[test]

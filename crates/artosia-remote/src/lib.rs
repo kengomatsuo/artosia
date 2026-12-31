@@ -47,7 +47,7 @@ pub struct RemoteLanguage {
 pub struct RemotePlanItem {
     pub id: u64,
     pub title: String,
-    /// "song", "passage", "announcements" or "heading".
+    /// "song", "passage", "announcements", "heading", "slides", "video", "audio" or "scene".
     pub kind: String,
     pub live: bool,
 }

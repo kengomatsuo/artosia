@@ -228,4 +228,4 @@ Off until its switch is pressed. The computer and the phones each open a connect
 - A room's code is 12 letters after the `#`, which a browser never sends. PBKDF2-SHA256 (600,000 rounds) makes the room's name and an AES-256-GCM key from it, so the relay passes on what it cannot read.
 - The code is kept in the settings, so a printed one works next week.
 - The page also names the address on the church's Wi-Fi: that one works when the internet dies.
-- `tools/publish-relay.sh` puts it online; `examples/page.rs` writes its page from this checkout. For a test: `bunx wrangler dev --port 8787` in `relay/`, and `ARTOSIA_RELAY=ws://127.0.0.1:8787`.
+- Online since 2026-12-31. `tools/publish-relay.sh` puts a change online, from the release PC with its own Cloudflare sign-in; `examples/page.rs` writes its page from this checkout. For a test: `bunx wrangler dev --port 8787` in `relay/`, and `ARTOSIA_RELAY=ws://127.0.0.1:8787`.

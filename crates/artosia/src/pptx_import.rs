@@ -450,7 +450,7 @@ impl App {
         let kept: std::io::Result<Vec<DeckSlide>> = std::fs::create_dir_all(&folder).and_then(|()| {
             let keep = |slide: &Drawn| {
                 let picture = format!("slide-{:03}.png", slide.number);
-                std::fs::copy(&slide.picture, folder.join(&picture)).map(|_| DeckSlide { number: slide.number, picture, title: slide.title.clone(), note: slide.notes.clone() })
+                std::fs::copy(&slide.picture, folder.join(&picture)).map(|_| DeckSlide { number: slide.number, picture, title: slide.title.clone(), text: slide.text.clone(), note: slide.notes.clone() })
             };
             slides.iter().map(keep).collect()
         });
@@ -547,7 +547,7 @@ impl App {
                 let file = folder.join(format!("slide-{n:03}.png"));
                 let tint = |at: u32| (40 + n * 20 + at * 30).min(255) as u8;
                 let _ = image::RgbaImage::from_fn(320, 180, |x, y| image::Rgba([tint(x / 107), tint(y / 60), 150, 255])).save(&file);
-                Drawn { number: n as usize, picture: file, title: String::new(), notes: String::new() }
+                Drawn { number: n as usize, picture: file, title: String::new(), text: String::new(), notes: String::new() }
             })
             .collect();
         let titles = ["Sunday times", "Youth night", "Birthdays", "Offering report", "Prayer meeting", "Thank you", "Next week", "Church picnic"];
@@ -614,7 +614,7 @@ mod tests {
             .map(|n| {
                 let file = out.join(format!("slide-{n:03}.png"));
                 image::RgbaImage::from_pixel(32, 18, image::Rgba([40 * n as u8, 90, 160, 255])).save(&file).expect("png");
-                Drawn { number: n, picture: file, title: String::new(), notes: format!("Say {n}") }
+                Drawn { number: n, picture: file, title: String::new(), text: String::new(), notes: format!("Say {n}") }
             })
             .collect();
         Ok(artosia_office::Exported { tool: artosia_office::Tool::PowerPoint, slides })

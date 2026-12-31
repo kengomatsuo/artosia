@@ -87,32 +87,40 @@ enum Due {
     Book(&'static str),
 }
 
+/// What a source answered; `None` for a list that is still the one kept.
+enum Came {
+    List(&'static List, Option<lists::Fresh>),
+    Book(&'static str, Vec<songbase::Entry>),
+}
+
 impl Due {
-    /// Reads it into `shelves` and keeps it in `dir`; false when nothing changed.
-    fn read(self, shelves: &mut Shelves, dir: &Path, today: i64, now: u64) -> Result<bool, LyricsError> {
+    fn read(self, etag: &str, dir: &Path, today: i64, now: u64) -> Result<Came, LyricsError> {
         match self {
-            Due::List(list) => {
-                let shelf = shelves.lists.entry(list.name.to_string()).or_default();
-                let fresh = (list.read)(&shelf.etag);
-                if shelf.songs.is_empty() && !matches!(fresh, Ok(Some(_))) {
-                    shelves.lists.remove(list.name);
-                    return fresh.map(|_| false);
-                }
-                let fresh = fresh?;
+            Due::List(list) => (list.read)(list, etag).map(|fresh| Came::List(list, fresh)),
+            Due::Book(code) => songbase::refresh(dir, code, today, now).map(|songs| Came::Book(code, songs)),
+        }
+    }
+}
+
+impl Shelves {
+    /// Takes in what a source answered and keeps it in `dir`; false when nothing changed.
+    fn take(&mut self, came: Came, dir: &Path, today: i64) -> bool {
+        match came {
+            Came::List(list, fresh) => {
                 let changed = fresh.is_some();
                 if let Some(fresh) = fresh {
-                    (shelf.songs, shelf.etag) = (fresh.songs, fresh.etag);
+                    self.lists.insert(list.name.to_string(), Shelf { read_on: today, etag: fresh.etag, songs: fresh.songs });
+                } else if let Some(shelf) = self.lists.get_mut(list.name) {
+                    shelf.read_on = today;
                 }
-                shelf.read_on = today;
                 // A copy that cannot be kept is read again next time.
-                let _ = keep(&dir.join(FILE), &shelves.lists);
-                Ok(changed)
+                let _ = keep(&dir.join(FILE), &self.lists);
+                changed
             }
-            Due::Book(code) => {
-                let songs = songbase::refresh(dir, code, today, now)?;
-                shelves.books.retain(|(have, ..)| *have != code);
-                shelves.books.push((code, today, songs));
-                Ok(true)
+            Came::Book(code, songs) => {
+                self.books.retain(|(have, ..)| *have != code);
+                self.books.push((code, today, songs));
+                true
             }
         }
     }
@@ -120,7 +128,8 @@ impl Due {
 
 /// Tells the titles kept in `dir`, then reads each source that is a week old or missing and tells
 /// again after each. `languages` are those of the window and of the church's songs: only these are
-/// read from Songbase, which answers with the words. Blocks for a minute or two the first time.
+/// read from Songbase, which answers with the words. All sites are asked at once, each at its own
+/// pace, so the first time takes as long as the longest list, under a minute.
 pub fn read_titles(dir: &Path, languages: &[String], tell: &mut dyn FnMut(Reading)) {
     let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| u64::try_from(since.as_millis()).unwrap_or(0));
     let today = i64::try_from(now / DAY).unwrap_or(0);
@@ -128,9 +137,7 @@ pub fn read_titles(dir: &Path, languages: &[String], tell: &mut dyn FnMut(Readin
     let books = codes.iter().filter_map(|code| songbase::load(dir, code).map(|(day, songs)| (*code, day, songs))).collect();
     let mut shelves = Shelves { lists: kept(&dir.join(FILE)).unwrap_or_default(), books };
 
-    // The first list is one answer and the largest; Songbase's follow, and the slow walks come last.
-    let (index_file, walks) = LISTS.split_at(1);
-    let mut due: Vec<Due> = index_file.iter().map(Due::List).chain(codes.iter().copied().map(Due::Book)).chain(walks.iter().map(Due::List)).collect();
+    let mut due: Vec<Due> = LISTS.iter().map(Due::List).chain(codes.iter().copied().map(Due::Book)).collect();
     due.retain(|due| {
         let read_on = match due {
             Due::List(list) => shelves.lists.get(list.name).map(|shelf| shelf.read_on),
@@ -148,13 +155,28 @@ pub fn read_titles(dir: &Path, languages: &[String], tell: &mut dyn FnMut(Readin
         }
     }
     let mut problem: Option<LyricsError> = None;
-    for one in due {
-        match one.read(&mut shelves, dir, today, now) {
-            Ok(true) => tell(Reading { index: index(&shelves), problem: None, done: false }),
-            Ok(false) => {}
-            Err(why) => problem = problem.or(Some(why)),
+    std::thread::scope(|scope| {
+        let (sender, answers) = std::sync::mpsc::channel();
+        for one in due {
+            let sender = sender.clone();
+            let etag = match one {
+                Due::List(list) => shelves.lists.get(list.name).map(|shelf| shelf.etag.clone()).unwrap_or_default(),
+                Due::Book(_) => String::new(),
+            };
+            scope.spawn(move || sender.send(one.read(&etag, dir, today, now)));
         }
-    }
+        drop(sender);
+        for answer in answers {
+            match answer {
+                Ok(came) => {
+                    if shelves.take(came, dir, today) {
+                        tell(Reading { index: index(&shelves), problem: None, done: false });
+                    }
+                }
+                Err(why) => problem = problem.take().or(Some(why)),
+            }
+        }
+    });
     tell(Reading { index: None, problem, done: true });
 }
 
@@ -163,7 +185,7 @@ mod tests {
     use super::*;
 
     fn listed(title: &str, path: &str) -> Listed {
-        Listed { title: title.to_string(), path: path.to_string() }
+        Listed { title: title.to_string(), path: path.to_string(), lang: String::new() }
     }
 
     fn folder(name: &str) -> std::path::PathBuf {
