@@ -1,0 +1,3 @@
+# How the code was written before the formatter ran: long lines, calls and chains kept on one.
+max_width = 240
+use_small_heuristics = "Max"

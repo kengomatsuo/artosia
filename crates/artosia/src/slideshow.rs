@@ -79,7 +79,8 @@ impl App {
         let live = self.live.as_ref().and_then(|live| Some((live.item?, live.index)));
         let wanted = live.and_then(|(item, index)| {
             let (file, play, numbers) = self.slide_numbers(item)?;
-            Some((item, file.to_string(), *numbers.get(index)?)).filter(|_| play && self.on_air())
+            let number = *numbers.get(index)?;
+            (play && self.on_air()).then(|| (item, file.to_string(), number))
         });
         if self.slideshow.as_ref().is_some_and(|playing| wanted.as_ref().map(|(item, ..)| *item) != Some(playing.item)) {
             // Letting go of it ends the show, and the projector's own window is behind it.
@@ -202,8 +203,8 @@ mod window {
     use windows::Win32::Graphics::Gdi::{DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplaySettingsW};
     use windows::Win32::System::Threading::GetCurrentProcessId;
     use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, FindWindowExW, GW_HWNDNEXT, GWL_EXSTYLE, GetClassNameW, GetForegroundWindow, GetWindow, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId, HWND_TOP, HWND_TOPMOST, LSFW_LOCK, LSFW_UNLOCK, LockSetForegroundWindow, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetForegroundWindow, SetWindowPos,
-        WS_EX_TOPMOST,
+        EnumWindows, FindWindowExW, GW_HWNDNEXT, GWL_EXSTYLE, GetClassNameW, GetForegroundWindow, GetWindow, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId, HWND_TOP, HWND_TOPMOST, LSFW_LOCK, LSFW_UNLOCK, LockSetForegroundWindow,
+        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetForegroundWindow, SetWindowPos, WS_EX_TOPMOST,
     };
     use windows::core::{BOOL, HSTRING, PCWSTR, w};
 
@@ -381,7 +382,15 @@ mod tests {
     fn with_deck(app: &mut App, name: &str) -> u64 {
         let folder = std::env::temp_dir().join(format!("artosia-slideshow-{}-{name}", std::process::id()));
         std::fs::create_dir_all(&folder).expect("folder");
-        let slides: Vec<DeckSlide> = [1, 3, 4].map(|number| DeckSlide { number, picture: format!("slide-{number:03}.png"), title: if number == 3 { "Seeds".into() } else { String::new() }, text: if number == 3 { "Sown on good soil".into() } else { String::new() }, note: format!("Say {number}") }).into();
+        let slides: Vec<DeckSlide> = [1, 3, 4]
+            .map(|number| DeckSlide {
+                number,
+                picture: format!("slide-{number:03}.png"),
+                title: if number == 3 { "Seeds".into() } else { String::new() },
+                text: if number == 3 { "Sown on good soil".into() } else { String::new() },
+                note: format!("Say {number}"),
+            })
+            .into();
         for slide in &slides {
             std::fs::write(folder.join(&slide.picture), b"x").expect("picture");
         }

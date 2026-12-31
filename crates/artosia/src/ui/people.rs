@@ -14,11 +14,11 @@ use rune_kit::{Cell, Dialog, Kit, ScrollBar, SegmentedControl, Select, SelectApp
 
 use super::calendar::{field, tick};
 use super::widgets::{btn, divider, enter_key, tag_chip};
-use crate::ui::motion::OverWindow;
 use crate::people::{PREVIEW, Part, YEARS};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 
 /// The side panel's width, as the mock's.
 const SIDE: f32 = 300.0;
@@ -129,7 +129,12 @@ fn nobody(s: &App, k: &Kit) -> El {
         .child(text(title).font(type_::HEADING).color(k.c.text_muted))
         .child(text(hint).font(type_::BODY).color(k.c.text_muted));
     if s.people.is_empty() {
-        e = e.child(el().h(space::S2)).child(row().gap(space::S2).child(btn(t::PEOPLE_IMPORT()).icon(&icons::IMPORT).build(k, |s, _| s.want_birthdays = true).key("people-empty-import")).child(btn(t::PEOPLE_ADD()).icon(&icons::PLUS).primary().build(k, |s, _| s.new_person()).key("people-empty-add")));
+        e = e.child(el().h(space::S2)).child(
+            row()
+                .gap(space::S2)
+                .child(btn(t::PEOPLE_IMPORT()).icon(&icons::IMPORT).build(k, |s, _| s.want_birthdays = true).key("people-empty-import"))
+                .child(btn(t::PEOPLE_ADD()).icon(&icons::PLUS).primary().build(k, |s, _| s.new_person()).key("people-empty-add")),
+        );
     }
     e
 }
@@ -143,17 +148,7 @@ fn strip(s: &App, k: &Kit) -> El {
         let month = at as u8 + 1;
         let on = s.members.month == Some(month);
         let (head, small) = if on { (theme::on_accent(), theme::on_accent().alpha(0.85)) } else { (k.c.text_base, k.c.text_muted) };
-        let tile = col()
-            .key(format!("people-month-{month}"))
-            .role("checkbox")
-            .label(format!("{} {count}", t::MONTHS()[at]))
-            .checked(on)
-            .w(0.0)
-            .grow(1.0)
-            .h(46.0)
-            .center()
-            .radius(k.radius.md)
-            .cursor(Cursor::Pointer);
+        let tile = col().key(format!("people-month-{month}")).role("checkbox").label(format!("{} {count}", t::MONTHS()[at])).checked(on).w(0.0).grow(1.0).h(46.0).center().radius(k.radius.md).cursor(Cursor::Pointer);
         let tile = if on { tile.fill(theme::accent()) } else { tile.border(1.0, k.c.border_base).fill(k.c.layer_02).hover(k.c.hover) };
         strip = strip.child(
             tile.child(text(t::month_short(month)).font(type_::BODY_STRONG).color(head).a11y_hidden())
@@ -221,7 +216,13 @@ fn main_column(s: &App, k: &Kit) -> El {
 /// The birthday slide as the announcement reads it, the card it belongs to, and the way to bring a list in.
 fn side(s: &App, k: &Kit) -> El {
     let sf = theme::surf();
-    let card = s.birthday_card().cloned().unwrap_or(Announcement { title: crate::templates::name(artosia_core::deck::Template::Birthdays).to_string(), fill: Fill::Birthdays, window: artosia_core::window::Window { range: artosia_core::window::Range::Month(0), highlight: None }, seconds: 10, ..Announcement::default() });
+    let card = s.birthday_card().cloned().unwrap_or(Announcement {
+        title: crate::templates::name(artosia_core::deck::Template::Birthdays).to_string(),
+        fill: Fill::Birthdays,
+        window: artosia_core::window::Window { range: artosia_core::window::Range::Month(0), highlight: None },
+        seconds: 10,
+        ..Announcement::default()
+    });
     let width = SIDE - 2.0 * space::S4;
     let frame = el().key("people-slide").size(width, s.slide_height(width)).radius(k.radius.md).clip_rounded(k.radius.md).border(1.0, k.c.border_base);
     let picture = match s.card_slides(&card).into_iter().next() {
@@ -312,9 +313,7 @@ fn person_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     let year_now = if form.year == 0 { unknown.to_string() } else { form.year.to_string() };
     let years: Vec<String> = if form.open == Part::Year { std::iter::once(unknown.to_string()).chain((latest - YEARS..=latest).rev().map(|year| year.to_string())).collect() } else { Vec::new() };
     let year_options: Vec<&str> = if form.open == Part::Year { years.iter().map(String::as_str).collect() } else { vec![year_now.as_str()] };
-    let year = list("person-year", t::PEOPLE_YEAR(), year_w, Part::Year, form.open == Part::Year, &year_options, &year_now)
-        .on_choose(|s: &mut App, picked: &str, _: &mut Tx| s.person_year(picked.parse().unwrap_or(0)))
-        .build(k, &mut popups);
+    let year = list("person-year", t::PEOPLE_YEAR(), year_w, Part::Year, form.open == Part::Year, &year_options, &year_now).on_choose(|s: &mut App, picked: &str, _: &mut Tx| s.person_year(picked.parse().unwrap_or(0))).build(k, &mut popups);
 
     let body = col()
         .key("person-form")
@@ -439,11 +438,7 @@ fn header_toggle(k: &Kit, on: bool) -> El {
 fn import_dialog(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) {
     let Some(import) = s.members.import.as_ref() else { return };
     let mut popups: Vec<El> = Vec::new();
-    let mode = SegmentedControl::new(&[t::PEOPLE_ADD_TO(), t::PEOPLE_REPLACE()], Some(usize::from(import.replace)))
-        .label(t::PEOPLE_IMPORT())
-        .width(None)
-        .on_pick(|s: &mut App, picked, _: &mut Tx| s.import_replace(picked == 1))
-        .build(k);
+    let mode = SegmentedControl::new(&[t::PEOPLE_ADD_TO(), t::PEOPLE_REPLACE()], Some(usize::from(import.replace))).label(t::PEOPLE_IMPORT()).width(None).on_pick(|s: &mut App, picked, _: &mut Tx| s.import_replace(picked == 1)).build(k);
     let body = col()
         .key("import-form")
         .w_full()

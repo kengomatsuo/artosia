@@ -2,8 +2,8 @@
 
 pub mod backdrops;
 pub mod backup;
-pub mod bible;
 pub mod beblia;
+pub mod bible;
 pub mod bible_file;
 mod bible_xml;
 pub mod calendar;
@@ -19,8 +19,8 @@ pub mod learn;
 pub mod marks;
 pub mod openlyrics;
 pub mod pack;
-pub mod people;
 pub mod palette;
+pub mod people;
 pub mod plan;
 pub mod practice;
 pub mod search;

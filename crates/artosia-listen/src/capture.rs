@@ -77,13 +77,9 @@ pub fn open(device: Option<&str>, tx: SyncSender<Capture>) -> Result<Running, Li
             // cpal 0.18.2 wasapi/mod.rs: an output device used as an input is opened in loopback mode.
             (host.default_output_device().ok_or(ListenError::NoDevice("no default output device".into()))?, true)
         }
-        Some(wanted) => (
-            find_input(&host, wanted).ok_or_else(|| ListenError::NoDevice(format!("device {wanted} is not connected")))?,
-            false,
-        ),
+        Some(wanted) => (find_input(&host, wanted).ok_or_else(|| ListenError::NoDevice(format!("device {wanted} is not connected")))?, false),
     };
-    let supported = if loopback { device.default_output_config() } else { device.default_input_config() }
-        .map_err(|e| ListenError::Stream(e.to_string()))?;
+    let supported = if loopback { device.default_output_config() } else { device.default_input_config() }.map_err(|e| ListenError::Stream(e.to_string()))?;
     let format = supported.sample_format();
     let config: StreamConfig = supported.into();
     let channels = usize::from(config.channels.max(1));
@@ -102,12 +98,7 @@ pub fn open(device: Option<&str>, tx: SyncSender<Capture>) -> Result<Running, Li
     Ok(Running { _stream: stream, sample_rate, channels: config.channels, sample_format: format, loopback })
 }
 
-fn build<T>(
-    device: &cpal::Device,
-    config: &StreamConfig,
-    channels: usize,
-    tx: SyncSender<Capture>,
-) -> Result<Stream, ListenError>
+fn build<T>(device: &cpal::Device, config: &StreamConfig, channels: usize, tx: SyncSender<Capture>) -> Result<Stream, ListenError>
 where
     T: SizedSample + Send + 'static,
     f32: FromSample<T>,

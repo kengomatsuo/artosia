@@ -7,10 +7,7 @@
 
 use crate::error::UpdateError;
 use crate::fetch::{installed_matches, write_atomic};
-use crate::manifest::{
-    self, FileEntry, MANIFEST_NAME, Manifest, SIGNATURE_NAME, TrustedKeys, sha256_hex_of_file,
-    this_platform,
-};
+use crate::manifest::{self, FileEntry, MANIFEST_NAME, Manifest, SIGNATURE_NAME, TrustedKeys, sha256_hex_of_file, this_platform};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io;
@@ -91,11 +88,7 @@ fn rename_patiently(from: &Path, to: &Path) -> io::Result<()> {
     let mut wait = 20;
     loop {
         match fs::rename(from, to) {
-            Err(e)
-                if cfg!(windows)
-                    && wait <= 640
-                    && (e.raw_os_error() == Some(SHARING_VIOLATION) || e.kind() == io::ErrorKind::PermissionDenied) =>
-            {
+            Err(e) if cfg!(windows) && wait <= 640 && (e.raw_os_error() == Some(SHARING_VIOLATION) || e.kind() == io::ErrorKind::PermissionDenied) => {
                 std::thread::sleep(std::time::Duration::from_millis(wait));
                 wait *= 2;
             }
@@ -171,10 +164,7 @@ fn clear_state(stage: &Path) {
 }
 
 pub(crate) fn rejected_versions(stage: &Path) -> Vec<String> {
-    fs::read(stage.join("rejected.json"))
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default()
+    fs::read(stage.join("rejected.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
 }
 
 fn reject(stage: &Path, version: &str) {
@@ -205,10 +195,7 @@ fn relaunch_path(install_dir: &Path) -> Option<PathBuf> {
 
 /// Starts `path` with this process's own arguments and returns at once; the caller then exits.
 pub fn relaunch(path: &Path) -> io::Result<()> {
-    std::process::Command::new(path)
-        .args(std::env::args_os().skip(1))
-        .spawn()
-        .map(|_| ())
+    std::process::Command::new(path).args(std::env::args_os().skip(1)).spawn().map(|_| ())
 }
 
 /// Call first thing in the operator's `main`. Applies a verified staged update, finishes or
@@ -304,11 +291,7 @@ fn read_staged(stage: &Path, keys: &TrustedKeys) -> Result<Manifest, UpdateError
     Ok(m)
 }
 
-fn apply_staged(
-    install_dir: &Path,
-    stage: &Path,
-    keys: &TrustedKeys,
-) -> Result<String, UpdateError> {
+fn apply_staged(install_dir: &Path, stage: &Path, keys: &TrustedKeys) -> Result<String, UpdateError> {
     let m = read_staged(stage, keys)?;
     if rejected_versions(stage).contains(&m.version) {
         return Err(UpdateError::Rejected);
@@ -329,13 +312,7 @@ fn apply_staged(
     // The programs go last, `artosia.exe` the very last by its name: until then a start after a
     // power cut finds the old one, which undoes the swap.
     swaps.sort_by_key(|(f, _)| f.exec);
-    let entries: Vec<Entry> = swaps
-        .iter()
-        .map(|(f, _)| Entry {
-            path: f.path.clone(),
-            had_old: install_dir.join(&f.path).exists(),
-        })
-        .collect();
+    let entries: Vec<Entry> = swaps.iter().map(|(f, _)| Entry { path: f.path.clone(), had_old: install_dir.join(&f.path).exists() }).collect();
     // Leftovers from an earlier update must not be mistaken for this one's originals.
     for e in &entries {
         for suffix in [OLD, NEW] {
@@ -344,21 +321,12 @@ fn apply_staged(
                 Ok(()) => {}
                 Err(err) if err.kind() == io::ErrorKind::NotFound => {}
                 Err(err) => {
-                    return Err(UpdateError::InstallFailed(format!(
-                        "{}: {err}",
-                        stale.display()
-                    )));
+                    return Err(UpdateError::InstallFailed(format!("{}: {err}", stale.display())));
                 }
             }
         }
     }
-    let mut state = State {
-        phase: Phase::Applying,
-        version: m.version.clone(),
-        starts: 0,
-        entries: entries.clone(),
-        leftovers: Vec::new(),
-    };
+    let mut state = State { phase: Phase::Applying, version: m.version.clone(), starts: 0, entries: entries.clone(), leftovers: Vec::new() };
     save_state(stage, &state)?;
     for (f, staged) in &swaps {
         if let Err(e) = swap_one(install_dir, f, staged) {
@@ -430,12 +398,7 @@ fn remove_leftovers(install_dir: &Path, list: &[String]) -> Vec<String> {
         .collect()
 }
 
-fn roll_back_state(
-    install_dir: &Path,
-    mut state: State,
-    reason: RollbackReason,
-    relaunch: Option<PathBuf>,
-) -> Result<Applied, UpdateError> {
+fn roll_back_state(install_dir: &Path, mut state: State, reason: RollbackReason, relaunch: Option<PathBuf>) -> Result<Applied, UpdateError> {
     let stage = staging_dir(install_dir);
     let mut leftovers = restore(install_dir, &state.entries)?;
     leftovers.append(&mut state.leftovers);
@@ -452,11 +415,7 @@ fn roll_back_state(
         state.leftovers = leftovers;
         save_state(&stage, &state)?;
     }
-    Ok(Applied::RolledBack {
-        version: state.version,
-        reason,
-        relaunch,
-    })
+    Ok(Applied::RolledBack { version: state.version, reason, relaunch })
 }
 
 /// Before a setup puts a release in: what an earlier run left half done is undone, what stands on
@@ -483,11 +442,7 @@ pub fn confirm_started(install_dir: &Path) -> Result<(), UpdateError> {
     if state.phase != Phase::Trial {
         return Ok(());
     }
-    let olds: Vec<String> = state
-        .entries
-        .iter()
-        .map(|e| format!("{}{OLD}", e.path))
-        .collect();
+    let olds: Vec<String> = state.entries.iter().map(|e| format!("{}{OLD}", e.path)).collect();
     state.leftovers = remove_leftovers(install_dir, &olds);
     drop_staged(&stage);
     if state.leftovers.is_empty() {
@@ -503,12 +458,7 @@ pub fn confirm_started(install_dir: &Path) -> Result<(), UpdateError> {
 pub fn roll_back(install_dir: &Path) -> Result<Applied, UpdateError> {
     let stage = staging_dir(install_dir);
     match load_state(&stage) {
-        Some(state) if state.phase == Phase::Trial => roll_back_state(
-            install_dir,
-            state,
-            RollbackReason::Requested,
-            relaunch_path(install_dir),
-        ),
+        Some(state) if state.phase == Phase::Trial => roll_back_state(install_dir, state, RollbackReason::Requested, relaunch_path(install_dir)),
         _ => Err(UpdateError::NothingStaged),
     }
 }

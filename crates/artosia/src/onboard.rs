@@ -97,7 +97,10 @@ pub enum SongsJob {
     Idle,
     /// The files are being read.
     Reading,
-    Importing { done: usize, of: usize },
+    Importing {
+        done: usize,
+        of: usize,
+    },
     Done(Summary),
 }
 
@@ -106,7 +109,10 @@ pub enum SongsJob {
 pub enum JobRow {
     /// The language and the country, answered on the first two pages.
     LanguageAndCountry,
-    Bible { title: String, job: BibleJob },
+    Bible {
+        title: String,
+        job: BibleJob,
+    },
     Songs(SongsJob),
 }
 
@@ -949,12 +955,7 @@ mod tests {
 
     #[test]
     fn the_bible_defaults_to_the_first_whole_bible_of_the_countrys_first_language() {
-        let list = vec![
-            translation("zed", "zed", 39, 27),
-            translation("indnt", "ind", 0, 27),
-            translation("indwhole", "ind", 39, 27),
-            translation("jav", "jav", 39, 27),
-        ];
+        let list = vec![translation("zed", "zed", 39, 27), translation("indnt", "ind", 0, 27), translation("indwhole", "ind", 39, 27), translation("jav", "jav", 39, 27)];
         assert_eq!(default_bible(&list, "ID").map(|(id, _)| id), Some("indwhole".into()));
         // Brazil's first language has none here: the next language that has a whole Bible leads.
         let list2 = vec![translation("zed", "zed", 39, 27), translation("porNT", "por", 0, 27)];

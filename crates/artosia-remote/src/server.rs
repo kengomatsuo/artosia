@@ -241,10 +241,7 @@ fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
     };
     // Only the fonts stay on the phone: a page kept from an older version would speak to a newer computer.
     let keep = if ctype == "font/ttf" { "max-age=604800" } else { "no-store" };
-    let head = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: {keep}\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nConnection: close\r\n\r\n",
-        body.len()
-    );
+    let head = format!("HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: {keep}\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nConnection: close\r\n\r\n", body.len());
     let _ = stream.write_all(head.as_bytes());
     let _ = stream.write_all(body);
     let _ = stream.flush();
@@ -360,12 +357,7 @@ fn pair(shared: &Shared, stream: &mut TcpStream, req: &Request, callers: &[Calle
 }
 
 fn long_poll(shared: &Shared, stream: &mut TcpStream, req: &Request) {
-    let since = req
-        .query
-        .split('&')
-        .find_map(|kv| kv.strip_prefix("since="))
-        .and_then(|v| v.parse::<u64>().ok())
-        .unwrap_or(0);
+    let since = req.query.split('&').find_map(|kv| kv.strip_prefix("since=")).and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
     let deadline = Instant::now() + LONG_POLL;
     let mut g = shared.lock();
     while g.version == since && !g.shutdown {

@@ -5,9 +5,9 @@
 use crate::VideoError;
 use crate::looper::{Shared, bus_error, make_sink};
 use crate::modes::{self, Mode};
+use artosia_slides::feed::Feed;
 use gst::prelude::*;
 use gstreamer as gst;
-use artosia_slides::feed::Feed;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::thread::JoinHandle;
@@ -94,12 +94,7 @@ impl Cameras {
             return CameraLoop::open_address(name, surface);
         }
         let devices = self.devices();
-        let (found, device) = if name.is_empty() {
-            devices.into_iter().next()
-        } else {
-            devices.into_iter().find(|(known, _)| known == name)
-        }
-        .ok_or_else(|| VideoError::NoCamera(name.to_string()))?;
+        let (found, device) = if name.is_empty() { devices.into_iter().next() } else { devices.into_iter().find(|(known, _)| known == name) }.ok_or_else(|| VideoError::NoCamera(name.to_string()))?;
         CameraLoop::start(&found, &device, surface)
     }
 }
@@ -203,10 +198,7 @@ impl CameraLoop {
         let bus = pipeline.bus().ok_or_else(|| VideoError::Pipeline("pipeline has no bus".into()))?;
         let bus_thread = {
             let shared = shared.clone();
-            std::thread::Builder::new()
-                .name("artosia-camera-bus".into())
-                .spawn(move || watch_bus(&bus, &shared))
-                .map_err(|e| VideoError::Pipeline(e.to_string()))?
+            std::thread::Builder::new().name("artosia-camera-bus".into()).spawn(move || watch_bus(&bus, &shared)).map_err(|e| VideoError::Pipeline(e.to_string()))?
         };
         Ok(CameraLoop { pipeline, shared, bus_thread: Some(bus_thread), name: name.to_string(), mode: "the camera's own choice".to_string() })
     }

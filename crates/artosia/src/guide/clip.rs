@@ -138,7 +138,12 @@ impl Clip {
         if rune::is_headless() {
             let t = path.presses.first().copied().unwrap_or_default() + 0.1;
             let mut until = 0.0;
-            let picture = frames(pictures)?.find(|(_, lasts)| { until += lasts; until > t })?.0;
+            let picture = frames(pictures)?
+                .find(|(_, lasts)| {
+                    until += lasts;
+                    until > t
+                })?
+                .0;
             pixels.set(SIZE.0, SIZE.1, draw(&picture, moment(&path, t, picture.dimensions())));
         } else {
             let shown = pixels.clone();

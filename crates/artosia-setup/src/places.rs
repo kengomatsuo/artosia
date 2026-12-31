@@ -28,11 +28,7 @@ impl Places {
     pub fn under(root: &Path) -> Places {
         // FNV-1a over the lower-cased path: the same root always gives the same key, so a later
         // `--uninstall` process finds what the install wrote.
-        let hash = root
-            .to_string_lossy()
-            .to_lowercase()
-            .bytes()
-            .fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3));
+        let hash = root.to_string_lossy().to_lowercase().bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3));
         Places {
             install: root.join("Programs").join("Artosia"),
             start_menu: root.join("StartMenu").join("Programs"),

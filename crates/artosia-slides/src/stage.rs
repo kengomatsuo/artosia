@@ -75,16 +75,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
 
     let mut root = col().key("stage").size(w, h).fill(Color::BLACK);
     if !info.message.trim().is_empty() {
-        root = root.child(
-            row()
-                .key("stage-message")
-                .w_full()
-                .px(pad)
-                .py(px(22.0))
-                .center_y()
-                .fill(oklch(0.87, 0.17, 95.0))
-                .child(text(info.message.trim()).font(TextStyle::new(px(52.0).max(4.0), 700.0)).color(Color::BLACK).truncate()),
-        );
+        root = root.child(row().key("stage-message").w_full().px(pad).py(px(22.0)).center_y().fill(oklch(0.87, 0.17, 95.0)).child(text(info.message.trim()).font(TextStyle::new(px(52.0).max(4.0), 700.0)).color(Color::BLACK).truncate()));
     }
 
     let live = state.slide.as_ref().filter(|_| !state.black);
@@ -98,7 +89,13 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
             main = main.child(text(status).key("stage-label").font(label).color(accent).truncate());
             // The largest size at which the live lines fit the room the next lines leave.
             let strips = if info.message.trim().is_empty() { 0.0 } else { px(100.0) } + if info.chips.is_empty() { 0.0 } else { px(104.0) };
-            let next_room = if info.next.is_some() { px(250.0) } else if info.next_title.is_empty() { 0.0 } else { px(90.0) };
+            let next_room = if info.next.is_some() {
+                px(250.0)
+            } else if info.next_title.is_empty() {
+                0.0
+            } else {
+                px(90.0)
+            };
             let room = (h - strips - 2.0 * pad - px(70.0) - next_room).max(px(120.0));
             if !slide.more.is_empty() {
                 // Several languages: the blocks of the projector, in its order and colours, on
@@ -112,10 +109,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
                 let (words, second) = (plain_words(slide), keep_words(&slide.second));
                 let styles = |size: f32| {
                     let small = (size * 0.7).round();
-                    (
-                        TextStyle::new(size, 700.0).family(fonts::family_for("", &slide.lang, &words)).lh((size * 1.2).round()),
-                        TextStyle::new(small, 600.0).family(fonts::family_for("", "", &second)).lh((small * 1.2).round()),
-                    )
+                    (TextStyle::new(size, 700.0).family(fonts::family_for("", &slide.lang, &words)).lh((size * 1.2).round()), TextStyle::new(small, 600.0).family(fonts::family_for("", "", &second)).lh((small * 1.2).round()))
                 };
                 let tall = |size: f32| {
                     let (first, small) = styles(size);
@@ -151,9 +145,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
     }
     if let Some((next, family)) = next_text {
         let size = px(58.0).max(4.0);
-        main = main.child(
-            text(next).key("stage-next").font(TextStyle::new(size, 600.0).family(family).lh((size * 1.2).round())).color(muted).w(main_w).wrap().max_lines(2),
-        );
+        main = main.child(text(next).key("stage-next").font(TextStyle::new(size, 600.0).family(family).lh((size * 1.2).round())).color(muted).w(main_w).wrap().max_lines(2));
     }
 
     let digits = TextStyle::new(px(118.0).max(8.0), 700.0).features("'tnum' 1");
@@ -165,12 +157,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
         let left = timer.ends_at - now;
         side = side.child(el().h(px(18.0)));
         side = side.child(text(heading).font(label).color(muted).truncate());
-        side = side.child(
-            text(clock_text(left))
-                .key("stage-timer")
-                .font(TextStyle::new(px(88.0).max(6.0), 700.0).features("'tnum' 1"))
-                .color(if left <= 60.0 { oklch(0.87, 0.17, 95.0) } else { ink }),
-        );
+        side = side.child(text(clock_text(left)).key("stage-timer").font(TextStyle::new(px(88.0).max(6.0), 700.0).features("'tnum' 1")).color(if left <= 60.0 { oklch(0.87, 0.17, 95.0) } else { ink }));
     }
     if !info.title.is_empty() {
         side = side.child(el().h(px(18.0)));
@@ -181,14 +168,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
         }
     }
 
-    let body = row()
-        .key("stage-body")
-        .w_full()
-        .grow(1.0)
-        .min_h(0.0)
-        .child(main)
-        .child(el().w(px(2.0).max(1.0)).h_full().fill(Color::WHITE.alpha(0.16)).a11y_hidden())
-        .child(side);
+    let body = row().key("stage-body").w_full().grow(1.0).min_h(0.0).child(main).child(el().w(px(2.0).max(1.0)).h_full().fill(Color::WHITE.alpha(0.16)).a11y_hidden()).child(side);
     root = root.child(body);
 
     if !info.chips.is_empty() {
@@ -204,12 +184,7 @@ pub fn stage(state: &OutputState, w: f32, h: f32, now: f64) -> El {
                     .py(px(10.0))
                     .radius(px(12.0))
                     .fill(if chip.active { color } else { Color::WHITE.alpha(0.08) })
-                    .child(
-                        text(chip.text.clone())
-                            .font(style)
-                            .color(if chip.active { Color::BLACK } else { muted })
-                            .align(Align::Center),
-                    ),
+                    .child(text(chip.text.clone()).font(style).color(if chip.active { Color::BLACK } else { muted }).align(Align::Center)),
             );
         }
         root = root.child(strip);

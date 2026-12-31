@@ -138,9 +138,7 @@ fn s02(sl: &mut Sheet, d: &Data, have: Have) -> Fits {
     let name_w = cw - nx;
     let role_of = |hl: bool| if hl { "name_hl" } else { "name" };
     // The largest size that shortens no more names than the floor size does.
-    let cuts_at = |z: f32| -> Option<usize> {
-        names.iter().try_fold(0, |cuts, nm| fit::ladder(&nm.name, name_w, &|s| sl.measure(role_of(nm.hl), s, Some(z), None)).map(|text| cuts + usize::from(text != nm.name)))
-    };
+    let cuts_at = |z: f32| -> Option<usize> { names.iter().try_fold(0, |cuts, nm| fit::ladder(&nm.name, name_w, &|s| sl.measure(role_of(nm.hl), s, Some(z), None)).map(|text| cuts + usize::from(text != nm.name))) };
     let floor = k("size_floor");
     let base = cuts_at(floor);
     sl.need(base.is_some())?;

@@ -4,8 +4,8 @@
 //! is lent frames at most as often as it asked. Off, a frame costs one atomic load.
 
 use artosia_slides::feed::Frame;
-use std::sync::{Arc, OnceLock};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 type Tap = Box<dyn Fn(&Arc<Frame>) + Send + Sync>;

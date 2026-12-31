@@ -4,11 +4,7 @@
 
 use artosia_update::manifest::{self, TrustedKeys, sha256_hex_of_file};
 use artosia_update::publish::{ReleaseSpec, build_release};
-use artosia_update::{
-    Applied, RollbackReason, UpdateError, apply_on_start_with, check_with, confirm_started,
-    download_with, fetch_one, finish_on_start_with, roll_back, settle_for_install,
-    staged_version_with, staging_dir,
-};
+use artosia_update::{Applied, RollbackReason, UpdateError, apply_on_start_with, check_with, confirm_started, download_with, fetch_one, finish_on_start_with, roll_back, settle_for_install, staged_version_with, staging_dir};
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
@@ -54,14 +50,7 @@ impl Server {
                 }
             }
         });
-        Server {
-            addr,
-            log,
-            cut,
-            ignore_range,
-            stop,
-            handle: Some(handle),
-        }
+        Server { addr, log, cut, ignore_range, stop, handle: Some(handle) }
     }
 
     fn url(&self) -> String {
@@ -70,10 +59,7 @@ impl Server {
 
     fn requests_for(&self, name: &str) -> Vec<Option<u64>> {
         let log = self.log.lock().unwrap();
-        log.iter()
-            .filter(|(p, _)| p == name)
-            .map(|(_, r)| *r)
-            .collect()
+        log.iter().filter(|(p, _)| p == name).map(|(_, r)| *r).collect()
     }
 }
 
@@ -87,13 +73,7 @@ impl Drop for Server {
     }
 }
 
-fn serve(
-    mut conn: TcpStream,
-    root: &Path,
-    log: &Mutex<Vec<(String, Option<u64>)>>,
-    cut: &AtomicUsize,
-    ignore_range: &AtomicBool,
-) {
+fn serve(mut conn: TcpStream, root: &Path, log: &Mutex<Vec<(String, Option<u64>)>>, cut: &AtomicUsize, ignore_range: &AtomicBool) {
     let mut reader = BufReader::new(conn.try_clone().unwrap());
     let mut first = String::new();
     if reader.read_line(&mut first).is_err() {
@@ -113,36 +93,18 @@ fn serve(
     }
     log.lock().unwrap().push((name.clone(), range));
     let Ok(body) = fs::read(root.join(&name)) else {
-        let _ = conn
-            .write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        let _ = conn.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
         return;
     };
     let data_file = !name.ends_with(".json") && !name.ends_with(".sig");
-    let start = if ignore_range.load(Ordering::SeqCst) {
-        None
-    } else {
-        range
-    };
+    let start = if ignore_range.load(Ordering::SeqCst) { None } else { range };
     let (status, slice) = match start {
-        Some(n) if (n as usize) < body.len() => (
-            format!(
-                "206 Partial Content\r\nContent-Range: bytes {n}-{}/{}",
-                body.len() - 1,
-                body.len()
-            ),
-            &body[n as usize..],
-        ),
+        Some(n) if (n as usize) < body.len() => (format!("206 Partial Content\r\nContent-Range: bytes {n}-{}/{}", body.len() - 1, body.len()), &body[n as usize..]),
         _ => ("200 OK".to_string(), &body[..]),
     };
-    let head = format!(
-        "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-        slice.len()
-    );
+    let head = format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", slice.len());
     let _ = conn.write_all(head.as_bytes());
-    let cutting = data_file
-        && cut
-            .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
-            .is_ok();
+    let cutting = data_file && cut.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1)).is_ok();
     if cutting {
         let _ = conn.write_all(&slice[..slice.len() / 2]);
         let _ = conn.flush();
@@ -176,13 +138,7 @@ fn make_exe(path: &Path, tag: &str, pad: usize) {
 
 fn blob(path: &Path, tag: u8, len: usize) {
     fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(
-        path,
-        (0..len)
-            .map(|i| (i as u8).wrapping_add(tag))
-            .collect::<Vec<_>>(),
-    )
-    .unwrap();
+    fs::write(path, (0..len).map(|i| (i as u8).wrapping_add(tag)).collect::<Vec<_>>()).unwrap();
 }
 
 /// The name a file has on the host and in the staging folder: plain on Windows, with the
@@ -201,8 +157,7 @@ struct World {
 
 impl World {
     fn new(name: &str) -> World {
-        let root =
-            std::env::temp_dir().join(format!("artosia-update-test-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("artosia-update-test-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let (install, built, out) = (root.join("install"), root.join("built"), root.join("out"));
         make_exe(&install.join("artosia.exe"), "v1-operator", 200_000);
@@ -213,27 +168,10 @@ impl World {
         make_exe(&built.join("artosia-output.exe"), "v2-output", 300_000);
         blob(&built.join("lib/data.bin"), 2, 120_000);
         blob(&built.join("shared.dll"), 5, 150_000);
-        build_release(
-            &ReleaseSpec {
-                dir: &built,
-                version: "2.0.0",
-                notes: "New songs page",
-                platform: None,
-                date: Some("2026-11-10"),
-                out: &out,
-            },
-            &SEED,
-        )
-        .unwrap();
+        build_release(&ReleaseSpec { dir: &built, version: "2.0.0", notes: "New songs page", platform: None, date: Some("2026-11-10"), out: &out }, &SEED).unwrap();
         let keys = TrustedKeys::from_keys(vec![manifest::public_key_of(&SEED).unwrap()]);
         let server = Server::start(out.clone());
-        World {
-            root,
-            install,
-            out,
-            keys,
-            server,
-        }
+        World { root, install, out, keys, server }
     }
 
     fn stage(&self) -> PathBuf {
@@ -245,19 +183,11 @@ impl World {
     }
 
     fn is_v1(&self) -> bool {
-        self.read("artosia.exe")
-            .windows(11)
-            .any(|w| w == b"v1-operator")
+        self.read("artosia.exe").windows(11).any(|w| w == b"v1-operator")
     }
 
     fn is_v2(&self) -> bool {
-        self.read("artosia.exe")
-            .windows(11)
-            .any(|w| w == b"v2-operator")
-            && self
-                .read("artosia-output.exe")
-                .windows(9)
-                .any(|w| w == b"v2-output")
+        self.read("artosia.exe").windows(11).any(|w| w == b"v2-operator") && self.read("artosia-output.exe").windows(9).any(|w| w == b"v2-output")
     }
 
     fn old_files_left(&self) -> Vec<PathBuf> {
@@ -277,8 +207,7 @@ impl World {
     }
 
     fn download(&self) -> Result<artosia_update::Staged, UpdateError> {
-        let release =
-            check_with(&self.server.url(), "1.0.0", &self.keys)?.expect("a newer release");
+        let release = check_with(&self.server.url(), "1.0.0", &self.keys)?.expect("a newer release");
         download_with(&release, &self.stage(), &self.keys, &|_, _| {})
     }
 }
@@ -294,13 +223,7 @@ struct Running(Vec<Child>);
 
 impl Running {
     fn start(install: &Path) -> Running {
-        let spawn = |name: &str| {
-            Command::new(install.join(name))
-                .arg("60000")
-                .stdout(Stdio::null())
-                .spawn()
-                .unwrap()
-        };
+        let spawn = |name: &str| Command::new(install.join(name)).arg("60000").stdout(Stdio::null()).spawn().unwrap();
         Running(vec![spawn("artosia.exe"), spawn("artosia-output.exe")])
     }
 
@@ -328,76 +251,37 @@ impl Drop for Running {
 fn update_lands_while_both_programs_run_and_old_files_go_after_restart() {
     let w = World::new("happy");
     assert!(w.is_v1());
-    assert!(
-        check_with(&w.server.url(), "2.0.0", &w.keys)
-            .unwrap()
-            .is_none(),
-        "current build is up to date"
-    );
-    assert!(
-        check_with(&w.server.url(), "3.0.0", &w.keys)
-            .unwrap()
-            .is_none(),
-        "an older signed manifest is not an update"
-    );
-    let release = check_with(&w.server.url(), "1.0.0", &w.keys)
-        .unwrap()
-        .unwrap();
-    assert_eq!(
-        (release.version.as_str(), release.notes.as_str()),
-        ("2.0.0", "New songs page")
-    );
+    assert!(check_with(&w.server.url(), "2.0.0", &w.keys).unwrap().is_none(), "current build is up to date");
+    assert!(check_with(&w.server.url(), "3.0.0", &w.keys).unwrap().is_none(), "an older signed manifest is not an update");
+    let release = check_with(&w.server.url(), "1.0.0", &w.keys).unwrap().unwrap();
+    assert_eq!((release.version.as_str(), release.notes.as_str()), ("2.0.0", "New songs page"));
 
     let last = Mutex::new((0u64, 0u64));
-    let staged = download_with(&release, &w.stage(), &w.keys, &|d, t| {
-        *last.lock().unwrap() = (d, t)
-    })
-    .unwrap();
+    let staged = download_with(&release, &w.stage(), &w.keys, &|d, t| *last.lock().unwrap() = (d, t)).unwrap();
     assert_eq!(staged.version, "2.0.0");
     let (done, total) = *last.lock().unwrap();
     assert_eq!(done, total);
-    assert!(
-        total < release.size,
-        "the unchanged shared.dll is not downloaded"
-    );
+    assert!(total < release.size, "the unchanged shared.dll is not downloaded");
     assert!(w.server.requests_for("shared.dll").is_empty());
-    assert!(
-        w.is_v1(),
-        "downloading changes nothing in the install folder"
-    );
+    assert!(w.is_v1(), "downloading changes nothing in the install folder");
 
     let mut running = Running::start(&w.install);
     let applied = apply_on_start_with(&w.install, &w.keys).unwrap();
-    assert!(
-        matches!(&applied, Applied::Updated { version, relaunch: None } if version == "2.0.0"),
-        "{applied:?}"
-    );
+    assert!(matches!(&applied, Applied::Updated { version, relaunch: None } if version == "2.0.0"), "{applied:?}");
     assert!(w.is_v2());
     assert_eq!(w.read("lib/data.bin")[0], 2);
-    assert!(
-        running.all_alive(),
-        "the running programs were not disturbed"
-    );
+    assert!(running.all_alive(), "the running programs were not disturbed");
     assert!(w.install.join("artosia.exe.artosia-old").exists());
 
     // The new build starts, then reports that it works; the old programs are still running.
-    assert_eq!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Nothing
-    );
+    assert_eq!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Nothing);
     confirm_started(&w.install).unwrap();
     running.stop();
     // The next start sweeps whatever Windows kept locked while the old programs ran.
-    assert_eq!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Nothing
-    );
+    assert_eq!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Nothing);
     assert!(w.old_files_left().is_empty(), "{:?}", w.old_files_left());
     assert!(!w.stage().join("state.json").exists());
-    assert_eq!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Nothing
-    );
+    assert_eq!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Nothing);
     assert!(w.is_v2());
 }
 
@@ -413,10 +297,7 @@ fn a_tampered_file_is_refused_and_nothing_is_installed() {
     assert!(matches!(err, UpdateError::BadFile(_)), "{err:?}");
     assert_eq!(err.to_string(), "A downloaded file is damaged");
     assert!(!w.stage().join(manifest::SIGNATURE_NAME).exists());
-    assert_eq!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Nothing
-    );
+    assert_eq!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Nothing);
     assert!(w.is_v1());
 }
 
@@ -443,10 +324,7 @@ fn a_tampered_staged_file_is_refused_at_apply() {
     let mut bytes = fs::read(&staged).unwrap();
     bytes[10] ^= 1;
     fs::write(&staged, bytes).unwrap();
-    assert!(matches!(
-        apply_on_start_with(&w.install, &w.keys),
-        Err(UpdateError::BadFile(_))
-    ));
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys), Err(UpdateError::BadFile(_))));
     assert!(w.is_v1());
     assert!(w.old_files_left().is_empty());
 }
@@ -461,23 +339,11 @@ fn a_wrong_signature_is_refused() {
     assert_eq!(err.to_string(), "This update is not from Artosia");
     // The manifest edited after signing.
     let path = w.out.join(manifest::remote_manifest_name(&manifest::this_platform()));
-    let edited = fs::read_to_string(&path)
-        .unwrap()
-        .replace("New songs page", "Free gift");
+    let edited = fs::read_to_string(&path).unwrap().replace("New songs page", "Free gift");
     fs::write(&path, edited).unwrap();
-    assert!(matches!(
-        check_with(&w.server.url(), "1.0.0", &w.keys),
-        Err(UpdateError::BadSignature)
-    ));
+    assert!(matches!(check_with(&w.server.url(), "1.0.0", &w.keys), Err(UpdateError::BadSignature)));
     // A build with no key compiled in refuses to update at all.
-    let err = check_with(
-        &w.server.url(),
-        "1.0.0",
-        &TrustedKeys::from_text(
-            "# none\n0000000000000000000000000000000000000000000000000000000000000000",
-        ),
-    )
-    .unwrap_err();
+    let err = check_with(&w.server.url(), "1.0.0", &TrustedKeys::from_text("# none\n0000000000000000000000000000000000000000000000000000000000000000")).unwrap_err();
     assert!(matches!(err, UpdateError::NotSetUp));
     assert!(w.is_v1());
 }
@@ -494,14 +360,8 @@ fn a_cut_off_download_resumes_from_the_part_file() {
     assert!(kept > 0, "the half file is kept");
     w.download().unwrap();
     let ranges = w.server.requests_for(&hosted("artosia-output.exe"));
-    assert!(
-        ranges.iter().any(|r| r.is_some_and(|n| n >= kept)),
-        "resumed from byte {kept}: {ranges:?}"
-    );
-    assert!(matches!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Updated { .. }
-    ));
+    assert!(ranges.iter().any(|r| r.is_some_and(|n| n >= kept)), "resumed from byte {kept}: {ranges:?}");
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Updated { .. }));
     assert!(w.is_v2());
 }
 
@@ -511,10 +371,7 @@ fn a_server_that_ignores_range_restarts_the_file_cleanly() {
     w.server.cut.store(1, Ordering::SeqCst);
     w.server.ignore_range.store(true, Ordering::SeqCst);
     w.download().unwrap();
-    assert!(matches!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Updated { .. }
-    ));
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Updated { .. }));
     assert!(w.is_v2());
 }
 
@@ -523,30 +380,15 @@ fn asking_for_a_rollback_restores_the_old_files_and_remembers_the_bad_version() 
     let w = World::new("rollback");
     w.download().unwrap();
     let mut running = Running::start(&w.install);
-    assert!(matches!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Updated { .. }
-    ));
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Updated { .. }));
     assert!(w.is_v2());
     let back = roll_back(&w.install).unwrap();
-    assert!(
-        matches!(
-            back,
-            Applied::RolledBack {
-                reason: RollbackReason::Requested,
-                ..
-            }
-        ),
-        "{back:?}"
-    );
+    assert!(matches!(back, Applied::RolledBack { reason: RollbackReason::Requested, .. }), "{back:?}");
     assert!(w.is_v1());
     assert_eq!(w.read("lib/data.bin")[0], 1);
     assert!(running.all_alive());
     running.stop();
-    assert_eq!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Nothing
-    );
+    assert_eq!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Nothing);
     assert!(w.old_files_left().is_empty());
     assert!(!w.install.join("artosia.exe.artosia-new").exists());
     // The same version is not offered again.
@@ -559,29 +401,11 @@ fn asking_for_a_rollback_restores_the_old_files_and_remembers_the_bad_version() 
 fn a_build_that_never_confirms_is_rolled_back_on_its_third_start() {
     let w = World::new("never");
     w.download().unwrap();
-    assert!(matches!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Updated { .. }
-    ));
-    assert_eq!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Nothing
-    );
-    assert_eq!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Nothing
-    );
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Updated { .. }));
+    assert_eq!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Nothing);
+    assert_eq!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Nothing);
     let back = apply_on_start_with(&w.install, &w.keys).unwrap();
-    assert!(
-        matches!(
-            back,
-            Applied::RolledBack {
-                reason: RollbackReason::NeverStarted,
-                ..
-            }
-        ),
-        "{back:?}"
-    );
+    assert!(matches!(back, Applied::RolledBack { reason: RollbackReason::NeverStarted, .. }), "{back:?}");
     assert!(w.is_v1());
     assert!(matches!(w.download(), Err(UpdateError::Rejected)));
 }
@@ -590,27 +414,13 @@ fn a_build_that_never_confirms_is_rolled_back_on_its_third_start() {
 fn a_swap_cut_short_by_a_power_failure_is_undone_on_the_next_start() {
     let w = World::new("crash");
     w.download().unwrap();
-    assert!(matches!(
-        apply_on_start_with(&w.install, &w.keys).unwrap(),
-        Applied::Updated { .. }
-    ));
+    assert!(matches!(apply_on_start_with(&w.install, &w.keys).unwrap(), Applied::Updated { .. }));
     // Pretend the journal was never finished: a crash leaves the "applying" phase behind.
     let state = w.stage().join("state.json");
-    let text = fs::read_to_string(&state)
-        .unwrap()
-        .replace("\"Trial\"", "\"Applying\"");
+    let text = fs::read_to_string(&state).unwrap().replace("\"Trial\"", "\"Applying\"");
     fs::write(&state, text).unwrap();
     let back = apply_on_start_with(&w.install, &w.keys).unwrap();
-    assert!(
-        matches!(
-            back,
-            Applied::RolledBack {
-                reason: RollbackReason::Interrupted,
-                ..
-            }
-        ),
-        "{back:?}"
-    );
+    assert!(matches!(back, Applied::RolledBack { reason: RollbackReason::Interrupted, .. }), "{back:?}");
     assert!(w.is_v1());
     assert_eq!(w.read("lib/data.bin")[0], 1);
     // The power went, not the version: it is fetched and installed again.
@@ -673,11 +483,7 @@ fn a_lone_file_is_taken_up_where_it_stopped_and_kept_only_when_right() {
 
 #[test]
 fn being_offline_is_a_quiet_error() {
-    let port = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
+    let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let keys = TrustedKeys::from_keys(vec![manifest::public_key_of(&SEED).unwrap()]);
     let err = check_with(&format!("http://127.0.0.1:{port}/feed"), "1.0.0", &keys).unwrap_err();
     assert!(matches!(err, UpdateError::Offline), "{err:?}");
@@ -768,59 +574,26 @@ fn a_folder_signed_again_verifies_with_the_new_key_only() {
 
 #[test]
 fn the_release_tool_makes_a_folder_the_app_accepts() {
-    let root =
-        std::env::temp_dir().join(format!("artosia-update-test-tool-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("artosia-update-test-tool-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     let tool = env!("CARGO_BIN_EXE_artosia-release");
     let key_file = root.join("private.key");
-    let made = Command::new(tool)
-        .arg("keygen")
-        .arg(&key_file)
-        .output()
-        .unwrap();
+    let made = Command::new(tool).arg("keygen").arg(&key_file).output().unwrap();
     assert!(made.status.success());
-    let public = String::from_utf8(made.stdout)
-        .unwrap()
-        .lines()
-        .last()
-        .unwrap()
-        .trim()
-        .to_string();
+    let public = String::from_utf8(made.stdout).unwrap().lines().last().unwrap().trim().to_string();
     assert_eq!(public.len(), 64);
     // Refuses to overwrite an existing key.
-    assert!(
-        !Command::new(tool)
-            .arg("keygen")
-            .arg(&key_file)
-            .output()
-            .unwrap()
-            .status
-            .success()
-    );
+    assert!(!Command::new(tool).arg("keygen").arg(&key_file).output().unwrap().status.success());
 
     let built = root.join("built");
     blob(&built.join("app.exe"), 3, 5_000);
     blob(&built.join("sub/x.dll"), 4, 6_000);
     let out = root.join("out");
-    let run = |extra: &[&str]| {
-        Command::new(tool)
-            .args(["build", "--dir"])
-            .arg(&built)
-            .args(["--version", "1.2.3", "--notes", "Hello", "--out"])
-            .arg(&out)
-            .args(extra)
-            .env_remove("ARTOSIA_UPDATE_KEY")
-            .output()
-            .unwrap()
-    };
+    let run = |extra: &[&str]| Command::new(tool).args(["build", "--dir"]).arg(&built).args(["--version", "1.2.3", "--notes", "Hello", "--out"]).arg(&out).args(extra).env_remove("ARTOSIA_UPDATE_KEY").output().unwrap();
     assert!(!run(&[]).status.success(), "no key, no release");
     let ok = run(&["--key-file", key_file.to_str().unwrap()]);
-    assert!(
-        ok.status.success(),
-        "{}",
-        String::from_utf8_lossy(&ok.stderr)
-    );
+    assert!(ok.status.success(), "{}", String::from_utf8_lossy(&ok.stderr));
     let platform = manifest::this_platform();
     assert!(out.join(manifest::remote_file_name(&platform, "sub/x.dll")).is_file());
 
@@ -833,14 +606,7 @@ fn the_release_tool_makes_a_folder_the_app_accepts() {
     }
     // The key can also come from the environment.
     let env_key = fs::read_to_string(&key_file).unwrap();
-    let viaenv = Command::new(tool)
-        .args(["build", "--dir"])
-        .arg(&built)
-        .args(["--version", "1.2.4", "--out"])
-        .arg(root.join("out2"))
-        .env("ARTOSIA_UPDATE_KEY", env_key.trim())
-        .output()
-        .unwrap();
+    let viaenv = Command::new(tool).args(["build", "--dir"]).arg(&built).args(["--version", "1.2.4", "--out"]).arg(root.join("out2")).env("ARTOSIA_UPDATE_KEY", env_key.trim()).output().unwrap();
     assert!(viaenv.status.success());
     let _ = fs::remove_dir_all(&root);
 }

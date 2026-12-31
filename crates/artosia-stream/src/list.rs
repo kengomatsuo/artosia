@@ -45,12 +45,7 @@ pub fn audio_devices() -> Vec<AudioDevice> {
             element.find_property("device")?;
             // The name that opens it: `pulsesrc` has a name there, `osxaudiosrc` a number.
             let device = element.property_value("device");
-            let id = device
-                .get::<Option<String>>()
-                .ok()
-                .flatten()
-                .or_else(|| device.get::<i32>().ok().map(|n| n.to_string()))
-                .or_else(|| device.get::<u32>().ok().map(|n| n.to_string()))?;
+            let id = device.get::<Option<String>>().ok().flatten().or_else(|| device.get::<i32>().ok().map(|n| n.to_string())).or_else(|| device.get::<u32>().ok().map(|n| n.to_string()))?;
             Some(AudioDevice {
                 name: d.display_name().to_string(),
                 actual_name: said(d, "device.description").unwrap_or_default(),
@@ -68,15 +63,14 @@ pub fn audio_devices() -> Vec<AudioDevice> {
 pub fn audio_devices() -> Vec<AudioDevice> {
     // Ask the WASAPI provider alone: a DeviceMonitor loads every provider on the PC, which
     // took five seconds here.
-    let devices: Vec<gst::Device> =
-        match gst::DeviceProviderFactory::find("wasapi2deviceprovider").and_then(|f| f.get()) {
-            Some(provider) => provider.devices().into_iter().collect(),
-            None => {
-                let monitor = gst::DeviceMonitor::new();
-                let _ = monitor.add_filter(Some("Audio/Source"), None);
-                monitor.devices().into_iter().collect()
-            }
-        };
+    let devices: Vec<gst::Device> = match gst::DeviceProviderFactory::find("wasapi2deviceprovider").and_then(|f| f.get()) {
+        Some(provider) => provider.devices().into_iter().collect(),
+        None => {
+            let monitor = gst::DeviceMonitor::new();
+            let _ = monitor.add_filter(Some("Audio/Source"), None);
+            monitor.devices().into_iter().collect()
+        }
+    };
     devices
         .into_iter()
         .filter_map(|d| {
@@ -86,14 +80,10 @@ pub fn audio_devices() -> Vec<AudioDevice> {
             }
             Some(AudioDevice {
                 name: d.display_name().to_string(),
-                actual_name: props
-                    .get::<String>("device.actual-name")
-                    .unwrap_or_default(),
+                actual_name: props.get::<String>("device.actual-name").unwrap_or_default(),
                 id: props.get::<String>("device.id").ok()?,
                 is_default: props.get::<bool>("device.default").unwrap_or(false),
-                loopback: props
-                    .get::<bool>("wasapi2.device.loopback")
-                    .unwrap_or(false),
+                loopback: props.get::<bool>("wasapi2.device.loopback").unwrap_or(false),
             })
         })
         .collect()
@@ -136,26 +126,14 @@ pub fn resolve_audio(choice: &Audio, devices: &[AudioDevice]) -> (AudioSource, O
     match choice {
         Audio::None => (AudioSource::Silence, None),
         Audio::Default => match devices.iter().find(|d| d.is_default && !d.loopback) {
-            Some(d) => (
-                AudioSource::Device {
-                    id: d.id.clone(),
-                    loopback: false,
-                },
-                None,
-            ),
+            Some(d) => (AudioSource::Device { id: d.id.clone(), loopback: false }, None),
             // A Linux sound server may flag no input as the default (WSL's does not) and still
             // have one, which its source opens when no device is named.
             None if !cfg!(windows) && devices.iter().any(|d| !d.loopback) => (AudioSource::SystemDefault, None),
             None => (AudioSource::Silence, Some(Trouble::NoSound)),
         },
         Audio::Device(wanted) => match find_device(devices, wanted) {
-            Some(d) => (
-                AudioSource::Device {
-                    id: d.id.clone(),
-                    loopback: d.loopback,
-                },
-                None,
-            ),
+            Some(d) => (AudioSource::Device { id: d.id.clone(), loopback: d.loopback }, None),
             None => (AudioSource::Silence, Some(Trouble::NoSound)),
         },
     }
@@ -163,15 +141,7 @@ pub fn resolve_audio(choice: &Audio, devices: &[AudioDevice]) -> (AudioSource, O
 
 fn find_device<'a>(devices: &'a [AudioDevice], wanted: &str) -> Option<&'a AudioDevice> {
     let lower = wanted.to_lowercase();
-    devices
-        .iter()
-        .find(|d| d.name == wanted || d.actual_name == wanted)
-        .or_else(|| {
-            devices.iter().find(|d| {
-                d.name.to_lowercase().contains(&lower)
-                    || d.actual_name.to_lowercase().contains(&lower)
-            })
-        })
+    devices.iter().find(|d| d.name == wanted || d.actual_name == wanted).or_else(|| devices.iter().find(|d| d.name.to_lowercase().contains(&lower) || d.actual_name.to_lowercase().contains(&lower)))
 }
 
 #[cfg(test)]
@@ -179,39 +149,18 @@ mod tests {
     use super::*;
 
     fn dev(name: &str, actual: &str, default: bool, loopback: bool) -> AudioDevice {
-        AudioDevice {
-            name: name.into(),
-            actual_name: actual.into(),
-            id: format!("id-{name}"),
-            is_default: default,
-            loopback,
-        }
+        AudioDevice { name: name.into(), actual_name: actual.into(), id: format!("id-{name}"), is_default: default, loopback }
     }
 
     fn sample() -> Vec<AudioDevice> {
-        vec![
-            dev(
-                "Default Audio Capture Device",
-                "Microphone (Razer)",
-                true,
-                false,
-            ),
-            dev("Default Audio Render Device", "Speakers", true, true),
-            dev("Line In (Realtek)", "Line In (Realtek)", false, false),
-        ]
+        vec![dev("Default Audio Capture Device", "Microphone (Razer)", true, false), dev("Default Audio Render Device", "Speakers", true, true), dev("Line In (Realtek)", "Line In (Realtek)", false, false)]
     }
 
     #[test]
     fn default_is_the_default_input_not_the_speakers() {
         let (src, note) = resolve_audio(&Audio::Default, &sample());
         assert!(note.is_none());
-        assert_eq!(
-            src,
-            AudioSource::Device {
-                id: "id-Default Audio Capture Device".into(),
-                loopback: false
-            }
-        );
+        assert_eq!(src, AudioSource::Device { id: "id-Default Audio Capture Device".into(), loopback: false });
     }
 
     #[test]

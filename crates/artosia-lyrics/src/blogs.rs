@@ -70,7 +70,31 @@ fn post(entry: Entry, base: &str) -> Option<Listed> {
 
 /// Collections and articles stand among the songs.
 fn is_song(title: &str, labels: &[String]) -> bool {
-    const OTHERS: &[&str] = &["kumpulan lagu", "kumpulan lirik", "artikel", "berita", "renungan", "lainnya", "maksud dari", "info ", "daftar lagu", "sekilas", "budaya", "cerita", "tempat wisata", "kord lagu", "sejarah", "filsafat", "makalah", "teologi", "bidat", "etika", "kepemimpinan", "eksposisi", "ringkasan"];
+    const OTHERS: &[&str] = &[
+        "kumpulan lagu",
+        "kumpulan lirik",
+        "artikel",
+        "berita",
+        "renungan",
+        "lainnya",
+        "maksud dari",
+        "info ",
+        "daftar lagu",
+        "sekilas",
+        "budaya",
+        "cerita",
+        "tempat wisata",
+        "kord lagu",
+        "sejarah",
+        "filsafat",
+        "makalah",
+        "teologi",
+        "bidat",
+        "etika",
+        "kepemimpinan",
+        "eksposisi",
+        "ringkasan",
+    ];
     let other = |text: &str| OTHERS.iter().any(|other| text.starts_with(other));
     // "50+ Lagu Pujian"
     let counted = title.trim_start_matches(|c: char| c.is_ascii_digit() || c == '+');
@@ -81,8 +105,20 @@ fn is_song(title: &str, labels: &[String]) -> bool {
 /// The regional language a title or a label names, or nothing.
 fn language(text: &str) -> &'static str {
     const NAMES: &[(&str, &str)] = &[
-        ("simalungun", "bts"), ("karo", "btx"), ("pakpak", "btd"), ("toba", "bbc"), ("batak", "bbc"), ("buku ende", "bbc"), ("nias", "nia"),
-        ("jawa", "jv"), ("sunda", "su"), ("toraja", "sda"), ("bali", "ban"), ("dayak", "nij"), ("sangihe", "sxn"), ("biak", "bhw"),
+        ("simalungun", "bts"),
+        ("karo", "btx"),
+        ("pakpak", "btd"),
+        ("toba", "bbc"),
+        ("batak", "bbc"),
+        ("buku ende", "bbc"),
+        ("nias", "nia"),
+        ("jawa", "jv"),
+        ("sunda", "su"),
+        ("toraja", "sda"),
+        ("bali", "ban"),
+        ("dayak", "nij"),
+        ("sangihe", "sxn"),
+        ("biak", "bhw"),
     ];
     let words = format!(" {} ", text.split(|c: char| !c.is_alphanumeric()).collect::<Vec<_>>().join(" "));
     NAMES.iter().find(|(name, _)| words.contains(&format!(" {name} "))).map_or("", |(_, code)| code)
@@ -105,7 +141,9 @@ pub(crate) fn song_title(written: &str, labels: &[String]) -> String {
         *first = without_kind(first);
     }
     parts.retain(|part| !part.is_empty());
-    if parts.len() > 1 && let Some(number) = hymn_number(parts[0]) {
+    if parts.len() > 1
+        && let Some(number) = hymn_number(parts[0])
+    {
         return numbered(&number, parts[1]);
     }
     // "Psallo 85 - Judul": a book and a number are no title.
@@ -121,9 +159,7 @@ pub(crate) fn song_title(written: &str, labels: &[String]) -> String {
 
 /// A title without what a page adds after the song's name: "dan Terjemahan", ", Chord dan Maknanya".
 pub(crate) fn without_more(written: &str) -> &str {
-    const MORE: &[&str] = &[
-        ", chord", " dan chord", " chord", " lyrics", "/terjemahan", " dan terjemahan", " & terjemahan", " dan makna", " & makna", ", makna", " lengkap dengan", " beserta", "#", "//",
-    ];
+    const MORE: &[&str] = &[", chord", " dan chord", " chord", " lyrics", "/terjemahan", " dan terjemahan", " & terjemahan", " dan makna", " & makna", ", makna", " lengkap dengan", " beserta", "#", "//"];
     let lower = written.to_ascii_lowercase();
     let end = MORE.iter().filter_map(|more| lower.find(more)).filter(|at| *at > 0).min().unwrap_or(written.len());
     written[..end].trim_end()
@@ -131,7 +167,35 @@ pub(crate) fn without_more(written: &str) -> &str {
 
 /// "Lirik Lagu Rohani Bahasa Nias" before a song's name, and a colon after it, are no part of it.
 pub(crate) fn without_kind(part: &str) -> &str {
-    const KINDS: &[&str] = &["lirik", "lagu", "rohani", "kristen", "bahasa", "daerah", "nias", "batak", "papua", "toraja", "biak", "jawa", "simalungun", "karo", "versi", "timor", "dawan", "sangihe", "rote", "sabu", "dayak", "bali", "sunda", "pakpak", "ambon", "manado", "bahsa"];
+    const KINDS: &[&str] = &[
+        "lirik",
+        "lagu",
+        "rohani",
+        "kristen",
+        "bahasa",
+        "daerah",
+        "nias",
+        "batak",
+        "papua",
+        "toraja",
+        "biak",
+        "jawa",
+        "simalungun",
+        "karo",
+        "versi",
+        "timor",
+        "dawan",
+        "sangihe",
+        "rote",
+        "sabu",
+        "dayak",
+        "bali",
+        "sunda",
+        "pakpak",
+        "ambon",
+        "manado",
+        "bahsa",
+    ];
     let mut rest = part;
     let mut taken = 0;
     while let Some((word, after)) = Some(rest.split_once(' ').unwrap_or((rest, ""))).filter(|(word, _)| !word.is_empty()) {

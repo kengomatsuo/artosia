@@ -10,10 +10,7 @@
 
 use artosia_setup::strings::{Key, Language, Strings};
 use rune::color::hex;
-use rune::{
-    AppSpec, Align, Color, Cx, El, Icon, Image, ImageCache, Shape, SurfaceFit, TextStyle, Titlebar, Waker, WindowOptions,
-    canvas, col, el, icon, oklch, row, spacer, text,
-};
+use rune::{Align, AppSpec, Color, Cx, El, Icon, Image, ImageCache, Shape, SurfaceFit, TextStyle, Titlebar, Waker, WindowOptions, canvas, col, el, icon, oklch, row, spacer, text};
 
 // ---------------------------------------------------------------- the choice
 
@@ -459,11 +456,7 @@ fn wave(left: f32, top: f32, w: f32, h: f32, turn: f32, from: Color, to: Color) 
 }
 
 fn checkbox(on: bool, label: String, p: &Pal) -> El {
-    let boxed = if on {
-        el().size(16.0, 16.0).radius(3.0).fill(c(p.accent)).center().child(icon(&CHECK, 12.0).color(c(p.on_accent)).a11y_hidden())
-    } else {
-        el().size(16.0, 16.0).radius(3.0).fill(c(p.second)).border(1.0, c(p.second_line))
-    };
+    let boxed = if on { el().size(16.0, 16.0).radius(3.0).fill(c(p.accent)).center().child(icon(&CHECK, 12.0).color(c(p.on_accent)).a11y_hidden()) } else { el().size(16.0, 16.0).radius(3.0).fill(c(p.second)).border(1.0, c(p.second_line)) };
     row().role("checkbox").label(label.clone()).checked(on).gap(8.0).center_y().child(boxed).child(t(label, 13.0, 400.0, c(p.ink)))
 }
 
@@ -472,18 +465,7 @@ fn checkbox(on: bool, label: String, p: &Pal) -> El {
 fn title_band(cx: &Cx<State>, s: &State, p: &Pal, label: &str) -> El {
     let a = art(s);
     let mark = if s.dark { &a.mark_on_dark } else { &a.mark };
-    row()
-        .w_full()
-        .h(TITLE_BAR)
-        .fill(c(p.title_bg))
-        .center_y()
-        .pl(12.0)
-        .gap(8.0)
-        .window_drag()
-        .child(pic(mark, 16.0))
-        .child(t(label, 12.0, 400.0, c(p.title_fg)))
-        .child(spacer())
-        .child(el().w(cx.chrome_insets().trailing))
+    row().w_full().h(TITLE_BAR).fill(c(p.title_bg)).center_y().pl(12.0).gap(8.0).window_drag().child(pic(mark, 16.0)).child(t(label, 12.0, 400.0, c(p.title_fg))).child(spacer()).child(el().w(cx.chrome_insets().trailing))
 }
 
 /// `setup` runs before the first view, so the pictures are there.
@@ -542,11 +524,7 @@ fn opera(s: &State, p: &Pal) -> El {
         }
         Screen::Progress => {
             let preview = if s.dark { &a.hero_dark } else { &a.hero_light };
-            let words = col()
-                .absolute(36.0, 214.0)
-                .child(para(w.get(Key::InstallHeading), 22.0, 700.0, c(p.ink), 290.0))
-                .child(el().h(10.0))
-                .child(para(w.proposed(New::WaitBody), 14.0, 400.0, c(p.ink), 290.0));
+            let words = col().absolute(36.0, 214.0).child(para(w.get(Key::InstallHeading), 22.0, 700.0, c(p.ink), 290.0)).child(el().h(10.0)).child(para(w.proposed(New::WaitBody), 14.0, 400.0, c(p.ink), 290.0));
             let status = row().absolute(36.0, 100.0).gap(14.0).child(t(w.downloading(), 14.0, 400.0, c(p.ink))).child(t("17%", 14.0, 400.0, c(p.ink)));
             let shot = el()
                 .absolute(372.0, 200.0)
@@ -557,8 +535,7 @@ fn opera(s: &State, p: &Pal) -> El {
                 .child(el().absolute(0.0, 0.0).size(512.0, 320.0).pixels_fit(preview.pixels(), SurfaceFit::Fill));
             let cancel = el().absolute(36.0, 396.0).role("button").label(w.get(Key::Cancel)).focusable(true).child(t(w.get(Key::Cancel), 13.0, 500.0, c(p.ink)));
             page(
-                el()
-                    .w_full()
+                el().w_full()
                     .h_full()
                     .child(el().absolute(36.0, 34.0).child(pic(lockup, 120.0)))
                     .child(status)
@@ -569,26 +546,6 @@ fn opera(s: &State, p: &Pal) -> El {
             )
         }
         Screen::Failure => page(
-            el()
-                .w_full()
-                .h_full()
-                .child(el().absolute(36.0, 34.0).child(pic(lockup, 120.0)))
-                .child(
-                    col()
-                        .w_full()
-                        .h_full()
-                        .center()
-                        .pt(30.0)
-                        .gap(12.0)
-                        .child(failure_mark(56.0))
-                        .child(el().h(6.0))
-                        .child(centered(w.get(Key::FailedHeading), 22.0, 700.0, c(p.ink), 440.0))
-                        .child(centered(w.get(s.failure), 14.0, 400.0, c(p.muted), 440.0))
-                        .child(el().h(14.0))
-                        .child(row().gap(12.0).child(secondary(w.get(Key::Close), p, 140.0, 38.0, 4.0, 14.0)).child(primary(w.get(Key::TryAgain), p, 140.0, 38.0, 4.0, 14.0))),
-                ),
-        ),
-        Screen::Done => page(
             el().w_full().h_full().child(el().absolute(36.0, 34.0).child(pic(lockup, 120.0))).child(
                 col()
                     .w_full()
@@ -596,22 +553,37 @@ fn opera(s: &State, p: &Pal) -> El {
                     .center()
                     .pt(30.0)
                     .gap(12.0)
-                    .child(disk(56.0, c(p.accent), &CHECK, c(p.on_accent)))
+                    .child(failure_mark(56.0))
                     .child(el().h(6.0))
-                    .child(centered(w.proposed(New::DoneHeading), 22.0, 700.0, c(p.ink), 440.0))
-                    .child(centered(w.proposed(New::DoneBody), 14.0, 400.0, c(p.muted), 440.0)),
+                    .child(centered(w.get(Key::FailedHeading), 22.0, 700.0, c(p.ink), 440.0))
+                    .child(centered(w.get(s.failure), 14.0, 400.0, c(p.muted), 440.0))
+                    .child(el().h(14.0))
+                    .child(row().gap(12.0).child(secondary(w.get(Key::Close), p, 140.0, 38.0, 4.0, 14.0)).child(primary(w.get(Key::TryAgain), p, 140.0, 38.0, 4.0, 14.0))),
             ),
         ),
+        Screen::Done => page(el().w_full().h_full().child(el().absolute(36.0, 34.0).child(pic(lockup, 120.0))).child(
+            col().w_full().h_full().center().pt(30.0).gap(12.0).child(disk(56.0, c(p.accent), &CHECK, c(p.on_accent))).child(el().h(6.0)).child(centered(w.proposed(New::DoneHeading), 22.0, 700.0, c(p.ink), 440.0)).child(centered(
+                w.proposed(New::DoneBody),
+                14.0,
+                400.0,
+                c(p.muted),
+                440.0,
+            )),
+        )),
         Screen::Remove => page(
-            el()
-                .w_full()
+            el().w_full()
                 .h_full()
                 .child(el().absolute(36.0, 34.0).child(pic(lockup, 120.0)))
                 .child(col().absolute(36.0, 120.0).child(para(w.get(Key::RemoveHeading), 22.0, 700.0, c(p.ink), 540.0)).child(el().h(12.0)).child(para(w.get(Key::RemoveBody), 14.0, 400.0, c(p.muted), 540.0)))
                 .child(el().absolute(700.0 - 36.0 - 292.0, 440.0 - 36.0 - 38.0).child(row().gap(12.0).child(focused(w.get(Key::Cancel), p, 140.0, 38.0, 4.0, 14.0)).child(primary(w.get(Key::RemoveYes), p, 140.0, 38.0, 4.0, 14.0)))),
         ),
         Screen::CloseFirst => {
-            let ring = el().size(88.0, 88.0).center().child(el().absolute(0.0, 0.0).child(arc(88.0, 3.0, 1.0, c(p.line)))).child(el().absolute(0.0, 0.0).child(arc(88.0, 3.0, 0.25, c(p.accent)))).child(pic(if s.dark { &a.mark_on_dark } else { &a.mark }, 38.0));
+            let ring = el()
+                .size(88.0, 88.0)
+                .center()
+                .child(el().absolute(0.0, 0.0).child(arc(88.0, 3.0, 1.0, c(p.line))))
+                .child(el().absolute(0.0, 0.0).child(arc(88.0, 3.0, 0.25, c(p.accent))))
+                .child(pic(if s.dark { &a.mark_on_dark } else { &a.mark }, 38.0));
             page(
                 el().w_full().h_full().child(
                     col()
@@ -655,31 +627,36 @@ fn firefox(s: &State, cx: &Cx<State>, p: &Pal) -> El {
     let window = |body: El| col().w_full().h_full().fill(c(p.page)).child(title_band(cx, s, p, &w.get(Key::Title))).child(el().w_full().h(body_h).clip_soft(0.0).child(body));
     // The brand bottom left and the slogan bottom right, as the stub draws them.
     let foot = |extra: El| {
-        el().w_full().h_full().child(firefox_waves(p, s.dark, width, body_h)).child(extra).child(el().absolute(36.0, body_h - 74.0).child(pic(lockup, 168.0))).child(
-            el().absolute(width - 36.0 - 260.0, body_h - 62.0).child(para(w.proposed(New::Tagline), 16.0, 400.0, c(p.ink), 260.0).align(Align::End)),
-        )
+        el().w_full()
+            .h_full()
+            .child(firefox_waves(p, s.dark, width, body_h))
+            .child(extra)
+            .child(el().absolute(36.0, body_h - 74.0).child(pic(lockup, 168.0)))
+            .child(el().absolute(width - 36.0 - 260.0, body_h - 62.0).child(para(w.proposed(New::Tagline), 16.0, 400.0, c(p.ink), 260.0).align(Align::End)))
     };
     // The page as the progress and done screens use it: one label, then what follows, centred.
-    let stage = |label: String, line: El, below: El| {
-        col()
-            .absolute(0.0, 0.0)
-            .w(width)
-            .pt(86.0)
-            .center_y()
-            .child(centered(label, 40.0, 300.0, c(p.ink), width - 80.0))
-            .child(el().h(20.0))
-            .child(line)
-            .child(el().h(20.0))
-            .child(below)
-    };
+    let stage = |label: String, line: El, below: El| col().absolute(0.0, 0.0).w(width).pt(86.0).center_y().child(centered(label, 40.0, 300.0, c(p.ink), width - 80.0)).child(el().h(20.0)).child(line).child(el().h(20.0)).child(below);
     let scrim = || el().absolute(0.0, 0.0).size(width, body_h).fill(Color::BLACK.alpha(if s.dark { 0.45 } else { 0.3 }));
 
     match s.screen {
         Screen::Start => {
-            let top = row().absolute(36.0, 28.0).gap(30.0).child(pic(wordmark, 236.0)).child(col().gap(8.0).child(para(w.proposed(New::Tagline), 17.0, 600.0, c(p.ink), 330.0)).child(para(w.proposed(New::StartBody), 14.0, 400.0, c(p.muted), 330.0)));
+            let top = row().absolute(36.0, 28.0).gap(30.0).child(pic(wordmark, 236.0)).child(col().gap(8.0).child(para(w.proposed(New::Tagline), 17.0, 600.0, c(p.ink), 330.0)).child(para(
+                w.proposed(New::StartBody),
+                14.0,
+                400.0,
+                c(p.muted),
+                330.0,
+            )));
             // The big mark cropped by the button strip, as the globe is.
             let art_mark = el().absolute(width / 2.0 - 190.0, 150.0).child(pic(mark, 380.0));
-            let strip = row().absolute(0.0, body_h - 56.0).w(width).h(56.0).fill(c(p.strip)).center_y().justify_end().px(20.0).gap(10.0).child(primary(w.proposed(New::Install), p, 96.0, 30.0, 4.0, 13.0)).child(secondary(w.get(Key::Cancel), p, 96.0, 30.0, 4.0, 13.0));
+            let strip = row().absolute(0.0, body_h - 56.0).w(width).h(56.0).fill(c(p.strip)).center_y().justify_end().px(20.0).gap(10.0).child(primary(w.proposed(New::Install), p, 96.0, 30.0, 4.0, 13.0)).child(secondary(
+                w.get(Key::Cancel),
+                p,
+                96.0,
+                30.0,
+                4.0,
+                13.0,
+            ));
             window(el().w_full().h_full().clip_soft(0.0).child(firefox_waves(p, s.dark, width, body_h)).child(top).child(art_mark).child(strip))
         }
         Screen::Progress => window(foot(stage(
@@ -694,14 +671,22 @@ fn firefox(s: &State, cx: &Cx<State>, p: &Pal) -> El {
                 .fill(c(p.dialog))
                 .clip_soft(0.0)
                 .shadow(8.0, 32.0, Color::BLACK.alpha(0.5))
-                .child(row().w_full().h(32.0).center_y().pl(12.0).gap(8.0).fill(c(p.title_bg)).child(pic(mark, 16.0)).child(t(w.get(Key::Title), 12.0, 400.0, c(p.title_fg))).child(spacer()).child(el().w(46.0).h(32.0).center().child(icon(&CLOSE, 12.0).color(c(p.title_fg)))))
+                .child(
+                    row()
+                        .w_full()
+                        .h(32.0)
+                        .center_y()
+                        .pl(12.0)
+                        .gap(8.0)
+                        .fill(c(p.title_bg))
+                        .child(pic(mark, 16.0))
+                        .child(t(w.get(Key::Title), 12.0, 400.0, c(p.title_fg)))
+                        .child(spacer())
+                        .child(el().w(46.0).h(32.0).center().child(icon(&CLOSE, 12.0).color(c(p.title_fg)))),
+                )
                 .child(row().px(24.0).py(28.0).gap(16.0).child(failure_mark(32.0)).child(para(w.get(s.failure), 13.0, 400.0, c(p.ink), 340.0)))
                 .child(row().w_full().h(56.0).fill(c(p.strip)).center_y().justify_end().px(16.0).gap(8.0).child(primary(w.get(Key::TryAgain), p, 100.0, 30.0, 4.0, 13.0)).child(secondary(w.get(Key::Close), p, 100.0, 30.0, 4.0, 13.0)));
-            let progress = foot(stage(
-                w.get(Key::InstallHeading),
-                bar(width * 0.6, 30.0, 8.0, 3.0, c(p.track), c(p.accent), Some(DONE_FRACTION)),
-                centered(w.downloading(), 20.0, 400.0, c(p.ink), 560.0),
-            ));
+            let progress = foot(stage(w.get(Key::InstallHeading), bar(width * 0.6, 30.0, 8.0, 3.0, c(p.track), c(p.accent), Some(DONE_FRACTION)), centered(w.downloading(), 20.0, 400.0, c(p.ink), 560.0)));
             window(el().w_full().h_full().child(progress).child(scrim()).child(col().absolute(0.0, 0.0).w(width).h(body_h).center().child(dialog)))
         }
         Screen::Done => window(foot(stage(w.proposed(New::DoneHeading), pic(mark, 84.0), centered(w.proposed(New::DoneBody), 20.0, 400.0, c(p.ink), 560.0)))),
@@ -714,7 +699,13 @@ fn firefox(s: &State, cx: &Cx<State>, p: &Pal) -> El {
         }
         Screen::CloseFirst => {
             // products/e-browsers-tools/15: a small native message, two short paragraphs, one button.
-            let message = row().px(24.0).pt(26.0).gap(16.0).child(pic(mark, 32.0).self_start()).child(col().gap(10.0).child(para(w.get(Key::CloseFirstHeading), 13.0, 600.0, c(p.ink), 330.0)).child(para(w.get(Key::CloseFirstBody), 13.0, 400.0, c(p.ink), 330.0)));
+            let message = row().px(24.0).pt(26.0).gap(16.0).child(pic(mark, 32.0).self_start()).child(col().gap(10.0).child(para(w.get(Key::CloseFirstHeading), 13.0, 600.0, c(p.ink), 330.0)).child(para(
+                w.get(Key::CloseFirstBody),
+                13.0,
+                400.0,
+                c(p.ink),
+                330.0,
+            )));
             let strip = row().w_full().h(54.0).fill(c(p.strip)).center_y().justify_end().px(16.0).child(secondary(w.get(Key::Cancel), p, 88.0, 28.0, 4.0, 13.0));
             window(col().w_full().h_full().child(el().grow(1.0).child(message)).child(strip))
         }
@@ -784,9 +775,7 @@ fn epic(s: &State, cx: &Cx<State>, p: &Pal) -> El {
         .child(spacer())
         .child(pic(&a.mark_on_dark, 36.0));
     let version = t(format!("{} {VERSION}", w.proposed(New::Version)), 12.0, 400.0, c(p.muted));
-    let footer = |buttons: El| {
-        col().w_full().child(el().w_full().h(1.0).fill(c(p.line))).child(row().w_full().h(66.0).center_y().px(16.0).child(version).child(spacer()).child(buttons))
-    };
+    let footer = |buttons: El| col().w_full().child(el().w_full().h(1.0).fill(c(p.line))).child(row().w_full().h(66.0).center_y().px(16.0).child(version).child(spacer()).child(buttons));
     let body = match s.screen {
         Screen::Start => col()
             .w_full()
@@ -862,7 +851,13 @@ fn vscode(s: &State, cx: &Cx<State>, p: &Pal) -> El {
         Screen::Start => window(
             panel_page(
                 w.proposed(New::Install) + " Artosia",
-                col().gap(10.0).child(para(w.proposed(New::Tagline) + ".", 13.0, 400.0, c(p.ink), 380.0)).child(para(w.proposed(New::StartBody), 13.0, 400.0, c(p.muted), 380.0)).child(para(w.proposed(New::ClickInstall), 13.0, 400.0, c(p.ink), 380.0)),
+                col().gap(10.0).child(para(w.proposed(New::Tagline) + ".", 13.0, 400.0, c(p.ink), 380.0)).child(para(w.proposed(New::StartBody), 13.0, 400.0, c(p.muted), 380.0)).child(para(
+                    w.proposed(New::ClickInstall),
+                    13.0,
+                    400.0,
+                    c(p.ink),
+                    380.0,
+                )),
             ),
             row().gap(8.0).child(primary(w.proposed(New::Install), p, 92.0, 30.0, 4.0, 13.0)).child(secondary(w.get(Key::Cancel), p, 92.0, 30.0, 4.0, 13.0)),
         ),
@@ -887,17 +882,22 @@ fn vscode(s: &State, cx: &Cx<State>, p: &Pal) -> El {
                 .child(el().px(16.0).py(8.0).child(t(w.get(Key::Title), 12.0, 400.0, c(p.muted))))
                 .child(row().px(24.0).py(16.0).gap(16.0).child(failure_mark(32.0)).child(para(w.get(s.failure), 13.0, 400.0, c(p.ink), 340.0)))
                 .child(col().w_full().pb(12.0).child(choice(w.get(Key::TryAgain))).child(choice(w.get(Key::Close))));
-            let page = header_page(w.get(Key::InstallHeading), Some(w.proposed(New::WaitBody)), col().w_full().px(20.0).pt(36.0).gap(14.0).child(t(w.downloading(), 13.0, 400.0, c(p.ink))).child(bar(560.0, 20.0, 2.0, 0.0, c(p.track), c(p.accent), Some(DONE_FRACTION))));
+            let page = header_page(
+                w.get(Key::InstallHeading),
+                Some(w.proposed(New::WaitBody)),
+                col().w_full().px(20.0).pt(36.0).gap(14.0).child(t(w.downloading(), 13.0, 400.0, c(p.ink))).child(bar(560.0, 20.0, 2.0, 0.0, c(p.track), c(p.accent), Some(DONE_FRACTION))),
+            );
             window(
-                el().w_full().h_full().child(page).child(el().absolute(0.0, 0.0).w(600.0).h(470.0 - TITLE_BAR - 57.0).fill(Color::BLACK.alpha(if s.dark { 0.45 } else { 0.3 }))).child(col().absolute(0.0, 0.0).w(600.0).h(470.0 - TITLE_BAR - 57.0).center().child(modal)),
+                el().w_full()
+                    .h_full()
+                    .child(page)
+                    .child(el().absolute(0.0, 0.0).w(600.0).h(470.0 - TITLE_BAR - 57.0).fill(Color::BLACK.alpha(if s.dark { 0.45 } else { 0.3 })))
+                    .child(col().absolute(0.0, 0.0).w(600.0).h(470.0 - TITLE_BAR - 57.0).center().child(modal)),
                 secondary(w.get(Key::Cancel), p, 92.0, 30.0, 4.0, 13.0),
             )
         }
         Screen::Done => window(
-            panel_page(
-                w.proposed(New::DoneHeading),
-                col().gap(14.0).child(para(w.proposed(New::DoneBody), 13.0, 400.0, c(p.ink), 380.0)).child(el().h(6.0)).child(checkbox(true, w.proposed(New::OpenArtosia), p)),
-            ),
+            panel_page(w.proposed(New::DoneHeading), col().gap(14.0).child(para(w.proposed(New::DoneBody), 13.0, 400.0, c(p.ink), 380.0)).child(el().h(6.0)).child(checkbox(true, w.proposed(New::OpenArtosia), p))),
             primary(w.proposed(New::Finish), p, 92.0, 30.0, 4.0, 13.0),
         ),
         Screen::Remove => window(

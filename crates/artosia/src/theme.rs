@@ -249,7 +249,11 @@ pub mod icons {
     icon24!(SPLIT, "a-split", r#"<rect x="3" y="4" width="10" height="7" rx="1.5"/><rect x="11" y="13" width="10" height="7" rx="1.5"/><path d="M8 11v3a1 1 0 0 0 1 1h2"/>"#);
     icon!(SONG, "a-song", r#"<path d="M6 12.5V3.6L13 2.2V11" stroke="currentColor" stroke-linejoin="round"/><circle cx="4.3" cy="12.5" r="1.7" stroke="currentColor"/><circle cx="11.3" cy="11" r="1.7" stroke="currentColor"/>"#);
     icon!(BOOK, "a-book", r#"<path d="M8 4.5V13.5M8 4.5C7 3.5 5.2 3 2.5 3V12C5.2 12 7 12.5 8 13.5M8 4.5C9 3.5 10.8 3 13.5 3V12C10.8 12 9 12.5 8 13.5" stroke="currentColor" stroke-linejoin="round"/>"#);
-    icon!(ANNOUNCE, "a-announce", r#"<path d="M2.5 6.5V9.5H4.5L9.5 12.5V3.5L4.5 6.5H2.5Z" stroke="currentColor" stroke-linejoin="round"/><path d="M11.8 6C12.6 6.5 13 7.2 13 8C13 8.8 12.6 9.5 11.8 10" stroke="currentColor" stroke-linecap="round"/>"#);
+    icon!(
+        ANNOUNCE,
+        "a-announce",
+        r#"<path d="M2.5 6.5V9.5H4.5L9.5 12.5V3.5L4.5 6.5H2.5Z" stroke="currentColor" stroke-linejoin="round"/><path d="M11.8 6C12.6 6.5 13 7.2 13 8C13 8.8 12.6 9.5 11.8 10" stroke="currentColor" stroke-linecap="round"/>"#
+    );
     icon!(FOLDER, "a-folder", r#"<path d="M2 4.6C2 4 2.5 3.5 3.1 3.5H6.2L7.6 5H12.9C13.5 5 14 5.5 14 6.1V11.4C14 12 13.5 12.5 12.9 12.5H3.1C2.5 12.5 2 12 2 11.4V4.6Z" stroke="currentColor" stroke-linejoin="round"/>"#);
     icon!(PLUS, "a-plus", r#"<path d="M8 3V13M3 8H13" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(CLOSE, "a-close", r#"<path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>"#);
@@ -261,24 +265,48 @@ pub mod icons {
     icon!(PENCIL, "a-pencil", r#"<path d="M2.5 13.5L3.2 10.5L10.5 3.2L12.8 5.5L5.5 12.8L2.5 13.5Z" stroke="currentColor" stroke-linejoin="round"/><path d="M9.2 4.5L11.5 6.8" stroke="currentColor"/>"#);
     icon!(TRASH, "a-trash", r#"<path d="M2.5 4.5H13.5M6 4.5V2.5H10V4.5M4 4.5L4.6 13.5H11.4L12 4.5M6.7 7V11M9.3 7V11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     icon!(DOTS, "a-dots", r#"<circle cx="3.5" cy="8" r="1.1" fill="currentColor"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="12.5" cy="8" r="1.1" fill="currentColor"/>"#);
-    icon!(IMAGE, "a-image", r#"<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor"/><circle cx="5.5" cy="6.5" r="1.2" stroke="currentColor"/><path d="M2 12L6 8L9 11L11 9L14 12" stroke="currentColor" stroke-linejoin="round"/>"#);
+    icon!(
+        IMAGE,
+        "a-image",
+        r#"<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor"/><circle cx="5.5" cy="6.5" r="1.2" stroke="currentColor"/><path d="M2 12L6 8L9 11L11 9L14 12" stroke="currentColor" stroke-linejoin="round"/>"#
+    );
     icon!(PHONE, "a-phone", r#"<rect x="4.5" y="1.5" width="7" height="13" rx="1.5" stroke="currentColor"/><path d="M7.4 12.3H8.6" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(EXPORT, "a-export", r#"<path d="M8 10.5V2.5M4.5 5.5L8 2L11.5 5.5M2.5 13.5H13.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     icon!(IMPORT, "a-import", r#"<path d="M8 2.5V10.5M4.5 7.5L8 11L11.5 7.5M2.5 13.5H13.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
-    icon!(PASTE, "a-paste", r#"<path d="M5.5 3.5H3.5V14H12.5V3.5H10.5" stroke="currentColor" stroke-linejoin="round"/><rect x="5.5" y="2" width="5" height="3" rx="0.8" stroke="currentColor"/><path d="M6 8.5H10M6 11H9" stroke="currentColor" stroke-linecap="round"/>"#);
+    icon!(
+        PASTE,
+        "a-paste",
+        r#"<path d="M5.5 3.5H3.5V14H12.5V3.5H10.5" stroke="currentColor" stroke-linejoin="round"/><rect x="5.5" y="2" width="5" height="3" rx="0.8" stroke="currentColor"/><path d="M6 8.5H10M6 11H9" stroke="currentColor" stroke-linecap="round"/>"#
+    );
     icon!(LOOK, "a-look", r#"<circle cx="8" cy="8" r="6" stroke="currentColor"/><path d="M8 2V14C4.7 14 2 11.3 2 8C2 4.7 4.7 2 8 2Z" fill="currentColor"/>"#);
     icon!(KEYBOARD, "a-keyboard", r#"<rect x="1.5" y="4" width="13" height="8.5" rx="1.5" stroke="currentColor"/><path d="M4 6.8H4.6M7 6.8H7.6M10 6.8H10.6M4.5 10H11.5" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(PLAY, "a-play", r#"<path d="M4.5 3L12.5 8L4.5 13V3Z" stroke="currentColor" stroke-linejoin="round"/>"#);
-    icon!(HIDE, "a-hide", r#"<path d="M1.8 8C3.2 5.3 5.4 4 8 4C10.6 4 12.8 5.3 14.2 8C12.8 10.7 10.6 12 8 12C5.4 12 3.2 10.7 1.8 8Z" stroke="currentColor" stroke-linejoin="round"/><path d="M3 13L13 3" stroke="currentColor" stroke-linecap="round"/>"#);
+    icon!(
+        HIDE,
+        "a-hide",
+        r#"<path d="M1.8 8C3.2 5.3 5.4 4 8 4C10.6 4 12.8 5.3 14.2 8C12.8 10.7 10.6 12 8 12C5.4 12 3.2 10.7 1.8 8Z" stroke="currentColor" stroke-linejoin="round"/><path d="M3 13L13 3" stroke="currentColor" stroke-linecap="round"/>"#
+    );
     icon!(TIMER, "a-timer", r#"<circle cx="8" cy="9" r="5" stroke="currentColor"/><path d="M8 6.2V9L9.8 10.2M6.5 1.8H9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     icon!(UNDO, "a-undo", r#"<path d="M5.5 3.5L2.5 6.5L5.5 9.5M2.5 6.5H9.5C11.7 6.5 13.5 8.1 13.5 10.2C13.5 12.2 11.7 13.5 9.5 13.5H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     icon!(GLOBE, "a-globe", r#"<circle cx="8" cy="8" r="6" stroke="currentColor"/><path d="M2 8H14M8 2C6 4 6 12 8 14M8 2C10 4 10 12 8 14" stroke="currentColor"/>"#);
-    icon!(COPY, "a-copy", r#"<rect x="5.5" y="5.5" width="8" height="8" rx="1.2" stroke="currentColor"/><path d="M10.5 5.5V3.5C10.5 2.9 10.1 2.5 9.5 2.5H3.5C2.9 2.5 2.5 2.9 2.5 3.5V9.5C2.5 10.1 2.9 10.5 3.5 10.5H5.5" stroke="currentColor"/>"#);
+    icon!(
+        COPY,
+        "a-copy",
+        r#"<rect x="5.5" y="5.5" width="8" height="8" rx="1.2" stroke="currentColor"/><path d="M10.5 5.5V3.5C10.5 2.9 10.1 2.5 9.5 2.5H3.5C2.9 2.5 2.5 2.9 2.5 3.5V9.5C2.5 10.1 2.9 10.5 3.5 10.5H5.5" stroke="currentColor"/>"#
+    );
     icon!(LOOP, "a-loop", r#"<path d="M3 7C3 5.3 4.3 4 6 4H12.5M10.5 2L12.5 4L10.5 6M13 9C13 10.7 11.7 12 10 12H3.5M5.5 10L3.5 12L5.5 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     // Artosia's mark, an A cut out of a round loaf (docs/brand.md, assets/brand/artosia-mark-mono.svg).
     icon!(LOGO, "a-logo", r#"<path d="M1.723 14.48L3.346 14.48L5.059 10.24L9.147 10.24L8.5 8.64L5.705 8.64L8 2.96L12.654 14.48L14.277 14.48A8 8 0 1 0 1.723 14.48Z" fill="currentColor"/>"#);
-    icon!(MIC, "a-mic", r#"<rect x="6" y="1.8" width="4" height="7.4" rx="2" stroke="currentColor"/><path d="M3.5 7.5C3.5 10 5.5 11.8 8 11.8C10.5 11.8 12.5 10 12.5 7.5M8 11.8V14.2M5.8 14.2H10.2" stroke="currentColor" stroke-linecap="round"/>"#);
-    icon!(GRIP, "a-grip", r#"<circle cx="6" cy="4" r="1.1" fill="currentColor"/><circle cx="10" cy="4" r="1.1" fill="currentColor"/><circle cx="6" cy="8" r="1.1" fill="currentColor"/><circle cx="10" cy="8" r="1.1" fill="currentColor"/><circle cx="6" cy="12" r="1.1" fill="currentColor"/><circle cx="10" cy="12" r="1.1" fill="currentColor"/>"#);
+    icon!(
+        MIC,
+        "a-mic",
+        r#"<rect x="6" y="1.8" width="4" height="7.4" rx="2" stroke="currentColor"/><path d="M3.5 7.5C3.5 10 5.5 11.8 8 11.8C10.5 11.8 12.5 10 12.5 7.5M8 11.8V14.2M5.8 14.2H10.2" stroke="currentColor" stroke-linecap="round"/>"#
+    );
+    icon!(
+        GRIP,
+        "a-grip",
+        r#"<circle cx="6" cy="4" r="1.1" fill="currentColor"/><circle cx="10" cy="4" r="1.1" fill="currentColor"/><circle cx="6" cy="8" r="1.1" fill="currentColor"/><circle cx="10" cy="8" r="1.1" fill="currentColor"/><circle cx="6" cy="12" r="1.1" fill="currentColor"/><circle cx="10" cy="12" r="1.1" fill="currentColor"/>"#
+    );
     icon!(SPACE_BAR, "a-space-bar", r#"<path d="M2.5 6.5V10H13.5V6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     icon!(SEND, "a-send", r#"<path d="M2.5 8H10.5M7.5 4.5L11 8L7.5 11.5M13.5 3V13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     icon!(ON_AIR, "a-on-air", r#"<circle cx="8" cy="8" r="5.5" stroke="currentColor"/><circle cx="8" cy="8" r="2.6" fill="currentColor"/>"#);
@@ -286,20 +314,48 @@ pub mod icons {
     icon!(NO_TEXT, "a-no-text", r#"<path d="M4 4.5H12M8 4.5V12" stroke="currentColor" stroke-linecap="round"/><path d="M2.5 13.5L13.5 2.5" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(BLACK_SCREEN, "a-black-screen", r#"<rect x="2" y="3.5" width="12" height="8" rx="1.5" fill="currentColor"/><path d="M6 13.5H10" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(BADGE, "a-badge", r#"<circle cx="8" cy="7" r="4.5" stroke="currentColor"/><path d="M6 10.8L5 14L8 12.6L11 14L10 10.8" stroke="currentColor" stroke-linejoin="round"/>"#);
-    icon!(PALETTE, "a-palette", r#"<path d="M8 2.5C4.8 2.5 2.5 4.9 2.5 7.8C2.5 10.9 5 13.5 8 13.5C9 13.5 9.4 12.9 9.4 12.2C9.4 11.2 10 10.6 11 10.6H12C13 10.6 13.5 9.9 13.5 8.5C13.5 5 11 2.5 8 2.5Z" stroke="currentColor" stroke-linejoin="round"/><circle cx="5.4" cy="7.4" r="0.9" fill="currentColor"/><circle cx="7.6" cy="5.2" r="0.9" fill="currentColor"/><circle cx="10.4" cy="6.2" r="0.9" fill="currentColor"/>"#);
-    icon!(SLIDERS, "a-sliders", r#"<path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-linecap="round"/><circle cx="6" cy="4.5" r="1.6" fill="currentColor"/><circle cx="10.5" cy="8" r="1.6" fill="currentColor"/><circle cx="5" cy="11.5" r="1.6" fill="currentColor"/>"#);
+    icon!(
+        PALETTE,
+        "a-palette",
+        r#"<path d="M8 2.5C4.8 2.5 2.5 4.9 2.5 7.8C2.5 10.9 5 13.5 8 13.5C9 13.5 9.4 12.9 9.4 12.2C9.4 11.2 10 10.6 11 10.6H12C13 10.6 13.5 9.9 13.5 8.5C13.5 5 11 2.5 8 2.5Z" stroke="currentColor" stroke-linejoin="round"/><circle cx="5.4" cy="7.4" r="0.9" fill="currentColor"/><circle cx="7.6" cy="5.2" r="0.9" fill="currentColor"/><circle cx="10.4" cy="6.2" r="0.9" fill="currentColor"/>"#
+    );
+    icon!(
+        SLIDERS,
+        "a-sliders",
+        r#"<path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-linecap="round"/><circle cx="6" cy="4.5" r="1.6" fill="currentColor"/><circle cx="10.5" cy="8" r="1.6" fill="currentColor"/><circle cx="5" cy="11.5" r="1.6" fill="currentColor"/>"#
+    );
     icon!(HISTORY, "a-history", r#"<circle cx="8" cy="8" r="5.5" stroke="currentColor"/><path d="M8 5V8L10 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
-    icon!(EAR, "a-ear", r#"<path d="M3.8 7.2C3.8 4.3 5.8 2.4 8.3 2.4C10.9 2.4 12.4 4.3 12.4 6.6C12.4 8.4 11.5 9.3 10.6 10.2C9.9 10.9 9.6 11.4 9.6 12C9.6 13 8.8 13.7 7.8 13.7C6.9 13.7 6.3 13.2 6.1 12.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.6 7.2C6.6 6 7.4 5.2 8.4 5.2C9.4 5.2 10 6 10 6.9C10 7.8 9.3 8.1 8.9 8.7" stroke="currentColor" stroke-linecap="round"/>"#);
+    icon!(
+        EAR,
+        "a-ear",
+        r#"<path d="M3.8 7.2C3.8 4.3 5.8 2.4 8.3 2.4C10.9 2.4 12.4 4.3 12.4 6.6C12.4 8.4 11.5 9.3 10.6 10.2C9.9 10.9 9.6 11.4 9.6 12C9.6 13 8.8 13.7 7.8 13.7C6.9 13.7 6.3 13.2 6.1 12.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.6 7.2C6.6 6 7.4 5.2 8.4 5.2C9.4 5.2 10 6 10 6.9C10 7.8 9.3 8.1 8.9 8.7" stroke="currentColor" stroke-linecap="round"/>"#
+    );
     icon!(ITEM_BEFORE, "a-item-before", r#"<path d="M4 3.5H12" stroke="currentColor" stroke-linecap="round"/><path d="M8 6.5L11.5 12H4.5Z" stroke="currentColor" stroke-linejoin="round"/>"#);
     icon!(ITEM_AFTER, "a-item-after", r#"<path d="M4 12.5H12" stroke="currentColor" stroke-linecap="round"/><path d="M8 9.5L4.5 4H11.5Z" stroke="currentColor" stroke-linejoin="round"/>"#);
     icon!(CHECK, "a-check", r#"<path d="M3 8.5L6.5 12L13 4.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
     icon!(MINUS, "a-minus", r#"<path d="M3 8H13" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(CAMERA, "a-camera", r#"<rect x="1.5" y="4.5" width="9" height="7" rx="1.5" stroke="currentColor"/><path d="M10.5 7.2L14.5 5V11L10.5 8.8" stroke="currentColor" stroke-linejoin="round"/>"#);
-    icon!(SPEAKER, "a-speaker", r#"<path d="M2.5 6.2V9.8H5L8.5 12.5V3.5L5 6.2H2.5Z" stroke="currentColor" stroke-linejoin="round"/><path d="M10.8 5.8C11.5 6.4 11.8 7.1 11.8 8C11.8 8.9 11.5 9.6 10.8 10.2M12.6 4C13.8 5 14.4 6.4 14.4 8C14.4 9.6 13.8 11 12.6 12" stroke="currentColor" stroke-linecap="round"/>"#);
-    icon!(LAYERS, "a-layers", r#"<path d="M8 2L14 5.4L8 8.8L2 5.4L8 2Z" stroke="currentColor" stroke-linejoin="round"/><path d="M2 8.2L8 11.6L14 8.2M2 10.8L8 14.2L14 10.8" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"/>"#);
+    icon!(
+        SPEAKER,
+        "a-speaker",
+        r#"<path d="M2.5 6.2V9.8H5L8.5 12.5V3.5L5 6.2H2.5Z" stroke="currentColor" stroke-linejoin="round"/><path d="M10.8 5.8C11.5 6.4 11.8 7.1 11.8 8C11.8 8.9 11.5 9.6 10.8 10.2M12.6 4C13.8 5 14.4 6.4 14.4 8C14.4 9.6 13.8 11 12.6 12" stroke="currentColor" stroke-linecap="round"/>"#
+    );
+    icon!(
+        LAYERS,
+        "a-layers",
+        r#"<path d="M8 2L14 5.4L8 8.8L2 5.4L8 2Z" stroke="currentColor" stroke-linejoin="round"/><path d="M2 8.2L8 11.6L14 8.2M2 10.8L8 14.2L14 10.8" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"/>"#
+    );
     icon!(STOP, "a-stop", r#"<rect x="4" y="4" width="8" height="8" rx="1.2" stroke="currentColor"/>"#);
-    icon!(STREAM, "a-stream", r#"<circle cx="8" cy="8" r="1.6" fill="currentColor"/><path d="M4.6 4.6C2.7 6.5 2.7 9.5 4.6 11.4M11.4 4.6C13.3 6.5 13.3 9.5 11.4 11.4M2.4 2.6C-0.4 5.6 -0.4 10.4 2.4 13.4M13.6 2.6C16.4 5.6 16.4 10.4 13.6 13.4" stroke="currentColor" stroke-linecap="round"/>"#);
-    icon!(PLAN, "a-plan", r#"<path d="M5.5 4H13.5M5.5 8H13.5M5.5 12H13.5" stroke="currentColor" stroke-linecap="round"/><circle cx="2.8" cy="4" r="0.9" fill="currentColor"/><circle cx="2.8" cy="8" r="0.9" fill="currentColor"/><circle cx="2.8" cy="12" r="0.9" fill="currentColor"/>"#);
+    icon!(
+        STREAM,
+        "a-stream",
+        r#"<circle cx="8" cy="8" r="1.6" fill="currentColor"/><path d="M4.6 4.6C2.7 6.5 2.7 9.5 4.6 11.4M11.4 4.6C13.3 6.5 13.3 9.5 11.4 11.4M2.4 2.6C-0.4 5.6 -0.4 10.4 2.4 13.4M13.6 2.6C16.4 5.6 16.4 10.4 13.6 13.4" stroke="currentColor" stroke-linecap="round"/>"#
+    );
+    icon!(
+        PLAN,
+        "a-plan",
+        r#"<path d="M5.5 4H13.5M5.5 8H13.5M5.5 12H13.5" stroke="currentColor" stroke-linecap="round"/><circle cx="2.8" cy="4" r="0.9" fill="currentColor"/><circle cx="2.8" cy="8" r="0.9" fill="currentColor"/><circle cx="2.8" cy="12" r="0.9" fill="currentColor"/>"#
+    );
     icon!(CALENDAR, "a-calendar", r#"<rect x="2" y="3" width="12" height="10.5" rx="1.5" stroke="currentColor"/><path d="M2 6.5H14M5.5 1.5V4M10.5 1.5V4" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(PERSON, "a-person", r#"<circle cx="8" cy="5.5" r="2.7" stroke="currentColor"/><path d="M2.8 13.5C3.3 10.8 5.3 9.6 8 9.6C10.7 9.6 12.7 10.8 13.2 13.5" stroke="currentColor" stroke-linecap="round"/>"#);
     icon!(COIN, "a-coin", r#"<circle cx="8" cy="8" r="5.8" stroke="currentColor"/><circle cx="8" cy="8" r="2.6" stroke="currentColor"/>"#);

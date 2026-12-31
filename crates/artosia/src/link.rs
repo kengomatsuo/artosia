@@ -6,8 +6,8 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, TcpStream};
 use std::path::PathBuf;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -133,15 +133,16 @@ pub struct Link {
 fn gstreamer_root() -> Option<(PathBuf, bool)> {
     let mut roots: Vec<(PathBuf, bool)> = Vec::new();
     if let Ok(exe) = std::env::current_exe()
-        && let Some(folder) = exe.parent() {
-            roots.push((folder.join("gstreamer"), true));
-            // A Mac app carries it in `Contents/Resources`, laid out as GStreamer's own
-            // framework is (`lib`, `lib/gstreamer-1.0`), so its libraries find one another
-            // by the paths they were built with (`docs/macos.md`).
-            if let Some(contents) = folder.parent().filter(|_| folder.ends_with("Contents/MacOS")) {
-                roots.push((contents.join("Resources").join("gstreamer"), true));
-            }
+        && let Some(folder) = exe.parent()
+    {
+        roots.push((folder.join("gstreamer"), true));
+        // A Mac app carries it in `Contents/Resources`, laid out as GStreamer's own
+        // framework is (`lib`, `lib/gstreamer-1.0`), so its libraries find one another
+        // by the paths they were built with (`docs/macos.md`).
+        if let Some(contents) = folder.parent().filter(|_| folder.ends_with("Contents/MacOS")) {
+            roots.push((contents.join("Resources").join("gstreamer"), true));
         }
+    }
     if let Some(root) = std::env::var_os("GSTREAMER_1_0_ROOT_MSVC_X86_64") {
         roots.push((PathBuf::from(root), false));
     }
@@ -202,13 +203,7 @@ pub fn can_start(video: &std::path::Path) -> bool {
         return gstreamer_bin().is_some();
     }
     use std::process::Stdio;
-    std::process::Command::new(video)
-        .arg("--probe")
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success())
+    std::process::Command::new(video).arg("--probe").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|status| status.success())
 }
 
 fn spawn_output() -> Result<(), String> {
@@ -303,9 +298,10 @@ fn serve(stream: TcpStream, rx: &Receiver<ToOutput>, last: &mut Last, options: &
         return false;
     }
     if let Some(state) = last.state.as_ref()
-        && stream.write_all(encode(state).as_bytes()).is_err() {
-            return false;
-        }
+        && stream.write_all(encode(state).as_bytes()).is_err()
+    {
+        return false;
+    }
     loop {
         let first = match rx.recv_timeout(Duration::from_secs(2)) {
             Ok(message) => message,

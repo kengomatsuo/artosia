@@ -55,8 +55,7 @@ mod whisper {
 
     impl Whisper {
         pub fn load(model: &Path, language: &str) -> Result<Self, String> {
-            let ctx = WhisperContext::new_with_params(model, WhisperContextParameters::default())
-                .map_err(|e| format!("could not load the speech model: {e}"))?;
+            let ctx = WhisperContext::new_with_params(model, WhisperContextParameters::default()).map_err(|e| format!("could not load the speech model: {e}"))?;
             let larger = ctx.model_n_audio_layer() > FIRST_LAYERS;
             let state = ctx.create_state().map_err(|e| format!("could not start the recogniser: {e}"))?;
             let cores = std::thread::available_parallelism().map_or(2, |n| n.get());

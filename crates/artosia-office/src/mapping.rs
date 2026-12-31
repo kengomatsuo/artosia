@@ -95,34 +95,89 @@ fn heading_of(heading: &str) -> Option<Heading> {
     let has = |words: &[&str]| words.iter().any(|word| heading.contains(word));
     let is = |words: &[&str]| words.contains(&heading.as_str());
     let word = |words: &[&str]| heading.split(' ').any(|each| words.contains(&each));
-    let born = has(&["lahir", "birth", "born", "ulang tahun", "ultah", "nacimiento", "cumplea", "nascimento", "anivers", "naissance", "anniversaire", "ng\u{e0}y sinh", "sinh nh\u{1ead}t", "n\u{1a1}i sinh", "n\u{103}m sinh", "\u{751f}\u{65e5}", "\u{51fa}\u{751f}", "\u{8a95}\u{751f}", "\u{751f}\u{5e74}\u{6708}\u{65e5}", "\u{c0dd}\u{c77c}", "\u{c0dd}\u{b144}"]) || word(&["dob", "ttl"]);
+    let born = has(&[
+        "lahir",
+        "birth",
+        "born",
+        "ulang tahun",
+        "ultah",
+        "nacimiento",
+        "cumplea",
+        "nascimento",
+        "anivers",
+        "naissance",
+        "anniversaire",
+        "ng\u{e0}y sinh",
+        "sinh nh\u{1ead}t",
+        "n\u{1a1}i sinh",
+        "n\u{103}m sinh",
+        "\u{751f}\u{65e5}",
+        "\u{51fa}\u{751f}",
+        "\u{8a95}\u{751f}",
+        "\u{751f}\u{5e74}\u{6708}\u{65e5}",
+        "\u{c0dd}\u{c77c}",
+        "\u{c0dd}\u{b144}",
+    ]) || word(&["dob", "ttl"]);
     let dated = has(&["tanggal", "date", "fecha", "\u{65e5}\u{671f}", "\u{65e5}\u{4ed8}", "\u{b0a0}\u{c9dc}"]) || word(&["tgl", "data", "ng\u{e0}y"]);
     let named = has(&["nama", "name"]);
-    Some(if has(&["baptis", "bapt", "nikah", "wedding", "married", "gabung", "join", "member since", "sidi", "meninggal", "death", "created", "updated", "boda", "casamento", "mariage", "ayah", "ibu", "father", "mother", "orang tua", "parent", "pasangan", "spouse", "panggilan", "nickname", "username", "user name", "kelompok", "group name"]) {
-        Heading::Other
-    } else if has(&["last name", "surname", "family name", "nama belakang", "nama keluarga", "apellido", "sobrenome", "nom de famille"]) || is(&["last", "marga"]) {
-        Heading::Family(false)
-    } else if is(&["h\u{1ecd}", "\u{59d3}", "\u{6c0f}", "\u{c131}"]) {
-        Heading::Family(true)
-    } else if has(&["first name", "given name", "nama depan", "pr\u{e9}nom"]) || is(&["first", "\u{540d}", "t\u{ea}n"]) {
-        Heading::Given
-    } else if named || word(&["nombre", "nombres", "nome", "nom"]) || has(&["h\u{1ecd} t\u{ea}n", "h\u{1ecd} v\u{e0} t\u{ea}n", "\u{59d3}\u{540d}", "\u{6c0f}\u{540d}", "\u{540d}\u{524d}", "\u{c774}\u{b984}", "\u{c131}\u{ba85}"]) {
-        Heading::Name
-    } else if born && has(&["tempat", "place", "lugar", "local", "lieu", "n\u{1a1}i", "\u{51fa}\u{751f}\u{5730}"]) && !dated && !word(&["ttl"]) {
-        Heading::Other
-    } else if !has(&["ulang tahun"]) && has(&["tahun", "year", "thn", "a\u{f1}o", "ann\u{e9}e", "n\u{103}m sinh"]) || is(&["ano", "n\u{103}m", "\u{5e74}", "\u{b144}"]) {
-        Heading::Year
-    } else if has(&["bulan", "month"]) || is(&["mes", "m\u{ea}s", "mois", "th\u{e1}ng", "\u{6708}", "\u{c6d4}"]) {
-        Heading::Month
-    } else if !born && word(&["day", "hari", "d\u{ed}a", "dia", "jour"]) || is(&["\u{65e5}", "\u{c77c}"]) {
-        Heading::Day
-    } else if born {
-        Heading::Birth
-    } else if dated {
-        Heading::Date
-    } else {
-        return None;
-    })
+    Some(
+        if has(&[
+            "baptis",
+            "bapt",
+            "nikah",
+            "wedding",
+            "married",
+            "gabung",
+            "join",
+            "member since",
+            "sidi",
+            "meninggal",
+            "death",
+            "created",
+            "updated",
+            "boda",
+            "casamento",
+            "mariage",
+            "ayah",
+            "ibu",
+            "father",
+            "mother",
+            "orang tua",
+            "parent",
+            "pasangan",
+            "spouse",
+            "panggilan",
+            "nickname",
+            "username",
+            "user name",
+            "kelompok",
+            "group name",
+        ]) {
+            Heading::Other
+        } else if has(&["last name", "surname", "family name", "nama belakang", "nama keluarga", "apellido", "sobrenome", "nom de famille"]) || is(&["last", "marga"]) {
+            Heading::Family(false)
+        } else if is(&["h\u{1ecd}", "\u{59d3}", "\u{6c0f}", "\u{c131}"]) {
+            Heading::Family(true)
+        } else if has(&["first name", "given name", "nama depan", "pr\u{e9}nom"]) || is(&["first", "\u{540d}", "t\u{ea}n"]) {
+            Heading::Given
+        } else if named || word(&["nombre", "nombres", "nome", "nom"]) || has(&["h\u{1ecd} t\u{ea}n", "h\u{1ecd} v\u{e0} t\u{ea}n", "\u{59d3}\u{540d}", "\u{6c0f}\u{540d}", "\u{540d}\u{524d}", "\u{c774}\u{b984}", "\u{c131}\u{ba85}"]) {
+            Heading::Name
+        } else if born && has(&["tempat", "place", "lugar", "local", "lieu", "n\u{1a1}i", "\u{51fa}\u{751f}\u{5730}"]) && !dated && !word(&["ttl"]) {
+            Heading::Other
+        } else if !has(&["ulang tahun"]) && has(&["tahun", "year", "thn", "a\u{f1}o", "ann\u{e9}e", "n\u{103}m sinh"]) || is(&["ano", "n\u{103}m", "\u{5e74}", "\u{b144}"]) {
+            Heading::Year
+        } else if has(&["bulan", "month"]) || is(&["mes", "m\u{ea}s", "mois", "th\u{e1}ng", "\u{6708}", "\u{c6d4}"]) {
+            Heading::Month
+        } else if !born && word(&["day", "hari", "d\u{ed}a", "dia", "jour"]) || is(&["\u{65e5}", "\u{c77c}"]) {
+            Heading::Day
+        } else if born {
+            Heading::Birth
+        } else if dated {
+            Heading::Date
+        } else {
+            return None;
+        },
+    )
 }
 
 /// The role the values of a column show; `day_taken` tells a month from a day when both fit.
@@ -182,12 +237,16 @@ pub fn guess(rows: &[Vec<String>], likely: Order) -> Mapping {
     let family_first = family.is_some_and(|at| headings[at] == Some(Heading::Family(true)));
     // The date, the birth's before any other. A column headed "Tgl" that only holds 1 to 31 is the day.
     for heading in [Heading::Birth, Heading::Date] {
-        if !columns.contains(&Column::Date) && let Some(at) = first(&columns, &|at| said(at, heading) && dates(at)) {
+        if !columns.contains(&Column::Date)
+            && let Some(at) = first(&columns, &|at| said(at, heading) && dates(at))
+        {
             columns[at] = Column::Date;
         }
     }
     for (role, heading) in [(Column::Day, Heading::Day), (Column::Day, Heading::Birth), (Column::Day, Heading::Date), (Column::Month, Heading::Month), (Column::Year, Heading::Year)] {
-        if !columns.contains(&role) && let Some(at) = first(&columns, &|at| said(at, heading) && (role != Column::Day || days(at))) {
+        if !columns.contains(&role)
+            && let Some(at) = first(&columns, &|at| said(at, heading) && (role != Column::Day || days(at)))
+        {
             columns[at] = role;
         }
     }

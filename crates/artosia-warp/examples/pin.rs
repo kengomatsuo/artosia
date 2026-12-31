@@ -8,8 +8,8 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use artosia_warp::{Filter, Warp, WarpCompositor, WarpHandle};
 use artosia_slides::look::rgb;
+use artosia_warp::{Filter, Warp, WarpCompositor, WarpHandle};
 use rune::{App, AppSpec, Color, Cx, El, TextStyle, Tx, Waker, col, el, text};
 
 struct Pin {
@@ -117,10 +117,6 @@ fn main() {
         });
     }
     let filter = if flag("--filter").as_deref() == Some("bicubic") { Filter::Bicubic } else { Filter::Bilinear };
-    let spec = AppSpec {
-        setup: Some(setup),
-        poll: Some(poll),
-        ..AppSpec::new("pin", (960.0, 540.0), || Pin { seen: 0 }, view)
-    };
+    let spec = AppSpec { setup: Some(setup), poll: Some(poll), ..AppSpec::new("pin", (960.0, 540.0), || Pin { seen: 0 }, view) };
     App::new(spec).compositor(WarpCompositor::new(handle().clone(), artosia_warp::Feeds::default()).with_filter(filter)).run();
 }

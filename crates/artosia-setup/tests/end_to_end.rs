@@ -148,12 +148,8 @@ fn install_then_uninstall_on_the_real_release_feed() {
 
 fn real_feed() -> Option<PathBuf> {
     let dist = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist");
-    let mut versions: Vec<(semver_like::Version, PathBuf)> = fs::read_dir(dist)
-        .ok()?
-        .flatten()
-        .filter_map(|e| Some((semver_like::Version::parse(&e.file_name().to_string_lossy())?, e.path().join("feed"))))
-        .filter(|(_, feed)| feed.join(MANIFEST_NAME).is_file())
-        .collect();
+    let mut versions: Vec<(semver_like::Version, PathBuf)> =
+        fs::read_dir(dist).ok()?.flatten().filter_map(|e| Some((semver_like::Version::parse(&e.file_name().to_string_lossy())?, e.path().join("feed")))).filter(|(_, feed)| feed.join(MANIFEST_NAME).is_file()).collect();
     versions.sort();
     versions.pop().map(|(_, feed)| feed)
 }

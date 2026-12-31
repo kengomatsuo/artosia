@@ -136,10 +136,7 @@ fn the_uninstall_entry_has_exactly_the_asked_values_with_the_right_types() {
     let places = Places::under(Path::new(r"C:\t\root"));
     let values = uninstall_values(&places, "0.1.13", 163 * 1024 * 1024 + 500);
     let names: Vec<&str> = values.iter().map(|(n, _)| *n).collect();
-    assert_eq!(
-        names,
-        ["DisplayName", "DisplayVersion", "Publisher", "DisplayIcon", "InstallLocation", "UninstallString", "QuietUninstallString", "NoModify", "NoRepair", "EstimatedSize"]
-    );
+    assert_eq!(names, ["DisplayName", "DisplayVersion", "Publisher", "DisplayIcon", "InstallLocation", "UninstallString", "QuietUninstallString", "NoModify", "NoRepair", "EstimatedSize"]);
     let get = |name: &str| values.iter().find(|(n, _)| *n == name).unwrap().1.clone();
     let setup = places.setup_exe().display().to_string();
     assert_eq!(get("DisplayVersion"), Value::Text("0.1.13".into()));

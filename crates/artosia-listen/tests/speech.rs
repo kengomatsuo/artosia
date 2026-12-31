@@ -17,13 +17,12 @@ fn model() -> PathBuf {
     if let Some(path) = std::env::var_os("ARTOSIA_MODEL") {
         return path.into();
     }
-    let appdata = std::env::var_os("APPDATA").expect("APPDATA is not set");
+    let appdata = std::env::var_os("APPDATA").unwrap_or_default();
     PathBuf::from(appdata).join("artosia").join("models").join("ggml-base-q5_1.bin")
 }
 
 fn wave(name: &str) -> Option<PathBuf> {
-    let dir = std::env::var_os("ARTOSIA_SPEECH_DIR")
-        .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/speech"), PathBuf::from);
+    let dir = std::env::var_os("ARTOSIA_SPEECH_DIR").map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/speech"), PathBuf::from);
     let path = dir.join(format!("{name}.wav"));
     path.is_file().then_some(path)
 }
@@ -61,7 +60,7 @@ fn words(text: &str) -> Vec<String> {
 /// Runs one sample and returns what was heard, printing the timings.
 fn hear(name: &str, language: &str) -> Option<String> {
     let path = wave(name)?;
-    let (samples, rate) = read_wav(&std::fs::read(path).expect("wave file")).expect("valid wave");
+    let (samples, rate) = std::fs::read(&path).map_err(|e| e.to_string()).and_then(|bytes| read_wav(&bytes)).unwrap_or_else(|problem| panic!("{}: {problem}", path.display()));
     let seconds = samples.len() as f64 / f64::from(rate);
     let before = working_set_mb();
     let started = Instant::now();
@@ -71,13 +70,10 @@ fn hear(name: &str, language: &str) -> Option<String> {
             heard.push(text);
         }
     })
-    .expect("recogniser runs");
+    .unwrap_or_else(|problem| panic!("the recogniser stopped: {problem:?}"));
     let took = started.elapsed().as_secs_f64();
     let text = heard.join(" ");
-    println!(
-        "{name} [{language}]: heard {text:?}; {took:.2} s (load included) for {seconds:.2} s of audio; peak working set {before:.0} MB before, {:.0} MB after",
-        working_set_mb()
-    );
+    println!("{name} [{language}]: heard {text:?}; {took:.2} s (load included) for {seconds:.2} s of audio; peak working set {before:.0} MB before, {:.0} MB after", working_set_mb());
     Some(text)
 }
 

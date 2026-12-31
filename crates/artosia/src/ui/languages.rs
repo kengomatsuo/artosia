@@ -6,11 +6,11 @@ use artosia_core::languages;
 use rune::{Cursor, El, GrowthSpec, Key, KeyEvent, ScrollSpec, Tx, col, el, icon, row, text};
 use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, Switch, TextInput};
 
-use crate::ui::motion::OverWindow;
 use crate::song_languages::PickFor;
 use crate::state::{App, Editor};
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 use crate::ui::widgets::{btn, wrapped};
 
 /// A row of the dialog and of the picker.
@@ -184,15 +184,21 @@ fn chip(k: &Kit, editor: &Editor, at: usize, layer: &mut Vec<El>) -> El {
     let (on, unnamed) = (at == editor.at, code.is_empty());
     let name = name_of(&code);
     let ink = if on { k.c.text_base } else { k.c.text_muted };
-    let mut line = row()
-        .key(format!("lang-chip-{at}"))
+    let mut line =
+        row().key(format!("lang-chip-{at}")).h(28.0).radius(k.radius.sm).gap(2.0).center_y().fill(if on { theme::accent().alpha(0.18) } else { rune::Color::TRANSPARENT }).border(1.0, if on { theme::accent() } else { k.c.border_base });
+    let mut label = row()
+        .key(format!("lang-chip-name-{at}"))
+        .role("button")
+        .label(name.clone())
         .h(28.0)
-        .radius(k.radius.sm)
-        .gap(2.0)
+        .pl(space::S2)
+        .pr(if editor.codes.len() > 1 { 2.0 } else { space::S2 })
+        .gap(6.0)
         .center_y()
-        .fill(if on { theme::accent().alpha(0.18) } else { rune::Color::TRANSPARENT })
-        .border(1.0, if on { theme::accent() } else { k.c.border_base });
-    let mut label = row().key(format!("lang-chip-name-{at}")).role("button").label(name.clone()).h(28.0).pl(space::S2).pr(if editor.codes.len() > 1 { 2.0 } else { space::S2 }).gap(6.0).center_y().hover(k.c.hover).cursor(Cursor::Pointer).focusable(true).on_key(crate::ui::widgets::enter_key);
+        .hover(k.c.hover)
+        .cursor(Cursor::Pointer)
+        .focusable(true)
+        .on_key(crate::ui::widgets::enter_key);
     if unnamed {
         label = label.child(icon(&icons::GLOBE, 14.0).color(ink).a11y_hidden());
     }
@@ -241,7 +247,8 @@ fn live_chip(s: &App, k: &Kit, code: String, name: String, slot: usize) -> El {
     let (fill, ink) = if on { (theme::warn(), rune::Color::BLACK) } else { (k.c.layer_03, k.c.text_base) };
     let dot = s.look().voice_ink(slot);
     let pressed = code.clone();
-    row().key(format!("live-language-{code}"))
+    row()
+        .key(format!("live-language-{code}"))
         .role("button")
         .shrink()
         .label(name.clone())

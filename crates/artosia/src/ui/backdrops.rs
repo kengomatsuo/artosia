@@ -9,11 +9,11 @@ use artosia_core::backdrops::{self, Entry, Kind};
 use rune::{Cursor, El, GrowthSpec, Icon, ScrollSpec, SurfaceFit, col, el, icon, row, spacer, text};
 use rune_kit::{Dialog, Kit, Progress, ScrollBar, TextInput};
 
-use crate::ui::motion::OverWindow;
 use crate::backdrops::COLUMNS;
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 use crate::ui::widgets::btn;
 
 /// The width the panel is built for; a place that holds it gives it this much.
@@ -35,17 +35,33 @@ macro_rules! mark {
 }
 
 mark!(CHECK, "b-check", r#"<path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>"#);
-mark!(SKY, "b-sky", r#"<path d="M4.5 12.5C2.8 12.5 1.5 11.2 1.5 9.6C1.5 8.1 2.6 6.9 4.1 6.7C4.6 4.9 6.1 3.5 8.1 3.5C10.3 3.5 12 5 12.3 7C13.7 7.2 14.5 8.3 14.5 9.6C14.5 11.1 13.4 12.5 11.8 12.5H4.5Z" stroke="currentColor" stroke-linejoin="round"/>"#);
+mark!(
+    SKY,
+    "b-sky",
+    r#"<path d="M4.5 12.5C2.8 12.5 1.5 11.2 1.5 9.6C1.5 8.1 2.6 6.9 4.1 6.7C4.6 4.9 6.1 3.5 8.1 3.5C10.3 3.5 12 5 12.3 7C13.7 7.2 14.5 8.3 14.5 9.6C14.5 11.1 13.4 12.5 11.8 12.5H4.5Z" stroke="currentColor" stroke-linejoin="round"/>"#
+);
 mark!(MOUNTAINS, "b-mountains", r#"<path d="M1.5 13L6 5L9 10L10.5 8L14.5 13H1.5Z" stroke="currentColor" stroke-linejoin="round"/>"#);
 mark!(WATER, "b-water", r#"<path d="M1.5 6C3 4.5 4.5 4.5 6 6C7.5 7.5 9 7.5 10.5 6C12 4.5 13.5 4.5 14.5 5.5M1.5 11C3 9.5 4.5 9.5 6 11C7.5 12.5 9 12.5 10.5 11C12 9.5 13.5 9.5 14.5 10.5" stroke="currentColor" stroke-linecap="round"/>"#);
 mark!(NATURE, "b-nature", r#"<path d="M8 14V8M8 8C5 8 3.5 6 3.5 3C6.5 3 8 5 8 8ZM8 10.5C10.5 10.5 12.5 9 12.5 6C10 6 8 7.5 8 10.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
-mark!(LIGHT, "b-light", r#"<circle cx="8" cy="8" r="2.8" stroke="currentColor"/><path d="M8 1.5V3.2M8 12.8V14.5M1.5 8H3.2M12.8 8H14.5M3.4 3.4L4.6 4.6M11.4 11.4L12.6 12.6M3.4 12.6L4.6 11.4M11.4 4.6L12.6 3.4" stroke="currentColor" stroke-linecap="round"/>"#);
+mark!(
+    LIGHT,
+    "b-light",
+    r#"<circle cx="8" cy="8" r="2.8" stroke="currentColor"/><path d="M8 1.5V3.2M8 12.8V14.5M1.5 8H3.2M12.8 8H14.5M3.4 3.4L4.6 4.6M11.4 11.4L12.6 12.6M3.4 12.6L4.6 11.4M11.4 4.6L12.6 3.4" stroke="currentColor" stroke-linecap="round"/>"#
+);
 mark!(NIGHT, "b-night", r#"<path d="M12.5 10.2A5.2 5.2 0 0 1 5.8 3.5A5.2 5.2 0 1 0 12.5 10.2Z" stroke="currentColor" stroke-linejoin="round"/>"#);
-mark!(CANDLES, "b-candles", r#"<path d="M8 1.8C9.4 3.4 9.9 4.5 9.9 5.5C9.9 6.6 9.1 7.3 8 7.3C6.9 7.3 6.1 6.6 6.1 5.5C6.1 4.5 6.6 3.4 8 1.8Z" stroke="currentColor" stroke-linejoin="round"/><rect x="5.5" y="8.5" width="5" height="5.5" rx="0.6" stroke="currentColor"/>"#);
+mark!(
+    CANDLES,
+    "b-candles",
+    r#"<path d="M8 1.8C9.4 3.4 9.9 4.5 9.9 5.5C9.9 6.6 9.1 7.3 8 7.3C6.9 7.3 6.1 6.6 6.1 5.5C6.1 4.5 6.6 3.4 8 1.8Z" stroke="currentColor" stroke-linejoin="round"/><rect x="5.5" y="8.5" width="5" height="5.5" rx="0.6" stroke="currentColor"/>"#
+);
 mark!(CHURCH, "b-church", r#"<path d="M8 1.8V14.2M3.8 5.6H12.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>"#);
 mark!(PEOPLE, "b-people", r#"<circle cx="8" cy="4.2" r="1.7" stroke="currentColor"/><path d="M3 2.5L5.2 7.2M13 2.5L10.8 7.2M5.2 7.2H10.8L10 14H6L5.2 7.2Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>"#);
 mark!(TEXTURE, "b-texture", r#"<rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor"/><path d="M2 8H14M8 2V14" stroke="currentColor" stroke-dasharray="1.6 1.6"/>"#);
-mark!(ALL, "b-all", r#"<rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor"/>"#);
+mark!(
+    ALL,
+    "b-all",
+    r#"<rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor"/>"#
+);
 mark!(SUN, "b-sun", r#"<circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1.8V3.4M8 12.6V14.2M1.8 8H3.4M12.6 8H14.2" stroke="currentColor" stroke-linecap="round"/>"#);
 
 fn category_icon(category: &str) -> &'static Icon {
@@ -91,7 +107,8 @@ fn chip(k: &Kit, key: &str, label: &str, mark: &'static Icon, on: bool, press: i
         .radius(k.radius.md)
         .fill(if on { k.c.layer_04 } else { k.c.layer_02 })
         .hover(k.c.hover)
-        .focusable(true).on_key(crate::ui::widgets::enter_key)
+        .focusable(true)
+        .on_key(crate::ui::widgets::enter_key)
         .cursor(Cursor::Pointer)
         .child(icon(mark, 14.0).color(ink).a11y_hidden())
         .child(text(label.to_string()).font(if on { type_::SMALL_STRONG } else { type_::SMALL }).color(ink).a11y_hidden());
@@ -135,7 +152,18 @@ fn tile(s: &App, k: &Kit, at: usize) -> El {
     };
     let id = entry.id.clone();
     let picked = s.backdrops.picked.as_deref() == Some(entry.id.as_str());
-    let mut frame = el().key(format!("backdrop-{}", entry.id)).role("button").label(entry.title.clone()).w(TILE_W).h(TILE_H).radius(k.radius.md).clip_rounded(k.radius.md).fill(k.c.layer_04).focusable(true).on_key(crate::ui::widgets::enter_key).cursor(Cursor::Pointer);
+    let mut frame = el()
+        .key(format!("backdrop-{}", entry.id))
+        .role("button")
+        .label(entry.title.clone())
+        .w(TILE_W)
+        .h(TILE_H)
+        .radius(k.radius.md)
+        .clip_rounded(k.radius.md)
+        .fill(k.c.layer_04)
+        .focusable(true)
+        .on_key(crate::ui::widgets::enter_key)
+        .cursor(Cursor::Pointer);
     match picture_of(s, entry, false) {
         Some(image) => frame = frame.pixels_fit(image.pixels(), SurfaceFit::Fill),
         // Waiting for its preview, or without one: the title says what it is, so an empty
@@ -225,7 +253,12 @@ fn detail(s: &App, k: &Kit) -> El {
         (Kind::Video, Some(seconds)) => format!("{} x {}, {}", entry.width, entry.height, clock(seconds)),
         _ => format!("{} x {}", entry.width, entry.height),
     };
-    let mut head = row().w_full().gap(space::S2).center_y().child(icon(if entry.kind == Kind::Video { &icons::PLAY } else { &icons::IMAGE }, 14.0).color(k.c.text_muted).a11y_hidden()).child(text(entry.title.clone()).font(type_::BODY_STRONG).color(k.c.text_base).max_lines(2).grow(1.0));
+    let mut head = row()
+        .w_full()
+        .gap(space::S2)
+        .center_y()
+        .child(icon(if entry.kind == Kind::Video { &icons::PLAY } else { &icons::IMAGE }, 14.0).color(k.c.text_muted).a11y_hidden())
+        .child(text(entry.title.clone()).font(type_::BODY_STRONG).color(k.c.text_base).max_lines(2).grow(1.0));
     if entry.wants_dimming() {
         head = head.child(el().help(t::BACKDROPS_DIM()).role("img").label(t::BACKDROPS_DIM()).child(icon(&SUN, 14.0).color(theme::warn_ink()).a11y_hidden()));
     }
@@ -270,14 +303,7 @@ fn host_of(url: &str) -> &str {
 /// The whole browser. `layer` is for anything that must float over the window; nothing here does yet.
 pub(crate) fn panel(s: &App, k: &Kit, _layer: &mut Vec<El>) -> El {
     let search = TextInput::new(&s.backdrops.query).width(None).label(t::BACKDROPS_SEARCH()).placeholder(t::BACKDROPS_SEARCH()).on_edit(|s: &mut App| &mut s.backdrops.query).build(k);
-    col()
-        .key("backdrops-panel")
-        .w(WIDTH)
-        .gap(space::S3)
-        .child(search)
-        .child(chips(s, k))
-        .child(grid(s, k))
-        .child(detail(s, k))
+    col().key("backdrops-panel").w(WIDTH).gap(space::S3).child(search).child(chips(s, k)).child(grid(s, k)).child(detail(s, k))
 }
 
 /// The mark of the browser itself, for the button in Design and the command in search.

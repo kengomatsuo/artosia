@@ -38,12 +38,7 @@ fn main() {
     let prompt = value("prompt").map(|file| std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{file}: {e}")));
 
     // The kept phrases in their order, and all of them end to end.
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&folder)
-        .unwrap_or_else(|e| panic!("{}: {e}", folder.display()))
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.extension().is_some_and(|ext| ext == "wav"))
-        .collect();
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&folder).unwrap_or_else(|e| panic!("{}: {e}", folder.display())).flatten().map(|entry| entry.path()).filter(|path| path.extension().is_some_and(|ext| ext == "wav")).collect();
     files.sort();
     let phrases: Vec<Vec<f32>> = files.iter().map(|file| samples_of(file)).collect();
     let rate = RECOGNISER_RATE as usize;

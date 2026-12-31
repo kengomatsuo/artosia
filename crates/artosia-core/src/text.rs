@@ -44,11 +44,16 @@ pub fn half_width(text: &str) -> Cow<'_, str> {
     if !plain.contains(['【', '】', '〔', '〕']) {
         return plain;
     }
-    Cow::Owned(plain.chars().map(|c| match c {
-        '【' | '〔' => '[',
-        '】' | '〕' => ']',
-        c => c,
-    }).collect())
+    Cow::Owned(
+        plain
+            .chars()
+            .map(|c| match c {
+                '【' | '〔' => '[',
+                '】' | '〕' => ']',
+                c => c,
+            })
+            .collect(),
+    )
 }
 
 /// The letters Unicode does not take apart into a plain letter and an accent.
@@ -308,9 +313,7 @@ pub fn highlight_ranges(text: &str, tokens: &[String]) -> Vec<std::ops::Range<us
     let last = tokens.len().saturating_sub(1);
     let mut ranges: Vec<std::ops::Range<usize>> = Vec::new();
     for word in words(text) {
-        let hit = tokens.iter().enumerate().any(|(i, token)| {
-            match_word(token, &word.norm, i == last).is_some() || word.full.as_ref().is_some_and(|full| match_word(token, full, i == last).is_some())
-        });
+        let hit = tokens.iter().enumerate().any(|(i, token)| match_word(token, &word.norm, i == last).is_some() || word.full.as_ref().is_some_and(|full| match_word(token, full, i == last).is_some()));
         if !hit {
             continue;
         }

@@ -130,13 +130,7 @@ fn suggestion_row(s: &App, k: &Kit, index: usize, suggestion: &Suggestion, picke
 
 /// The title, with whole songs offered under it while a new song has no words yet.
 fn title_block(s: &App, k: &Kit, editor: &Editor) -> El {
-    let input = TextInput::new(&editor.title)
-        .width(None)
-        .label(t::FIELD_TITLE())
-        .on_edit(|s: &mut App| edit_of(s, |editor| &mut editor.title))
-        .on_change(|s: &mut App, _: &mut Tx| s.title_changed())
-        .on_key(title_keys)
-        .build(k);
+    let input = TextInput::new(&editor.title).width(None).label(t::FIELD_TITLE()).on_edit(|s: &mut App| edit_of(s, |editor| &mut editor.title)).on_change(|s: &mut App, _: &mut Tx| s.title_changed()).on_key(title_keys).build(k);
     let mut block = col().key("editor-title").w_full().gap(space::S1).child(section_label(k, t::FIELD_TITLE())).child(input);
     if editor.fetching.is_some() {
         block = block.child(text(t::SUGGEST_FETCHING()).font(type_::SMALL).color(k.c.text_muted));
@@ -172,8 +166,7 @@ fn title_block(s: &App, k: &Kit, editor: &Editor) -> El {
 }
 
 /// The kinds a person can pick for a stanza, in the order of the section buttons and Intro.
-const PICKABLE: [SectionKind; 6] =
-    [SectionKind::Verse, SectionKind::Chorus, SectionKind::PreChorus, SectionKind::Bridge, SectionKind::Intro, SectionKind::Ending];
+const PICKABLE: [SectionKind; 6] = [SectionKind::Verse, SectionKind::Chorus, SectionKind::PreChorus, SectionKind::Bridge, SectionKind::Intro, SectionKind::Ending];
 
 /// Why a stanza has the tag it has, said when the pointer rests on its chip.
 fn why(stanza: &Stanza) -> String {
@@ -243,15 +236,8 @@ fn marks_strip(s: &App, k: &Kit, editor: &Editor) -> Option<El> {
     }
     let apply = row().min_w(148.0).child(btn(t::MARKS_APPLY()).icon(&icons::CHECK).small().hint(t::KEY_MARK()).help(t::MARKS_APPLY_HELP()).focusable().build(k, |s, _| s.change_words(App::apply_marks)));
     let hide = btn(t::MARKS_HIDE()).icon(&icons::CLOSE).small().ghost().icon_only().focusable().build(k, |s, _| s.hide_marks());
-    let mut strip = col()
-        .key("marks-strip")
-        .w_full()
-        .padding(space::S2)
-        .gap(space::S2)
-        .radius(k.radius.md)
-        .fill(k.c.layer_02)
-        .border(1.0, k.c.border_muted)
-        .child(row().w_full().gap(space::S2).center_y().child(chips).child(apply).child(hide));
+    let mut strip =
+        col().key("marks-strip").w_full().padding(space::S2).gap(space::S2).radius(k.radius.md).fill(k.c.layer_02).border(1.0, k.c.border_muted).child(row().w_full().gap(space::S2).center_y().child(chips).child(apply).child(hide));
     let here = editor.lyrics.focused.then(|| proposal.stanza_at(editor.lyrics.range().0)).flatten().filter(|at| proposal.stanzas[*at].is_unmarked());
     if let Some(at) = here {
         let stanza = &proposal.stanzas[at];
@@ -422,15 +408,8 @@ fn part_card(s: &App, k: &Kit, index: usize, section: &Section, open: Option<&cr
         let state = s.preview_state(Some(slide.clone()));
         thumbs = thumbs.child(el().size(THUMB, s.slide_height(THUMB)).child(crate::ui::thumb(s, &state, THUMB)));
     }
-    let mut card = col()
-        .key(format!("part-{index}"))
-        .w_full()
-        .gap(space::S2)
-        .padding(space::S3)
-        .radius(k.radius.md)
-        .fill(theme::surf().raised)
-        .border(2.0, if open.is_some() { theme::accent() } else { rune::Color::TRANSPARENT })
-        .child(header);
+    let mut card =
+        col().key(format!("part-{index}")).w_full().gap(space::S2).padding(space::S3).radius(k.radius.md).fill(theme::surf().raised).border(2.0, if open.is_some() { theme::accent() } else { rune::Color::TRANSPARENT }).child(header);
     if menu {
         card = card.child(kind_choices(k, index, tag));
     }
@@ -589,14 +568,16 @@ fn order_strip(s: &App, k: &Kit, editor: &Editor) -> El {
     if typed {
         tools = tools.child(btn(t::ORDER_AS_WRITTEN()).small().ghost().focusable().build(k, |s, _| s.order_as_written()));
     }
-    let mut block = col()
-        .key("editor-order")
-        .w_full()
-        .px(space::S6)
-        .py(space::S3)
-        .gap(space::S2)
-        .fill(theme::surf().side)
-        .child(row().w_full().gap(space::S2).center_y().child(section_label(k, t::ORDER())).child(text(t::slides(sung.iter().map(|section| section.groups().len().max(1)).sum())).font(type_::SMALL).color(k.c.text_faint)).child(spacer()).child(tools));
+    let mut block = col().key("editor-order").w_full().px(space::S6).py(space::S3).gap(space::S2).fill(theme::surf().side).child(
+        row()
+            .w_full()
+            .gap(space::S2)
+            .center_y()
+            .child(section_label(k, t::ORDER()))
+            .child(text(t::slides(sung.iter().map(|section| section.groups().len().max(1)).sum())).font(type_::SMALL).color(k.c.text_faint))
+            .child(spacer())
+            .child(tools),
+    );
     if editor.order_menu {
         // Each part once, however often it was written: a chorus typed twice is one chorus to add.
         let mut offered: Vec<Tag> = Vec::new();
@@ -643,34 +624,23 @@ fn order_strip(s: &App, k: &Kit, editor: &Editor) -> El {
 
 fn form(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
     let Some(editor) = s.editor.as_ref() else { return el() };
-    let mut column = col()
-        .key("editor-form")
-        .grow(1.0)
-        .min_w(0.0)
-        .h_full()
-        .min_h(0.0)
-        .px(space::S6)
-        .pb(space::S6)
-        .gap(space::S3)
-        .scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE)
-        .child(title_block(s, k, editor));
+    let mut column =
+        col().key("editor-form").grow(1.0).min_w(0.0).h_full().min_h(0.0).px(space::S6).pb(space::S6).gap(space::S3).scroll(ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(title_block(s, k, editor));
     // Who wrote the song and its rights wait behind Song details: filled in last, when at all.
     if editor.details_open {
         column = column
-            .child(
-                row()
-                    .w_full()
-                    .gap(space::S3)
-                    .child(el().grow(1.0).min_w(0.0).child(field(k, t::FIELD_AUTHOR(), &editor.author, |s| edit_of(s, |editor| &mut editor.author))))
-                    .child(el().w(96.0).child(field(k, t::FIELD_KEY(), &editor.key, |s| edit_of(s, |editor| &mut editor.key)))),
-            )
-            .child(
-                row()
-                    .w_full()
-                    .gap(space::S3)
-                    .child(el().grow(1.0).min_w(0.0).child(field(k, t::FIELD_COPYRIGHT(), &editor.copyright, |s| edit_of(s, |editor| &mut editor.copyright))))
-                    .child(el().w(140.0).child(field(k, t::FIELD_CCLI(), &editor.ccli, |s| edit_of(s, |editor| &mut editor.ccli)))),
-            );
+            .child(row().w_full().gap(space::S3).child(el().grow(1.0).min_w(0.0).child(field(k, t::FIELD_AUTHOR(), &editor.author, |s| edit_of(s, |editor| &mut editor.author)))).child(el().w(96.0).child(field(
+                k,
+                t::FIELD_KEY(),
+                &editor.key,
+                |s| edit_of(s, |editor| &mut editor.key),
+            ))))
+            .child(row().w_full().gap(space::S3).child(el().grow(1.0).min_w(0.0).child(field(k, t::FIELD_COPYRIGHT(), &editor.copyright, |s| edit_of(s, |editor| &mut editor.copyright)))).child(el().w(140.0).child(field(
+                k,
+                t::FIELD_CCLI(),
+                &editor.ccli,
+                |s| edit_of(s, |editor| &mut editor.ccli),
+            ))));
     }
     column = column
         .child(row().w_full().center_y().gap(space::S2).child(section_label(k, t::FIELD_LYRICS())).child(spacer()).child(btn(t::BTN_TIDY()).small().ghost().help(t::TIDY_HELP()).focusable().build(k, |s, _| s.change_words(App::tidy_editor))))
@@ -714,11 +684,16 @@ pub fn view(s: &App, k: &Kit, _width: f32, layer: &mut Vec<El>) -> El {
             s.close_editor();
             tx.blur();
         }))
-        .child(btn(t::BTN_SAVE()).primary().hint(t::KEY_SAVE()).focusable().build(k, |s, tx| {
-            s.save_editor();
-            tx.blur();
-        }).key("editor-save"));
-    col().key("editor").w_full().h_full().min_h(0.0).child(header).child(
-        row().w_full().grow(1.0).min_h(0.0).child(form(s, k, layer)),
-    )
+        .child(
+            btn(t::BTN_SAVE())
+                .primary()
+                .hint(t::KEY_SAVE())
+                .focusable()
+                .build(k, |s, tx| {
+                    s.save_editor();
+                    tx.blur();
+                })
+                .key("editor-save"),
+        );
+    col().key("editor").w_full().h_full().min_h(0.0).child(header).child(row().w_full().grow(1.0).min_h(0.0).child(form(s, k, layer)))
 }

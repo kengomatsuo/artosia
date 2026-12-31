@@ -39,7 +39,13 @@ pub static LANGUAGES: &[Language] = &[
     // Written from the briefs like Indonesian, each by its own writer, read back by a second
     // reader on rendered screens, and open for native correction (owner's call, 2026-11-12).
     Language { code: "zh-Hans", name: "\u{7b80}\u{4f53}\u{4e2d}\u{6587}", table: Some(include_str!("../../../docs/i18n/zh-Hans.json")), aliases: &["chinese", "mandarin", "simplified", "tionghoa", "cina", "\u{4e2d}\u{6587}"], listed: true },
-    Language { code: "zh-Hant", name: "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}", table: Some(include_str!("../../../docs/i18n/zh-Hant.json")), aliases: &["chinese", "mandarin", "traditional", "tionghoa", "cina", "\u{4e2d}\u{6587}"], listed: true },
+    Language {
+        code: "zh-Hant",
+        name: "\u{7e41}\u{9ad4}\u{4e2d}\u{6587}",
+        table: Some(include_str!("../../../docs/i18n/zh-Hant.json")),
+        aliases: &["chinese", "mandarin", "traditional", "tionghoa", "cina", "\u{4e2d}\u{6587}"],
+        listed: true,
+    },
     Language { code: "ko", name: "\u{d55c}\u{ad6d}\u{c5b4}", table: Some(include_str!("../../../docs/i18n/ko.json")), aliases: &["korean", "korea"], listed: true },
     Language { code: "ja", name: "\u{65e5}\u{672c}\u{8a9e}", table: Some(include_str!("../../../docs/i18n/ja.json")), aliases: &["japanese", "jepang"], listed: true },
     Language { code: "es", name: "Espa\u{f1}ol", table: Some(include_str!("../../../docs/i18n/es.json")), aliases: &["spanish", "spanyol", "espanol"], listed: true },
@@ -97,8 +103,20 @@ pub fn plural_category(code: &str, count: usize) -> &'static str {
         // No plural: one form for every count.
         "id" | "ms" | "ja" | "ko" | "zh" | "vi" | "th" => "other",
         // Zero counts as singular.
-        "fr" | "pt" => if count <= 1 { "one" } else { "other" },
-        _ => if count == 1 { "one" } else { "other" },
+        "fr" | "pt" => {
+            if count <= 1 {
+                "one"
+            } else {
+                "other"
+            }
+        }
+        _ => {
+            if count == 1 {
+                "one"
+            } else {
+                "other"
+            }
+        }
     }
 }
 
@@ -208,11 +226,7 @@ pub fn rows(lang: usize, name: &'static str, english: Rows) -> Rows {
     static CACHE: OnceLock<Mutex<HashMap<(usize, &'static str), Rows>>> = OnceLock::new();
     let mut cache = CACHE.get_or_init(Default::default).lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     cache.entry((lang, name)).or_insert_with(|| {
-        let built: Vec<(&'static str, &'static str)> = english
-            .iter()
-            .enumerate()
-            .map(|(i, (first, second))| (text(lang, &format!("{name}[{i}].0")).unwrap_or(first), text(lang, &format!("{name}[{i}].1")).unwrap_or(second)))
-            .collect();
+        let built: Vec<(&'static str, &'static str)> = english.iter().enumerate().map(|(i, (first, second))| (text(lang, &format!("{name}[{i}].0")).unwrap_or(first), text(lang, &format!("{name}[{i}].1")).unwrap_or(second))).collect();
         Box::leak(built.into_boxed_slice())
     })
 }

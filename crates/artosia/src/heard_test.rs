@@ -15,13 +15,12 @@ fn model() -> PathBuf {
     if let Some(path) = std::env::var_os("ARTOSIA_MODEL") {
         return path.into();
     }
-    let appdata = std::env::var_os("APPDATA").expect("APPDATA is not set");
+    let appdata = std::env::var_os("APPDATA").unwrap_or_default();
     PathBuf::from(appdata).join("artosia").join("models").join("ggml-base-q5_1.bin")
 }
 
 fn wave(name: &str) -> PathBuf {
-    let dir = std::env::var_os("ARTOSIA_SPEECH_DIR")
-        .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/speech"), PathBuf::from);
+    let dir = std::env::var_os("ARTOSIA_SPEECH_DIR").map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/speech"), PathBuf::from);
     dir.join(format!("{name}.wav"))
 }
 
@@ -99,7 +98,7 @@ fn music_playing_on_this_computer_names_its_song() {
         }
     }
     drop(listener);
-    named.sort_by(|a, b| b.1.cmp(&a.1));
+    named.sort_by_key(|(_, times)| std::cmp::Reverse(*times));
     println!("named in all: {named:?}");
 }
 
@@ -113,11 +112,7 @@ fn music_playing_on_this_computer_names_its_song() {
 #[ignore = "needs a library and readings kept outside the repository"]
 fn kept_readings_name_their_song() {
     let folder = PathBuf::from(std::env::var_os("ARTOSIA_HEARD").expect("ARTOSIA_HEARD is not set"));
-    let truth: Vec<(String, String)> = std::env::var("ARTOSIA_TRUTH")
-        .unwrap_or_default()
-        .split(';')
-        .filter_map(|pair| pair.split_once('=').map(|(label, title)| (label.trim().to_string(), title.trim().to_lowercase())))
-        .collect();
+    let truth: Vec<(String, String)> = std::env::var("ARTOSIA_TRUTH").unwrap_or_default().split(';').filter_map(|pair| pair.split_once('=').map(|(label, title)| (label.trim().to_string(), title.trim().to_lowercase()))).collect();
     let mut files: Vec<PathBuf> = std::fs::read_dir(&folder).expect("the folder of readings").flatten().map(|entry| entry.path()).filter(|path| path.extension().is_some_and(|ext| ext == "tsv")).collect();
     files.sort();
     let (mut all, mut all_first, mut all_three) = (0u32, 0u32, 0u32);
@@ -157,7 +152,7 @@ fn kept_readings_name_their_song() {
             (all, all_first, all_three) = (all + phrases, all_first + first, all_three + three);
         }
     }
-    if all > 0 {
-        println!("songs: {all} phrases, right song first {}%, in three {}%", 100 * all_first / all, 100 * all_three / all);
+    if let (Some(first), Some(three)) = ((100 * all_first).checked_div(all), (100 * all_three).checked_div(all)) {
+        println!("songs: {all} phrases, right song first {first}%, in three {three}%");
     }
 }

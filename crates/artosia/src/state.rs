@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex};
 
 use artosia_core::bible::{Bible, Reference};
 use artosia_core::calendar::{Calendar, Event};
-use artosia_core::giving::{Account, Fund, Gift};
 use artosia_core::deck::{Announcement, Deck, DeckSource, Fill, Person, Slide, Today, announcement_pages, passage_deck, tag_group};
+use artosia_core::giving::{Account, Fund, Gift};
 use artosia_core::plan::{Plan, PlanEntry, PlanItem};
 use artosia_core::search::SongIndex;
 use artosia_core::song::Song;
@@ -353,13 +353,24 @@ pub enum Undo {
     /// A phone taken out of the paired ones, and the PIN there was then.
     Phone(artosia_remote::Paired, String),
     /// An item taken out of a plan, with the plan it was in and whether it was live.
-    PlanItem { plan: i64, at: usize, item: PlanItem, live: bool },
+    PlanItem {
+        plan: i64,
+        at: usize,
+        item: PlanItem,
+        live: bool,
+    },
     Song(Box<Song>),
     Announcement(Announcement),
     /// A body went on a second card: the card as it was, and the id of the one added.
-    Continued { before: Box<Announcement>, added: i64 },
+    Continued {
+        before: Box<Announcement>,
+        added: i64,
+    },
     /// One card's style was given to all: the cards as they were, and the plan's own look when it was changed too.
-    Restyled { cards: Vec<Announcement>, look: Option<(i64, Option<serde_json::Value>)> },
+    Restyled {
+        cards: Vec<Announcement>,
+        look: Option<(i64, Option<serde_json::Value>)>,
+    },
     /// An editor closed with unsaved changes.
     Editor(Box<Editor>),
     /// The search history was forgotten.
@@ -367,13 +378,22 @@ pub enum Undo {
     /// A whole plan was deleted.
     Plan(Box<Plan>),
     /// A plan went back to the usual look; this was its own, and `plan` is the plan it belonged to.
-    PlanLook { plan: i64, look: serde_json::Value },
+    PlanLook {
+        plan: i64,
+        look: serde_json::Value,
+    },
     /// A plan went back to the church's usual languages; this was its own list.
-    PlanLanguages { plan: i64, list: Vec<String> },
+    PlanLanguages {
+        plan: i64,
+        list: Vec<String>,
+    },
     /// A part was taken out of the song in the editor: its words as they were before.
     EditorWords(String),
     /// A language's words were taken out of the song in the editor, from this place in its list.
-    EditorLanguage { at: usize, entry: (String, String) },
+    EditorLanguage {
+        at: usize,
+        entry: (String, String),
+    },
     /// Every recording was deleted; they wait beside the folder until the toast leaves.
     Recordings,
     /// An event was deleted from the calendar.
@@ -381,9 +401,15 @@ pub enum Undo {
     /// A date of an event was cancelled, restored or moved; this is the event as it was.
     EventBack(Event),
     /// A change to the later dates or to all dates of a series: the event as it was, and the id of the new half a split made.
-    Series { before: Event, added: Option<i64> },
+    Series {
+        before: Event,
+        added: Option<i64>,
+    },
     /// A date of a repeating event was dropped on another day or hour; All dates reads the drop.
-    Moved { before: Event, drag: crate::calendar::CalDrag },
+    Moved {
+        before: Event,
+        drag: crate::calendar::CalDrag,
+    },
     /// A calendar was deleted with its events.
     Calendar(Calendar, Vec<Event>),
     /// A person was deleted from the Members list.
@@ -586,7 +612,11 @@ pub struct Snapshot {
 pub enum Step {
     Words(Snapshot),
     /// A body that went on a second card: the first as it was and as it is, and the card added.
-    Continued { before: Snapshot, after: Snapshot, added: Box<Announcement> },
+    Continued {
+        before: Snapshot,
+        after: Snapshot,
+        added: Box<Announcement>,
+    },
 }
 
 /// The editor on the slide: which box is picked and whether it takes the caret, and the history
@@ -1024,12 +1054,7 @@ impl App {
         }
         let announcements = store.announcements().unwrap_or_default();
         let plans = store.plans().unwrap_or_default();
-        let plan = plans
-            .iter()
-            .find(|plan| plan.id == settings.plan)
-            .or(plans.first())
-            .cloned()
-            .unwrap_or_else(|| Plan::named(""));
+        let plan = plans.iter().find(|plan| plan.id == settings.plan).or(plans.first()).cloned().unwrap_or_else(|| Plan::named(""));
         let (remote_tx, remote_rx) = channel();
         let licence_edit = TextEdit::new(settings.licence.clone());
         let church_edit = TextEdit::new(settings.church.clone());
@@ -1488,7 +1513,19 @@ impl App {
     /// Today's date, for announcements that fill themselves with this week's birthdays.
     pub fn today(&self) -> Today<'static> {
         let time = rune::LocalTime::at((self.now * 1000.0) as i64);
-        Today { year: time.year, month: time.month.clamp(1, 12) as u8, day: time.day.clamp(1, 31) as u8, months: t::MONTHS(), weekdays: t::WEEKDAYS(), clock: t::time_of_day, date: t::day_month, total: t::GIVING_TOTAL(), first_weekday: self.settings.first_weekday, church: kept_church(&self.settings.church), words: t::notice_words }
+        Today {
+            year: time.year,
+            month: time.month.clamp(1, 12) as u8,
+            day: time.day.clamp(1, 31) as u8,
+            months: t::MONTHS(),
+            weekdays: t::WEEKDAYS(),
+            clock: t::time_of_day,
+            date: t::day_month,
+            total: t::GIVING_TOTAL(),
+            first_weekday: self.settings.first_weekday,
+            church: kept_church(&self.settings.church),
+            words: t::notice_words,
+        }
     }
 
     /// Every announcement slide in order, each with the place of its announcement in the list.
@@ -1593,7 +1630,11 @@ impl App {
         let from = self.live.as_ref().map(|live| live.index).or(self.open.as_ref().map(|open| open.cursor)).unwrap_or(0);
         let starts: Vec<usize> = section_starts(deck).into_iter().filter(|&at| deck.slides[at].tag.is_some_and(|tag| marker_letter(tag) == letter)).collect();
         let Some(&to) = starts.iter().find(|&&at| at > from).or(starts.first()) else { return false };
-        if self.live.is_some() { self.go_to(to) } else { self.select_at(to) }
+        if self.live.is_some() {
+            self.go_to(to)
+        } else {
+            self.select_at(to)
+        }
         true
     }
 
@@ -1891,10 +1932,7 @@ impl App {
     pub fn open_song(&mut self, at: usize, section: Option<usize>) {
         let Some(song) = self.songs.get(at) else { return };
         let deck = self.deck_of_song(song);
-        let cursor = section
-            .and_then(|section| song.sections().get(section).map(|s| s.tag))
-            .and_then(|tag| deck.slides.iter().position(|slide| slide.tag == Some(tag)))
-            .unwrap_or(0);
+        let cursor = section.and_then(|section| song.sections().get(section).map(|s| s.tag)).and_then(|tag| deck.slides.iter().position(|slide| slide.tag == Some(tag))).unwrap_or(0);
         self.open_deck(deck, None, cursor);
     }
 
@@ -2149,11 +2187,12 @@ impl App {
 
     pub fn go_to(&mut self, index: usize) {
         if let Some(live) = self.live.as_mut()
-            && index < live.deck.slides.len() {
-                live.index = index;
-                self.reveal();
-                self.follow_live();
-            }
+            && index < live.deck.slides.len()
+        {
+            live.index = index;
+            self.reveal();
+            self.follow_live();
+        }
     }
 
     /// Enter in the main window: show the slide with the selector, else go on.
@@ -2197,26 +2236,11 @@ impl App {
                 next_title: self.next_leaves_for().unwrap_or_default(),
                 index: live.index,
                 count: live.deck.slides.len(),
-                chips: live
-                    .deck
-                    .slides
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, slide)| slide.tag.is_some())
-                    .map(|(i, slide)| StageChip {
-                        text: slide.short.clone(),
-                        group: slide.tag.map(tag_group).unwrap_or(0),
-                        active: i == live.index,
-                    })
-                    .collect(),
+                chips: live.deck.slides.iter().enumerate().filter(|(_, slide)| slide.tag.is_some()).map(|(i, slide)| StageChip { text: slide.short.clone(), group: slide.tag.map(tag_group).unwrap_or(0), active: i == live.index }).collect(),
                 message: if self.stage_message_on { self.stage_message.text.clone() } else { String::new() },
                 words: stage_words(),
             },
-            None => StageInfo {
-                message: if self.stage_message_on { self.stage_message.text.clone() } else { String::new() },
-                words: stage_words(),
-                ..StageInfo::default()
-            },
+            None => StageInfo { message: if self.stage_message_on { self.stage_message.text.clone() } else { String::new() }, words: stage_words(), ..StageInfo::default() },
         };
         let run = self.media_layers();
         let mut look = self.look();
@@ -2294,10 +2318,11 @@ impl App {
         }
         if let Some(live) = &self.live
             && let Some(deck) = self.rebuilt(&live.deck.source, live.cut.as_ref().unwrap_or(&cut))
-                && let Some(live) = self.live.as_mut() {
-                    live.index = crate::song_languages::same_place(&live.deck, live.index, &deck);
-                    live.deck = deck;
-                }
+            && let Some(live) = self.live.as_mut()
+        {
+            live.index = crate::song_languages::same_place(&live.deck, live.index, &deck);
+            live.deck = deck;
+        }
     }
 
     /// The deck of the same thing as it reads now; None when it is gone.

@@ -74,11 +74,18 @@ pub enum PlanEntry {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         start: Option<Tag>,
     },
-    Passage { reference: Reference, bible: String, second: Option<String>, title: String },
+    Passage {
+        reference: Reference,
+        bible: String,
+        second: Option<String>,
+        title: String,
+    },
     /// Every announcement, looping.
     Announcements,
     /// A divider such as "Worship" or "Word".
-    Heading { title: String },
+    Heading {
+        title: String,
+    },
     /// A video that plays in front of the background, with its sound.
     Video {
         path: String,
@@ -427,7 +434,14 @@ mod tests {
         let mut plan = Plan::named("Sunday");
         plan.push(PlanEntry::Video { path: "v.mp4".into(), title: "Testimony".into(), end: RunEnd::Next, volume: 80 });
         plan.push(PlanEntry::Audio { path: "a.mp3".into(), title: "Prayer".into(), end: RunEnd::Loop, volume: 60 });
-        let scene = PlanEntry::Scene { title: "Closing".into(), background: "b.png".into(), video: Some(Clip { path: "c.mp4".into(), volume: 70 }), music: Some(Clip { path: "m.mp3".into(), volume: 50 }), logo: true, clears: Clears { video: true, music: false, logo: true } };
+        let scene = PlanEntry::Scene {
+            title: "Closing".into(),
+            background: "b.png".into(),
+            video: Some(Clip { path: "c.mp4".into(), volume: 70 }),
+            music: Some(Clip { path: "m.mp3".into(), volume: 50 }),
+            logo: true,
+            clears: Clears { video: true, music: false, logo: true },
+        };
         plan.push(scene.clone());
         let back: Plan = serde_json::from_str(&serde_json::to_string(&plan).expect("written")).expect("read back");
         assert_eq!(back.items[2].entry, scene);
@@ -443,7 +457,13 @@ mod tests {
     #[test]
     fn a_plan_with_a_powerpoint_round_trips_and_its_file_and_switch_are_optional() {
         let mut plan = Plan::named("Sunday");
-        let deck = PlanEntry::Slides { title: "Lesson".into(), folder: "media/Lesson-1".into(), slides: vec![DeckSlide { number: 2, picture: "slide-002.png".into(), title: "Seeds".into(), text: "Sown on good soil".into(), note: "Hold one up".into() }], file: "Lesson.pptx".into(), play: true };
+        let deck = PlanEntry::Slides {
+            title: "Lesson".into(),
+            folder: "media/Lesson-1".into(),
+            slides: vec![DeckSlide { number: 2, picture: "slide-002.png".into(), title: "Seeds".into(), text: "Sown on good soil".into(), note: "Hold one up".into() }],
+            file: "Lesson.pptx".into(),
+            play: true,
+        };
         plan.push(deck.clone());
         let back: Plan = serde_json::from_str(&serde_json::to_string(&plan).expect("written")).expect("read back");
         assert_eq!(back.items[0].entry, deck);

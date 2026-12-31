@@ -16,9 +16,8 @@ use crate::text::{edit_distance, half_width, highlight_ranges, normalize, typo_b
 
 /// MyBible's book numbers for the 66 books, in canonical order.
 const MYBIBLE_NUMBERS: [u16; 66] = [
-    10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 190, 220, 230, 240, 250, 260, 290, 300, 310,
-    330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510, 520, 530, 540, 550,
-    560, 570, 580, 590, 600, 610, 620, 630, 640, 650, 660, 670, 680, 690, 700, 710, 720, 730,
+    10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 190, 220, 230, 240, 250, 260, 290, 300, 310, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510, 520, 530, 540, 550, 560,
+    570, 580, 590, 600, 610, 620, 630, 640, 650, 660, 670, 680, 690, 700, 710, 720, 730,
 ];
 
 /// English names and the short forms people type, spaces removed. The first alias is the
@@ -171,17 +170,72 @@ const BOOKS_ID: [&[&str]; 66] = [
 /// The Indonesian names as a slide prints them, in canonical order: the first alias of each
 /// row of `BOOKS_ID` with its spaces, hyphens and capitals back (same source, same day).
 const NAMES_ID: [&str; 66] = [
-    "Kejadian", "Keluaran", "Imamat", "Bilangan", "Ulangan", "Yosua",
-    "Hakim-hakim", "Rut", "1 Samuel", "2 Samuel", "1 Raja-raja", "2 Raja-raja",
-    "1 Tawarikh", "2 Tawarikh", "Ezra", "Nehemia", "Ester", "Ayub",
-    "Mazmur", "Amsal", "Pengkhotbah", "Kidung Agung", "Yesaya", "Yeremia",
-    "Ratapan", "Yehezkiel", "Daniel", "Hosea", "Yoel", "Amos",
-    "Obaja", "Yunus", "Mikha", "Nahum", "Habakuk", "Zefanya",
-    "Hagai", "Zakharia", "Maleakhi", "Matius", "Markus", "Lukas",
-    "Yohanes", "Kisah Para Rasul", "Roma", "1 Korintus", "2 Korintus", "Galatia",
-    "Efesus", "Filipi", "Kolose", "1 Tesalonika", "2 Tesalonika", "1 Timotius",
-    "2 Timotius", "Titus", "Filemon", "Ibrani", "Yakobus", "1 Petrus",
-    "2 Petrus", "1 Yohanes", "2 Yohanes", "3 Yohanes", "Yudas", "Wahyu",
+    "Kejadian",
+    "Keluaran",
+    "Imamat",
+    "Bilangan",
+    "Ulangan",
+    "Yosua",
+    "Hakim-hakim",
+    "Rut",
+    "1 Samuel",
+    "2 Samuel",
+    "1 Raja-raja",
+    "2 Raja-raja",
+    "1 Tawarikh",
+    "2 Tawarikh",
+    "Ezra",
+    "Nehemia",
+    "Ester",
+    "Ayub",
+    "Mazmur",
+    "Amsal",
+    "Pengkhotbah",
+    "Kidung Agung",
+    "Yesaya",
+    "Yeremia",
+    "Ratapan",
+    "Yehezkiel",
+    "Daniel",
+    "Hosea",
+    "Yoel",
+    "Amos",
+    "Obaja",
+    "Yunus",
+    "Mikha",
+    "Nahum",
+    "Habakuk",
+    "Zefanya",
+    "Hagai",
+    "Zakharia",
+    "Maleakhi",
+    "Matius",
+    "Markus",
+    "Lukas",
+    "Yohanes",
+    "Kisah Para Rasul",
+    "Roma",
+    "1 Korintus",
+    "2 Korintus",
+    "Galatia",
+    "Efesus",
+    "Filipi",
+    "Kolose",
+    "1 Tesalonika",
+    "2 Tesalonika",
+    "1 Timotius",
+    "2 Timotius",
+    "Titus",
+    "Filemon",
+    "Ibrani",
+    "Yakobus",
+    "1 Petrus",
+    "2 Petrus",
+    "1 Yohanes",
+    "2 Yohanes",
+    "3 Yohanes",
+    "Yudas",
+    "Wahyu",
 ];
 
 /// Whether a Bible's language field says Indonesian. MyBible modules write `id` or `in`,
@@ -199,9 +253,7 @@ pub fn book_name(book: u8, language: &str) -> &'static str {
 }
 
 /// Books in the order a short prefix should prefer them: "jo" means John before Joshua.
-const POPULAR: [u8; 30] = [
-    43, 19, 40, 45, 1, 42, 20, 23, 44, 46, 41, 49, 50, 58, 66, 59, 2, 47, 48, 62, 51, 60, 5, 24, 55, 54, 52, 27, 6, 18,
-];
+const POPULAR: [u8; 30] = [43, 19, 40, 45, 1, 42, 20, 23, 44, 46, 41, 49, 50, 58, 66, 59, 2, 47, 48, 62, 51, 60, 5, 24, 55, 54, 52, 27, 6, 18];
 
 /// The book a file calls by one of its full names or short forms, in English or Indonesian.
 pub(crate) fn book_named(name: &str) -> Option<u8> {
@@ -226,9 +278,28 @@ const COUNTED: [&str; 19] = ["chapter", "chapters", "chap", "ch", "pasal", "bab"
 
 /// The same for the writing with no spaces between words, each with what it says.
 const SIGNS: [(&str, Join); 22] = [
-    ("章", Join::Colon), ("篇", Join::Colon), ("編", Join::Colon), ("장", Join::Colon), ("편", Join::Colon), ("节", Join::Colon), ("節", Join::Colon), ("절", Join::Colon),
-    ("第", Join::Space), ("제", Join::Space), ("まで", Join::Space), ("까지", Join::Space), ("から", Join::Dash), ("부터", Join::Dash), ("에서", Join::Dash), ("到", Join::Dash), ("至", Join::Dash),
-    ("和", Join::List), ("及", Join::List), ("と", Join::List), ("와", Join::List), ("과", Join::List),
+    ("章", Join::Colon),
+    ("篇", Join::Colon),
+    ("編", Join::Colon),
+    ("장", Join::Colon),
+    ("편", Join::Colon),
+    ("节", Join::Colon),
+    ("節", Join::Colon),
+    ("절", Join::Colon),
+    ("第", Join::Space),
+    ("제", Join::Space),
+    ("まで", Join::Space),
+    ("까지", Join::Space),
+    ("から", Join::Dash),
+    ("부터", Join::Dash),
+    ("에서", Join::Dash),
+    ("到", Join::Dash),
+    ("至", Join::Dash),
+    ("和", Join::List),
+    ("及", Join::List),
+    ("と", Join::List),
+    ("와", Join::List),
+    ("과", Join::List),
 ];
 
 /// What a word between the numbers of a reference says; None for a word that is no part of one.
@@ -532,9 +603,7 @@ fn canonical(mybible_number: u16) -> Option<u8> {
 /// A translation's code, name and language, read without loading its verses.
 pub fn describe(path: &Path) -> Result<(String, String, String), BibleError> {
     let db = rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-    let info = |key: &str| -> String {
-        db.query_row("select value from info where name = ?1", [key], |row| row.get::<_, String>(0)).unwrap_or_default()
-    };
+    let info = |key: &str| -> String { db.query_row("select value from info where name = ?1", [key], |row| row.get::<_, String>(0)).unwrap_or_default() };
     db.query_row("select count(*) from verses limit 1", [], |row| row.get::<_, i64>(0))?;
     let code = path.file_stem().map(|stem| stem.to_string_lossy().to_uppercase()).unwrap_or_default();
     let name = info("description");
@@ -560,9 +629,7 @@ impl Bible {
     /// Reads a MyBible module. `code` falls back to the file stem in capitals.
     pub fn open(path: &Path) -> Result<Bible, BibleError> {
         let db = rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        let info = |key: &str| -> String {
-            db.query_row("select value from info where name = ?1", [key], |row| row.get::<_, String>(0)).unwrap_or_default()
-        };
+        let info = |key: &str| -> String { db.query_row("select value from info where name = ?1", [key], |row| row.get::<_, String>(0)).unwrap_or_default() };
         let code = path.file_stem().map(|stem| stem.to_string_lossy().to_uppercase()).unwrap_or_default();
         let mut names: Vec<(u8, String, String)> = Vec::new();
         {
@@ -578,9 +645,7 @@ impl Bible {
         let mut verses: Vec<Verse> = Vec::new();
         {
             let mut statement = db.prepare("select book_number, chapter, verse, text from verses order by book_number, chapter, verse")?;
-            let rows = statement.query_map([], |row| {
-                Ok((row.get::<_, f64>(0)?, row.get::<_, f64>(1)?, row.get::<_, f64>(2)?, row.get::<_, String>(3)?))
-            })?;
+            let rows = statement.query_map([], |row| Ok((row.get::<_, f64>(0)?, row.get::<_, f64>(1)?, row.get::<_, f64>(2)?, row.get::<_, String>(3)?)))?;
             for row in rows {
                 let (number, chapter, verse, text) = row?;
                 let Some(book) = canonical(number as u16) else { continue };
@@ -626,13 +691,7 @@ impl Bible {
     }
 
     /// Builds a translation from verses already in canonical order.
-    pub fn from_parts(
-        code: String,
-        name: Option<String>,
-        language: String,
-        names: Vec<(u8, String, String)>,
-        mut verses: Vec<Verse>,
-    ) -> Result<Bible, BibleError> {
+    pub fn from_parts(code: String, name: Option<String>, language: String, names: Vec<(u8, String, String)>, mut verses: Vec<Verse>) -> Result<Bible, BibleError> {
         if verses.is_empty() {
             return Err(BibleError::Empty);
         }
@@ -851,11 +910,7 @@ impl Bible {
             })
             .collect();
         scored.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
-        scored
-            .into_iter()
-            .take(limit)
-            .map(|(_, index, complete, phrase)| VerseHit { index, ranges: highlight_ranges(&self.verses[index].text, &tokens), complete, phrase })
-            .collect()
+        scored.into_iter().take(limit).map(|(_, index, complete, phrase)| VerseHit { index, ranges: highlight_ranges(&self.verses[index].text, &tokens), complete, phrase }).collect()
     }
 }
 

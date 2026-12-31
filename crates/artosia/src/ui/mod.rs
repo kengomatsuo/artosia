@@ -7,22 +7,22 @@ mod bibles;
 mod calendar;
 pub(crate) mod colour;
 mod editor;
+mod gallery;
+mod giving;
 mod languages;
-mod moving;
-pub(crate) mod motion;
-pub(crate) mod onboard;
 pub(crate) mod live;
 pub(crate) mod look;
+pub(crate) mod motion;
+mod moving;
+pub(crate) mod onboard;
 mod palette;
 mod people;
-mod giving;
 pub(crate) mod plan;
 mod plans;
 mod pptx_import;
-mod web_songs;
 mod scene;
 mod sheets;
-mod gallery;
+mod web_songs;
 pub use sheets::SETTINGS_FIRST;
 mod shell;
 mod slide_edit;
@@ -60,15 +60,7 @@ pub fn sample_slide() -> artosia_core::deck::Slide {
 
 /// The pictures the previews draw.
 pub fn media(s: &App) -> Media<'_> {
-    Media {
-        picture: s.picture.as_ref().map(|(_, image)| image.pixels()),
-        video: false,
-        logo: s.logo.as_ref().map(|(_, image)| image.pixels()),
-        slide: None,
-        qris: None,
-        photo2: None,
-        item: None,
-    }
+    Media { picture: s.picture.as_ref().map(|(_, image)| image.pixels()), video: false, logo: s.logo.as_ref().map(|(_, image)| image.pixels()), slide: None, qris: None, photo2: None, item: None }
 }
 
 /// A screen state drawn small as the projector shows it, in the projector's own shape.
@@ -138,14 +130,7 @@ pub(crate) fn topbar(s: &App, k: &Kit, insets: rune::ChromeInsets) -> El {
         .pr(space::S4 + insets.trailing)
         .gap(space::S3)
         .center_y()
-        .child(
-            row()
-                .grow(1.0)
-                .gap(space::S2)
-                .center_y()
-                .child(icon(&icons::LOGO, 18.0).color(k.c.text_base).a11y_hidden())
-                .child(text(t::APP_NAME()).font(type_::TITLE).color(k.c.text_base)),
-        )
+        .child(row().grow(1.0).gap(space::S2).center_y().child(icon(&icons::LOGO, 18.0).color(k.c.text_base).a11y_hidden()).child(text(t::APP_NAME()).font(type_::TITLE).color(k.c.text_base)))
         .child(search)
         .child(
             row()
@@ -197,17 +182,17 @@ pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
         .gap(space::S2)
         .center_y()
         .child(btn(t::BTN_SCREENS()).icon(&icons::SCREEN).small().ghost().anchor(Command::Screens, Place::Bar).build(k, |s, _| s.sheet = Sheet::Screens))
+        .child(row().key("output-status").gap(space::S2).center_y().min_w(0.0).pr(space::S3).child(el().size(8.0, 8.0).fill(lamp).a11y_hidden()).child(text(words).font(type_::SMALL).color(k.c.text_muted).truncate()))
         .child(
-            row()
-                .key("output-status")
-                .gap(space::S2)
-                .center_y()
-                .min_w(0.0)
-                .pr(space::S3)
-                .child(el().size(8.0, 8.0).fill(lamp).a11y_hidden())
-                .child(text(words).font(type_::SMALL).color(k.c.text_muted).truncate()),
+            btn(t::BTN_PHONE())
+                .icon(&icons::PHONE)
+                .small()
+                .ghost()
+                .active(s.remote.is_some())
+                .help(if s.remote.is_some() { t::REMOTE_ON() } else { t::BTN_PHONE() })
+                .anchor(Command::Remote, Place::Bar)
+                .build(k, |s, _| s.sheet = Sheet::Remote),
         )
-        .child(btn(t::BTN_PHONE()).icon(&icons::PHONE).small().ghost().active(s.remote.is_some()).help(if s.remote.is_some() { t::REMOTE_ON() } else { t::BTN_PHONE() }).anchor(Command::Remote, Place::Bar).build(k, |s, _| s.sheet = Sheet::Remote))
         .child(btn(t::BTN_STREAM()).icon(&icons::STREAM).small().ghost().active(s.stream.is_some()).anchor(Command::Stream, Place::Bar).build(k, |s, _| s.open_stream()))
         .child(btn(t::BTN_LISTEN()).icon(&icons::MIC).small().ghost().active(s.listener.is_some()).anchor(Command::Listen, Place::Bar).build(k, |s, _| s.open_listen()));
     // The stream dialog is closed during a service: how the stream stands is read here.
@@ -228,17 +213,10 @@ pub(crate) fn statusbar(s: &App, k: &Kit) -> El {
     }
     // Lit for as long as what is heard is being kept, and a press opens where that is switched.
     if s.recording() {
-        bar = bar.child(
-            crate::ui::widgets::state_pill(t::REC_ON(), theme::accent(), theme::on_accent())
-                .key("recording")
-                .role("button")
-                .label(t::REC_ON())
-                .cursor(Cursor::Pointer)
-                .on_press(|s: &mut App| {
-                    s.open_listen();
-                    s.listen_part = 1;
-                }),
-        );
+        bar = bar.child(crate::ui::widgets::state_pill(t::REC_ON(), theme::accent(), theme::on_accent()).key("recording").role("button").label(t::REC_ON()).cursor(Cursor::Pointer).on_press(|s: &mut App| {
+            s.open_listen();
+            s.listen_part = 1;
+        }));
     }
     bar.child(spacer()).children(key_hints(s, k)).child(
         row()
@@ -324,26 +302,11 @@ fn page(s: &App, cx: &mut Cx<App>, k: &Kit, layer: &mut Vec<El>) -> El {
 
 /// While files hover over the window: a ring round it and what a drop does, in its middle.
 fn drop_veil(k: &Kit) -> El {
-    el().key("drop-veil")
-        .absolute(0.0, 0.0)
-        .w_full()
-        .h_full()
-        .px(space::S3).py(space::S3)
-        .fill(rune::Color::BLACK.alpha(0.45))
-        .a11y_hidden()
-        .child(
-            el().w_full()
-                .h_full()
-                .radius(k.radius.lg)
-                .border(3.0, theme::accent())
-                .border_dash(14.0, 8.0)
-                .center()
-                .child(
-                    col().gap(space::S2).center().px(space::S6).py(space::S4).radius(k.radius.lg).fill(k.c.layer_01)
-                        .child(icon(&icons::IMPORT, 28.0).color(theme::accent()))
-                        .child(text(t::DROP_HINT()).font(type_::BODY_STRONG).color(k.c.text_base)),
-                ),
-        )
+    el().key("drop-veil").absolute(0.0, 0.0).w_full().h_full().px(space::S3).py(space::S3).fill(rune::Color::BLACK.alpha(0.45)).a11y_hidden().child(
+        el().w_full().h_full().radius(k.radius.lg).border(3.0, theme::accent()).border_dash(14.0, 8.0).center().child(
+            col().gap(space::S2).center().px(space::S6).py(space::S4).radius(k.radius.lg).fill(k.c.layer_01).child(icon(&icons::IMPORT, 28.0).color(theme::accent())).child(text(t::DROP_HINT()).font(type_::BODY_STRONG).color(k.c.text_base)),
+        ),
+    )
 }
 
 pub fn view(s: &App, cx: &mut Cx<App>) -> El {

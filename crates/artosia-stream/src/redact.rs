@@ -147,30 +147,15 @@ mod tests {
 
     #[test]
     fn rtmp_key_is_hidden() {
-        assert_eq!(
-            redact_url("rtmp://a.rtmp.youtube.com/live2/abcd-efgh-1234"),
-            "rtmp://a.rtmp.youtube.com/live2/***"
-        );
-        assert_eq!(
-            redact_url("rtmps://live-api-s.facebook.com:443/rtmp/FB-123-0-Abc"),
-            "rtmps://live-api-s.facebook.com:443/rtmp/***"
-        );
+        assert_eq!(redact_url("rtmp://a.rtmp.youtube.com/live2/abcd-efgh-1234"), "rtmp://a.rtmp.youtube.com/live2/***");
+        assert_eq!(redact_url("rtmps://live-api-s.facebook.com:443/rtmp/FB-123-0-Abc"), "rtmps://live-api-s.facebook.com:443/rtmp/***");
     }
 
     #[test]
     fn query_values_and_passwords_are_hidden() {
-        assert_eq!(
-            redact_url("rtmp://h/app/key?token=SECRET&x=1"),
-            "rtmp://h/app/***?token=***&x=***"
-        );
-        assert_eq!(
-            redact_url("rtmp://user:pw@h/app/key"),
-            "rtmp://user:***@h/app/***"
-        );
-        assert_eq!(
-            redact_url("srt://h:9000?passphrase=hunter2hunter2&streamid=room"),
-            "srt://h:9000?passphrase=***&streamid=***"
-        );
+        assert_eq!(redact_url("rtmp://h/app/key?token=SECRET&x=1"), "rtmp://h/app/***?token=***&x=***");
+        assert_eq!(redact_url("rtmp://user:pw@h/app/key"), "rtmp://user:***@h/app/***");
+        assert_eq!(redact_url("srt://h:9000?passphrase=hunter2hunter2&streamid=room"), "srt://h:9000?passphrase=***&streamid=***");
     }
 
     #[test]
@@ -196,13 +181,8 @@ mod tests {
 
     #[test]
     fn srt_passphrase_is_masked_in_text() {
-        let r = Redactor::new(&[Destination::Srt(
-            "srt://h:1?passphrase=longsecretvalue".to_string(),
-        )]);
-        assert!(
-            !r.clean("bad passphrase longsecretvalue")
-                .contains("longsecret")
-        );
+        let r = Redactor::new(&[Destination::Srt("srt://h:1?passphrase=longsecretvalue".to_string())]);
+        assert!(!r.clean("bad passphrase longsecretvalue").contains("longsecret"));
     }
 
     #[test]
@@ -210,9 +190,6 @@ mod tests {
         let r = Redactor::default();
         let l = r.label(&Destination::Rtmp("rtmp://h/app/KEY".into()));
         assert!(!l.contains("KEY"));
-        assert!(
-            r.label(&Destination::Record("a.mp4".into()))
-                .contains("a.mp4")
-        );
+        assert!(r.label(&Destination::Record("a.mp4".into())).contains("a.mp4"));
     }
 }

@@ -324,7 +324,11 @@ pub fn rows(s: &App, k: &Kit, target: ColourFor, label: &'static str, quick: &[(
         .focusable(true)
         .on_key(super::widgets::enter_key)
         .cursor(Cursor::Pointer)
-        .child(if custom { el().size(24.0, 24.0).radius(k.radius.sm).fill(rgb(now)).border(1.0, k.c.border_strong).a11y_hidden() } else { el().size(24.0, 24.0).radius(k.radius.sm).linear_gradient(std::f32::consts::FRAC_PI_2, rainbow()).a11y_hidden() })
+        .child(if custom {
+            el().size(24.0, 24.0).radius(k.radius.sm).fill(rgb(now)).border(1.0, k.c.border_strong).a11y_hidden()
+        } else {
+            el().size(24.0, 24.0).radius(k.radius.sm).linear_gradient(std::f32::consts::FRAC_PI_2, rainbow()).a11y_hidden()
+        })
         .child(text(t::COLOUR_MORE()).font(type_::BODY).color(k.c.text_base))
         .child(icon(if open { k.glyph.chevron_up } else { k.glyph.chevron_down }, 14.0).color(k.c.text_muted).a11y_hidden())
         .on_press(move |s: &mut App| s.toggle_colour(target));
@@ -416,17 +420,12 @@ fn panel(s: &App, k: &Kit, target: ColourFor, label: &'static str) -> El {
                 .on_press(|s: &mut App| s.colour.more = !s.colour.more),
         )
         .children(s.colour.more.then(|| {
-            let field = TextInput::new(&s.colour.code)
-                .width(None)
-                .label(t::LOOK_COLOUR_HEX())
-                .placeholder(t::LOOK_COLOUR_HEX_HINT())
-                .on_edit(|s: &mut App| &mut s.colour.code)
-                .on_change(|s: &mut App, _: &mut Tx| {
-                    if let (Some(target), Some(colour)) = (s.colour.open, parse_hex(&s.colour.code.text)) {
-                        s.colour.hsv = rgb_to_hsv(colour);
-                        apply(s, target, colour);
-                    }
-                });
+            let field = TextInput::new(&s.colour.code).width(None).label(t::LOOK_COLOUR_HEX()).placeholder(t::LOOK_COLOUR_HEX_HINT()).on_edit(|s: &mut App| &mut s.colour.code).on_change(|s: &mut App, _: &mut Tx| {
+                if let (Some(target), Some(colour)) = (s.colour.open, parse_hex(&s.colour.code.text)) {
+                    s.colour.hsv = rgb_to_hsv(colour);
+                    apply(s, target, colour);
+                }
+            });
             row().gap(space::S2).center_y().child(text("#").font(type_::BODY).color(k.c.text_muted).a11y_hidden()).child(el().w(140.0).child(field.build(k)))
         }));
     col()

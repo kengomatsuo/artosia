@@ -21,9 +21,9 @@ use std::time::Duration;
 
 pub use audio::{LevelMeter, RECOGNISER_RATE, Resampler, level_from_rms, mix_to_mono, read_wav, rms, write_wav};
 pub use segment::{Phrase, Segmenter, SegmenterConfig, audio_ctx_for, coalesce};
-pub use tempo::{MAX_BPM, MIN_BPM, Tempo, TempoTracker};
 #[doc(hidden)]
 pub use tempo::Frame as TempoFrame;
+pub use tempo::{MAX_BPM, MIN_BPM, Tempo, TempoTracker};
 pub use text::clean_text;
 
 /// An audio input the system offers.
@@ -185,12 +185,7 @@ impl Listener {
     /// Levels work whatever `model` is. If the model file is missing or the build has no
     /// recogniser, one `Heard::Problem` says so and listening continues for levels only.
     /// `language` is `"id"`, `"en"`, or `"auto"`.
-    pub fn start(
-        device: Option<&str>,
-        model: &Path,
-        language: &str,
-        on_heard: impl Fn(Heard) + Send + 'static,
-    ) -> Result<Listener, ListenError> {
+    pub fn start(device: Option<&str>, model: &Path, language: &str, on_heard: impl Fn(Heard) + Send + 'static) -> Result<Listener, ListenError> {
         Self::start_keeping(device, model, language, None, on_heard)
     }
 
@@ -198,13 +193,7 @@ impl Listener {
     /// folder as a 16 kHz wave file, whether or not there is a recogniser to read it:
     /// `Heard::Kept` says which, and `Heard::Read` what was read in it. The folder must exist.
     /// Nothing is kept without it.
-    pub fn start_keeping(
-        device: Option<&str>,
-        model: &Path,
-        language: &str,
-        keep: Option<&Path>,
-        on_heard: impl Fn(Heard) + Send + 'static,
-    ) -> Result<Listener, ListenError> {
+    pub fn start_keeping(device: Option<&str>, model: &Path, language: &str, keep: Option<&Path>, on_heard: impl Fn(Heard) + Send + 'static) -> Result<Listener, ListenError> {
         let on_heard = Mutex::new(on_heard);
         let emit: Emit = Arc::new(move |h| {
             if let Ok(f) = on_heard.lock() {
@@ -213,18 +202,8 @@ impl Listener {
         });
         let stop = Arc::new(AtomicBool::new(false));
         let (ready_tx, ready_rx) = mpsc::sync_channel::<Result<(), ListenError>>(1);
-        let job = Job {
-            device: device.map(str::to_string),
-            model: model.to_path_buf(),
-            language: language.to_string(),
-            keep: keep.map(Path::to_path_buf),
-            emit,
-            stop: stop.clone(),
-        };
-        let worker = std::thread::Builder::new()
-            .name("artosia-listen".into())
-            .spawn(move || job.run(ready_tx))
-            .map_err(|e| ListenError::Thread(e.to_string()))?;
+        let job = Job { device: device.map(str::to_string), model: model.to_path_buf(), language: language.to_string(), keep: keep.map(Path::to_path_buf), emit, stop: stop.clone() };
+        let worker = std::thread::Builder::new().name("artosia-listen".into()).spawn(move || job.run(ready_tx)).map_err(|e| ListenError::Thread(e.to_string()))?;
         match ready_rx.recv() {
             Ok(Ok(())) => Ok(Listener { stop, worker: Some(worker) }),
             Ok(Err(e)) => {
@@ -286,13 +265,7 @@ fn read_phrase(recogniser: &mut dyn recogniser::Recogniser, phrase: &Phrase, las
 /// microphone, in place of a microphone, and reports every phrase that ended as `Heard::Final`
 /// (progress reads are skipped: nobody is watching them). Blocks until done, so call it from a
 /// test or a tool, never from a window's thread. `samples` are mono at `sample_rate`.
-pub fn hear_samples(
-    samples: &[f32],
-    sample_rate: u32,
-    model: &Path,
-    language: &str,
-    mut on_heard: impl FnMut(Heard),
-) -> Result<(), String> {
+pub fn hear_samples(samples: &[f32], sample_rate: u32, model: &Path, language: &str, mut on_heard: impl FnMut(Heard)) -> Result<(), String> {
     let mut recogniser = recogniser::load(model, language)?;
     let mut resampler = Resampler::new(sample_rate, RECOGNISER_RATE);
     let mut segmenter = Segmenter::new(SegmenterConfig::default());

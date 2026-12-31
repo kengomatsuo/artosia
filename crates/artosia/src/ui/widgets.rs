@@ -76,20 +76,7 @@ pub fn wrapped(words: impl Into<String>) -> El {
 }
 
 pub fn btn(label: impl Into<String>) -> Btn {
-    Btn {
-        label: label.into(),
-        icon: None,
-        kind: Kind::Plain,
-        hint: None,
-        key_icon: None,
-        height: 32.0,
-        grow: false,
-        disabled: false,
-        help: None,
-        icon_only: false,
-        focus: false,
-        anchor: None,
-    }
+    Btn { label: label.into(), icon: None, kind: Kind::Plain, hint: None, key_icon: None, height: 32.0, grow: false, disabled: false, help: None, icon_only: false, focus: false, anchor: None }
 }
 
 impl Btn {
@@ -173,7 +160,13 @@ impl Btn {
         let dark_fill = matches!(self.kind, Kind::Primary | Kind::Toggle(true) | Kind::Active);
         let (hover, pressed) = if dark_fill { (Color::BLACK.alpha(0.08), Color::BLACK.alpha(0.16)) } else { (c.hover, c.pressed) };
         let font = if self.height >= 44.0 { type_::TITLE } else { type_::BODY_STRONG };
-        let pad = if self.icon_only { 0.0 } else if self.height <= 26.0 { 8.0 } else { 12.0 };
+        let pad = if self.icon_only {
+            0.0
+        } else if self.height <= 26.0 {
+            8.0
+        } else {
+            12.0
+        };
         let mut e = row().role("button").label(self.label.clone()).h(self.height).px(pad).gap(6.0).center().radius(k.radius.md).fill(fill);
         // An icon alone is a square.
         if self.icon_only {
@@ -456,11 +449,8 @@ impl Tile {
         let mut e = rune::col().role("button").label(name).h(self.height).grow(self.share).min_w(0.0).px(3.0).gap(4.0).center().radius(k.radius.md).fill(fill);
         let mut caps = self.keys.filter(|keys| in_reach(keys)).map(|keys| keycaps(k, keys, filled.then_some(ink)));
         if let Some(glyph) = self.icon {
-            let face = if self.key_face {
-                el().size(28.0, 24.0).center().radius(5.0).fill(ink.alpha(0.14)).child(icon(glyph, 16.0).color(ink)).a11y_hidden()
-            } else {
-                icon(glyph, if self.thin { 16.0 } else { 20.0 }).color(ink).a11y_hidden()
-            };
+            let face =
+                if self.key_face { el().size(28.0, 24.0).center().radius(5.0).fill(ink.alpha(0.14)).child(icon(glyph, 16.0).color(ink)).a11y_hidden() } else { icon(glyph, if self.thin { 16.0 } else { 20.0 }).color(ink).a11y_hidden() };
             let beside = if self.thin { caps.take() } else { None };
             e = e.child(row().h(if self.key_face { 24.0 } else { 20.0 }).gap(3.0).center().child(face).children(beside));
         }

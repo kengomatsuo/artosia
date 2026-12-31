@@ -104,14 +104,40 @@ impl RemoteEvent {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RemoteEdit {
     /// Words of a card; a field left None is not the phone's change.
-    Card { id: i64, rev: u64, title: Option<String>, body: Option<String> },
+    Card {
+        id: i64,
+        rev: u64,
+        title: Option<String>,
+        body: Option<String>,
+    },
     /// A person; id 0 adds one and its `rev` is not looked at.
-    Person { id: i64, rev: u64, name: String, day: u8, month: u8 },
-    PersonDelete { id: i64, rev: u64 },
+    Person {
+        id: i64,
+        rev: u64,
+        name: String,
+        day: u8,
+        month: u8,
+    },
+    PersonDelete {
+        id: i64,
+        rev: u64,
+    },
     /// One date of an event; id 0 adds a single event on `date`.
-    Event { id: i64, original: String, rev: u64, name: String, date: String, start: u16, end: u16 },
+    Event {
+        id: i64,
+        original: String,
+        rev: u64,
+        name: String,
+        date: String,
+        start: u16,
+        end: u16,
+    },
     /// Takes one date out of the calendar.
-    EventDelete { id: i64, original: String, rev: u64 },
+    EventDelete {
+        id: i64,
+        original: String,
+        rev: u64,
+    },
 }
 
 impl RemoteEdit {
@@ -162,7 +188,18 @@ fn clean(text: &str, max: usize, lines: bool) -> Option<String> {
     if text.chars().count() > max {
         return None;
     }
-    let kept: String = text.chars().map(|c| if c == '\n' && lines { c } else if c.is_control() { ' ' } else { c }).collect();
+    let kept: String = text
+        .chars()
+        .map(|c| {
+            if c == '\n' && lines {
+                c
+            } else if c.is_control() {
+                ' '
+            } else {
+                c
+            }
+        })
+        .collect();
     Some(kept.trim().to_string())
 }
 
@@ -235,27 +272,19 @@ impl RemoteState {
     fn current(&self, edit: &RemoteEdit) -> Option<(u64, Value)> {
         match edit {
             RemoteEdit::Card { id, .. } => self.cards.iter().find(|c| c.id == *id).map(|c| (c.rev(), json!({"title": c.title, "body": c.body}))),
-            RemoteEdit::Person { id, .. } | RemoteEdit::PersonDelete { id, .. } => {
-                self.people.iter().find(|p| p.id == *id).map(|p| (p.rev(), json!({"name": p.name, "day": p.day, "month": p.month})))
+            RemoteEdit::Person { id, .. } | RemoteEdit::PersonDelete { id, .. } => self.people.iter().find(|p| p.id == *id).map(|p| (p.rev(), json!({"name": p.name, "day": p.day, "month": p.month}))),
+            RemoteEdit::Event { id, original, .. } | RemoteEdit::EventDelete { id, original, .. } => {
+                self.events.iter().find(|e| e.id == *id && &e.original == original).map(|e| (e.rev(), json!({"name": e.name, "date": e.date, "start": e.start, "end": e.end})))
             }
-            RemoteEdit::Event { id, original, .. } | RemoteEdit::EventDelete { id, original, .. } => self
-                .events
-                .iter()
-                .find(|e| e.id == *id && &e.original == original)
-                .map(|e| (e.rev(), json!({"name": e.name, "date": e.date, "start": e.start, "end": e.end}))),
         }
     }
 
     /// Whether the edit leaves the item as it already is.
     fn is_done(&self, edit: &RemoteEdit) -> bool {
         match edit {
-            RemoteEdit::Card { id, title, body, .. } => {
-                self.cards.iter().find(|c| c.id == *id).is_some_and(|c| title.as_ref().is_none_or(|t| *t == c.title) && body.as_ref().is_none_or(|b| *b == c.body))
-            }
+            RemoteEdit::Card { id, title, body, .. } => self.cards.iter().find(|c| c.id == *id).is_some_and(|c| title.as_ref().is_none_or(|t| *t == c.title) && body.as_ref().is_none_or(|b| *b == c.body)),
             RemoteEdit::Person { id, name, day, month, .. } => self.people.iter().find(|p| p.id == *id).is_some_and(|p| (&p.name, p.day, p.month) == (name, *day, *month)),
-            RemoteEdit::Event { id, original, name, date, start, end, .. } => {
-                self.events.iter().find(|e| e.id == *id && &e.original == original).is_some_and(|e| (&e.name, &e.date, e.start, e.end) == (name, date, *start, *end))
-            }
+            RemoteEdit::Event { id, original, name, date, start, end, .. } => self.events.iter().find(|e| e.id == *id && &e.original == original).is_some_and(|e| (&e.name, &e.date, e.start, e.end) == (name, date, *start, *end)),
             RemoteEdit::PersonDelete { id, .. } => !self.people.iter().any(|p| p.id == *id),
             RemoteEdit::EventDelete { id, original, .. } => !self.events.iter().any(|e| e.id == *id && &e.original == original),
         }

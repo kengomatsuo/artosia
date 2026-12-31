@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 
 use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetFileVersionInfoSizeW, GetFileVersionInfoW, VS_FIXEDFILEINFO, VerQueryValueW};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoTaskMemFree, CoUninitialize};
-use windows::Win32::UI::Shell::{KNOWN_FOLDER_FLAG, SHGetKnownFolderPath};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::Shell::{KNOWN_FOLDER_FLAG, SHGetKnownFolderPath};
 use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, HICON, IMAGE_ICON, LR_SHARED, LoadImageW, SM_CXICON, SM_CXSMICON};
 use windows::core::{GUID, PCWSTR};
 
@@ -60,9 +60,7 @@ pub fn file_version(path: &Path) -> Option<String> {
         let mut info: *mut core::ffi::c_void = std::ptr::null_mut();
         let mut length = 0u32;
         let root = wide(OsStr::new("\\"));
-        if !VerQueryValueW(buffer.as_ptr().cast(), PCWSTR(root.as_ptr()), &mut info, &mut length).as_bool()
-            || (length as usize) < size_of::<VS_FIXEDFILEINFO>()
-        {
+        if !VerQueryValueW(buffer.as_ptr().cast(), PCWSTR(root.as_ptr()), &mut info, &mut length).as_bool() || (length as usize) < size_of::<VS_FIXEDFILEINFO>() {
             return None;
         }
         let fixed = std::ptr::read_unaligned(info.cast::<VS_FIXEDFILEINFO>());

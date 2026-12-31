@@ -105,11 +105,7 @@ impl Splitter {
             }
             let mut xml = String::new();
             entry.read_to_string(&mut xml)?;
-            let xml = if name == self.presentation {
-                without(&xml, "sldId", names_it)
-            } else {
-                without(&xml, "Relationship", |tag| names_it(tag) || !tag.contains("/relationships/slide\""))
-            };
+            let xml = if name == self.presentation { without(&xml, "sldId", names_it) } else { without(&xml, "Relationship", |tag| names_it(tag) || !tag.contains("/relationships/slide\"")) };
             to.start_file(name, SimpleFileOptions::default()).map_err(zip_error)?;
             to.write_all(xml.as_bytes())?;
         }

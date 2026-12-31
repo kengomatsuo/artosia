@@ -37,7 +37,6 @@ enum Msg {
 
 static WANT: OnceLock<Mutex<Sender<Msg>>> = OnceLock::new();
 
-
 static CAMERAS: OnceLock<Arc<Cameras>> = OnceLock::new();
 
 /// A stalled picture older than this stops being shown.

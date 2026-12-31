@@ -296,7 +296,27 @@ impl App {
         let (position, weekday) = EventForm::place_of(date);
         let mut name = TextEdit::new("");
         name.focused = true;
-        self.calendar.form = Some(EventForm { id: 0, name, calendar, kind: Kind::Once, every: 1, custom: false, days: 1 << date.weekday(), position, weekday, start: 9 * 60, end: 10 * 60, date, first: date, target: None, until: None, overrides: Vec::new(), asking: false, open: Part::None, shown: date });
+        self.calendar.form = Some(EventForm {
+            id: 0,
+            name,
+            calendar,
+            kind: Kind::Once,
+            every: 1,
+            custom: false,
+            days: 1 << date.weekday(),
+            position,
+            weekday,
+            start: 9 * 60,
+            end: 10 * 60,
+            date,
+            first: date,
+            target: None,
+            until: None,
+            overrides: Vec::new(),
+            asking: false,
+            open: Part::None,
+            shown: date,
+        });
         self.close_palette();
     }
 

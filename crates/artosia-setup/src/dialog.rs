@@ -11,9 +11,8 @@ use std::sync::{Arc, Mutex};
 
 use windows::Win32::Foundation::{HWND, LPARAM, S_OK, WPARAM};
 use windows::Win32::UI::Controls::{
-    TASKDIALOG_BUTTON, TASKDIALOG_FLAGS, TASKDIALOG_NOTIFICATIONS, TASKDIALOGCONFIG, TASKDIALOGCONFIG_0, TD_ERROR_ICON, TDE_CONTENT, TDF_ALLOW_DIALOG_CANCELLATION,
-    TDF_CALLBACK_TIMER, TDF_SHOW_PROGRESS_BAR, TDF_USE_HICON_MAIN, TDM_CLICK_BUTTON, TDM_ENABLE_BUTTON, TDM_SET_MARQUEE_PROGRESS_BAR, TDM_SET_PROGRESS_BAR_MARQUEE,
-    TDM_SET_PROGRESS_BAR_POS, TDM_UPDATE_ELEMENT_TEXT, TDN_CREATED, TDN_TIMER, TaskDialogIndirect,
+    TASKDIALOG_BUTTON, TASKDIALOG_FLAGS, TASKDIALOG_NOTIFICATIONS, TASKDIALOGCONFIG, TASKDIALOGCONFIG_0, TD_ERROR_ICON, TDE_CONTENT, TDF_ALLOW_DIALOG_CANCELLATION, TDF_CALLBACK_TIMER, TDF_SHOW_PROGRESS_BAR, TDF_USE_HICON_MAIN,
+    TDM_CLICK_BUTTON, TDM_ENABLE_BUTTON, TDM_SET_MARQUEE_PROGRESS_BAR, TDM_SET_PROGRESS_BAR_MARQUEE, TDM_SET_PROGRESS_BAR_POS, TDM_UPDATE_ELEMENT_TEXT, TDN_CREATED, TDN_TIMER, TaskDialogIndirect,
 };
 use windows::Win32::UI::WindowsAndMessaging::{ICON_BIG, ICON_SMALL, IDCANCEL, SendMessageW, WM_SETICON};
 use windows::core::{HRESULT, PCWSTR};
@@ -47,11 +46,9 @@ struct Context<'a> {
 /// Runs one dialog and returns the id of the button pressed, and whether `tick` closed it.
 fn show(config: &Config) -> io::Result<(i32, bool)> {
     let context = Context { tick: config.tick, closing: Cell::new(false) };
-    let (title, heading, content) =
-        (wide(OsStr::new(&config.title)), wide(OsStr::new(&config.heading)), wide(OsStr::new(&config.content)));
+    let (title, heading, content) = (wide(OsStr::new(&config.title)), wide(OsStr::new(&config.heading)), wide(OsStr::new(&config.content)));
     let texts: Vec<Vec<u16>> = config.buttons.iter().map(|(_, text)| wide(OsStr::new(text))).collect();
-    let buttons: Vec<TASKDIALOG_BUTTON> =
-        config.buttons.iter().zip(&texts).map(|((id, _), text)| TASKDIALOG_BUTTON { nButtonID: *id, pszButtonText: PCWSTR(text.as_ptr()) }).collect();
+    let buttons: Vec<TASKDIALOG_BUTTON> = config.buttons.iter().zip(&texts).map(|((id, _), text)| TASKDIALOG_BUTTON { nButtonID: *id, pszButtonText: PCWSTR(text.as_ptr()) }).collect();
 
     let mut flags = TDF_ALLOW_DIALOG_CANCELLATION.0 | TDF_CALLBACK_TIMER.0;
     if !config.error_icon {
@@ -129,12 +126,7 @@ impl Shared {
 
 /// Runs `work` on a thread while a progress dialog shows what it reports. None when the person
 /// pressed Cancel: the caller exits, and anything downloaded stays for the updater to resume.
-pub fn progress<T: Send + 'static>(
-    strings: &Strings,
-    heading: Key,
-    first: Step,
-    work: impl FnOnce(&Shared) -> T + Send + 'static,
-) -> io::Result<Option<T>> {
+pub fn progress<T: Send + 'static>(strings: &Strings, heading: Key, first: Step, work: impl FnOnce(&Shared) -> T + Send + 'static) -> io::Result<Option<T>> {
     let shared = Arc::new(Shared { step: Mutex::new(first), finished: AtomicBool::new(false) });
     let worker = {
         let shared = shared.clone();

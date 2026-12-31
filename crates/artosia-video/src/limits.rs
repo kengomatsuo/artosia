@@ -41,12 +41,7 @@ pub(crate) fn picture_caps() -> gst::Caps {
         0 => 16_384,
         limit => (limit as i32).max(2) & !1,
     };
-    gst::Caps::builder("video/x-raw")
-        .field("format", "NV12")
-        .field("width", gst::IntRange::with_step(2, 16_384, 2))
-        .field("height", gst::IntRange::with_step(2, height, 2))
-        .field("pixel-aspect-ratio", gst::Fraction::new(1, 1))
-        .build()
+    gst::Caps::builder("video/x-raw").field("format", "NV12").field("width", gst::IntRange::with_step(2, 16_384, 2)).field("height", gst::IntRange::with_step(2, height, 2)).field("pixel-aspect-ratio", gst::Fraction::new(1, 1)).build()
 }
 
 pub(crate) fn follow(filter: &gst::Element) {

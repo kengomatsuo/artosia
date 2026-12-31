@@ -47,22 +47,14 @@ const SONGS_STEPS: [Step<Action>; 4] = [
     point("song-parts", "editor-parts", "editor-open", "song-new"),
     point("song-save", "editor-save", "editor-open", "song-new"),
 ];
-const BIBLE_STEPS: [Step<Action>; 3] = [
-    go("bible-open", Action::Run(Command::Bible), "bible-open"),
-    point("bible-books", "bible-grid", "bible-open", "bible-open"),
-    point("bible-type", "palette-query", "bible-open", "bible-open"),
-];
+const BIBLE_STEPS: [Step<Action>; 3] = [go("bible-open", Action::Run(Command::Bible), "bible-open"), point("bible-books", "bible-grid", "bible-open", "bible-open"), point("bible-type", "palette-query", "bible-open", "bible-open")];
 const STREAM_STEPS: [Step<Action>; 3] = [
     go("stream-open", Action::Run(Command::Stream), "stream-open"),
     Step { done: Some("no-stream"), ..point("stream-fields", "stream-fields", "stream-open", "stream-open") },
     Step { done: Some("no-stream"), ..point("stream-start", "stream-start", "stream-open", "stream-open") },
 ];
-const WEB_STEPS: [Step<Action>; 4] = [
-    go("web-open", Action::Run(Command::WebSongs), "web-open"),
-    point("web-find", "web-field", "web-open", "web-open"),
-    point("web-browser", "web-browser", "web-open", "web-open"),
-    point("web-import", "web-go", "web-open", "web-open"),
-];
+const WEB_STEPS: [Step<Action>; 4] =
+    [go("web-open", Action::Run(Command::WebSongs), "web-open"), point("web-find", "web-field", "web-open", "web-open"), point("web-browser", "web-browser", "web-open", "web-open"), point("web-import", "web-go", "web-open", "web-open")];
 const PPTX_STEPS: [Step<Action>; 5] = [
     go("notices-tab", Action::Tab(Tab::Notices), "notices-tab"),
     on_tab("notices-new", Action::Press("notice-add"), "notices-tab", "gallery-open", "notices-tab"),
@@ -77,11 +69,7 @@ const NOTICES_STEPS: [Step<Action>; 5] = [
     point("notices-style", "notice-panel", "notices-tab", "notices-tab"),
     point("notices-show", "notice-header", "notices-tab", "notices-tab"),
 ];
-const LOOK_STEPS: [Step<Action>; 3] = [
-    go("look-tab", Action::Tab(Tab::Look), "look-tab"),
-    point("look-pick", "design-settings", "look-tab", "look-tab"),
-    point("look-for", "look-for", "look-tab", "look-tab"),
-];
+const LOOK_STEPS: [Step<Action>; 3] = [go("look-tab", Action::Tab(Tab::Look), "look-tab"), point("look-pick", "design-settings", "look-tab", "look-tab"), point("look-for", "look-for", "look-tab", "look-tab")];
 const PLAN_STEPS: [Step<Action>; 5] = [
     go("plan-tab", Action::Tab(Tab::Plan), "plan-tab"),
     point("plan-explain", "plan-list", "plan-tab", "plan-tab"),
@@ -94,16 +82,10 @@ const CALENDAR_STEPS: [Step<Action>; 3] = [
     on_tab("calendar-new", Action::Press("cal-new"), "calendar-tab", "event-form-open", "calendar-tab"),
     point("calendar-save", "event-save", "event-form-open", "calendar-new"),
 ];
-const PEOPLE_STEPS: [Step<Action>; 3] = [
-    go("people-tab", Action::Tab(Tab::People), "people-tab"),
-    on_tab("people-add", Action::Press("people-add"), "people-tab", "person-form-open", "people-tab"),
-    point("people-save", "person-save", "person-form-open", "people-add"),
-];
-const GIVING_STEPS: [Step<Action>; 3] = [
-    go("giving-tab", Action::Tab(Tab::Giving), "giving-tab"),
-    on_tab("giving-add", Action::Press("giving-add"), "giving-tab", "gift-form-open", "giving-tab"),
-    point("giving-save", "gift-save", "gift-form-open", "giving-add"),
-];
+const PEOPLE_STEPS: [Step<Action>; 3] =
+    [go("people-tab", Action::Tab(Tab::People), "people-tab"), on_tab("people-add", Action::Press("people-add"), "people-tab", "person-form-open", "people-tab"), point("people-save", "person-save", "person-form-open", "people-add")];
+const GIVING_STEPS: [Step<Action>; 3] =
+    [go("giving-tab", Action::Tab(Tab::Giving), "giving-tab"), on_tab("giving-add", Action::Press("giving-add"), "giving-tab", "gift-form-open", "giving-tab"), point("giving-save", "gift-save", "gift-form-open", "giving-add")];
 
 pub const SERVICE: Lesson<Action> = Lesson { id: "service", steps: &SERVICE_STEPS };
 pub const SCREENS: Lesson<Action> = Lesson { id: "screens", steps: &SCREENS_STEPS };

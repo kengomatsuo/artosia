@@ -302,8 +302,16 @@ text!(STREAM_SLOW, "The internet is too slow for the stream, so parts of it are 
 text!(RECORDING_STOPPED, "The recording stopped. Check the space left on this computer.", "The recording stopped. Check the space left on this computer.");
 text!(RECORDING_UNCLEAN, "The recording may miss its last second", "The recording may miss its last second");
 text!(STREAM_NO_PICTURE, "The projector picture is off, so the stream still shows the last one", "The projector picture is off, so the stream still shows the last one");
-text!(STREAM_SCREEN_REFUSED, "This computer did not share its screen. Stop the stream, start it again and choose the projector's screen.", "This computer did not share its screen. Stop the stream, start it again and choose the projector's screen.");
-text!(STREAM_SCREEN_FORBIDDEN, "The Mac does not let Artosia record the screen yet. Allow it in System Settings, under Privacy & Security.", "The Mac does not let Artosia record the screen yet. Allow it in System Settings, under Privacy & Security.");
+text!(
+    STREAM_SCREEN_REFUSED,
+    "This computer did not share its screen. Stop the stream, start it again and choose the projector's screen.",
+    "This computer did not share its screen. Stop the stream, start it again and choose the projector's screen."
+);
+text!(
+    STREAM_SCREEN_FORBIDDEN,
+    "The Mac does not let Artosia record the screen yet. Allow it in System Settings, under Privacy & Security.",
+    "The Mac does not let Artosia record the screen yet. Allow it in System Settings, under Privacy & Security."
+);
 text!(STREAM_NO_SOUND, "No microphone was found, so the stream has no sound", "No microphone was found, so the stream has no sound");
 text!(STREAM_QUIET, "No sound is coming in. Check the microphone or the mixer.", "No sound is coming in. Check the microphone or the mixer.");
 text!(STREAM_MISSING, "This copy of Artosia came without the streaming program.", "Bagian siaran belum terpasang di Artosia ini");
@@ -731,7 +739,11 @@ text!(GUIDE_PLAN_EXPLAIN_MORE, "Songs, Bible readings, announcements and videos 
 text!(GUIDE_PLAN_ADD, "Press here to add something", "Tekan tombol berlingkar untuk tambah ke ibadah");
 text!(GUIDE_PLAN_ADD_MORE, "Choose a song, a reading, a video or a heading, and it joins the plan.", "Pilih yang mau ditambah dari daftar yang terbuka");
 text!(HELP_SCREENS, "Tells Artosia which screen is the projector and which one the musicians look at.", "Atur monitor mana yang dilihat jemaat dan mana yang dilihat pemusik di panggung.");
-text!(HELP_PHONE, "People follow the words on their own phones, and whoever leads changes slides and words from theirs. A phone needs only its browser.", "Jemaat ikut baca di ponsel masing-masing, dan pemimpin bisa ganti slide dan ubah teks dari ponselnya. Tidak perlu memasang aplikasi.");
+text!(
+    HELP_PHONE,
+    "People follow the words on their own phones, and whoever leads changes slides and words from theirs. A phone needs only its browser.",
+    "Jemaat ikut baca di ponsel masing-masing, dan pemimpin bisa ganti slide dan ubah teks dari ponselnya. Tidak perlu memasang aplikasi."
+);
 text!(HELP_LISTEN, "Listens through a microphone and suggests the song or verse it hears. It never shows anything by itself.", "Mendengarkan ruangan lewat mikrofon, lalu menyarankan lagu atau ayat. Tidak menampilkan apa pun sendiri.");
 text!(GUIDE_SCREENS_SWITCH, "This switch turns the projector on and off", "Saklar ini menyalakan dan mematikan proyektor");
 text!(GUIDE_SCREENS_SWITCH_MORE, "Off, nothing you do reaches the room, which is handy while you practise.", "Saat mati, tidak ada yang sampai ke layar jemaat");
@@ -1019,8 +1031,16 @@ text!(WEB_MAKE_VERSE, "Make this a verse", "Make this a verse");
 text!(START_WEB_DETAIL, "Find the words by title or page", "Find the words by title or page");
 text!(KEY_IMPORT, "Ctrl Enter", "Ctrl Enter");
 text!(WEB_BROWSER, "Search in my browser", "Search in my browser");
-text!(WEB_BROWSER_HELP, "Opens your browser on a Google search for these words and lirik. Paste the address of the page you choose back here", "Opens your browser on a Google search for these words and lirik. Paste the address of the page you choose back here");
-text!(WEB_LICENCE, "Song words found online still belong to their writers. Your church needs a licence, such as CCLI, to project them.", "Song words found online still belong to their writers. Your church needs a licence, such as CCLI, to project them.");
+text!(
+    WEB_BROWSER_HELP,
+    "Opens your browser on a Google search for these words and lirik. Paste the address of the page you choose back here",
+    "Opens your browser on a Google search for these words and lirik. Paste the address of the page you choose back here"
+);
+text!(
+    WEB_LICENCE,
+    "Song words found online still belong to their writers. Your church needs a licence, such as CCLI, to project them.",
+    "Song words found online still belong to their writers. Your church needs a licence, such as CCLI, to project them."
+);
 text!(WEB_PASTED, "The page you pasted", "The page you pasted");
 
 pub fn suggest_web(artist: &str, source: &str) -> String {
@@ -1349,7 +1369,12 @@ pub fn screen_title(number: usize, this: bool) -> String {
 
 /// A screen's size, and its zoom when it has one.
 pub fn screen_detail(width: u32, height: u32, scale: f32) -> String {
-    if let Some(text) = say("screen_detail", Some(if scale > 0.0 && (scale - 1.0).abs() > 0.01 { "with_zoom" } else { "normal_zoom" }), None, &[("width", text_arg(width)), ("height", text_arg(height)), ("scale", text_arg(format!("{}%", (scale * 100.0).round() as u32)))]) {
+    if let Some(text) = say(
+        "screen_detail",
+        Some(if scale > 0.0 && (scale - 1.0).abs() > 0.01 { "with_zoom" } else { "normal_zoom" }),
+        None,
+        &[("width", text_arg(width)), ("height", text_arg(height)), ("scale", text_arg(format!("{}%", (scale * 100.0).round() as u32)))],
+    ) {
         return text;
     }
     if indonesian() {
@@ -1402,7 +1427,8 @@ pub fn songs_saved_all(count: usize) -> String {
 
 /// Entries of the library that could not be read; they stay in its file.
 pub fn library_unread(count: usize) -> String {
-    say("library_unread", None, Some(count), &[]).unwrap_or_else(|| if count == 1 { "1 item in your library can't be read. It was left as it is.".to_string() } else { format!("{count} items in your library can't be read. They were left as they are.") })
+    say("library_unread", None, Some(count), &[])
+        .unwrap_or_else(|| if count == 1 { "1 item in your library can't be read. It was left as it is.".to_string() } else { format!("{count} items in your library can't be read. They were left as they are.") })
 }
 
 text!(PHONE_ON_WIFI, "On the church Wi-Fi", "Di Wi-Fi gereja");
@@ -1611,7 +1637,11 @@ pub fn pptx_imported(added: usize, lost: usize) -> String {
 text!(PPTX_AS_MADE, "As made", "As made");
 text!(PPTX_REDRAW, "Redraw", "Redraw");
 text!(PPTX_DRAWING, "Drawing the slides", "Drawing the slides");
-text!(PPTX_NO_RENDERER, "Slides can only be drawn as made when PowerPoint or LibreOffice is installed, and neither is on this computer.", "Slides can only be drawn as made when PowerPoint or LibreOffice is installed, and neither is on this computer.");
+text!(
+    PPTX_NO_RENDERER,
+    "Slides can only be drawn as made when PowerPoint or LibreOffice is installed, and neither is on this computer.",
+    "Slides can only be drawn as made when PowerPoint or LibreOffice is installed, and neither is on this computer."
+);
 text!(PPTX_FAILED, "The slides could not be drawn as pictures.", "The slides could not be drawn as pictures.");
 text!(PPTX_STOPPED, "Drawing the slides was stopped.", "Drawing the slides was stopped.");
 text!(PPTX_TO, "Where they go", "Where they go");
@@ -1704,7 +1734,9 @@ pub fn birthdays_on_file(count: usize) -> String {
 }
 
 pub fn birthdays_imported(count: usize, unread: usize) -> String {
-    if let Some(text) = say("birthdays_imported", Some(if unread == 0 { "none_skipped" } else { "some_skipped" }), if unread == 0 { Some(count) } else { None }, &[("birthdays", counted("birthdays", count)), ("rows", counted("rows", unread))]) {
+    if let Some(text) =
+        say("birthdays_imported", Some(if unread == 0 { "none_skipped" } else { "some_skipped" }), if unread == 0 { Some(count) } else { None }, &[("birthdays", counted("birthdays", count)), ("rows", counted("rows", unread))])
+    {
         return text;
     }
     if indonesian() {
@@ -2486,11 +2518,7 @@ pub fn week_title(from: (u8, &str, i32), to: (u8, &str, i32)) -> String {
     if let Some(text) = say("week_title", Some(case), None, &args) {
         return text;
     }
-    if from.2 == to.2 {
-        format!("{} {} to {} {} {}", from.0, from.1, to.0, to.1, to.2)
-    } else {
-        format!("{} {} {} to {} {} {}", from.0, from.1, from.2, to.0, to.1, to.2)
-    }
+    if from.2 == to.2 { format!("{} {} to {} {} {}", from.0, from.1, to.0, to.1, to.2) } else { format!("{} {} {} to {} {} {}", from.0, from.1, from.2, to.0, to.1, to.2) }
 }
 
 /// A whole date: day, month and year.
@@ -2533,7 +2561,8 @@ pub fn rule_once(date: &str, start: &str, end: &str) -> String {
 /// The rule of an event that repeats every week on some days.
 pub fn rule_week(days: &str, start: &str, end: &str, from: &str, until: Option<&str>) -> String {
     let until_text = until.unwrap_or_default();
-    if let Some(text) = say("rule_week", Some(if until.is_some() { "until" } else { "open" }), None, &[("days", text_arg(days)), ("start", text_arg(start)), ("end", text_arg(end)), ("from", text_arg(from)), ("until", text_arg(until_text))]) {
+    if let Some(text) = say("rule_week", Some(if until.is_some() { "until" } else { "open" }), None, &[("days", text_arg(days)), ("start", text_arg(start)), ("end", text_arg(end)), ("from", text_arg(from)), ("until", text_arg(until_text))])
+    {
         return text;
     }
     match until {
@@ -2545,7 +2574,12 @@ pub fn rule_week(days: &str, start: &str, end: &str, from: &str, until: Option<&
 /// The rule of an event that repeats every month on a numbered weekday.
 pub fn rule_month(position: &str, weekday: &str, start: &str, end: &str, from: &str, until: Option<&str>) -> String {
     let until_text = until.unwrap_or_default();
-    if let Some(text) = say("rule_month", Some(if until.is_some() { "until" } else { "open" }), None, &[("position", text_arg(position)), ("weekday", text_arg(weekday)), ("start", text_arg(start)), ("end", text_arg(end)), ("from", text_arg(from)), ("until", text_arg(until_text))]) {
+    if let Some(text) = say(
+        "rule_month",
+        Some(if until.is_some() { "until" } else { "open" }),
+        None,
+        &[("position", text_arg(position)), ("weekday", text_arg(weekday)), ("start", text_arg(start)), ("end", text_arg(end)), ("from", text_arg(from)), ("until", text_arg(until_text))],
+    ) {
         return text;
     }
     let position = position.to_lowercase();
@@ -2558,7 +2592,12 @@ pub fn rule_month(position: &str, weekday: &str, start: &str, end: &str, from: &
 /// The rule of an event that repeats every few weeks on some days.
 pub fn rule_weeks(every: u8, days: &str, start: &str, end: &str, from: &str, until: Option<&str>) -> String {
     let until_text = until.unwrap_or_default();
-    if let Some(text) = say("rule_weeks", Some(if until.is_some() { "until" } else { "open" }), None, &[("every", text_arg(every)), ("days", text_arg(days)), ("start", text_arg(start)), ("end", text_arg(end)), ("from", text_arg(from)), ("until", text_arg(until_text))]) {
+    if let Some(text) = say(
+        "rule_weeks",
+        Some(if until.is_some() { "until" } else { "open" }),
+        None,
+        &[("every", text_arg(every)), ("days", text_arg(days)), ("start", text_arg(start)), ("end", text_arg(end)), ("from", text_arg(from)), ("until", text_arg(until_text))],
+    ) {
         return text;
     }
     match until {
@@ -2570,7 +2609,12 @@ pub fn rule_weeks(every: u8, days: &str, start: &str, end: &str, from: &str, unt
 /// The rule of an event that repeats every few months on a numbered weekday.
 pub fn rule_months(every: u8, position: &str, weekday: &str, start: &str, end: &str, from: &str, until: Option<&str>) -> String {
     let until_text = until.unwrap_or_default();
-    if let Some(text) = say("rule_months", Some(if until.is_some() { "until" } else { "open" }), None, &[("every", text_arg(every)), ("position", text_arg(position)), ("weekday", text_arg(weekday)), ("start", text_arg(start)), ("end", text_arg(end)), ("from", text_arg(from)), ("until", text_arg(until_text))]) {
+    if let Some(text) = say(
+        "rule_months",
+        Some(if until.is_some() { "until" } else { "open" }),
+        None,
+        &[("every", text_arg(every)), ("position", text_arg(position)), ("weekday", text_arg(weekday)), ("start", text_arg(start)), ("end", text_arg(end)), ("from", text_arg(from)), ("until", text_arg(until_text))],
+    ) {
         return text;
     }
     let position = position.to_lowercase();
@@ -3094,10 +3138,24 @@ mod tests {
         let (code, _) = source.split_once("#[cfg(test)]").unwrap_or((source, ""));
         let lower = code.to_lowercase();
         let wrong = [
-            ("resiko", "risiko"), ("aktifitas", "aktivitas"), ("silahkan", "silakan"), ("merubah", "mengubah"), ("ijin", "izin"),
-            ("di tampilkan", "ditampilkan"), ("di simpan", "disimpan"), ("di hapus", "dihapus"), ("di tambahkan", "ditambahkan"),
-            ("dilayar", "di layar"), ("diatas", "di atas"), ("dibawah", "di bawah"), ("kedalam", "ke dalam"),
-            ("proyektor", "layar"), ("al kitab", "Alkitab"), ("jema'at", "jemaat"), ("praktek", "praktik"), (" anda ", "no honorific"),
+            ("resiko", "risiko"),
+            ("aktifitas", "aktivitas"),
+            ("silahkan", "silakan"),
+            ("merubah", "mengubah"),
+            ("ijin", "izin"),
+            ("di tampilkan", "ditampilkan"),
+            ("di simpan", "disimpan"),
+            ("di hapus", "dihapus"),
+            ("di tambahkan", "ditambahkan"),
+            ("dilayar", "di layar"),
+            ("diatas", "di atas"),
+            ("dibawah", "di bawah"),
+            ("kedalam", "ke dalam"),
+            ("proyektor", "layar"),
+            ("al kitab", "Alkitab"),
+            ("jema'at", "jemaat"),
+            ("praktek", "praktik"),
+            (" anda ", "no honorific"),
         ];
         for (bad, good) in wrong {
             assert!(!lower.contains(bad), "found {bad:?}; write {good:?}");
@@ -3120,11 +3178,14 @@ mod tests {
             // A text is one string, or one string per case or per plural form.
             let texts: Vec<&str> = match entry {
                 serde_json::Value::String(text) => vec![text.as_str()],
-                serde_json::Value::Object(forms) => forms.values().flat_map(|form| match form {
-                    serde_json::Value::String(text) => vec![text.as_str()],
-                    serde_json::Value::Object(inner) => inner.values().filter_map(|text| text.as_str()).collect(),
-                    _ => Vec::new(),
-                }).collect(),
+                serde_json::Value::Object(forms) => forms
+                    .values()
+                    .flat_map(|form| match form {
+                        serde_json::Value::String(text) => vec![text.as_str()],
+                        serde_json::Value::Object(inner) => inner.values().filter_map(|text| text.as_str()).collect(),
+                        _ => Vec::new(),
+                    })
+                    .collect(),
                 _ => Vec::new(),
             };
             assert!(!texts.is_empty(), "{key} has no Indonesian text to read");

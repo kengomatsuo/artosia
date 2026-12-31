@@ -48,15 +48,7 @@ fn paced<T>(url: &str, with: impl FnOnce(&mut Pace) -> T) -> T {
 
 fn agent() -> &'static ureq::Agent {
     static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
-    AGENT.get_or_init(|| {
-        ureq::Agent::config_builder()
-            .timeout_connect(Some(CONNECT_LIMIT))
-            .user_agent(USER_AGENT)
-            .http_status_as_error(false)
-            .max_redirects(2)
-            .build()
-            .into()
-    })
+    AGENT.get_or_init(|| ureq::Agent::config_builder().timeout_connect(Some(CONNECT_LIMIT)).user_agent(USER_AGENT).http_status_as_error(false).max_redirects(2).build().into())
 }
 
 /// Turns a status into the error a volunteer sees, `None` for success.

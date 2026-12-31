@@ -77,13 +77,15 @@ fn main() -> std::io::Result<()> {
         println!("{u}?pin={pin}");
     }
     let relay = std::env::args().skip_while(|arg| arg != "--relay").nth(1);
-    let open = |two: bool| relay.as_ref().and_then(|named| {
-        let hosts: Vec<String> = if named == "public" { RELAYS.iter().map(ToString::to_string).collect() } else { vec![named.clone()] };
-        let room = Room::new();
-        let (mark, pin) = if two { ("c-", pin.as_str()) } else { ("", "") };
-        println!("far: #{mark}{}{pin}", room.code);
-        Relay::open(&hosts, &room, two.then_some(server.port())).ok()
-    });
+    let open = |two: bool| {
+        relay.as_ref().and_then(|named| {
+            let hosts: Vec<String> = if named == "public" { RELAYS.iter().map(ToString::to_string).collect() } else { vec![named.clone()] };
+            let room = Room::new();
+            let (mark, pin) = if two { ("c-", pin.as_str()) } else { ("", "") };
+            println!("far: #{mark}{}{pin}", room.code);
+            Relay::open(&hosts, &room, two.then_some(server.port())).ok()
+        })
+    };
     let (pews_far, _control_far) = (open(false), open(true));
     let tell = |s: &RemoteState| {
         server.set_follow(Some(pews(s)));

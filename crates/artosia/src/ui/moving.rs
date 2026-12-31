@@ -64,11 +64,7 @@ pub fn rows(k: &Kit, look: &Look) -> Vec<El> {
             _ => Live::new(kind),
         };
         let (mark, data) = artosia_slides::live::slot(&live, true);
-        let mut frame = el()
-            .size(TILE_W, TILE_H)
-            .clip_rounded(0.0)
-            .gradient(rgb(live.colours[0]), rgb(live.colours[1]))
-            .child(rune::effect(mark).effect_data(data).absolute(0.0, 0.0).size(TILE_W, TILE_H));
+        let mut frame = el().size(TILE_W, TILE_H).clip_rounded(0.0).gradient(rgb(live.colours[0]), rgb(live.colours[1])).child(rune::effect(mark).effect_data(data).absolute(0.0, 0.0).size(TILE_W, TILE_H));
         if on {
             frame = frame.child(el().absolute(0.0, 0.0).size(TILE_W, TILE_H).border(3.0, theme::accent()).a11y_hidden());
         }
@@ -102,22 +98,15 @@ pub fn rows(k: &Kit, look: &Look) -> Vec<El> {
         }
         let ring = if on { el().absolute(0.0, 0.0).size(SWATCH_W, SWATCH_H).radius(SWATCH_H / 2.0).border(2.0, k.c.text_base).a11y_hidden() } else { el() };
         swatches = swatches.child(
-            el().key(format!("moving-colours-{id}"))
-                .role("button")
-                .label(colours_name(id))
-                .help(colours_name(id))
-                .focusable(true)
-                .on_key(crate::ui::widgets::enter_key)
-                .cursor(Cursor::Pointer)
-                .child(chip)
-                .child(ring)
-                .on_press(move |s: &mut App| {
+            el().key(format!("moving-colours-{id}")).role("button").label(colours_name(id)).help(colours_name(id)).focusable(true).on_key(crate::ui::widgets::enter_key).cursor(Cursor::Pointer).child(chip).child(ring).on_press(
+                move |s: &mut App| {
                     let mut look = s.look();
                     if let Background::Live(live) = &mut look.background {
                         live.colours = colours;
                     }
                     s.set_look(look);
-                }),
+                },
+            ),
         );
     }
     rows.push(field(k, t::LOOK_MOVING_COLOURS(), swatches.w_full()));

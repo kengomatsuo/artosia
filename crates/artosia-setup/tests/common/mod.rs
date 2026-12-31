@@ -86,10 +86,7 @@ fn serve(mut conn: TcpStream, root: &Path, log: &Mutex<Vec<String>>, cut: &Atomi
         return;
     };
     let (status, slice) = match range {
-        Some(from) if (from as usize) < body.len() => (
-            format!("206 Partial Content\r\nContent-Range: bytes {from}-{}/{}", body.len() - 1, body.len()),
-            &body[from as usize..],
-        ),
+        Some(from) if (from as usize) < body.len() => (format!("206 Partial Content\r\nContent-Range: bytes {from}-{}/{}", body.len() - 1, body.len()), &body[from as usize..]),
         _ => ("200 OK".to_string(), &body[..]),
     };
     let _ = conn.write_all(format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", slice.len()).as_bytes());

@@ -3,41 +3,31 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use artosia_core::deck::{NoticeKind, Slide, SlideKind};
-use rune::{Color, El, TextStyle, el, text};
-use artosia_slides::audience::{Detail, Media, audience};
-use artosia_slides::notice;
-use artosia_slides::look::{NoticeStyle, rgb};
 use artosia_core::deck::Languages;
+use artosia_core::deck::{NoticeKind, Slide, SlideKind};
 use artosia_core::practice;
 use artosia_core::song::{SectionKind, Tag};
+use artosia_slides::audience::{Detail, Media, audience};
 use artosia_slides::frame::{Countdown, OutputState, StageChip, StageInfo};
 use artosia_slides::look::{Background, Look, Outline, presets};
+use artosia_slides::look::{NoticeStyle, rgb};
+use artosia_slides::notice;
 use artosia_slides::voices;
+use rune::{Color, El, TextStyle, el, text};
 
 fn slide(kind: SlideKind, label: &str, tag: Option<Tag>, text: &str) -> Slide {
     Slide { kind, label: label.to_string(), short: tag.map(|tag| tag.short()).unwrap_or_default(), tag, text: text.to_string(), ..Slide::default() }
 }
 
 fn chorus() -> Slide {
-    slide(
-        SlideKind::Lyrics,
-        "Chorus",
-        Some(Tag::new(SectionKind::Chorus, 1)),
-        "Sing it out across the water\nEvery heart together now\nFrom the hill to the open sea\nLet the morning carry our song",
-    )
+    slide(SlideKind::Lyrics, "Chorus", Some(Tag::new(SectionKind::Chorus, 1)), "Sing it out across the water\nEvery heart together now\nFrom the hill to the open sea\nLet the morning carry our song")
 }
 
 fn stage_info() -> StageInfo {
     let chip = |text: &str, group: usize, active: bool| StageChip { text: text.to_string(), group, active };
     StageInfo {
         title: "Morning on the Hill".to_string(),
-        next: Some(slide(
-            SlideKind::Lyrics,
-            "Verse 2",
-            Some(Tag::new(SectionKind::Verse, 2)),
-            "The road is long, the well is deep\nYet you have been our keeper",
-        )),
+        next: Some(slide(SlideKind::Lyrics, "Verse 2", Some(Tag::new(SectionKind::Verse, 2)), "The road is long, the well is deep\nYet you have been our keeper")),
         next_title: String::new(),
         index: 1,
         count: 6,
@@ -55,13 +45,27 @@ pub fn languages(codes: &[&str], look_name: &str, split: bool) -> OutputState {
     if split {
         // One section holding verse 1 and verse 2 in every language, so no slide break helps.
         let merged = |text: &str| {
-            let verses: Vec<&str> = text.split("[chorus]
-").collect();
-            let second = verses[1].split("[2]
-").nth(1).unwrap_or_default();
-            format!("[1]
-{}{second}", verses[0].trim_start_matches("[1]
-"))
+            let verses: Vec<&str> = text
+                .split(
+                    "[chorus]
+",
+                )
+                .collect();
+            let second = verses[1]
+                .split(
+                    "[2]
+",
+                )
+                .nth(1)
+                .unwrap_or_default();
+            format!(
+                "[1]
+{}{second}",
+                verses[0].trim_start_matches(
+                    "[1]
+"
+                )
+            )
         };
         song.lyrics = merged(&song.lyrics);
         for translation in &mut song.translations {
@@ -103,24 +107,14 @@ pub fn live(kind: &str) -> OutputState {
 }
 
 pub fn two_languages() -> OutputState {
-    let mut slide = slide(
-        SlideKind::Lyrics,
-        "Verse 1",
-        Some(Tag::new(SectionKind::Verse, 1)),
-        "Your faithful love is new each morning\nGreat is your faithfulness, O Lord",
-    );
+    let mut slide = slide(SlideKind::Lyrics, "Verse 1", Some(Tag::new(SectionKind::Verse, 1)), "Your faithful love is new each morning\nGreat is your faithfulness, O Lord");
     slide.second = "Kasih setia-Mu baru tiap pagi\nBesar kesetiaan-Mu ya Tuhan".to_string();
     slide.caption = "Artosia practice song".to_string();
     OutputState { slide: Some(slide), stage: stage_info(), ..OutputState::default() }
 }
 
 pub fn scripture() -> OutputState {
-    let mut verse = slide(
-        SlideKind::Scripture,
-        "John 3:16",
-        None,
-        "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
-    );
+    let mut verse = slide(SlideKind::Scripture, "John 3:16", None, "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.");
     verse.caption = "John 3:16 KJV".to_string();
     let mut stage = stage_info();
     stage.title = "John 3:16-17".to_string();
@@ -136,11 +130,7 @@ pub fn announcement() -> OutputState {
 }
 
 pub fn countdown(now: f64) -> OutputState {
-    OutputState {
-        countdown: Some(Countdown { label: "We start in".to_string(), ends_at: now + 299.0 }),
-        stage: StageInfo::default(),
-        ..OutputState::default()
-    }
+    OutputState { countdown: Some(Countdown { label: "We start in".to_string(), ends_at: now + 299.0 }), stage: StageInfo::default(), ..OutputState::default() }
 }
 
 pub fn message() -> OutputState {
@@ -186,15 +176,7 @@ pub fn step() -> Option<OutputState> {
         state.slide = stage_info().next;
         state
     };
-    let steps: [&dyn Fn() -> OutputState; 7] = [
-        &lyrics,
-        &verse,
-        &black,
-        &lyrics,
-        &|| notice(NoticeStyle::Warm, NoticeKind::Birthdays),
-        &|| notice(NoticeStyle::Warm, NoticeKind::Schedule),
-        &message,
-    ];
+    let steps: [&dyn Fn() -> OutputState; 7] = [&lyrics, &verse, &black, &lyrics, &|| notice(NoticeStyle::Warm, NoticeKind::Birthdays), &|| notice(NoticeStyle::Warm, NoticeKind::Schedule), &message];
     Some(steps[at % steps.len()]())
 }
 
@@ -218,16 +200,9 @@ const NOTICES: [(NoticeKind, &str, &str); 5] = [
 
 fn notice_text(kind: NoticeKind) -> String {
     let lines: Vec<String> = match kind {
-        NoticeKind::Schedule => [
-            "Minggu\t06.30\tIbadah Raya 1",
-            "\t09.00\tIbadah Raya 2",
-            "\t09.00\tSekolah Minggu dan remaja",
-            "Rabu\t18.30\tIbadah doa",
-            "Jumat\t18.30\tPersekutuan pemuda",
-            "Sabtu\t17.00\tLatihan pujian",
-        ]
-        .map(String::from)
-        .to_vec(),
+        NoticeKind::Schedule => {
+            ["Minggu\t06.30\tIbadah Raya 1", "\t09.00\tIbadah Raya 2", "\t09.00\tSekolah Minggu dan remaja", "Rabu\t18.30\tIbadah doa", "Jumat\t18.30\tPersekutuan pemuda", "Sabtu\t17.00\tLatihan pujian"].map(String::from).to_vec()
+        }
         NoticeKind::Birthdays => {
             const WORDS: [&str; 20] = ["Alfa", "Beta", "Gama", "Delta", "Epsilon", "Zeta", "Eta", "Teta", "Iota", "Kapa", "Lamda", "Mu", "Nu", "Ksi", "Omikron", "Pi", "Ro", "Sigma", "Tau", "Upsilon"];
             // One word or two in turn, so the names differ in length; two only when short, or
@@ -313,16 +288,12 @@ pub fn sheet(w: f32, h: f32) -> Option<El> {
     let (tile_w, gap) = ((w * 0.30).round(), (w * 0.025).round());
     let tile_h = (tile_w * 9.0 / 16.0).round();
     let margin = ((w - 3.0 * tile_w - 2.0 * gap) / 2.0).round();
-    let mut page = el().key("sheet").absolute(0.0, 0.0).size(w, h).fill(rgb([26, 27, 31])).child(
-        text(name).font(TextStyle::new((84.0 * u).round(), 800.0)).color(Color::WHITE).absolute(margin, (36.0 * u).round()),
-    );
+    let mut page = el().key("sheet").absolute(0.0, 0.0).size(w, h).fill(rgb([26, 27, 31])).child(text(name).font(TextStyle::new((84.0 * u).round(), 800.0)).color(Color::WHITE).absolute(margin, (36.0 * u).round()));
     for (at, (kind, english, _)) in NOTICES.iter().enumerate() {
         let (column, line) = ((at % 3) as f32, (at / 3) as f32);
         let (x, y) = (margin + column * (tile_w + gap), (190.0 * u).round() + line * (tile_h + (110.0 * u).round()));
         let state = notice(style, *kind);
-        page = page
-            .child(tile(&state, tile_w).absolute(x, y))
-            .child(text(*english).font(TextStyle::new((30.0 * u).round(), 500.0)).color(Color::WHITE.alpha(0.7)).absolute(x, y + tile_h + (14.0 * u).round()));
+        page = page.child(tile(&state, tile_w).absolute(x, y)).child(text(*english).font(TextStyle::new((30.0 * u).round(), 500.0)).color(Color::WHITE.alpha(0.7)).absolute(x, y + tile_h + (14.0 * u).round()));
     }
     Some(page)
 }
@@ -380,16 +351,20 @@ pub fn poster_slide(kind: NoticeKind, pictures: bool) -> Slide {
     match kind {
         NoticeKind::Schedule => {
             slide.heading = "Jadwal Pekan Ini".into();
-            slide.text = data::ROWS.iter().map(|(_, time, event)| format!("	{time}	{event}")).collect::<Vec<_>>().join("
-");
+            slide.text = data::ROWS.iter().map(|(_, time, event)| format!("	{time}	{event}")).collect::<Vec<_>>().join(
+                "
+",
+            );
             slide.dates = data::ROWS.iter().map(|(day, _, _)| nov(*day)).collect();
             slide.marked = vec![data::SPECIAL_ROW];
             slide.week = Some((nov(15), nov(21)));
         }
         NoticeKind::Birthdays => {
             slide.heading = "Ulang Tahun".into();
-            slide.text = data::NAMES.iter().map(|(day, name)| format!("{name}	{day} November")).collect::<Vec<_>>().join("
-");
+            slide.text = data::NAMES.iter().map(|(day, name)| format!("{name}	{day} November")).collect::<Vec<_>>().join(
+                "
+",
+            );
             slide.marked = data::NAMES.iter().enumerate().filter(|(_, (day, _))| (15..=21).contains(day)).map(|(at, _)| at).collect();
             slide.week = Some((nov(15), nov(21)));
         }
@@ -398,14 +373,18 @@ pub fn poster_slide(kind: NoticeKind, pictures: bool) -> Slide {
             let total: i64 = data::FUNDS.iter().map(|(_, amount)| amount).sum();
             let mut lines: Vec<String> = data::FUNDS.iter().map(|(label, amount)| format!("{label}	Rp {}", artosia_slides::warta::fit::digits(*amount))).collect();
             lines.push(format!("== Jumlah	Rp {}", artosia_slides::warta::fit::digits(total)));
-            slide.text = lines.join("
-");
+            slide.text = lines.join(
+                "
+",
+            );
             slide.dates = vec![nov(15)];
         }
         NoticeKind::Account => {
             slide.heading = "Transfer Persembahan".into();
-            slide.text = data::ACCOUNT.join("
-");
+            slide.text = data::ACCOUNT.join(
+                "
+",
+            );
             if pictures {
                 slide.qris = demo_picture("qris-contoh.png");
             }
@@ -420,8 +399,10 @@ pub fn poster_slide(kind: NoticeKind, pictures: bool) -> Slide {
         }
         NoticeKind::Plain => {
             slide.heading = data::NOTICE_TITLE.into();
-            slide.text = data::NOTICE_LINES.join("
-");
+            slide.text = data::NOTICE_LINES.join(
+                "
+",
+            );
             slide.dates = vec![Date { year: 2026, month: 12, day: 12 }];
             if pictures {
                 slide.image = demo_picture("photo-warm.jpg");

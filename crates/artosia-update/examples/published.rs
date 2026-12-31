@@ -12,12 +12,7 @@ fn main() {
         std::process::exit(1);
     };
     match artosia_update::check(&feed, &have) {
-        Ok(Some(release)) => println!(
-            "{have} on {platform} is offered {}: {} MB in all, released {}, signature good",
-            release.version,
-            release.size / 1_000_000,
-            release.released
-        ),
+        Ok(Some(release)) => println!("{have} on {platform} is offered {}: {} MB in all, released {}, signature good", release.version, release.size / 1_000_000, release.released),
         Ok(None) => println!("{have} is the newest on {platform}"),
         Err(error) => {
             println!("{error} ({})", error.detail().unwrap_or("no detail"));

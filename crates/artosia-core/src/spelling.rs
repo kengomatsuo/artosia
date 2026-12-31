@@ -122,10 +122,13 @@ pub fn mend(text: &str) -> (String, Vec<Fix>) {
     let mut fixes: Vec<Fix> = Vec::new();
     let quiet = without_shouting(text);
     let text = quiet.as_deref().unwrap_or(text);
-    let stanzas: Vec<String> = text.split("\n\n").map(|stanza| match tongue(stanza) {
-        Some(tongue) => stanza.split('\n').map(|line| if line.starts_with('[') { line.to_string() } else { mend_line(line, tongue, &mut fixes) }).collect::<Vec<_>>().join("\n"),
-        None => stanza.to_string(),
-    }).collect();
+    let stanzas: Vec<String> = text
+        .split("\n\n")
+        .map(|stanza| match tongue(stanza) {
+            Some(tongue) => stanza.split('\n').map(|line| if line.starts_with('[') { line.to_string() } else { mend_line(line, tongue, &mut fixes) }).collect::<Vec<_>>().join("\n"),
+            None => stanza.to_string(),
+        })
+        .collect();
     (stanzas.join("\n\n"), fixes)
 }
 

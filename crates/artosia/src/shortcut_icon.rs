@@ -95,11 +95,7 @@ const UNINSTALL: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
 fn shortcuts(root: Option<&Path>) -> Vec<PathBuf> {
     let (start_menu, desktop, pins) = match root {
         Some(root) => (Some(root.join("StartMenu").join("Programs")), Some(root.join("Desktop")), Some(root.join("TaskBar"))),
-        None => (
-            shell::start_menu(),
-            shell::desktop(),
-            shell::roaming().map(|roaming| roaming.join("Microsoft").join("Internet Explorer").join("Quick Launch").join("User Pinned").join("TaskBar")),
-        ),
+        None => (shell::start_menu(), shell::desktop(), shell::roaming().map(|roaming| roaming.join("Microsoft").join("Internet Explorer").join("Quick Launch").join("User Pinned").join("TaskBar"))),
     };
     let mut found: Vec<PathBuf> = [start_menu, desktop].into_iter().flatten().map(|folder| folder.join(SHORTCUT)).collect();
     if let Some(pins) = pins {
@@ -382,7 +378,8 @@ mod tests {
         let Some(root) = std::env::var_os("ARTOSIA_ICON_TEST").map(PathBuf::from) else { return };
         let app = root.join("app");
         let icon = place(&app, ICON).unwrap_or_else(|e| panic!("{e}"));
-        assert!(shell::repoint(&root.join("links").join(SHORTCUT), &app.join("artosia.exe"), &icon).unwrap_or_else(|e| panic!("{e}")));    }
+        assert!(shell::repoint(&root.join("links").join(SHORTCUT), &app.join("artosia.exe"), &icon).unwrap_or_else(|e| panic!("{e}")));
+    }
 
     /// A real shortcut file: one that starts this program takes the new picture once, one that
     /// starts another program is left alone, and one that is not there is no error.

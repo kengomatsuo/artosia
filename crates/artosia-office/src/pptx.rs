@@ -312,16 +312,9 @@ fn find_placeholder_rect(part: &Element, want: &(Option<String>, Option<String>)
 fn read(mut package: Package) -> Result<Pptx, Error> {
     let presentation = package.main_part("ppt/presentation.xml");
     let doc = package.read_xml(&presentation)?;
-    let size = doc
-        .child("sldSz")
-        .and_then(|s| Some((s.attr("cx")?.parse::<i64>().ok()?, s.attr("cy")?.parse::<i64>().ok()?)))
-        .filter(|(w, h)| *w > 0 && *h > 0)
-        .unwrap_or((12_192_000, 6_858_000));
+    let size = doc.child("sldSz").and_then(|s| Some((s.attr("cx")?.parse::<i64>().ok()?, s.attr("cy")?.parse::<i64>().ok()?))).filter(|(w, h)| *w > 0 && *h > 0).unwrap_or((12_192_000, 6_858_000));
     let rels = package.rels(&presentation);
-    let slide_parts: Vec<String> = doc
-        .path(&["sldIdLst"])
-        .map(|list| list.children_named("sldId").filter_map(|s| s.prefixed("id")).filter_map(|id| rels.iter().find(|r| r.id == id)).map(|r| r.target.clone()).collect())
-        .unwrap_or_default();
+    let slide_parts: Vec<String> = doc.path(&["sldIdLst"]).map(|list| list.children_named("sldId").filter_map(|s| s.prefixed("id")).filter_map(|id| rels.iter().find(|r| r.id == id)).map(|r| r.target.clone()).collect()).unwrap_or_default();
 
     let mut reader = Reader { package: &mut package, parts: HashMap::new() };
     let mut slides = Vec::new();
@@ -425,10 +418,7 @@ mod tests {
     fn tall_boxes_side_by_side_read_left_to_right_though_their_tops_differ() {
         // Three columns of a list, the middle one set a little higher and the left one lowest,
         // as on the bulletin this was found on. Read by top alone they came out middle, right, left.
-        let column = |x: f64, y: f64, word: &str| Entry {
-            rect: Some(Emu { x, y, w: 3_000_000.0, h: 4_000_000.0 }),
-            found: Found::Text { paragraphs: vec![Paragraph { text: word.into(), level: 0 }], title: false },
-        };
+        let column = |x: f64, y: f64, word: &str| Entry { rect: Some(Emu { x, y, w: 3_000_000.0, h: 4_000_000.0 }), found: Found::Text { paragraphs: vec![Paragraph { text: word.into(), level: 0 }], title: false } };
         let heading = Entry { rect: Some(Emu { x: 500_000.0, y: 200_000.0, w: 9_000_000.0, h: 600_000.0 }), found: Found::Text { paragraphs: vec![Paragraph { text: "Heading".into(), level: 0 }], title: false } };
         let entries = vec![column(8_000_000.0, 1_500_000.0, "right"), column(500_000.0, 1_700_000.0, "left"), heading, column(4_200_000.0, 1_300_000.0, "middle")];
         let slide = build(1, false, entries, (12_192_000, 6_858_000));

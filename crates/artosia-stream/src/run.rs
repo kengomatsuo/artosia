@@ -52,13 +52,7 @@ fn run_to_end(args: Args) -> i32 {
 
     // Listing the audio inputs takes seconds, and so does testing the encoder: do both at once.
     let wants_devices = !matches!(args.audio, crate::args::Audio::None);
-    let mut devices_thread = Some(std::thread::spawn(move || {
-        if wants_devices {
-            list::audio_devices()
-        } else {
-            Vec::new()
-        }
-    }));
+    let mut devices_thread = Some(std::thread::spawn(move || if wants_devices { list::audio_devices() } else { Vec::new() }));
 
     let quit = Arc::new(AtomicBool::new(false));
     spawn_stdin_reader(Arc::clone(&quit), args.stop_on_eof);
@@ -80,15 +74,7 @@ fn run_to_end(args: Args) -> i32 {
         for (k, _) in skipped {
             reporter.info(&format!("The encoder {} was skipped.", k.factory()));
         }
-        reporter.info(&format!(
-            "Encoder: {} ({}), {}x{} at {}, {} kbit/s.",
-            kind.factory(),
-            if kind.is_hardware() { "hardware" } else { "software" },
-            now.width,
-            now.height,
-            now.fps,
-            now.video_kbps
-        ));
+        reporter.info(&format!("Encoder: {} ({}), {}x{} at {}, {} kbit/s.", kind.factory(), if kind.is_hardware() { "hardware" } else { "software" }, now.width, now.height, now.fps, now.video_kbps));
         // The sound, with a fall back to silence that is said out loud.
         if let Some(thread) = devices_thread.take() {
             let (source, trouble) = list::resolve_audio(&args.audio, &thread.join().unwrap_or_default());
@@ -158,11 +144,7 @@ fn session(args: &Args, kind: Kind, audio: &AudioSource, reporter: &Arc<Reporter
         std::thread::spawn(move || encode::bridge_loop(vsrc, latest, hub, fps, stop))
     };
 
-    let ctx = Context {
-        hub: Arc::clone(&hub),
-        reporter: Arc::clone(reporter),
-        abort: Arc::clone(&abort),
-    };
+    let ctx = Context { hub: Arc::clone(&hub), reporter: Arc::clone(reporter), abort: Arc::clone(&abort) };
     let mut dests: Vec<DestHandle> = args.destinations.iter().cloned().map(|d| dest::spawn(d, ctx.clone())).collect();
 
     // The status loop.
@@ -343,22 +325,11 @@ fn choose_encoder(args: &mut Args, broken: &[Kind]) -> Option<(Kind, Vec<(Kind, 
 /// Returns how many pictures a second it managed once it was under way.
 pub fn probe(kind: Kind, args: &Args) -> Result<f64, String> {
     let pipeline = gst::Pipeline::new();
-    let make = |f: &str| {
-        gst::ElementFactory::make(f)
-            .build()
-            .map_err(|_| format!("{f} is missing"))
-    };
+    let make = |f: &str| gst::ElementFactory::make(f).build().map_err(|_| format!("{f} is missing"));
     let src = make("videotestsrc")?;
     src.set_property("num-buffers", if args.auto { 60i32 } else { 20 });
     let raw = gst::ElementFactory::make("capsfilter")
-        .property(
-            "caps",
-            gst::Caps::builder("video/x-raw")
-                .field("width", args.width as i32)
-                .field("height", args.height as i32)
-                .field("framerate", gst::Fraction::new(args.fps as i32, 1))
-                .build(),
-        )
+        .property("caps", gst::Caps::builder("video/x-raw").field("width", args.width as i32).field("height", args.height as i32).field("framerate", gst::Fraction::new(args.fps as i32, 1)).build())
         .build()
         .map_err(|e| e.to_string())?;
     let enc = encoder::make(kind, args)?;
@@ -370,18 +341,7 @@ pub fn probe(kind: Kind, args: &Args) -> Result<f64, String> {
     if cfg!(windows) {
         chain.push(make("d3d11upload")?);
         chain.push(make("d3d11convert")?);
-        chain.push(
-            gst::ElementFactory::make("capsfilter")
-                .property(
-                    "caps",
-                    gst::Caps::builder("video/x-raw")
-                        .features(["memory:D3D11Memory"])
-                        .field("format", "NV12")
-                        .build(),
-                )
-                .build()
-                .map_err(|e| e.to_string())?,
-        );
+        chain.push(gst::ElementFactory::make("capsfilter").property("caps", gst::Caps::builder("video/x-raw").features(["memory:D3D11Memory"]).field("format", "NV12").build()).build().map_err(|e| e.to_string())?);
         if !kind.takes_gpu_frames() {
             chain.push(make("d3d11download")?);
             #[cfg(windows)]
@@ -389,12 +349,7 @@ pub fn probe(kind: Kind, args: &Args) -> Result<f64, String> {
         }
     } else {
         chain.push(make("videoconvert")?);
-        chain.push(
-            gst::ElementFactory::make("capsfilter")
-                .property("caps", gst::Caps::builder("video/x-raw").field("format", kind.frame_format()).build())
-                .build()
-                .map_err(|e| e.to_string())?,
-        );
+        chain.push(gst::ElementFactory::make("capsfilter").property("caps", gst::Caps::builder("video/x-raw").field("format", kind.frame_format()).build()).build().map_err(|e| e.to_string())?);
     }
     // Counted from the first picture that comes out, so an encoder's start is not held against it.
     let seen = Arc::new(std::sync::Mutex::new((0u32, None::<(Instant, Instant)>)));
@@ -419,10 +374,7 @@ pub fn probe(kind: Kind, args: &Args) -> Result<f64, String> {
         return Err("would not start".to_string());
     }
     let result = loop {
-        match bus.timed_pop_filtered(
-            gst::ClockTime::from_seconds(10),
-            &[gst::MessageType::Eos, gst::MessageType::Error],
-        ) {
+        match bus.timed_pop_filtered(gst::ClockTime::from_seconds(10), &[gst::MessageType::Eos, gst::MessageType::Error]) {
             Some(m) => match m.view() {
                 gst::MessageView::Eos(_) => {
                     let (count, times) = seen.lock().map(|seen| *seen).unwrap_or_default();
@@ -459,13 +411,7 @@ fn shared_screen() -> Option<Result<Target, String>> {
 
 /// Keeps a capture running: finds the window, starts the capture, and starts again when the
 /// window goes away and comes back.
-fn capture_loop(
-    kind: Kind,
-    args: Args,
-    latest: Arc<Latest>,
-    stop: Arc<AtomicBool>,
-    reporter: Arc<Reporter>,
-) {
+fn capture_loop(kind: Kind, args: Args, latest: Arc<Latest>, stop: Arc<AtomicBool>, reporter: Arc<Reporter>) {
     let mut asked = false;
     while !stop.load(Ordering::SeqCst) {
         let target = match &args.source {
@@ -475,10 +421,7 @@ fn capture_loop(
             }
             // X11 knows nothing of a Wayland desktop's screens.
             Source::Monitor(_) if shares_screens() => None,
-            Source::Monitor(n) => win::monitors()
-                .into_iter()
-                .find(|m| m.index == *n)
-                .map(|m| Target::Monitor(m.handle)),
+            Source::Monitor(n) => win::monitors().into_iter().find(|m| m.index == *n).map(|m| Target::Monitor(m.handle)),
         };
         let target = match target {
             Some(target) => Some(target),

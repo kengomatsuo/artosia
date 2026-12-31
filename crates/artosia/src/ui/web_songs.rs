@@ -6,10 +6,10 @@ use rune::{Cursor, El, Key, KeyEvent, Mods, ScrollSpec, Tx, col, el, icon, row, 
 use rune_kit::{Dialog, Kit, ScrollBar, TextInput};
 
 use super::widgets::{btn, divider, enter_key, section_chip, wrapped};
-use crate::ui::motion::OverWindow;
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, size, space, type_};
+use crate::ui::motion::OverWindow;
 use crate::web_songs::{Ready, Words};
 
 const WIDTH: f32 = 920.0;
@@ -230,6 +230,21 @@ pub fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
         let _ = tx.open_url(&crate::web_songs::browser_search(&words));
     });
     let go = btn(t::WEB_IMPORT()).icon(&icons::IMPORT).primary().hint(t::KEY_IMPORT()).disabled(!web.ready()).focusable().build(k, |s, _| s.web_import()).key("web-go");
-    let foot = row().w_full().px(space::S4).py(space::S3).gap(space::S2).center_y().child(browser.key("web-browser")).child(spacer()).child(btn(t::BTN_CANCEL()).hint("Esc").focusable().build(k, |s, _| s.close_web_songs()).key("web-cancel")).child(go);
-    Dialog::new("web-songs-dialog", t::CMD_WEB_SONGS()).open(true).width(WIDTH).fit().on_close(|s: &mut App| s.close_web_songs()).child(col().w_full().child(el().w_full().px(space::S4).pb(space::S3).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::WebSongs))).child(body).child(divider(k)).child(foot)).show(k, layer);
+    let foot = row()
+        .w_full()
+        .px(space::S4)
+        .py(space::S3)
+        .gap(space::S2)
+        .center_y()
+        .child(browser.key("web-browser"))
+        .child(spacer())
+        .child(btn(t::BTN_CANCEL()).hint("Esc").focusable().build(k, |s, _| s.close_web_songs()).key("web-cancel"))
+        .child(go);
+    Dialog::new("web-songs-dialog", t::CMD_WEB_SONGS())
+        .open(true)
+        .width(WIDTH)
+        .fit()
+        .on_close(|s: &mut App| s.close_web_songs())
+        .child(col().w_full().child(el().w_full().px(space::S4).pb(space::S3).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::WebSongs))).child(body).child(divider(k)).child(foot))
+        .show(k, layer);
 }

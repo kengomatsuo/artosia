@@ -43,7 +43,9 @@ impl Season {
 
     /// The season a colourway's `season` tag names; None for a name that is no season.
     pub fn from_code(code: &str) -> Option<Season> {
-        [Season::Advent, Season::Christmas, Season::Epiphany, Season::Lent, Season::HolyWeek, Season::GoodFriday, Season::Easter, Season::Ascension, Season::Pentecost, Season::Reformation, Season::Ordinary].into_iter().find(|season| season.code() == code)
+        [Season::Advent, Season::Christmas, Season::Epiphany, Season::Lent, Season::HolyWeek, Season::GoodFriday, Season::Easter, Season::Ascension, Season::Pentecost, Season::Reformation, Season::Ordinary]
+            .into_iter()
+            .find(|season| season.code() == code)
     }
 
     /// The season whose colourway a card wears in this one: five seasons have a colourway, the rest borrow the nearest.
@@ -213,7 +215,19 @@ mod tests {
 
     #[test]
     fn advent_week_counts_from_the_first_sunday_and_ends_on_christmas_eve() {
-        let cases = [(d(2026, 11, 28), None), (d(2026, 11, 29), Some(1)), (d(2026, 12, 5), Some(1)), (d(2026, 12, 6), Some(2)), (d(2026, 12, 12), Some(2)), (d(2026, 12, 13), Some(3)), (d(2026, 12, 19), Some(3)), (d(2026, 12, 20), Some(4)), (d(2026, 12, 24), Some(4)), (d(2026, 12, 25), None), (d(2027, 3, 1), None)];
+        let cases = [
+            (d(2026, 11, 28), None),
+            (d(2026, 11, 29), Some(1)),
+            (d(2026, 12, 5), Some(1)),
+            (d(2026, 12, 6), Some(2)),
+            (d(2026, 12, 12), Some(2)),
+            (d(2026, 12, 13), Some(3)),
+            (d(2026, 12, 19), Some(3)),
+            (d(2026, 12, 20), Some(4)),
+            (d(2026, 12, 24), Some(4)),
+            (d(2026, 12, 25), None),
+            (d(2027, 3, 1), None),
+        ];
         for (date, week) in cases {
             assert_eq!(advent_week(date), week, "{}", date.code());
         }

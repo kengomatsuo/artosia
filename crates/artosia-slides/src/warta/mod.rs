@@ -12,10 +12,14 @@ mod layout;
 pub use layout::{Field, Fit, Layout, Line, TextBox, cut, layout, layout_typing};
 
 mod d1;
-mod d16;
-mod d15;
+mod d10;
+mod d11;
 mod d12;
 mod d13;
+mod d14;
+mod d15;
+mod d16;
+mod d17;
 mod d2;
 mod d3;
 mod d4;
@@ -24,10 +28,6 @@ mod d6;
 mod d7;
 mod d8;
 mod d9;
-mod d10;
-mod d17;
-mod d11;
-mod d14;
 mod data;
 mod marks;
 
@@ -48,6 +48,9 @@ use data::Data;
 pub struct Split;
 
 pub type Fits = Result<(), Split>;
+
+/// A radial gradient over a rect: its centre in the rect (0 to 1), its radius and its stops.
+type Radial = ([f32; 2], f32, Vec<(f32, Color)>);
 
 /// The width and height of the space every layout is drawn in.
 pub const W: f32 = 1920.0;
@@ -770,7 +773,7 @@ impl Sheet {
 
     /// The radial gradient `name` over the rect `r`: its centre in the rect (0 to 1), its radius at scale
     /// `u` and its stops, whose colours are palette keys with an alpha.
-    fn radial(&self, name: &str, r: &R, u: f32) -> Option<([f32; 2], f32, Vec<(f32, Color)>)> {
+    fn radial(&self, name: &str, r: &R, u: f32) -> Option<Radial> {
         let spec = &self.d["gradients"][name];
         spec.get("radial")?;
         let stops = spec["stops"].as_array()?.iter().map(|row| Some((number(&row[0]), hex(&self.c(row[1].as_str()?)).alpha(number(&row[2]))))).collect::<Option<Vec<_>>>()?;
@@ -894,7 +897,24 @@ impl Sheet {
         let cap = metrics(&file).cap * size;
         let base = if o.cy { o.y + cap / 2.0 } else { o.y };
         let fill = self.c(o.fill.as_deref().unwrap_or(&ty.color));
-        self.items.push(Item::Text(Tt { x: (left * 100.0).round() / 100.0, y: (base * 100.0).round() / 100.0, s, family, weight, italic, file, size, ls: ty.ls * size, fill, op: o.op, rot: o.rot, role: role.to_string(), w, at: o.at, maxw: o.maxw }));
+        self.items.push(Item::Text(Tt {
+            x: (left * 100.0).round() / 100.0,
+            y: (base * 100.0).round() / 100.0,
+            s,
+            family,
+            weight,
+            italic,
+            file,
+            size,
+            ls: ty.ls * size,
+            fill,
+            op: o.op,
+            rot: o.rot,
+            role: role.to_string(),
+            w,
+            at: o.at,
+            maxw: o.maxw,
+        }));
         Tm { x: left, w }
     }
 
@@ -1193,7 +1213,13 @@ pub fn draw(slide: &Slide, style: NoticeStyle, w: f32, h: f32, pics: &Pics) -> E
 /// The season a card is in: today's while the church follows the year (ordinary time keeps the colourway's), else the
 /// season tag of its colourway; None for a plain colourway.
 pub fn season_of(slide: &Slide, style: NoticeStyle) -> Option<Season> {
-    let tag = tokens()["families"][family_of(style)]["colourways"].as_array().into_iter().flatten().find(|colourway| colourway["id"].as_str() == Some(slide.colourway.as_str())).and_then(|colourway| colourway["season"].as_str()).and_then(Season::from_code);
+    let tag = tokens()["families"][family_of(style)]["colourways"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|colourway| colourway["id"].as_str() == Some(slide.colourway.as_str()))
+        .and_then(|colourway| colourway["season"].as_str())
+        .and_then(Season::from_code);
     slide.season.filter(|season| *season != Season::Ordinary).or(tag)
 }
 
@@ -1520,7 +1546,14 @@ mod tests {
         let base = Slide { heading: title.into(), church: church.into(), label: "Ester 8:9".into(), ..Slide::default() };
         let week = Some((day(15), day(21)));
         vec![
-            Slide { notice: NoticeKind::Schedule, text: "Minggu\t07.00\tIbadah Raya\n\t09.30\tIbadah Keluarga\nRabu\t19.00\tDoa\nMinggu\t07.00\tIbadah Pemuda".into(), dates: vec![day(15), day(15), day(18), day(22)], marked: vec![1], week, ..base.clone() },
+            Slide {
+                notice: NoticeKind::Schedule,
+                text: "Minggu\t07.00\tIbadah Raya\n\t09.30\tIbadah Keluarga\nRabu\t19.00\tDoa\nMinggu\t07.00\tIbadah Pemuda".into(),
+                dates: vec![day(15), day(15), day(18), day(22)],
+                marked: vec![1],
+                week,
+                ..base.clone()
+            },
             Slide { notice: NoticeKind::Birthdays, text: "Ibu Contoh\t15 November\nBapak Contoh\t16 November\nAdik Contoh\t20 November".into(), dates: vec![day(15), day(16), day(20)], marked: vec![0], week, ..base.clone() },
             Slide { notice: NoticeKind::Money, text: "Persembahan umum\tRp 1.500.000\nPembangunan gedung\tRp 500.000\n== Jumlah\tRp 2.000.000".into(), ..base.clone() },
             Slide { notice: NoticeKind::Account, text: "Bank Contoh\nFR76 3000 6000 0112 3456 7890 189\nGereja Contoh\nBerita: nama dan nomor".into(), ..base.clone() },
@@ -1701,8 +1734,15 @@ mod tests {
         let (mut marked, mut plain) = (0, 0);
         for style in posters().filter(|style| !matches!(style, NoticeStyle::SwissNumerals | NoticeStyle::QuietTint | NoticeStyle::CivicBoard)) {
             for notice in [NoticeKind::Plain, NoticeKind::Birthdays] {
-                let slide = |colourway: &str| Slide { notice, text: "Ibu Contoh	3 November
-Bapak Contoh	9 November".into(), church: "GKI Contoh".into(), colourway: colourway.into(), ..Slide::default() };
+                let slide = |colourway: &str| Slide {
+                    notice,
+                    text: "Ibu Contoh	3 November
+Bapak Contoh	9 November"
+                        .into(),
+                    church: "GKI Contoh".into(),
+                    colourway: colourway.into(),
+                    ..Slide::default()
+                };
                 let seasonal = slide(colourway_for_season(style, artosia_core::church_year::Season::Easter).unwrap());
                 assert_eq!(marks_drawn(&seasonal, style), 1, "{style:?} {notice:?}");
                 assert_eq!(marks_drawn(&slide(""), style), 0, "{style:?} {notice:?}");
@@ -1716,7 +1756,7 @@ Bapak Contoh	9 November".into(), church: "GKI Contoh".into(), colourway: colourw
     fn every_season_mark_is_inside_the_painters_subset_and_leaves_its_edge_clear() {
         for name in marks::ALL {
             let icon = marks::mark(name).expect(name);
-            let tags: Vec<&str> = icon.body.split('<').skip(1).map(|piece| piece.split(|c: char| c == ' ' || c == '>' || c == '/').next().unwrap_or("")).filter(|tag| !tag.is_empty()).collect();
+            let tags: Vec<&str> = icon.body.split('<').skip(1).map(|piece| piece.split([' ', '>', '/']).next().unwrap_or("")).filter(|tag| !tag.is_empty()).collect();
             assert!(tags.iter().all(|tag| matches!(*tag, "g" | "path" | "rect" | "circle" | "ellipse")), "{name}: {tags:?}");
             let px = 48usize;
             let ink = rune::text::icon_coverage(icon, px as u32);

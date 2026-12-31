@@ -73,7 +73,10 @@ mod tests {
         assert_eq!(rate.heard(50, 20), None);
         assert_eq!(rate.heard(50, 29), Some(5900));
         let mut now = 29;
-        while let Some(kbps) = { now += RISE_GAP; rate.heard(0, now) } {
+        while let Some(kbps) = {
+            now += RISE_GAP;
+            rate.heard(0, now)
+        } {
             assert!(kbps <= 10_000);
         }
         assert_eq!(rate.current, 10_000);

@@ -44,8 +44,7 @@ mod registry {
     use std::io;
     use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, WIN32_ERROR};
     use windows::Win32::System::Registry::{
-        HKEY, HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_DWORD, REG_OPTION_NON_VOLATILE, REG_SZ, REG_VALUE_TYPE, RRF_RT_REG_DWORD,
-        RRF_RT_REG_SZ, RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegGetValueW, RegOpenKeyExW, RegSetValueExW,
+        HKEY, HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_DWORD, REG_OPTION_NON_VOLATILE, REG_SZ, REG_VALUE_TYPE, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegGetValueW, RegOpenKeyExW, RegSetValueExW,
     };
     use windows::core::PCWSTR;
 
@@ -59,17 +58,7 @@ mod registry {
         let mut key = HKEY::default();
         // SAFETY: `key` is closed below; every pointer outlives its call.
         unsafe {
-            check(RegCreateKeyExW(
-                HKEY_CURRENT_USER,
-                PCWSTR(path.as_ptr()),
-                None,
-                PCWSTR::null(),
-                REG_OPTION_NON_VOLATILE,
-                KEY_WRITE,
-                None,
-                &mut key,
-                None,
-            ))?;
+            check(RegCreateKeyExW(HKEY_CURRENT_USER, PCWSTR(path.as_ptr()), None, PCWSTR::null(), REG_OPTION_NON_VOLATILE, KEY_WRITE, None, &mut key, None))?;
             let mut result = Ok(());
             for (name, value) in values {
                 let name = wide(OsStr::new(name));
@@ -111,15 +100,7 @@ mod registry {
             let mut buffer = vec![0u8; 4096];
             let mut length = buffer.len() as u32;
             let mut kind = REG_VALUE_TYPE::default();
-            let code = RegGetValueW(
-                key,
-                PCWSTR::null(),
-                PCWSTR(name.as_ptr()),
-                RRF_RT_REG_SZ | RRF_RT_REG_DWORD,
-                Some(&mut kind),
-                Some(buffer.as_mut_ptr().cast()),
-                Some(&mut length),
-            );
+            let code = RegGetValueW(key, PCWSTR::null(), PCWSTR(name.as_ptr()), RRF_RT_REG_SZ | RRF_RT_REG_DWORD, Some(&mut kind), Some(buffer.as_mut_ptr().cast()), Some(&mut length));
             let _ = RegCloseKey(key);
             check(code).ok()?;
             buffer.truncate(length as usize);

@@ -2,10 +2,10 @@
 //! window must do about it. No window, no Windows, no network.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use artosia_setup::flow::{Command, Event, Mode, Model, Outcome, Screen, CLOSE_AFTER, run_front, window_outcome};
-use std::cell::Cell;
+use artosia_setup::flow::{CLOSE_AFTER, Command, Event, Mode, Model, Outcome, Screen, run_front, window_outcome};
 use artosia_setup::install::{Kind, Step};
 use artosia_setup::strings::Key;
+use std::cell::Cell;
 
 fn installing() -> Model {
     let mut model = Model::new(Mode::Install);
@@ -80,13 +80,7 @@ fn on_done_any_way_to_close_closes_at_once() {
 
 #[test]
 fn a_failed_install_shows_failed_with_the_words_of_its_kind() {
-    for (kind, key) in [
-        (Kind::Network, Key::FailedOffline),
-        (Kind::Damaged, Key::FailedDamaged),
-        (Kind::Disk, Key::FailedDisk),
-        (Kind::Shortcuts, Key::FailedShortcuts),
-        (Kind::Other, Key::FailedOther),
-    ] {
+    for (kind, key) in [(Kind::Network, Key::FailedOffline), (Kind::Damaged, Key::FailedDamaged), (Kind::Disk, Key::FailedDisk), (Kind::Shortcuts, Key::FailedShortcuts), (Kind::Other, Key::FailedOther)] {
         let mut model = installing();
         assert_eq!(model.on(Event::Failed(kind)), vec![]);
         assert_eq!(model.screen, Screen::Failed);
@@ -235,7 +229,13 @@ fn the_window_outcome_trusts_the_codes_the_flows_use_and_falls_back_on_any_other
 fn a_window_that_ends_with_one_of_our_codes_is_the_answer_and_the_dialogs_never_open() {
     for code in [0, 1, 5] {
         let opened = Cell::new(false);
-        let answer = run_front(|| Some(code), || { opened.set(true); 99 });
+        let answer = run_front(
+            || Some(code),
+            || {
+                opened.set(true);
+                99
+            },
+        );
         assert_eq!(answer, code);
         assert!(!opened.get(), "the dialogs opened after a window that worked");
     }
@@ -246,7 +246,13 @@ fn a_window_that_cannot_open_hands_over_to_the_task_dialogs_and_their_code_is_th
     // The library's error exit, a crash status and a child that left no code at all.
     for ended in [Some(70), Some(-1073740791), None] {
         let opened = Cell::new(false);
-        let answer = run_front(|| ended, || { opened.set(true); 42 });
+        let answer = run_front(
+            || ended,
+            || {
+                opened.set(true);
+                42
+            },
+        );
         assert_eq!(answer, 42, "{ended:?}");
         assert!(opened.get(), "{ended:?}: an old PC must still install");
     }

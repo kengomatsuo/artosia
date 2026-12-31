@@ -2,9 +2,9 @@
 
 use artosia_core::deck::{NoticeKind, Slide};
 
-use super::grown_size;
 use super::data::{Data, Have};
 use super::fit;
+use super::grown_size;
 use super::{Fits, H, Pic, Pos, R, Sheet, Tx, VerseBox, W, fit_cells, largest, name_in, paragraph, paragraphs, put_lines, verse};
 
 pub fn draw(sl: &mut Sheet, d: &Data, have: Have) -> Fits {

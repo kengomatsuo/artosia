@@ -60,9 +60,7 @@ pub struct Block<'a> {
 
 /// A slide's languages, in the order they are drawn.
 pub fn of(slide: &Slide) -> Vec<Block<'_>> {
-    std::iter::once(Block { slot: usize::from(slide.slot), lang: &slide.lang, words: &slide.text })
-        .chain(slide.more.iter().map(|voice| Block { slot: usize::from(voice.slot), lang: &voice.lang, words: &voice.text }))
-        .collect()
+    std::iter::once(Block { slot: usize::from(slide.slot), lang: &slide.lang, words: &slide.text }).chain(slide.more.iter().map(|voice| Block { slot: usize::from(voice.slot), lang: &voice.lang, words: &voice.text })).collect()
 }
 
 /// The gap between blocks on a screen `height` high.

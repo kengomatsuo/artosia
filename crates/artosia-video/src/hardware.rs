@@ -1,7 +1,7 @@
 //! Hardware decoder preference, done by plugin rank so `playbin3` autoplugs the rest.
 
-use gstreamer as gst;
 use gst::prelude::*;
+use gstreamer as gst;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
@@ -19,10 +19,7 @@ fn is_hardware(factory: &gst::ElementFactory) -> bool {
 /// Process-wide: demotes every hardware video decoder to rank NONE (`prefer == false`) or puts
 /// back the ranks it had before this crate touched them (`prefer == true`).
 pub(crate) fn prefer_hardware(prefer: bool) {
-    let factories = gst::ElementFactory::factories_with_type(
-        gst::ElementFactoryType::DECODER | gst::ElementFactoryType::MEDIA_VIDEO,
-        gst::Rank::NONE,
-    );
+    let factories = gst::ElementFactory::factories_with_type(gst::ElementFactoryType::DECODER | gst::ElementFactoryType::MEDIA_VIDEO, gst::Rank::NONE);
     let map = ORIGINAL_RANKS.get_or_init(|| Mutex::new(HashMap::new()));
     let Ok(mut map) = map.lock() else { return };
     for factory in factories.iter().filter(|f| is_hardware(f)) {
@@ -41,10 +38,7 @@ pub(crate) fn prefer_hardware(prefer: bool) {
 /// Process-wide: keeps only hardware decoders whose factory name starts with `prefix` (such as
 /// `d3d11`); the other hardware decoders drop to rank NONE. Software decoders are untouched.
 pub(crate) fn keep_only(prefix: &str) {
-    let factories = gst::ElementFactory::factories_with_type(
-        gst::ElementFactoryType::DECODER | gst::ElementFactoryType::MEDIA_VIDEO,
-        gst::Rank::NONE,
-    );
+    let factories = gst::ElementFactory::factories_with_type(gst::ElementFactoryType::DECODER | gst::ElementFactoryType::MEDIA_VIDEO, gst::Rank::NONE);
     let map = ORIGINAL_RANKS.get_or_init(|| Mutex::new(HashMap::new()));
     let Ok(mut map) = map.lock() else { return };
     for factory in factories.iter().filter(|f| is_hardware(f)) {

@@ -43,9 +43,28 @@ pub(crate) struct List {
 /// The books of kidung.web.id that hold words, and the language of each; empty for a book in
 /// several. Its other books are lists of titles.
 pub(crate) const BOOKS: [(&str, &str); 22] = [
-    ("BE", "bbc"), ("BZ", "nia"), ("NK", "sda"), ("UKP", "nij"), ("KPJ", "jv"), ("KPK", "jv"), ("KPKA", "jv"), ("KKB", "su"), ("KP", "ban"),
-    ("BN", "id"), ("KJ", "id"), ("NKB", "id"), ("PKJ", "id"), ("KK", "id"), ("GB", "id"), ("KPPK", "id"), ("KC", "id"), ("NR", "id"), ("NP", "id"),
-    ("NKI", "id"), ("PPK", "id"), ("KLIK", ""),
+    ("BE", "bbc"),
+    ("BZ", "nia"),
+    ("NK", "sda"),
+    ("UKP", "nij"),
+    ("KPJ", "jv"),
+    ("KPK", "jv"),
+    ("KPKA", "jv"),
+    ("KKB", "su"),
+    ("KP", "ban"),
+    ("BN", "id"),
+    ("KJ", "id"),
+    ("NKB", "id"),
+    ("PKJ", "id"),
+    ("KK", "id"),
+    ("GB", "id"),
+    ("KPPK", "id"),
+    ("KC", "id"),
+    ("NR", "id"),
+    ("NP", "id"),
+    ("NKI", "id"),
+    ("PPK", "id"),
+    ("KLIK", ""),
 ];
 
 const LIRIK: &str = "https://liriklagukristen.id";

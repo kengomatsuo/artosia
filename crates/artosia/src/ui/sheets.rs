@@ -6,10 +6,10 @@ use artosia_slides::look::{Background, Place, presets};
 use rune::{Cursor, El, FileDialogOptions, Tx, col, el, row, spacer, text};
 use rune_kit::{Dialog, Kit, ScrollBar, SegmentedControl, Select, Switch, TextInput};
 
-use crate::ui::motion::OverWindow;
 use crate::state::{App, Appearance, HeardHit, Sheet};
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 use crate::ui::widgets::{btn, keycap, section_label};
 
 /// The key of the first control of Settings. Its dialog would open on the close button, the
@@ -136,7 +136,8 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
                 .label(t::look_label(&preset.name))
                 .w(tile)
                 .gap(space::S1)
-                .focusable(true).on_key(crate::ui::widgets::enter_key)
+                .focusable(true)
+                .on_key(crate::ui::widgets::enter_key)
                 .cursor(Cursor::Pointer)
                 .child(frame.hover(rune::Color::WHITE.alpha(0.06)))
                 .child(text(t::look_label(&preset.name)).font(if on { type_::SMALL_STRONG } else { type_::SMALL }).color(if on { k.c.text_base } else { k.c.text_muted }))
@@ -183,159 +184,149 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
     // guidelines on settings group them into panes; a keys-only tester ran out of steps before
     // reaching the text colour, 2026-11-11).
     let part = s.design_part.min(2);
-    let parts = SegmentedControl::new(&[t::DESIGN_BACKGROUND(), t::DESIGN_TEXT(), t::LOOK_LOGO()], Some(part))
-        .label(t::BTN_LOOK())
-        .fit()
-        .on_pick(|s: &mut App, picked, _: &mut Tx| s.design_part = picked.min(2))
-        .build(k)
-        .key("design-parts");
+    let parts = SegmentedControl::new(&[t::DESIGN_BACKGROUND(), t::DESIGN_TEXT(), t::LOOK_LOGO()], Some(part)).label(t::BTN_LOOK()).fit().on_pick(|s: &mut App, picked, _: &mut Tx| s.design_part = picked.min(2)).build(k).key("design-parts");
     let pane = col().key(format!("design-part-{part}")).w_full().gap(space::S2);
     let pane = match part {
         0 => pane
-        .child(grid)
-        .child(field(
-            k,
-            t::LOOK_BACKGROUND(),
-            row()
-                .w_full()
-                .gap(space::S2)
-                .center_y()
-                .child({
-                    let gallery = btn(t::BACKDROPS_TITLE()).icon(crate::ui::backdrops::mark()).focusable().help(t::CMD_BACKDROPS_DETAIL()).build(k, |s, _| s.open_backdrops()).key("design-backdrops");
-                    // Back from the gallery, the focus returns to the button that opened it.
-                    if s.backdrops.returned { gallery.autofocus() } else { gallery }
-                })
-                .child(btn(t::LOOK_CHOOSE_FILE()).icon(&icons::FOLDER).focusable().build(
-                    k,
-                    pick_file(t::LOOK_CHOOSE_FILE(), &["png", "jpg", "jpeg", "webp", "bmp", "mp4", "mov", "mkv", "webm", "m4v"], |s, path| s.set_background_file(path)),
-                ))
-                .child(text(background).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0)),
-        ))
-        // What is wrong with the background is said here too, over the camera rows, where it was just chosen.
-        // They stand beside the file's button and over the moving tiles, which are long: under those an address was
-        // below the fold.
-        .children(s.link.status().media_error.as_ref().map(|error| crate::ui::widgets::wrapped(crate::why::media_problem(error)).key("design-media-problem").font(type_::SMALL).color(theme::warn_ink()).wrap()))
-        .children((!cameras.is_empty()).then(|| {
-            let current = match &look.background {
-                Background::Camera(name) => Some(name.clone()),
-                _ => None,
-            };
-            let mut choices = row().grow(1.0).min_w(0.0).gap(space::S2).flex_wrap();
-            for name in &cameras {
-                let (on, wanted) = (current.as_deref() == Some(name.as_str()), name.clone());
-                // Lit in the accent while it is the background: yellow means hidden or a warning.
-                choices = choices.child(btn(name.clone()).icon(&icons::CAMERA).active(on).focusable().build(k, move |s, _| s.set_camera(&wanted)));
-            }
-            field(k, t::LOOK_CAMERA(), choices.w_full())
-        }))
-        // A camera on the network, a phone among them: its address is typed or pasted once.
-        .children((s.link.status().video || far).then(|| {
-            field(
+            .child(grid)
+            .child(field(
                 k,
-                t::LOOK_CAMERA_FAR(),
+                t::LOOK_BACKGROUND(),
                 row()
                     .w_full()
                     .gap(space::S2)
                     .center_y()
-                    .child(el().grow(1.0).min_w(0.0).child(TextInput::new(&s.camera_address).width(None).label(t::LOOK_CAMERA_FAR()).placeholder(t::LOOK_CAMERA_FAR_HINT()).on_edit(|s: &mut App| &mut s.camera_address).build(k)))
-                    .child(btn(t::LOOK_CAMERA_FAR_USE()).icon(&icons::CAMERA).active(far).focusable().build(k, |s, _| s.use_camera_address()).key("camera-far-use")),
-            )
-        }))
-        .children((s.link.status().video || far).then(|| crate::ui::widgets::wrapped(t::LOOK_CAMERA_FAR_NOTE()).font(type_::SMALL).color(k.c.text_muted).wrap()))
-        // Only a picture, a video, a camera or a moving background is darkened (`Look::is_media`).
-        .children(look.is_media().then(|| {
-            setting(
+                    .child({
+                        let gallery = btn(t::BACKDROPS_TITLE()).icon(crate::ui::backdrops::mark()).focusable().help(t::CMD_BACKDROPS_DETAIL()).build(k, |s, _| s.open_backdrops()).key("design-backdrops");
+                        // Back from the gallery, the focus returns to the button that opened it.
+                        if s.backdrops.returned { gallery.autofocus() } else { gallery }
+                    })
+                    .child(
+                        btn(t::LOOK_CHOOSE_FILE())
+                            .icon(&icons::FOLDER)
+                            .focusable()
+                            .build(k, pick_file(t::LOOK_CHOOSE_FILE(), &["png", "jpg", "jpeg", "webp", "bmp", "mp4", "mov", "mkv", "webm", "m4v"], |s, path| s.set_background_file(path))),
+                    )
+                    .child(text(background).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0)),
+            ))
+            // What is wrong with the background is said here too, over the camera rows, where it was just chosen.
+            // They stand beside the file's button and over the moving tiles, which are long: under those an address was
+            // below the fold.
+            .children(s.link.status().media_error.as_ref().map(|error| crate::ui::widgets::wrapped(crate::why::media_problem(error)).key("design-media-problem").font(type_::SMALL).color(theme::warn_ink()).wrap()))
+            .children((!cameras.is_empty()).then(|| {
+                let current = match &look.background {
+                    Background::Camera(name) => Some(name.clone()),
+                    _ => None,
+                };
+                let mut choices = row().grow(1.0).min_w(0.0).gap(space::S2).flex_wrap();
+                for name in &cameras {
+                    let (on, wanted) = (current.as_deref() == Some(name.as_str()), name.clone());
+                    // Lit in the accent while it is the background: yellow means hidden or a warning.
+                    choices = choices.child(btn(name.clone()).icon(&icons::CAMERA).active(on).focusable().build(k, move |s, _| s.set_camera(&wanted)));
+                }
+                field(k, t::LOOK_CAMERA(), choices.w_full())
+            }))
+            // A camera on the network, a phone among them: its address is typed or pasted once.
+            .children((s.link.status().video || far).then(|| {
+                field(
+                    k,
+                    t::LOOK_CAMERA_FAR(),
+                    row()
+                        .w_full()
+                        .gap(space::S2)
+                        .center_y()
+                        .child(el().grow(1.0).min_w(0.0).child(TextInput::new(&s.camera_address).width(None).label(t::LOOK_CAMERA_FAR()).placeholder(t::LOOK_CAMERA_FAR_HINT()).on_edit(|s: &mut App| &mut s.camera_address).build(k)))
+                        .child(btn(t::LOOK_CAMERA_FAR_USE()).icon(&icons::CAMERA).active(far).focusable().build(k, |s, _| s.use_camera_address()).key("camera-far-use")),
+                )
+            }))
+            .children((s.link.status().video || far).then(|| crate::ui::widgets::wrapped(t::LOOK_CAMERA_FAR_NOTE()).font(type_::SMALL).color(k.c.text_muted).wrap()))
+            // Only a picture, a video, a camera or a moving background is darkened (`Look::is_media`).
+            .children(look.is_media().then(|| {
+                setting(
+                    k,
+                    t::LOOK_DARKEN(),
+                    SegmentedControl::new(&["0%", "20%", "35%", "50%"], dims.iter().position(|dim| (*dim - look.darken).abs() < 0.01))
+                        .label(t::LOOK_DARKEN())
+                        .fit()
+                        .on_pick(move |s: &mut App, i, _: &mut Tx| {
+                            let mut look = s.look();
+                            look.darken = dims[i.min(dims.len() - 1)];
+                            s.set_look(look);
+                        })
+                        .build(k)
+                        .key("look-darken"),
+                )
+            }))
+            .children(look.is_moving().then(|| {
+                switch_row(k, "look-enhance", t::LOOK_ENHANCE(), t::LOOK_ENHANCE_HINT(), look.enhance, |s| {
+                    let mut look = s.look();
+                    look.enhance = !look.enhance;
+                    s.set_look(look);
+                })
+            }))
+            // Backgrounds that move by themselves, drawn by the graphics chip (LIVEBG1).
+            .children(super::moving::rows(k, &look)),
+        1 => pane
+            .children(rows)
+            .child(field(
                 k,
-                t::LOOK_DARKEN(),
-                SegmentedControl::new(&["0%", "20%", "35%", "50%"], dims.iter().position(|dim| (*dim - look.darken).abs() < 0.01))
-                    .label(t::LOOK_DARKEN())
+                t::LOOK_LINES(),
+                SegmentedControl::new(&["2", "3", "4", "6", t::LOOK_LINES_ALL()], line_at)
+                    .label(t::LOOK_LINES())
                     .fit()
                     .on_pick(move |s: &mut App, i, _: &mut Tx| {
                         let mut look = s.look();
-                        look.darken = dims[i.min(dims.len() - 1)];
+                        look.max_lines = lines[i.min(lines.len() - 1)];
                         s.set_look(look);
                     })
-                    .build(k)
-                    .key("look-darken"),
-            )
-        }))
-        .children(look.is_moving().then(|| {
-            switch_row(k, "look-enhance", t::LOOK_ENHANCE(), t::LOOK_ENHANCE_HINT(), look.enhance, |s| {
-                let mut look = s.look();
-                look.enhance = !look.enhance;
-                s.set_look(look);
-            })
-        }))
-        // Backgrounds that move by themselves, drawn by the graphics chip (LIVEBG1).
-        .children(super::moving::rows(k, &look)),
-        1 => pane
-        .children(rows)
-        .child(field(
-            k,
-            t::LOOK_LINES(),
-            SegmentedControl::new(&["2", "3", "4", "6", t::LOOK_LINES_ALL()], line_at)
-                .label(t::LOOK_LINES())
-                .fit()
-                .on_pick(move |s: &mut App, i, _: &mut Tx| {
-                    let mut look = s.look();
-                    look.max_lines = lines[i.min(lines.len() - 1)];
-                    s.set_look(look);
-                })
-                .build(k),
-        ))
-        .child(field(
-            k,
-            t::LOOK_SIZE(),
-            SegmentedControl::new(&[t::LOOK_SIZE_SMALL(), t::LOOK_SIZE_NORMAL(), t::LOOK_SIZE_LARGE()], size_at)
-                .label(t::LOOK_SIZE())
-                .fit()
-                .on_pick(move |s: &mut App, i, _: &mut Tx| {
-                    let mut look = s.look();
-                    look.size = sizes[i.min(sizes.len() - 1)];
-                    s.set_look(look);
-                })
-                .build(k),
-        ))
-        .child(field(
-            k,
-            t::LOOK_PLACE(),
-            SegmentedControl::new(&[t::LOOK_PLACE_TOP(), t::LOOK_PLACE_MIDDLE(), t::LOOK_PLACE_BOTTOM()], Some(place_at))
-                .label(t::LOOK_PLACE())
-                .fit()
-                .on_pick(|s: &mut App, i, _: &mut Tx| {
-                    let mut look = s.look();
-                    look.place = [Place::Top, Place::Middle, Place::Bottom][i.min(2)];
-                    s.set_look(look);
-                })
-                .build(k),
-        )),
-        _ => pane
-        .child(field(
+                    .build(k),
+            ))
+            .child(field(
+                k,
+                t::LOOK_SIZE(),
+                SegmentedControl::new(&[t::LOOK_SIZE_SMALL(), t::LOOK_SIZE_NORMAL(), t::LOOK_SIZE_LARGE()], size_at)
+                    .label(t::LOOK_SIZE())
+                    .fit()
+                    .on_pick(move |s: &mut App, i, _: &mut Tx| {
+                        let mut look = s.look();
+                        look.size = sizes[i.min(sizes.len() - 1)];
+                        s.set_look(look);
+                    })
+                    .build(k),
+            ))
+            .child(field(
+                k,
+                t::LOOK_PLACE(),
+                SegmentedControl::new(&[t::LOOK_PLACE_TOP(), t::LOOK_PLACE_MIDDLE(), t::LOOK_PLACE_BOTTOM()], Some(place_at))
+                    .label(t::LOOK_PLACE())
+                    .fit()
+                    .on_pick(|s: &mut App, i, _: &mut Tx| {
+                        let mut look = s.look();
+                        look.place = [Place::Top, Place::Middle, Place::Bottom][i.min(2)];
+                        s.set_look(look);
+                    })
+                    .build(k),
+            )),
+        _ => pane.child(field(
             k,
             t::LOOK_LOGO(),
             row()
                 .w_full()
                 .gap(space::S2)
                 .center_y()
-                .child(btn(t::LOOK_CHOOSE_LOGO()).icon(&icons::IMAGE).focusable().build(k, pick_file(t::LOOK_CHOOSE_LOGO(), &["png", "jpg", "jpeg", "webp", "bmp"], |s, path| {
-                    s.settings.logo = path.to_string_lossy().to_string();
-                    s.touch_settings();
-                })))
+                .child(btn(t::LOOK_CHOOSE_LOGO()).icon(&icons::IMAGE).focusable().build(
+                    k,
+                    pick_file(t::LOOK_CHOOSE_LOGO(), &["png", "jpg", "jpeg", "webp", "bmp"], |s, path| {
+                        s.settings.logo = path.to_string_lossy().to_string();
+                        s.touch_settings();
+                    }),
+                ))
                 .child(text(if s.settings.logo.is_empty() { t::LOOK_NO_FILE().to_string() } else { file_name(&s.settings.logo) }).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0)),
         )),
     };
     let sf = theme::surf();
     let body = col().w_full().px(space::S4).py(space::S4).gap(space::S4).child(row().w_full().child(parts)).child(pane.gap(space::S4));
-    let panel = col()
-        .key("design-settings")
-        .w(PANEL)
-        .h_full()
-        .min_h(0.0)
-        .fill(sf.side)
-        .scroll(rune::ScrollSpec { stick_bottom: false })
-        .scroll_edge_fade(crate::theme::size::FADE)
-        .child(body)
-        .scroll_bar(k);
+    let panel = col().key("design-settings").w(PANEL).h_full().min_h(0.0).fill(sf.side).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(body).scroll_bar(k);
     // The slide takes the width that is left, up to a projector's own proportions in the height.
     let room = cx.layout_size("design-stage").unwrap_or([850.0, 560.0]);
     let width = (room[0] - 2.0 * space::S5).min((room[1] - 2.0 * space::S5) * s.slide_shape().0 / s.slide_shape().1).clamp(320.0, 1280.0).round();
@@ -356,7 +347,6 @@ pub(super) fn design(s: &App, cx: &mut rune::Cx<App>, k: &Kit, layer: &mut Vec<E
     row().key("design").w_full().grow(1.0).min_h(0.0).fill(sf.work).child(left).child(el().w(1.0).h_full().fill(sf.edge).a11y_hidden()).child(panel)
 }
 
-
 /// The program's own settings, one part at a time: what is chosen once and left, each change taking
 /// effect at once (Microsoft's guidelines for app settings; Apple's on settings: "general settings that
 /// affect your overall experience").
@@ -364,10 +354,7 @@ fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
     let languages: Vec<&crate::languages::Language> = crate::languages::listed().map(|(_, language)| language).collect();
     let part = col().w_full().gap(space::S2);
     match s.settings_part {
-        1 => part
-        .child(setting(k, t::LOOK_BIBLE(), bible_picker(s, k, false)))
-        .child(setting(k, t::LOOK_SECOND_BIBLE(), bible_picker(s, k, true)))
-        .child(setting(
+        1 => part.child(setting(k, t::LOOK_BIBLE(), bible_picker(s, k, false))).child(setting(k, t::LOOK_SECOND_BIBLE(), bible_picker(s, k, true))).child(setting(
             k,
             t::SETTINGS_ADD_BIBLE(),
             row()
@@ -379,43 +366,55 @@ fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
                 .child(btn(t::BIBLES_MORE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_bibles()).key("look-bible-more")),
         )),
         2 => part
-        .child(setting(
-            k,
-            t::LOOK_LICENCE(),
-            el().w(160.0).child(
-                TextInput::new(&s.licence_edit).width(None)
-                    .label(t::LOOK_LICENCE())
-                    .placeholder(t::LOOK_LICENCE_HINT())
-                    .on_edit(|s: &mut App| &mut s.licence_edit)
-                    .on_change(|s: &mut App, _: &mut Tx| {
-                        s.settings.licence = s.licence_edit.text.trim().to_string();
-                        s.touch_settings();
-                        s.refresh_decks();
-                    })
-                    .build(k),
+            .child(setting(
+                k,
+                t::LOOK_LICENCE(),
+                el().w(160.0).child(
+                    TextInput::new(&s.licence_edit)
+                        .width(None)
+                        .label(t::LOOK_LICENCE())
+                        .placeholder(t::LOOK_LICENCE_HINT())
+                        .on_edit(|s: &mut App| &mut s.licence_edit)
+                        .on_change(|s: &mut App, _: &mut Tx| {
+                            s.settings.licence = s.licence_edit.text.trim().to_string();
+                            s.touch_settings();
+                            s.refresh_decks();
+                        })
+                        .build(k),
+                ),
+            ))
+            .child(
+                row()
+                    .w_full()
+                    .min_h(36.0)
+                    .gap(space::S3)
+                    .center_y()
+                    .flex_wrap()
+                    .child(btn(t::LANGUAGES_ON_SLIDE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_languages(false)).key("settings-languages"))
+                    .child(
+                        btn(t::SONGS_SAVE_ALL())
+                            .icon(&icons::SONG)
+                            .disabled(s.songs.is_empty())
+                            .focusable()
+                            .build(k, |_, tx| {
+                                let options = FileDialogOptions { title: t::SONGS_SAVE_ALL().to_string(), file_name: Some("Artosia songs.zip".to_string()), ..Default::default() };
+                                tx.save_file(options, |s: &mut App, picked, _| {
+                                    if let Ok(Some(path)) = picked {
+                                        s.save_all_songs(&path);
+                                    }
+                                });
+                            })
+                            .key("songs-save-all"),
+                    )
+                    .child(text(s.settings.song_languages.iter().map(|code| crate::ui::languages::name_of(code)).collect::<Vec<_>>().join(", ")).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0).min_w(0.0)),
             ),
-        ))
-        .child(row().w_full().min_h(36.0).gap(space::S3).center_y().flex_wrap().child(btn(t::LANGUAGES_ON_SLIDE()).icon(&icons::GLOBE).focusable().build(k, |s, _| s.open_languages(false)).key("settings-languages")).child(btn(t::SONGS_SAVE_ALL()).icon(&icons::SONG).disabled(s.songs.is_empty()).focusable().build(k, |_, tx| {
-            let options = FileDialogOptions { title: t::SONGS_SAVE_ALL().to_string(), file_name: Some("Artosia songs.zip".to_string()), ..Default::default() };
-            tx.save_file(options, |s: &mut App, picked, _| {
-                if let Ok(Some(path)) = picked {
-                    s.save_all_songs(&path);
-                }
-            });
-        }).key("songs-save-all")).child(text(s.settings.song_languages.iter().map(|code| crate::ui::languages::name_of(code)).collect::<Vec<_>>().join(", ")).font(type_::SMALL).color(k.c.text_muted).truncate().grow(1.0).min_w(0.0))),
         3 => part
-        .child(switch_row(k, "learn-switch", t::LEARN_ON(), t::LEARN_ON_HINT(), s.settings.learn, |s| {
-            s.settings.learn = !s.settings.learn;
-            s.touch_settings();
-            s.search();
-        }))
-        .child(
-            row()
-                .w_full()
-                .h(36.0)
-                .center_y()
-                .child(btn(t::LEARN_FORGET()).focusable().disabled(s.store.history_rows() == 0).build(k, |s, _| s.forget_learning())),
-        ),
+            .child(switch_row(k, "learn-switch", t::LEARN_ON(), t::LEARN_ON_HINT(), s.settings.learn, |s| {
+                s.settings.learn = !s.settings.learn;
+                s.touch_settings();
+                s.search();
+            }))
+            .child(row().w_full().h(36.0).center_y().child(btn(t::LEARN_FORGET()).focusable().disabled(s.store.history_rows() == 0).build(k, |s, _| s.forget_learning()))),
         ABOUT => part.child(
             // Three buttons and the version do not fit one line in every language: the row wraps.
             row()
@@ -438,92 +437,103 @@ fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
                 .child(text(t::about_version(crate::update::VERSION)).font(type_::SMALL).color(k.c.text_muted)),
         ),
         _ => part
-        .child(el().key(SETTINGS_FIRST).w_full().child(setting(
-            k,
-            t::LOOK_LANGUAGE(),
-            // One drop-down whatever the number of languages, each in its own name: a row of segments
-            // ran off the dialog's edge with ten.
-            Select::new("settings-language", &languages.iter().map(|language| language.name).collect::<Vec<_>>())
-                .label(t::LOOK_LANGUAGE())
-                .width(220.0)
-                .current(languages.iter().find(|language| language.code == t::language_code()).map(|language| language.name))
-                .open(s.language_open)
-                .on_toggle(|s: &mut App| s.language_open = !s.language_open)
-                .on_close(|s: &mut App| s.language_open = false)
-                .on_choose(|s: &mut App, name: &str, _: &mut Tx| {
-                    s.language_open = false;
-                    if let Some((_, language)) = crate::languages::listed().find(|(_, language)| language.name == name) {
-                        s.set_language(language.code);
-                    }
-                })
-                .build(k, popups),
-        )))
-        .child(setting(
-            k,
-            t::LOOK_WINDOW(),
-            SegmentedControl::new(&[t::LOOK_WINDOW_AUTO(), t::LOOK_WINDOW_LIGHT(), t::LOOK_WINDOW_DARK()], Some(s.settings.appearance as usize))
-                .label(t::LOOK_WINDOW())
-                .fit()
-                .on_pick(|s: &mut App, picked, _: &mut Tx| {
-                    s.settings.appearance = [Appearance::Auto, Appearance::Light, Appearance::Dark][picked.min(2)];
-                    s.touch_settings();
-                })
-                .build(k),
-        ))
-        .child(setting(
-            k,
-            t::SETTINGS_WEEK_START(),
-            SegmentedControl::new(&[crate::calendar::weekday_name(0), crate::calendar::weekday_name(1)], Some(usize::from(s.first_weekday().min(1))))
-                .label(t::SETTINGS_WEEK_START())
-                .fit()
-                .on_pick(|s: &mut App, picked, _: &mut Tx| {
-                    s.settings.first_weekday = u8::from(picked == 1);
-                    s.touch_settings();
-                    s.refresh_decks();
-                })
-                .build(k),
-        ))
-        .child(switch_row(k, "church-year-switch", t::SEASON_FOLLOW(), &t::season_hint(t::season_name(artosia_core::church_year::season_on(s.civil_today()))), s.settings.follow_church_year, |s| {
-            s.settings.follow_church_year = !s.settings.follow_church_year;
-            s.touch_settings();
-            s.refresh_decks();
-        }))
-        .child(setting(
-            k,
-            t::SETTINGS_CHURCH(),
-            el().w(220.0).child(
-                TextInput::new(&s.church_edit).width(None)
-                    .label(t::SETTINGS_CHURCH())
-                    .placeholder(t::SETTINGS_CHURCH_HINT())
-                    .on_edit(|s: &mut App| &mut s.church_edit)
-                    .on_change(|s: &mut App, _: &mut Tx| {
-                        s.settings.church = s.church_edit.text.trim().to_string();
+            .child(
+                el().key(SETTINGS_FIRST).w_full().child(setting(
+                    k,
+                    t::LOOK_LANGUAGE(),
+                    // One drop-down whatever the number of languages, each in its own name: a row of segments
+                    // ran off the dialog's edge with ten.
+                    Select::new("settings-language", &languages.iter().map(|language| language.name).collect::<Vec<_>>())
+                        .label(t::LOOK_LANGUAGE())
+                        .width(220.0)
+                        .current(languages.iter().find(|language| language.code == t::language_code()).map(|language| language.name))
+                        .open(s.language_open)
+                        .on_toggle(|s: &mut App| s.language_open = !s.language_open)
+                        .on_close(|s: &mut App| s.language_open = false)
+                        .on_choose(|s: &mut App, name: &str, _: &mut Tx| {
+                            s.language_open = false;
+                            if let Some((_, language)) = crate::languages::listed().find(|(_, language)| language.name == name) {
+                                s.set_language(language.code);
+                            }
+                        })
+                        .build(k, popups),
+                )),
+            )
+            .child(setting(
+                k,
+                t::LOOK_WINDOW(),
+                SegmentedControl::new(&[t::LOOK_WINDOW_AUTO(), t::LOOK_WINDOW_LIGHT(), t::LOOK_WINDOW_DARK()], Some(s.settings.appearance as usize))
+                    .label(t::LOOK_WINDOW())
+                    .fit()
+                    .on_pick(|s: &mut App, picked, _: &mut Tx| {
+                        s.settings.appearance = [Appearance::Auto, Appearance::Light, Appearance::Dark][picked.min(2)];
+                        s.touch_settings();
+                    })
+                    .build(k),
+            ))
+            .child(setting(
+                k,
+                t::SETTINGS_WEEK_START(),
+                SegmentedControl::new(&[crate::calendar::weekday_name(0), crate::calendar::weekday_name(1)], Some(usize::from(s.first_weekday().min(1))))
+                    .label(t::SETTINGS_WEEK_START())
+                    .fit()
+                    .on_pick(|s: &mut App, picked, _: &mut Tx| {
+                        s.settings.first_weekday = u8::from(picked == 1);
                         s.touch_settings();
                         s.refresh_decks();
                     })
                     .build(k),
-            ),
-        ))
-        .children((s.folder.is_some() || !s.backups.is_empty()).then(|| {
-            let mut days = col().grow(1.0).min_w(0.0).gap(space::S1);
-            if s.backups.is_empty() {
-                days = days.child(text(t::BACKUP_EMPTY()).font(type_::BODY).color(k.c.text_muted));
-            }
-            for (at, copy) in s.backups.iter().enumerate() {
-                let picked = copy.clone();
-                days = days.child(row().w_full().min_h(32.0).gap(space::S3).center_y().child(text(crate::backups::title(copy)).font(type_::BODY).color(k.c.text_base).grow(1.0).min_w(0.0)).child(btn(t::BACKUP_RESTORE()).small().focusable().build(k, move |s, _| s.restore_next(&picked)).key(format!("backup-{at}"))));
-            }
-            days = days.child(crate::ui::widgets::wrapped(t::BACKUPS_HINT()).font(type_::SMALL).color(k.c.text_muted).wrap());
-            setting(k, t::BACKUPS(), days)
-        }))
-        .child(switch_row(k, "letter-keys-switch", t::LETTER_KEYS(), t::LETTER_KEYS_HINT(), s.settings.letter_keys, |s| {
-            s.settings.letter_keys = !s.settings.letter_keys;
-            s.touch_settings();
-        }))
-        .child(switch_row(k, "double-click-switch", t::DOUBLE_CLICK_SHOWS(), t::DOUBLE_CLICK_SHOWS_HINT(), s.settings.double_click_shows, |s| {
-            s.settings.double_click_shows = !s.settings.double_click_shows;
-            s.touch_settings();
-        })),
+            ))
+            .child(switch_row(k, "church-year-switch", t::SEASON_FOLLOW(), &t::season_hint(t::season_name(artosia_core::church_year::season_on(s.civil_today()))), s.settings.follow_church_year, |s| {
+                s.settings.follow_church_year = !s.settings.follow_church_year;
+                s.touch_settings();
+                s.refresh_decks();
+            }))
+            .child(setting(
+                k,
+                t::SETTINGS_CHURCH(),
+                el().w(220.0).child(
+                    TextInput::new(&s.church_edit)
+                        .width(None)
+                        .label(t::SETTINGS_CHURCH())
+                        .placeholder(t::SETTINGS_CHURCH_HINT())
+                        .on_edit(|s: &mut App| &mut s.church_edit)
+                        .on_change(|s: &mut App, _: &mut Tx| {
+                            s.settings.church = s.church_edit.text.trim().to_string();
+                            s.touch_settings();
+                            s.refresh_decks();
+                        })
+                        .build(k),
+                ),
+            ))
+            .children((s.folder.is_some() || !s.backups.is_empty()).then(|| {
+                let mut days = col().grow(1.0).min_w(0.0).gap(space::S1);
+                if s.backups.is_empty() {
+                    days = days.child(text(t::BACKUP_EMPTY()).font(type_::BODY).color(k.c.text_muted));
+                }
+                for (at, copy) in s.backups.iter().enumerate() {
+                    let picked = copy.clone();
+                    days = days.child(
+                        row()
+                            .w_full()
+                            .min_h(32.0)
+                            .gap(space::S3)
+                            .center_y()
+                            .child(text(crate::backups::title(copy)).font(type_::BODY).color(k.c.text_base).grow(1.0).min_w(0.0))
+                            .child(btn(t::BACKUP_RESTORE()).small().focusable().build(k, move |s, _| s.restore_next(&picked)).key(format!("backup-{at}"))),
+                    );
+                }
+                days = days.child(crate::ui::widgets::wrapped(t::BACKUPS_HINT()).font(type_::SMALL).color(k.c.text_muted).wrap());
+                setting(k, t::BACKUPS(), days)
+            }))
+            .child(switch_row(k, "letter-keys-switch", t::LETTER_KEYS(), t::LETTER_KEYS_HINT(), s.settings.letter_keys, |s| {
+                s.settings.letter_keys = !s.settings.letter_keys;
+                s.touch_settings();
+            }))
+            .child(switch_row(k, "double-click-switch", t::DOUBLE_CLICK_SHOWS(), t::DOUBLE_CLICK_SHOWS_HINT(), s.settings.double_click_shows, |s| {
+                s.settings.double_click_shows = !s.settings.double_click_shows;
+                s.touch_settings();
+            })),
     }
 }
 
@@ -533,16 +543,43 @@ pub(super) fn settings_page(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
     let shown = if is_page(s.sheet) { s.sheet } else { s.page_behind() };
     let line = |key: String, name: &'static str, glyph: &'static rune::Icon, on: bool, press: Press| {
         let ink = if on { theme::on_accent() } else { k.c.text_base };
-        let line = row().key(key).role("tab").label(name).checked(on).w_full().h(38.0).px(space::S3).gap(space::S3).center_y().radius(k.radius.md).cursor(Cursor::Pointer).focusable(true).focus_selected(on).on_key(super::widgets::enter_key).on_press_tx(press);
+        let line = row()
+            .key(key)
+            .role("tab")
+            .label(name)
+            .checked(on)
+            .w_full()
+            .h(38.0)
+            .px(space::S3)
+            .gap(space::S3)
+            .center_y()
+            .radius(k.radius.md)
+            .cursor(Cursor::Pointer)
+            .focusable(true)
+            .focus_selected(on)
+            .on_key(super::widgets::enter_key)
+            .on_press_tx(press);
         let line = if on { line.fill(theme::accent()) } else { line.hover(k.c.hover) };
         line.child(rune::icon(glyph, 16.0).color(ink).a11y_hidden()).child(text(name).font(if on { type_::BODY_STRONG } else { type_::BODY }).color(ink).truncate().min_w(0.0).a11y_hidden())
     };
-    let mut nav = col().key("settings-nav").role("tablist").focus_group().w(232.0).h_full().px(space::S2).py(space::S3).gap(2.0).fill(theme::surf().side).child(row().h(40.0).px(space::S3).center_y().child(text(t::BTN_SETTINGS()).font(type_::HEADING).color(k.c.text_base)));
-    let part = |at: usize| Box::new(move |s: &mut App, tx: &mut Tx| {
-        s.close_sheet();
-        s.open_settings(tx);
-        s.settings_part = at;
-    });
+    let mut nav = col()
+        .key("settings-nav")
+        .role("tablist")
+        .focus_group()
+        .w(232.0)
+        .h_full()
+        .px(space::S2)
+        .py(space::S3)
+        .gap(2.0)
+        .fill(theme::surf().side)
+        .child(row().h(40.0).px(space::S3).center_y().child(text(t::BTN_SETTINGS()).font(type_::HEADING).color(k.c.text_base)));
+    let part = |at: usize| {
+        Box::new(move |s: &mut App, tx: &mut Tx| {
+            s.close_sheet();
+            s.open_settings(tx);
+            s.settings_part = at;
+        })
+    };
     for (at, (name, glyph)) in PARTS.iter().enumerate() {
         nav = nav.child(line(format!("settings-part-{at}"), name(), glyph, shown == Sheet::Settings && s.settings_part == at, part(at)));
     }
@@ -579,10 +616,17 @@ pub(super) fn settings_page(s: &App, k: &Kit, layer: &mut Vec<El>) -> El {
         Sheet::Remote => 1000.0,
         _ => 680.0,
     };
-    let head = row().w_full().gap(space::S3).center_y().child(text(title).font(type_::HEADING).color(k.c.text_base).grow(1.0)).child(btn(t::BTN_CLOSE()).icon(&icons::CLOSE).hint("Esc").focusable().build(k, |s, tx| {
-        s.close_sheet();
-        tx.blur();
-    }).key("settings-close"));
+    let head = row().w_full().gap(space::S3).center_y().child(text(title).font(type_::HEADING).color(k.c.text_base).grow(1.0)).child(
+        btn(t::BTN_CLOSE())
+            .icon(&icons::CLOSE)
+            .hint("Esc")
+            .focusable()
+            .build(k, |s, tx| {
+                s.close_sheet();
+                tx.blur();
+            })
+            .key("settings-close"),
+    );
     // The lesson card stands beside this box, as it stood beside a dialog's.
     let content = col().key(format!("{shown:?}-dialog").to_lowercase()).w_full().max_w(wide).px(space::S5).py(space::S4).gap(space::S4).child(head).child(body);
     layer.extend(popups);
@@ -670,7 +714,8 @@ fn wall(s: &App, k: &Kit) -> El {
                 .fill(if picked { theme::accent() } else { k.c.layer_04 })
                 .border(2.0, if picked { theme::accent() } else { k.c.text_muted })
                 .hover(k.c.hover)
-                .focusable(true).on_key(crate::ui::widgets::enter_key)
+                .focusable(true)
+                .on_key(crate::ui::widgets::enter_key)
                 .cursor(Cursor::Pointer)
                 .help(names[at])
                 .on_press(move |s: &mut App| s.warp_corner = at),
@@ -688,7 +733,9 @@ fn wall(s: &App, k: &Kit) -> El {
         .key("wall")
         .w_full()
         .gap(space::S2)
-        .child(row().w_full().center_y().child(text(t::WALL()).font(type_::BODY_STRONG).color(k.c.text_base).grow(1.0)).children((!warp.is_identity()).then(|| btn(t::WALL_RESET()).small().ghost().focusable().build(k, |s, _| s.reset_warp()))))
+        .child(
+            row().w_full().center_y().child(text(t::WALL()).font(type_::BODY_STRONG).color(k.c.text_base).grow(1.0)).children((!warp.is_identity()).then(|| btn(t::WALL_RESET()).small().ghost().focusable().build(k, |s, _| s.reset_warp()))),
+        )
         .child(crate::ui::widgets::wrapped(t::WALL_HINT()).font(type_::SMALL).color(k.c.text_muted).wrap())
         .child(row().w_full().gap(space::S5).center_y().child(screen).child(pad))
         .child(stepper(k, t::WALL_BRIGHTNESS(), format!("{:+}", (warp.brightness * 100.0).round() as i32), 0, 0.02))
@@ -786,9 +833,11 @@ fn screens(s: &App, k: &Kit) -> El {
                         .fill(k.c.layer_02)
                         .child(el().size(64.0, 40.0).center().radius(k.radius.md).fill(k.c.layer_04).child(text((index + 1).to_string()).font(type_::HEADING).color(k.c.text_base)))
                         .child(
-                            col().grow(1.0).min_w(0.0).child(text(t::screen_title(index + 1, display.primary)).font(type_::BODY_STRONG).color(k.c.text_base).truncate()).child(
-                                text(t::screen_detail(display.width, display.height, display.scale)).font(type_::SMALL).color(k.c.text_muted).truncate(),
-                            ),
+                            col()
+                                .grow(1.0)
+                                .min_w(0.0)
+                                .child(text(t::screen_title(index + 1, display.primary)).font(type_::BODY_STRONG).color(k.c.text_base).truncate())
+                                .child(text(t::screen_detail(display.width, display.height, display.scale)).font(type_::SMALL).color(k.c.text_muted).truncate()),
                         )
                         // The screen Artosia's own window is on takes no role: a full-screen
                         // projector over it would lock the volunteer out.
@@ -879,16 +928,8 @@ fn remote(s: &App, k: &Kit) -> El {
         s.set_remote(on);
     });
     let anywhere = Switch::new(s.settings.phones_far).label(t::PHONE_FAR()).hide_label().on_toggle(|s: &mut App| s.set_phones_far(!s.settings.phones_far));
-    let switches = col()
-        .w_full()
-        .child(phone_switch(k, t::REMOTE_SWITCH_DETAIL(), first, master.build(k).key("remote-switch").autofocus()))
-        .child(phone_switch(k, t::PHONE_FAR(), far, anywhere.build(k).key("far-switch")));
-    col()
-        .w_full()
-        .gap(space::S3)
-        .child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Phone))
-        .child(switches)
-        .child(row().w_full().h(PHONE_CARDS).gap(space::S4).child(watch_card(s, k)).child(lead_card(s, k)))
+    let switches = col().w_full().child(phone_switch(k, t::REMOTE_SWITCH_DETAIL(), first, master.build(k).key("remote-switch").autofocus())).child(phone_switch(k, t::PHONE_FAR(), far, anywhere.build(k).key("far-switch")));
+    col().w_full().gap(space::S3).child(crate::ui::tour::help_row(k, crate::guide::lessons::Feature::Phone)).child(switches).child(row().w_full().h(PHONE_CARDS).gap(space::S4).child(watch_card(s, k)).child(lead_card(s, k)))
 }
 
 /// The height of the two cards at any count of phones, so nothing on the page moves.
@@ -978,10 +1019,14 @@ fn import(s: &App, k: &Kit, layer: &mut Vec<El>) {
     let mut body = col().w_full().px(space::S4).pb(space::S4).gap(space::S3);
     match &s.easislides {
         Some(folder) => {
-            body = body
-                .child(crate::ui::widgets::wrapped(t::IMPORT_FOUND()).font(type_::BODY).color(k.c.text_base).wrap())
-                .child(text(folder.display().to_string()).font(type_::SMALL).color(k.c.text_muted).truncate_middle())
-                .child(row().w_full().gap(space::S2).child(spacer()).child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.sheet = Sheet::None)).child(btn(t::BTN_BRING_OVER()).primary().focusable().build(k, |s, _| s.import_easislides()).autofocus()));
+            body = body.child(crate::ui::widgets::wrapped(t::IMPORT_FOUND()).font(type_::BODY).color(k.c.text_base).wrap()).child(text(folder.display().to_string()).font(type_::SMALL).color(k.c.text_muted).truncate_middle()).child(
+                row()
+                    .w_full()
+                    .gap(space::S2)
+                    .child(spacer())
+                    .child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.sheet = Sheet::None))
+                    .child(btn(t::BTN_BRING_OVER()).primary().focusable().build(k, |s, _| s.import_easislides()).autofocus()),
+            );
         }
         None => body = body.child(crate::ui::widgets::wrapped(t::IMPORT_NOT_FOUND()).font(type_::BODY).color(k.c.text_muted).wrap()),
     }
@@ -1001,27 +1046,23 @@ fn key_group(k: &Kit, heading: &'static str, keys: &[(&'static str, &'static str
         let on_a_mac = crate::ui::widgets::switch_key(keys, cfg!(target_os = "macos"));
         let both = format!("{on_a_mac} or {keys}");
         let keys: &str = if on_a_mac == keys { keys } else { both.as_str() };
-        group = group.child(row().w_full().min_h(24.0).gap(space::S3).center_y().child(el().w(132.0).child(row().child(keycap(k, keys, false)))).child(crate::ui::widgets::wrapped(*does).font(type_::BODY).color(k.c.text_base).wrap().grow(1.0).min_w(0.0)));
+        group = group.child(
+            row().w_full().min_h(24.0).gap(space::S3).center_y().child(el().w(132.0).child(row().child(keycap(k, keys, false)))).child(crate::ui::widgets::wrapped(*does).font(type_::BODY).color(k.c.text_base).wrap().grow(1.0).min_w(0.0)),
+        );
     }
     group
 }
 
 fn keys(k: &Kit) -> El {
     // Two columns of about the same height: the keys of a service, and everything else.
-    let rows = row()
-        .key("keys-list")
-        .w_full()
-        .gap(space::S6)
-        .child(col().grow(1.0).min_w(0.0).child(key_group(k, t::KEYS_SHOWING(), t::KEYS_SHOWING_KEYS(), t::KEYS_SHOWING_ROWS())))
-        .child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .gap(space::S4)
-                .child(key_group(k, t::KEYS_FINDING(), t::KEYS_FINDING_KEYS(), t::KEYS_FINDING_ROWS()))
-                .child(key_group(k, t::KEYS_PLAN(), t::KEYS_PLAN_KEYS(), t::KEYS_PLAN_ROWS()))
-                .child(key_group(k, t::KEYS_EDITING(), t::KEYS_EDITING_KEYS(), t::KEYS_EDITING_ROWS())),
-        );
+    let rows = row().key("keys-list").w_full().gap(space::S6).child(col().grow(1.0).min_w(0.0).child(key_group(k, t::KEYS_SHOWING(), t::KEYS_SHOWING_KEYS(), t::KEYS_SHOWING_ROWS()))).child(
+        col().grow(1.0).min_w(0.0).gap(space::S4).child(key_group(k, t::KEYS_FINDING(), t::KEYS_FINDING_KEYS(), t::KEYS_FINDING_ROWS())).child(key_group(k, t::KEYS_PLAN(), t::KEYS_PLAN_KEYS(), t::KEYS_PLAN_ROWS())).child(key_group(
+            k,
+            t::KEYS_EDITING(),
+            t::KEYS_EDITING_KEYS(),
+            t::KEYS_EDITING_ROWS(),
+        )),
+    );
     // What has no key of its own is in the search, and the page says so first: a keys-only tester
     // read this list and still could not find how to copy a plan.
     let more = row()
@@ -1054,12 +1095,14 @@ fn stream(s: &App, k: &Kit) -> El {
                 .key("stream-fields")
                 .w_full()
                 .gap(space::S3)
-                .child(col().w_full().gap(space::S1).child(section_label(k, t::STREAM_ADDRESS())).child(
-                    TextInput::new(&s.stream_address).width(None).label(t::STREAM_ADDRESS()).placeholder(t::STREAM_ADDRESS_HINT()).disabled(on).on_edit(|s: &mut App| &mut s.stream_address).build(k),
-                ))
-                .child(col().w_full().gap(space::S1).child(section_label(k, t::STREAM_KEY())).child(
-                    TextInput::new(&s.stream_key).width(None).label(t::STREAM_KEY()).secure().disabled(on).on_edit(|s: &mut App| &mut s.stream_key).build(k),
-                )),
+                .child(
+                    col()
+                        .w_full()
+                        .gap(space::S1)
+                        .child(section_label(k, t::STREAM_ADDRESS()))
+                        .child(TextInput::new(&s.stream_address).width(None).label(t::STREAM_ADDRESS()).placeholder(t::STREAM_ADDRESS_HINT()).disabled(on).on_edit(|s: &mut App| &mut s.stream_address).build(k)),
+                )
+                .child(col().w_full().gap(space::S1).child(section_label(k, t::STREAM_KEY())).child(TextInput::new(&s.stream_key).width(None).label(t::STREAM_KEY()).secure().disabled(on).on_edit(|s: &mut App| &mut s.stream_key).build(k))),
         )
         .child(setting(
             k,
@@ -1124,11 +1167,7 @@ fn tempo_row(s: &App, k: &Kit) -> El {
             .fit()
             .on_pick(move |s: &mut App, picked, _: &mut Tx| s.set_tempo_count(counts[picked.min(2)]))
             .build(k);
-        line = line
-            .child(text((bpm.round() as i32).to_string()).font(type_::TITLE.features("'tnum' 1")).color(k.c.text_base))
-            .child(text(t::LISTEN_BPM()).font(type_::SMALL).color(k.c.text_muted))
-            .child(spacer())
-            .child(count);
+        line = line.child(text((bpm.round() as i32).to_string()).font(type_::TITLE.features("'tnum' 1")).color(k.c.text_base)).child(text(t::LISTEN_BPM()).font(type_::SMALL).color(k.c.text_muted)).child(spacer()).child(count);
     }
     col().w_full().gap(space::S1).child(section_label(k, t::LISTEN_TEMPO())).child(line)
 }
@@ -1228,10 +1267,18 @@ fn listen(s: &App, k: &Kit) -> El {
     if part == 1 {
         return head.child(recordings_part(s, k));
     }
-    head = head.child(switch_row_at(k, "listen-switch", t::LISTEN_SWITCH(), t::LISTEN_HINT(), on, |s| {
-        let on = s.listener.is_none();
-        s.set_listening(on);
-    }, true));
+    head = head.child(switch_row_at(
+        k,
+        "listen-switch",
+        t::LISTEN_SWITCH(),
+        t::LISTEN_HINT(),
+        on,
+        |s| {
+            let on = s.listener.is_none();
+            s.set_listening(on);
+        },
+        true,
+    ));
     let mut body = col().w_full().gap(space::S3);
     // The sources as a row of choices: the computer's own microphone first, then the others, then
     // what the computer itself plays. Each carries what the setting holds (empty is the default).
@@ -1242,10 +1289,7 @@ fn listen(s: &App, k: &Kit) -> El {
     }
     // Older settings saved a microphone's name, newer ones its id.
     let saved = s.settings.listen_device.as_str();
-    let picked = sources
-        .iter()
-        .position(|(label, value)| !saved.is_empty() && (value == saved || label == saved))
-        .unwrap_or(0);
+    let picked = sources.iter().position(|(label, value)| !saved.is_empty() && (value == saved || label == saved)).unwrap_or(0);
     let mut list = col().key("microphones").role("list").label(t::LISTEN_MICROPHONE()).w_full().gap(2.0);
     for (at, (name, wanted)) in sources.iter().enumerate() {
         let chosen = at == picked;
@@ -1262,7 +1306,8 @@ fn listen(s: &App, k: &Kit) -> El {
                 .radius(k.radius.md)
                 .fill(if chosen { k.c.layer_04 } else { rune::Color::TRANSPARENT })
                 .hover(k.c.hover)
-                .focusable(true).on_key(crate::ui::widgets::enter_key)
+                .focusable(true)
+                .on_key(crate::ui::widgets::enter_key)
                 .cursor(Cursor::Pointer)
                 .child(text(name.clone()).font(if chosen { type_::BODY_STRONG } else { type_::BODY }).color(k.c.text_base).truncate())
                 .on_press(move |s: &mut App| {
@@ -1294,9 +1339,11 @@ fn listen(s: &App, k: &Kit) -> El {
         // How loud the room is: a bar that fills, so a dead microphone is plain to see.
         let width = 496.0;
         body = body.child(
-            col().w_full().gap(space::S1).child(section_label(k, t::LISTEN_LEVEL())).child(
-                el().key("level").w(width).h(10.0).radius(5.0).fill(k.c.layer_03).child(el().w((width * level.clamp(0.0, 1.0)).max(2.0)).h(10.0).radius(5.0).fill(theme::accent())),
-            ),
+            col()
+                .w_full()
+                .gap(space::S1)
+                .child(section_label(k, t::LISTEN_LEVEL()))
+                .child(el().key("level").w(width).h(10.0).radius(5.0).fill(k.c.layer_03).child(el().w((width * level.clamp(0.0, 1.0)).max(2.0)).h(10.0).radius(5.0).fill(theme::accent()))),
         );
     }
     if on {
@@ -1309,7 +1356,17 @@ fn listen(s: &App, k: &Kit) -> El {
     // A build that can hear words needs its model; a PC without one is offered it here.
     if App::speech_built() {
         use crate::speech_model::Model;
-        let row_of = |words: String, button: Option<El>| row().key("speech-model").w_full().min_h(40.0).gap(space::S3).center_y().child(rune::icon(&icons::IMPORT, 16.0).color(k.c.text_muted).a11y_hidden()).child(crate::ui::widgets::wrapped(words).font(type_::BODY).color(k.c.text_base).wrap().grow(1.0).min_w(0.0)).children(button);
+        let row_of = |words: String, button: Option<El>| {
+            row()
+                .key("speech-model")
+                .w_full()
+                .min_h(40.0)
+                .gap(space::S3)
+                .center_y()
+                .child(rune::icon(&icons::IMPORT, 16.0).color(k.c.text_muted).a11y_hidden())
+                .child(crate::ui::widgets::wrapped(words).font(type_::BODY).color(k.c.text_base).wrap().grow(1.0).min_w(0.0))
+                .children(button)
+        };
         let get = || btn(t::BIBLES_DOWNLOAD()).icon(&icons::IMPORT).focusable().build(k, |s, _| s.download_model());
         match &s.model {
             Model::Missing => body = body.child(row_of(t::LISTEN_MODEL_MISSING().to_string(), Some(get()))),

@@ -45,10 +45,7 @@ fn pair(port: u16) -> String {
 fn sample() -> RemoteState {
     RemoteState {
         item_title: "Sample".into(),
-        slides: vec![
-            RemoteSlide { label: "Verse 1".into(), text: "one".into(), more: vec!["uno".into(), "yi".into()] },
-            RemoteSlide { label: "Chorus".into(), text: "two".into(), ..Default::default() },
-        ],
+        slides: vec![RemoteSlide { label: "Verse 1".into(), text: "one".into(), more: vec!["uno".into(), "yi".into()] }, RemoteSlide { label: "Chorus".into(), text: "two".into(), ..Default::default() }],
         live_index: Some(0),
         ..Default::default()
     }
@@ -236,17 +233,7 @@ fn commands_reach_callback() {
         let (st, _) = http(p, "POST", "/api/command", Some(&t), &body.to_string());
         assert_eq!(st, if ok { 204 } else { 400 }, "{body}");
     }
-    assert_eq!(
-        *seen.lock().unwrap(),
-        vec![
-            RemoteCommand::Next,
-            RemoteCommand::Previous,
-            RemoteCommand::GoTo(1),
-            RemoteCommand::HideText(true),
-            RemoteCommand::Black(false),
-            RemoteCommand::Black(true)
-        ]
-    );
+    assert_eq!(*seen.lock().unwrap(), vec![RemoteCommand::Next, RemoteCommand::Previous, RemoteCommand::GoTo(1), RemoteCommand::HideText(true), RemoteCommand::Black(false), RemoteCommand::Black(true)]);
 }
 
 #[test]
@@ -255,10 +242,7 @@ fn several_phones_at_once() {
     let p = srv.port();
     let tokens: Vec<String> = (0..4).map(|_| pair(p)).collect();
     assert_eq!(srv.paired_count(), 4);
-    let hs: Vec<_> = tokens
-        .into_iter()
-        .map(|t| std::thread::spawn(move || http(p, "GET", "/api/state?since=1", Some(&t), "").0))
-        .collect();
+    let hs: Vec<_> = tokens.into_iter().map(|t| std::thread::spawn(move || http(p, "GET", "/api/state?since=1", Some(&t), "").0)).collect();
     std::thread::sleep(Duration::from_millis(200));
     srv.set_state(sample());
     for h in hs {
@@ -324,21 +308,12 @@ fn answer(phone: u32, query: &str, id: &str) -> RemoteAnswer {
 fn rich() -> RemoteState {
     RemoteState {
         item_title: "Sample".into(),
-        slides: vec![
-            RemoteSlide { label: "Verse 1".into(), text: "one".into(), more: vec!["uno".into(), "yi".into()] },
-            RemoteSlide { label: "Chorus".into(), text: "two".into(), ..Default::default() },
-        ],
+        slides: vec![RemoteSlide { label: "Verse 1".into(), text: "one".into(), more: vec!["uno".into(), "yi".into()] }, RemoteSlide { label: "Chorus".into(), text: "two".into(), ..Default::default() }],
         live_index: Some(0),
         logo_on: true,
         logo_ready: true,
-        plan: vec![
-            RemotePlanItem { id: 7, title: "Sample".into(), kind: "song".into(), live: true },
-            RemotePlanItem { id: 8, title: "Offering".into(), kind: "heading".into(), live: false },
-        ],
-        sections: vec![
-            RemoteSection { label: "Verse 1".into(), short: "V1".into(), group: 0, slide: 0 },
-            RemoteSection { label: "Chorus".into(), short: "C".into(), group: 1, slide: 1 },
-        ],
+        plan: vec![RemotePlanItem { id: 7, title: "Sample".into(), kind: "song".into(), live: true }, RemotePlanItem { id: 8, title: "Offering".into(), kind: "heading".into(), live: false }],
+        sections: vec![RemoteSection { label: "Verse 1".into(), short: "V1".into(), group: 0, slide: 0 }, RemoteSection { label: "Chorus".into(), short: "C".into(), group: 1, slide: 1 }],
         answers: vec![answer(1, "oth", "song:3")],
         message: "Hello".into(),
         countdown_ends_at: Some(1_900_000_000.5),
@@ -613,10 +588,7 @@ fn a_birthday_and_an_event_edit_travel_the_command_path() {
     assert_eq!(http(p, "POST", "/api/command", Some(&editor), &event.to_string()).0, 204);
     let got = seen.lock().unwrap().clone();
     assert_eq!(got[0], RemoteCommand::Edit(RemoteEdit::Person { id: 4, rev: prev, name: "Sample Beta".into(), day: 3, month: 2 }));
-    assert_eq!(
-        got[1],
-        RemoteCommand::Edit(RemoteEdit::Event { id: 7, original: "2026-11-15".into(), rev: erev, name: "Service".into(), date: "2026-11-16".into(), start: 600, end: 660 })
-    );
+    assert_eq!(got[1], RemoteCommand::Edit(RemoteEdit::Event { id: 7, original: "2026-11-15".into(), rev: erev, name: "Service".into(), date: "2026-11-16".into(), start: 600, end: 660 }));
     // The phones see the new row at once.
     assert_eq!(state_of(p, &editor)["people"][0]["name"], "Sample Beta");
 }

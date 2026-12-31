@@ -98,14 +98,7 @@ impl Resampler {
             let sum: f64 = row.iter().sum();
             table.extend(row.iter().map(|v| (v / sum) as f32));
         }
-        Self {
-            passthrough: in_rate == out_rate,
-            step: f64::from(in_rate) / f64::from(out_rate),
-            half,
-            table,
-            buf: vec![0.0; half],
-            pos: half as f64,
-        }
+        Self { passthrough: in_rate == out_rate, step: f64::from(in_rate) / f64::from(out_rate), half, table, buf: vec![0.0; half], pos: half as f64 }
     }
 
     /// Appends the resampled form of `input` to `out`.
@@ -226,9 +219,7 @@ mod tests {
     }
 
     fn sine(freq: f64, rate: u32, seconds: f64) -> Vec<f32> {
-        (0..(f64::from(rate) * seconds) as usize)
-            .map(|i| (2.0 * PI * freq * i as f64 / f64::from(rate)).sin() as f32 * 0.5)
-            .collect()
+        (0..(f64::from(rate) * seconds) as usize).map(|i| (2.0 * PI * freq * i as f64 / f64::from(rate)).sin() as f32 * 0.5).collect()
     }
 
     #[test]

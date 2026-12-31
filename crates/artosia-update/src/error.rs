@@ -25,27 +25,13 @@ pub enum UpdateError {
 impl UpdateError {
     /// True for failures an automatic check should swallow (offline, no feed yet, and so on).
     pub fn is_quiet(&self) -> bool {
-        matches!(
-            self,
-            Self::NotSetUp
-                | Self::Offline
-                | Self::Slow
-                | Self::NotPublished
-                | Self::NothingStaged
-                | Self::Rejected
-        )
+        matches!(self, Self::NotSetUp | Self::Offline | Self::Slow | Self::NotPublished | Self::NothingStaged | Self::Rejected)
     }
 
     /// The technical cause, for the log file and never for the screen.
     pub fn detail(&self) -> Option<&str> {
         match self {
-            Self::Server(d)
-            | Self::BadList(d)
-            | Self::BadFile(d)
-            | Self::Disk(d)
-            | Self::InstallFailed(d)
-            | Self::RestoreFailed(d)
-            | Self::BadVersion(d) => Some(d),
+            Self::Server(d) | Self::BadList(d) | Self::BadFile(d) | Self::Disk(d) | Self::InstallFailed(d) | Self::RestoreFailed(d) | Self::BadVersion(d) => Some(d),
             _ => None,
         }
     }

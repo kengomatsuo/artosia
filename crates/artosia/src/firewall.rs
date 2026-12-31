@@ -94,9 +94,7 @@ pub fn elevated_parameters(system_dir: &str, exe: &str, port: u16) -> Option<Str
         return None;
     }
     let netsh = format!("\"{system_dir}\\netsh.exe\" advfirewall firewall");
-    Some(format!(
-        "/d /s /c \"{netsh} delete rule name=all program=\"{exe}\" & {netsh} add rule name=\"{RULE_NAME}\" dir=in action=allow program=\"{exe}\" protocol=tcp localport={port} profile=any remoteip=localsubnet enable=yes\""
-    ))
+    Some(format!("/d /s /c \"{netsh} delete rule name=all program=\"{exe}\" & {netsh} add rule name=\"{RULE_NAME}\" dir=in action=allow program=\"{exe}\" protocol=tcp localport={port} profile=any remoteip=localsubnet enable=yes\""))
 }
 
 /// Whether `netsh ... show rule ... verbose` printed a rule of this program for this port.
@@ -198,12 +196,8 @@ impl Runner for System {
         use std::os::windows::process::CommandExt;
         // The rest of the line is passed as it is: netsh reads its own command line, and
         // the name has a space in it.
-        let output = std::process::Command::new(format!("{}\\netsh.exe", self.dir))
-            .raw_arg(format!("advfirewall firewall show rule name=\"{RULE_NAME}\" verbose"))
-            .creation_flags(0x0800_0000)
-            .stdin(std::process::Stdio::null())
-            .output()
-            .ok()?;
+        let output =
+            std::process::Command::new(format!("{}\\netsh.exe", self.dir)).raw_arg(format!("advfirewall firewall show rule name=\"{RULE_NAME}\" verbose")).creation_flags(0x0800_0000).stdin(std::process::Stdio::null()).output().ok()?;
         // The console's code page, not UTF-8: a damaged non-ASCII letter is read for (see `same_path`).
         Some(String::from_utf8_lossy(&output.stdout).into_owned())
     }

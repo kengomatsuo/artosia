@@ -111,9 +111,10 @@ pub fn easislides_folder() -> Option<PathBuf> {
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
         let config = Path::new(&local).join("Easyslides").join("InitialConfig.xml");
         if let Ok(xml) = std::fs::read_to_string(config)
-            && let Some(location) = between(&xml, "<DataLocation>", "</DataLocation>") {
-                candidates.push(PathBuf::from(location.trim()));
-            }
+            && let Some(location) = between(&xml, "<DataLocation>", "</DataLocation>")
+        {
+            candidates.push(PathBuf::from(location.trim()));
+        }
     }
     if let Some(home) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")) {
         candidates.push(Path::new(&home).join("Documents").join("EasyslidesData"));
@@ -128,15 +129,8 @@ fn between<'a>(text: &'a str, open: &str, close: &str) -> Option<&'a str> {
 }
 
 fn files_with(folder: &Path, extensions: &[&str]) -> Vec<PathBuf> {
-    let mut found: Vec<PathBuf> = std::fs::read_dir(folder)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| {
-            path.extension().and_then(|e| e.to_str()).is_some_and(|e| extensions.iter().any(|want| want.eq_ignore_ascii_case(e)))
-        })
-        .collect();
+    let mut found: Vec<PathBuf> =
+        std::fs::read_dir(folder).into_iter().flatten().flatten().map(|entry| entry.path()).filter(|path| path.extension().and_then(|e| e.to_str()).is_some_and(|e| extensions.iter().any(|want| want.eq_ignore_ascii_case(e)))).collect();
     found.sort();
     found
 }
@@ -562,10 +556,8 @@ mod tests {
         std::fs::create_dir_all(&folder).unwrap_or_else(|error| panic!("{error}"));
         let file = folder.join("songs.db");
         let db = rusqlite::Connection::open(&file).unwrap_or_else(|error| panic!("{error}"));
-        db.execute("create table items (title1 text, title2 text, songnumber integer, contents text, sequence text, author text, copyright text, songkey text, cclisongnumber text)", [])
-            .unwrap_or_else(|error| panic!("{error}"));
-        db.execute("insert into items values ('Made up', '', 1, '[1]\r\nline one\r\n[region 2]\r\n[1]\r\nbaris satu\r\n', '', '', '', '', '')", [])
-            .unwrap_or_else(|error| panic!("{error}"));
+        db.execute("create table items (title1 text, title2 text, songnumber integer, contents text, sequence text, author text, copyright text, songkey text, cclisongnumber text)", []).unwrap_or_else(|error| panic!("{error}"));
+        db.execute("insert into items values ('Made up', '', 1, '[1]\r\nline one\r\n[region 2]\r\n[1]\r\nbaris satu\r\n', '', '', '', '', '')", []).unwrap_or_else(|error| panic!("{error}"));
         drop(db);
         let songs = read_easislides_songs(&file).unwrap_or_default();
         let _ = std::fs::remove_dir_all(&folder);

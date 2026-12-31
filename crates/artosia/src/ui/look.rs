@@ -12,10 +12,10 @@ use super::colour::ColourFor;
 
 use super::sheets::field;
 use super::widgets::btn;
-use crate::ui::motion::OverWindow;
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 
 /// What the font list holds between frames.
 pub struct LookEdit {

@@ -10,7 +10,7 @@ fn main() {
 #[cfg(windows)]
 fn main() -> std::io::Result<()> {
     use std::path::{Path, PathBuf};
-    let folder = PathBuf::from(std::env::args().nth(1).expect("shaders <folder>"));
+    let folder = PathBuf::from(std::env::args().nth(1).ok_or_else(|| std::io::Error::other("shaders <folder>"))?);
     // SAFETY: before any other thread starts.
     unsafe { std::env::set_var("ARTOSIA_KEEP_SHADERS", &folder) };
     artosia_warp::shaders::install();
@@ -24,7 +24,7 @@ fn main() -> std::io::Result<()> {
         let source = std::fs::read_to_string(folder.join(&file))?;
         assert_eq!(name, artosia_warp::shaders::name(&source, entry, target), "{file} was changed");
         let from = std::time::Instant::now();
-        let bytecode = fxc(&source, entry, target);
+        let bytecode = fxc(&source, entry, target)?;
         println!("{name} {entry} {target}: {} KB in {:.1} s", bytecode.len() / 1024, from.elapsed().as_secs_f32());
         std::fs::write(out.join(format!("{name}.dxbc")), bytecode)?;
         names.push(name.to_string());
@@ -65,9 +65,9 @@ struct BlobVtbl {
 
 /// FXC as wgpu calls it: strictness only.
 #[cfg(windows)]
-fn fxc(source: &str, entry: &str, target: &str) -> Vec<u8> {
+fn fxc(source: &str, entry: &str, target: &str) -> std::io::Result<Vec<u8>> {
     const STRICTNESS: u32 = 1 << 11;
-    let (entry, target) = (std::ffi::CString::new(entry).expect("a name"), std::ffi::CString::new(target).expect("a name"));
+    let (entry, target) = (std::ffi::CString::new(entry)?, std::ffi::CString::new(target)?);
     let (mut code, mut errors) = (std::ptr::null_mut(), std::ptr::null_mut());
     // SAFETY: D3DCompile reads `source` and fills two COM blobs, each read and released once.
     unsafe {
@@ -78,11 +78,11 @@ fn fxc(source: &str, entry: &str, target: &str) -> Vec<u8> {
             bytes
         };
         if result < 0 {
-            panic!("FXC failed ({result:#x}): {}", String::from_utf8_lossy(&read(errors)));
+            return Err(std::io::Error::other(format!("FXC failed ({result:#x}): {}", String::from_utf8_lossy(&read(errors)))));
         }
         if !errors.is_null() {
             read(errors);
         }
-        read(code)
+        Ok(read(code))
     }
 }

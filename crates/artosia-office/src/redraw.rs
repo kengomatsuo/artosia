@@ -2,9 +2,9 @@
 //! typed rows for each. A money table needs a header row naming an amount column and a giver or
 //! fund column; amounts are whole rupiah.
 
+use crate::Table;
 use crate::birthdays::{Found, from_tables, parse_date_year};
 use crate::pptx::Pptx;
-use crate::Table;
 
 /// One line of a money table. Empty text when the table has no such column.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -171,13 +171,7 @@ fn read_money(table: &Table) -> Option<Money> {
         }
         written_as_money += usize::from(row.get(amount_at).is_some_and(|cell| reads_as_money(cell)));
         match amount {
-            Some(amount) => money.gifts.push(Gift {
-                date: cols.date.and_then(|c| row.get(c)).and_then(|c| parse_date_year(c)),
-                giver: text(row, cols.giver),
-                fund: text(row, cols.fund),
-                method: text(row, cols.method),
-                amount,
-            }),
+            Some(amount) => money.gifts.push(Gift { date: cols.date.and_then(|c| row.get(c)).and_then(|c| parse_date_year(c)), giver: text(row, cols.giver), fund: text(row, cols.fund), method: text(row, cols.method), amount }),
             None => money.unread += 1,
         }
     }

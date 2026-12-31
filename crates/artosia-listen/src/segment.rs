@@ -37,17 +37,7 @@ pub struct SegmenterConfig {
 
 impl Default for SegmenterConfig {
     fn default() -> Self {
-        Self {
-            frame_ms: 20,
-            min_speech_rms: 0.006,
-            floor_factor: 3.0,
-            onset_ms: 100,
-            hangover_ms: 700,
-            preroll_ms: 300,
-            max_phrase_ms: 12_000,
-            partial_every_ms: 2_000,
-            min_phrase_ms: 500,
-        }
+        Self { frame_ms: 20, min_speech_rms: 0.006, floor_factor: 3.0, onset_ms: 100, hangover_ms: 700, preroll_ms: 300, max_phrase_ms: 12_000, partial_every_ms: 2_000, min_phrase_ms: 500 }
     }
 }
 
@@ -73,18 +63,7 @@ fn ms_to_samples(ms: u32) -> usize {
 impl Segmenter {
     pub fn new(cfg: SegmenterConfig) -> Self {
         let frame_len = ms_to_samples(cfg.frame_ms).max(1);
-        Self {
-            cfg,
-            frame_len,
-            pending: Vec::new(),
-            floor: 0.002,
-            preroll: Vec::new(),
-            onset_frames: 0,
-            phrase: Vec::new(),
-            open: false,
-            silent_frames: 0,
-            samples_since_partial: 0,
-        }
+        Self { cfg, frame_len, pending: Vec::new(), floor: 0.002, preroll: Vec::new(), onset_frames: 0, phrase: Vec::new(), open: false, silent_frames: 0, samples_since_partial: 0 }
     }
 
     /// True while a phrase is open.
@@ -116,11 +95,7 @@ impl Segmenter {
         let speech = level > threshold;
         if !speech && !self.open {
             // Track the noise floor only outside phrases: quickly down, slowly up.
-            self.floor = if level < self.floor {
-                0.5 * self.floor + 0.5 * level
-            } else {
-                self.floor + (level - self.floor) * 0.002
-            };
+            self.floor = if level < self.floor { 0.5 * self.floor + 0.5 * level } else { self.floor + (level - self.floor) * 0.002 };
         }
 
         if self.open {
@@ -132,9 +107,7 @@ impl Segmenter {
                 self.silent_frames += 1;
             }
             let hangover = self.cfg.hangover_ms / self.cfg.frame_ms.max(1);
-            if self.silent_frames >= hangover
-                || self.phrase.len() >= ms_to_samples(self.cfg.max_phrase_ms)
-            {
+            if self.silent_frames >= hangover || self.phrase.len() >= ms_to_samples(self.cfg.max_phrase_ms) {
                 out.extend(self.close());
             } else if self.samples_since_partial >= ms_to_samples(self.cfg.partial_every_ms) {
                 self.samples_since_partial = 0;
@@ -177,8 +150,7 @@ impl Segmenter {
         let trim = (self.silent_frames as usize * self.frame_len).saturating_sub(tail);
         samples.truncate(samples.len().saturating_sub(trim));
         self.silent_frames = 0;
-        (samples.len() >= ms_to_samples(self.cfg.min_phrase_ms))
-            .then_some(Phrase { samples, is_final: true, kept: None })
+        (samples.len() >= ms_to_samples(self.cfg.min_phrase_ms)).then_some(Phrase { samples, is_final: true, kept: None })
     }
 }
 
@@ -187,13 +159,7 @@ impl Segmenter {
 pub fn coalesce(jobs: Vec<Phrase>) -> Vec<Phrase> {
     let last_final = jobs.iter().rposition(|j| j.is_final);
     let last_partial = jobs.iter().rposition(|j| !j.is_final);
-    jobs.into_iter()
-        .enumerate()
-        .filter(|(i, j)| {
-            j.is_final || (Some(*i) == last_partial && last_final.is_none_or(|f| *i > f))
-        })
-        .map(|(_, j)| j)
-        .collect()
+    jobs.into_iter().enumerate().filter(|(i, j)| j.is_final || (Some(*i) == last_partial && last_final.is_none_or(|f| *i > f))).map(|(_, j)| j).collect()
 }
 
 /// The number of audio frames (50 per second) whisper needs to cover a phrase plus a margin,

@@ -151,18 +151,7 @@ impl Look {
     pub fn with_preset(&self, preset: Look) -> Look {
         let chosen = presets().iter().find(|known| known.name == self.name).is_none_or(|known| known.ink != self.ink);
         let ink = if chosen && reads_on(self.ink, &preset.background) { self.ink } else { preset.ink };
-        Look {
-            max_lines: self.max_lines,
-            size: self.size,
-            place: self.place,
-            font: self.font.clone(),
-            outline: self.outline,
-            outline_ink: self.outline_ink,
-            darken: self.darken,
-            enhance: self.enhance,
-            ink,
-            ..preset
-        }
+        Look { max_lines: self.max_lines, size: self.size, place: self.place, font: self.font.clone(), outline: self.outline, outline_ink: self.outline_ink, darken: self.darken, enhance: self.enhance, ink, ..preset }
     }
 
     /// Whether the background is a file that has to be loaded.

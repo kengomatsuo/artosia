@@ -18,8 +18,8 @@ pub use follow::{FollowState, FollowVoice};
 pub use languages::{page, relay_page};
 pub use nostr::{RELAYS, Reach};
 pub use relay::{Relay, Room, grouped};
-pub use server::{FONT_STRONG, FONT_WORDS};
 use server::{Conn, Guards, MAX_CONNECTIONS, Shared};
+pub use server::{FONT_STRONG, FONT_WORDS};
 use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
@@ -144,7 +144,10 @@ pub enum RemoteCommand {
     /// Show the first slide of a plan item.
     ShowPlanItem(u64),
     /// Ask for songs and passages matching this text; the answer arrives in `RemoteState::answers`.
-    Search { phone: u32, text: String },
+    Search {
+        phone: u32,
+        text: String,
+    },
     /// Show a search result now, by its `RemoteHit::id`.
     ShowHit(String),
     /// Add a search result to the plan.

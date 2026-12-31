@@ -9,8 +9,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
-use artosia_core::bible_file::{self, Details, ImportError, Installed};
 use artosia_core::beblia;
+use artosia_core::bible_file::{self, Details, ImportError, Installed};
 use artosia_core::ebible::{self, Source, Translation};
 use rune::{TextEdit, Tx};
 
@@ -36,7 +36,10 @@ pub enum Event {
 pub enum Notice {
     Loading,
     /// The translation's own name and its copyright line, either of them possibly empty.
-    Known { name: String, copyright: String },
+    Known {
+        name: String,
+        copyright: String,
+    },
     Failed,
 }
 
@@ -411,9 +414,7 @@ impl App {
         self.desk.notices.insert(id.to_string(), Notice::Loading);
         let (events, waker) = (self.desk.events.clone(), self.waker.clone());
         std::thread::spawn(move || {
-            let result = get_head(&beblia::download_url(&item.file), beblia::HEADER_BYTES).and_then(|head| {
-                bible_file::beblia_header(&String::from_utf8_lossy(&head)).ok_or_else(|| t::WHY_NOT_BIBLE().to_string())
-            });
+            let result = get_head(&beblia::download_url(&item.file), beblia::HEADER_BYTES).and_then(|head| bible_file::beblia_header(&String::from_utf8_lossy(&head)).ok_or_else(|| t::WHY_NOT_BIBLE().to_string()));
             if let Ok(mut events) = events.lock() {
                 events.push(Event::Notice(item.id.clone(), result));
             }
@@ -480,8 +481,7 @@ impl App {
         let mut changed = false;
         if self.desk.want_file {
             self.desk.want_file = false;
-            let options = rune::FileDialogOptions { title: t::BIBLES_CHOOSE_FILE().to_string(), ..Default::default() }
-                .filter(t::BIBLES_FILE_HINT(), &["sqlite3", "mybible", "xml", "zip", "usfm", "sfm"]);
+            let options = rune::FileDialogOptions { title: t::BIBLES_CHOOSE_FILE().to_string(), ..Default::default() }.filter(t::BIBLES_FILE_HINT(), &["sqlite3", "mybible", "xml", "zip", "usfm", "sfm"]);
             tx.open_file(options, |s: &mut App, result, _| match result {
                 Ok(Some(path)) => s.add_bible_file(&path),
                 Ok(None) => {}

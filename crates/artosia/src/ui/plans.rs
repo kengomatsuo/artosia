@@ -4,11 +4,11 @@
 use rune::{Cursor, El, ScrollSpec, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Dialog, Kit, Menu, MenuItem, ScrollBar, TextInput};
 
-use crate::ui::motion::OverWindow;
 use crate::plans::{Editing, PlanRow, clock_words, is_unnamed, slot_words};
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
+use crate::ui::motion::OverWindow;
 use crate::ui::widgets::{btn, section_label};
 
 fn edit_name(s: &mut App) -> &mut rune::TextEdit {
@@ -252,19 +252,12 @@ fn strip_row(s: &App, k: &Kit, plan: &PlanRow, layer: &mut Vec<El>) -> El {
 /// plan"). The plans are grouped by their day of the week, today's first, each day in the order
 /// of its times; one press opens another, and the plus starts a new one.
 pub(crate) fn strip(s: &App, k: &Kit, layer: &mut Vec<El>, tall: f32) -> El {
-    let head = row()
-        .w_full()
-        .h(28.0)
-        .pl(space::S3)
-        .pr(space::S2)
-        .gap(space::S2)
-        .center_y()
-        .child(text(t::PLANS_TITLE()).font(type_::SMALL_STRONG).color(k.c.text_muted))
-        .child(spacer())
-        .child(btn(t::PLAN_NEW()).icon(&icons::PLUS).icon_only().ghost().small().hint("Ctrl Shift N").build(k, |s, tx| {
+    let head = row().w_full().h(28.0).pl(space::S3).pr(space::S2).gap(space::S2).center_y().child(text(t::PLANS_TITLE()).font(type_::SMALL_STRONG).color(k.c.text_muted)).child(spacer()).child(
+        btn(t::PLAN_NEW()).icon(&icons::PLUS).icon_only().ghost().small().hint("Ctrl Shift N").build(k, |s, tx| {
             s.begin_new_plan();
             tx.blur();
-        }));
+        }),
+    );
     let today = s.weekday_now().0;
     let mut rows = col().key("plans-under").role("list").label(t::PLANS_TITLE()).w_full().px(space::S2).pb(space::S1).gap(2.0);
     for (day, plans) in s.plan_groups() {
@@ -393,17 +386,13 @@ pub(crate) fn view(s: &App, k: &Kit, layer: &mut Vec<El>) {
             tx.blur();
         })
         .build(k);
-    let foot = row()
-        .w_full()
-        .gap(space::S2)
-        .center_y()
-        .child(text(slot).font(type_::TITLE).color(k.c.text_base).truncate().grow(1.0).min_w(0.0))
-        .child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.finish_edit(false)))
-        .child(btn(t::BTN_SAVE()).primary().disabled(!ready).focusable().build(k, |s, tx| {
+    let foot = row().w_full().gap(space::S2).center_y().child(text(slot).font(type_::TITLE).color(k.c.text_base).truncate().grow(1.0).min_w(0.0)).child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.finish_edit(false))).child(
+        btn(t::BTN_SAVE()).primary().disabled(!ready).focusable().build(k, |s, tx| {
             s.finish_edit(true);
             // The plan just made or changed is brought into view in the list.
             tx.scroll_into_view(format!("plans-under-{}", s.plan.id));
-        }));
+        }),
+    );
     let body = col()
         .w_full()
         .px(space::S4)

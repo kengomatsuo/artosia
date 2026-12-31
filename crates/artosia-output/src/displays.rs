@@ -6,8 +6,8 @@
 //! look is the only one: winit 0.30 has no monitor-changed event and Rune does not expose its
 //! monitor list after start.
 
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use artosia_slides::frame::{ScreenPick, trace};
@@ -74,11 +74,7 @@ pub struct Plan {
 pub fn plan(displays: &[Disp], pins: &Pins) -> Plan {
     let find = |name: &Option<String>| name.as_ref().and_then(|name| displays.iter().position(|disp| &disp.id == name || &disp.name == name)).filter(|index| !displays[*index].primary);
     let mut stage_index = find(&pins.stage);
-    let audience_index = if pins.off {
-        None
-    } else {
-        find(&pins.audience).or_else(|| displays.iter().enumerate().find(|(index, disp)| !disp.primary && Some(*index) != stage_index).map(|(index, _)| index))
-    };
+    let audience_index = if pins.off { None } else { find(&pins.audience).or_else(|| displays.iter().enumerate().find(|(index, disp)| !disp.primary && Some(*index) != stage_index).map(|(index, _)| index)) };
     // Two windows never share a screen: the projector keeps it.
     if stage_index.is_some() && stage_index == audience_index {
         stage_index = None;
@@ -170,10 +166,7 @@ fn publish(list: Vec<Disp>, reason: &str, wake: fn()) -> bool {
 }
 
 pub fn describe(list: &[Disp]) -> String {
-    let parts: Vec<String> = list
-        .iter()
-        .map(|disp| format!("{} {}x{}@{},{} x{} {} Hz{}", disp.name, disp.size.0, disp.size.1, disp.position.0, disp.position.1, disp.scale, disp.rate, if disp.primary { " primary" } else { "" }))
-        .collect();
+    let parts: Vec<String> = list.iter().map(|disp| format!("{} {}x{}@{},{} x{} {} Hz{}", disp.name, disp.size.0, disp.size.1, disp.position.0, disp.position.1, disp.scale, disp.rate, if disp.primary { " primary" } else { "" })).collect();
     if parts.is_empty() { "no screens".to_string() } else { parts.join(" | ") }
 }
 
@@ -222,10 +215,7 @@ mod sys {
     use windows_sys::Win32::Graphics::Gdi::{DEVMODEW, DISPLAY_DEVICEW, ENUM_CURRENT_SETTINGS, EnumDisplayDevicesW, EnumDisplayMonitors, EnumDisplaySettingsW, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW};
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows_sys::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForMonitor, MDT_EFFECTIVE_DPI, SetProcessDpiAwarenessContext};
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, MSG, RegisterClassW, SetTimer, TranslateMessage, WM_DISPLAYCHANGE, WM_TIMER,
-        WNDCLASSW,
-    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, MSG, RegisterClassW, SetTimer, TranslateMessage, WM_DISPLAYCHANGE, WM_TIMER, WNDCLASSW};
 
     /// The window class of the hidden window that receives `WM_DISPLAYCHANGE`.
     pub const CLASS: &str = "ArtosiaDisplayWatch";
@@ -404,10 +394,7 @@ mod sys {
 mod window_tests {
     use super::sys::hide_from_taskbar;
     use std::ptr::{null, null_mut};
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DestroyWindow, GWL_EXSTYLE, GetWindowLongPtrW, SW_HIDE, SW_SHOWNOACTIVATE, SetWindowLongW, ShowWindow, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
-        WS_POPUP,
-    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DestroyWindow, GWL_EXSTYLE, GetWindowLongPtrW, SW_HIDE, SW_SHOWNOACTIVATE, SetWindowLongW, ShowWindow, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP};
 
     #[test]
     fn a_window_that_comes_on_screen_leaves_the_keyboard_where_it_is() {

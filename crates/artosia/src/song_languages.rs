@@ -46,11 +46,7 @@ impl Pick {
     /// The languages the filter leaves: every word typed is somewhere in the name or the code.
     pub fn visible(&self) -> Vec<(&str, &str)> {
         let words: Vec<String> = normalize(&self.filter.text).split_whitespace().map(str::to_string).collect();
-        self.rows
-            .iter()
-            .filter(|(code, _, hay)| words.iter().all(|word| hay.contains(word.as_str()) || code.to_lowercase().contains(word.as_str())))
-            .map(|(code, name, _)| (code.as_str(), name.as_str()))
-            .collect()
+        self.rows.iter().filter(|(code, _, hay)| words.iter().all(|word| hay.contains(word.as_str()) || code.to_lowercase().contains(word.as_str()))).map(|(code, name, _)| (code.as_str(), name.as_str())).collect()
     }
 }
 
@@ -64,7 +60,13 @@ pub fn same_place(old: &Deck, index: usize, new: &Deck) -> usize {
     // The slides of each section, or of each card, in order.
     let sections = |deck: &Deck| -> Vec<std::ops::Range<usize>> {
         let mut from = 0;
-        deck.slides.chunk_by(|a, b| a.section == b.section).map(|pieces| { from += pieces.len(); from - pieces.len()..from }).collect()
+        deck.slides
+            .chunk_by(|a, b| a.section == b.section)
+            .map(|pieces| {
+                from += pieces.len();
+                from - pieces.len()..from
+            })
+            .collect()
     };
     let old_sections = sections(old);
     let Some(at) = old_sections.iter().position(|pieces| pieces.contains(&index)) else { return held };
@@ -90,11 +92,7 @@ impl Editor {
 
     /// Every language as (code, words), with the one in the field as it is typed now.
     pub fn texts(&self) -> Texts {
-        self.codes
-            .iter()
-            .enumerate()
-            .map(|(at, code)| (code.clone(), if at == self.at { self.lyrics.text.replace("\r\n", "\n") } else { self.parked.get(at).cloned().unwrap_or_default() }))
-            .collect()
+        self.codes.iter().enumerate().map(|(at, code)| (code.clone(), if at == self.at { self.lyrics.text.replace("\r\n", "\n") } else { self.parked.get(at).cloned().unwrap_or_default() })).collect()
     }
 
     fn park(&mut self) {
@@ -144,7 +142,13 @@ impl Editor {
         let mut texts: Texts = self.codes.iter().cloned().zip(self.parked.iter().cloned()).collect();
         let taken = languages::remove_text(&mut texts, at)?;
         (self.codes, self.parked) = texts.into_iter().unzip();
-        let shown = if at == self.at { at.min(self.codes.len() - 1) } else if at < self.at { self.at - 1 } else { self.at };
+        let shown = if at == self.at {
+            at.min(self.codes.len() - 1)
+        } else if at < self.at {
+            self.at - 1
+        } else {
+            self.at
+        };
         self.at = shown;
         self.lyrics.replace_text(self.parked[shown].clone());
         Some(taken)
@@ -495,7 +499,12 @@ mod tests {
             section += i64::from(before.replace(tag) != Some(tag));
             section
         };
-        Deck { slides: tags.iter().map(|(kind, number)| Tag::new(*kind, *number)).map(|tag| Slide { kind: SlideKind::Lyrics, tag: Some(tag), section: numbered(tag), ..Slide::default() }).collect(), title: String::new(), subtitle: String::new(), source: artosia_core::deck::DeckSource::Song(0) }
+        Deck {
+            slides: tags.iter().map(|(kind, number)| Tag::new(*kind, *number)).map(|tag| Slide { kind: SlideKind::Lyrics, tag: Some(tag), section: numbered(tag), ..Slide::default() }).collect(),
+            title: String::new(),
+            subtitle: String::new(),
+            source: artosia_core::deck::DeckSource::Song(0),
+        }
     }
 
     #[test]
@@ -537,7 +546,14 @@ mod tests {
         let mut app = App::practice();
         app.settings.song_languages = vec!["id".into(), "en".into()];
         let six = "[1]\none\n[chorus]\na\nb\nc\nd\ne\nf\n[2]\ntwo\n";
-        let mut song = Song { title: "Lantern".into(), lang: "id".into(), lyrics: "[1]\nsatu\n[chorus]\nw\nx\ny\nz\n[2]\ndua\n".into(), order: "V1 C V2 C".into(), translations: vec![Translation { lang: "en".into(), text: six.into() }], ..Song::default() };
+        let mut song = Song {
+            title: "Lantern".into(),
+            lang: "id".into(),
+            lyrics: "[1]\nsatu\n[chorus]\nw\nx\ny\nz\n[2]\ndua\n".into(),
+            order: "V1 C V2 C".into(),
+            translations: vec![Translation { lang: "en".into(), text: six.into() }],
+            ..Song::default()
+        };
         app.store.save_song(&mut song).expect("saved");
         app.reload_songs();
         app.open_song(app.song_position(song.id).expect("in the library"), None);

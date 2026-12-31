@@ -18,10 +18,7 @@ use artosia_setup::places::Places;
 use artosia_setup::strings::{Key, Language, Strings};
 use artosia_update::TrustedKeys;
 use rune::color::hex;
-use rune::{
-    AppSpec, Align, Color, Cx, El, Icon, Image, ImageCache, Key as RuneKey, KeyEvent, LoopSpec, Shape, TextStyle, Tx, Waker, WindowOptions, canvas, col, el, icon, oklch, row, spacer,
-    text,
-};
+use rune::{Align, AppSpec, Color, Cx, El, Icon, Image, ImageCache, Key as RuneKey, KeyEvent, LoopSpec, Shape, TextStyle, Tx, Waker, WindowOptions, canvas, col, el, icon, oklch, row, spacer, text};
 
 /// What the window is told when it starts.
 pub struct Config {
@@ -41,10 +38,7 @@ const SIZE: (f32, f32) = (700.0, 440.0);
 
 /// The face of the operator window, so the setup reads as the same program.
 const FACE: &str = "Archivo SemiCondensed";
-const FONTS: &[&[u8]] = &[
-    include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-500.ttf"),
-    include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-700.ttf"),
-];
+const FONTS: &[&[u8]] = &[include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-500.ttf"), include_bytes!("../../artosia-slides/assets/warta/fonts/ArchivoSemiCondensed-700.ttf")];
 
 /// The exit code the run ends with, set by the machine's `Exit` command.
 static EXIT: AtomicI32 = AtomicI32::new(0);
@@ -57,22 +51,9 @@ pub fn run(config: Config) -> Result<i32, String> {
     let title: &'static str = Box::leak(config.strings().get(Key::Title).to_string().into_boxed_str());
     // The mark on the taskbar and Alt+Tab, as the operator sets it.
     let _ = rune::set_app_icon(include_bytes!("../../../assets/brand/artosia-icon-256.png").to_vec());
-    let spec = AppSpec {
-        min_size: Some(SIZE),
-        scenes: SCENES,
-        setup: Some(setup),
-        poll: Some(poll),
-        on_key: Some(on_key),
-        fonts: FONTS,
-        ..AppSpec::new(title, SIZE, init_unused, view)
-    };
+    let spec = AppSpec { min_size: Some(SIZE), scenes: SCENES, setup: Some(setup), poll: Some(poll), on_key: Some(on_key), fonts: FONTS, ..AppSpec::new(title, SIZE, init_unused, view) };
     let options = WindowOptions { borderless: true, resizable: false, min_size: Some(SIZE), max_size: Some(SIZE), ..WindowOptions::default() };
-    let app = rune::App::new(spec)
-        .init(move || Ui::new(config))
-        .configured_options(options.into())
-        .tab_visits_controls(true)
-        .on_ready(centre)
-        .on_close(|_: &mut Ui, _: &mut Tx| {});
+    let app = rune::App::new(spec).init(move || Ui::new(config)).configured_options(options.into()).tab_visits_controls(true).on_ready(centre).on_close(|_: &mut Ui, _: &mut Tx| {});
     app.try_run()?;
     // A window closed while the files are being swapped in or removed (Alt+F4) leaves the work to finish.
     if HOLD.load(Ordering::SeqCst) {
@@ -237,15 +218,7 @@ fn wake_key(step: Step) -> (u8, u64, u8) {
 
 fn init_unused() -> Ui {
     // `App::init` builds the real state; this is only the `AppSpec` field Rune insists on.
-    Ui::new(Config {
-        mode: Mode::Install,
-        language: Language::ENGLISH,
-        places: Places::under(std::path::Path::new(".")),
-        self_exe: PathBuf::new(),
-        feed: String::new(),
-        start: false,
-        shown_failure: Kind::Network,
-    })
+    Ui::new(Config { mode: Mode::Install, language: Language::ENGLISH, places: Places::under(std::path::Path::new(".")), self_exe: PathBuf::new(), feed: String::new(), start: false, shown_failure: Kind::Network })
 }
 
 fn setup(s: &mut Ui, waker: Waker) {
@@ -404,33 +377,9 @@ const PAPER: &str = "#f4f4f4";
 
 pub fn palette(dark: bool) -> Pal {
     if dark {
-        Pal {
-            page: "#1c1c1c",
-            ink: PAPER,
-            muted: "#b9b9b9",
-            line: "#363636",
-            track: "#363636",
-            accent: PAPER,
-            on_accent: INK,
-            second: "#363636",
-            second_line: "#363636",
-            panel: "#0a0a0a",
-            on_panel: PAPER,
-        }
+        Pal { page: "#1c1c1c", ink: PAPER, muted: "#b9b9b9", line: "#363636", track: "#363636", accent: PAPER, on_accent: INK, second: "#363636", second_line: "#363636", panel: "#0a0a0a", on_panel: PAPER }
     } else {
-        Pal {
-            page: "#ffffff",
-            ink: INK,
-            muted: "#5c5c5c",
-            line: "#dcdcdc",
-            track: "#e4e4e4",
-            accent: INK,
-            on_accent: "#ffffff",
-            second: "#ffffff",
-            second_line: "#8c8c8c",
-            panel: "#111111",
-            on_panel: "#ffffff",
-        }
+        Pal { page: "#ffffff", ink: INK, muted: "#5c5c5c", line: "#dcdcdc", track: "#e4e4e4", accent: INK, on_accent: "#ffffff", second: "#ffffff", second_line: "#8c8c8c", panel: "#111111", on_panel: "#ffffff" }
     }
 }
 
@@ -686,11 +635,7 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
             let removing = model.screen == Screen::Removing;
             let preview = a.preview(dark);
             let (heading, line) = if removing { (Key::RemovingHeading, Key::WaitRemoveBody) } else { (Key::InstallHeading, Key::WaitBody) };
-            let words = col()
-                .absolute(36.0, 214.0)
-                .child(para(w.get(heading), 26.0, 700.0, c(p.ink), 290.0))
-                .child(el().h(10.0))
-                .child(para(w.get(line), 14.0, 400.0, c(p.ink), 290.0));
+            let words = col().absolute(36.0, 214.0).child(para(w.get(heading), 26.0, 700.0, c(p.ink), 290.0)).child(el().h(10.0)).child(para(w.get(line), 14.0, 400.0, c(p.ink), 290.0));
             let mut status = row().absolute(36.0, 100.0).gap(14.0).child(t(model.step.text(w), 14.0, 400.0, c(p.ink)));
             if let Some(percent) = model.step.percent() {
                 status = status.child(t(format!("{percent}%"), 14.0, 400.0, c(p.ink)));
@@ -702,19 +647,8 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
                 Step::SettingUp => Some(1.0),
                 Step::Removing => None,
             };
-            let shot = el()
-                .absolute(372.0, 200.0)
-                .size(328.0, 240.0)
-                .clip_soft(0.0)
-                .child(el().size(328.0, 240.0).pixels_fit(preview.pixels(), rune::SurfaceFit::Fill));
-            let mut body = el()
-                .w_full()
-                .h_full()
-                .child(corner_lockup())
-                .child(status)
-                .child(el().absolute(36.0, 132.0).child(bar(628.0, 17.0, c(p.track), c(p.accent), value)))
-                .child(words)
-                .child(shot);
+            let shot = el().absolute(372.0, 200.0).size(328.0, 240.0).clip_soft(0.0).child(el().size(328.0, 240.0).pixels_fit(preview.pixels(), rune::SurfaceFit::Fill));
+            let mut body = el().w_full().h_full().child(corner_lockup()).child(status).child(el().absolute(36.0, 132.0).child(bar(628.0, 17.0, c(p.track), c(p.accent), value))).child(words).child(shot);
             if !removing {
                 // Cancel stays on screen while the files are swapped in, and says nothing then.
                 let cancel_words = w.get(Key::Cancel).to_string();
@@ -729,52 +663,44 @@ fn view(s: &Ui, cx: &mut Cx<Ui>) -> El {
         }
         Screen::Failed => {
             let (heading, line) = model.failure_words();
-            page(el().w_full().h_full().child(corner_lockup()).child(
-                col()
-                    .w_full()
-                    .h_full()
-                    .center()
-                    .pt(30.0)
-                    .gap(12.0)
-                    .child(plate(56.0, warn(), &CLOSE, c(INK)))
-                    .child(el().h(6.0))
-                    .child(centered(w.get(heading), 26.0, 700.0, c(p.ink), 440.0))
-                    .child(centered(w.get(line), 14.0, 400.0, c(p.muted), 440.0))
-                    .child(el().h(14.0))
-                    .child(
-                        row()
-                            .gap(12.0)
-                            .child(secondary("close", w.get(Key::Close).to_string(), &p, BIG, press_close))
-                            .child(primary("try-again", w.get(Key::TryAgain).to_string(), &p, BIG, press_try_again)),
-                    ),
-            ))
+            page(
+                el().w_full().h_full().child(corner_lockup()).child(
+                    col()
+                        .w_full()
+                        .h_full()
+                        .center()
+                        .pt(30.0)
+                        .gap(12.0)
+                        .child(plate(56.0, warn(), &CLOSE, c(INK)))
+                        .child(el().h(6.0))
+                        .child(centered(w.get(heading), 26.0, 700.0, c(p.ink), 440.0))
+                        .child(centered(w.get(line), 14.0, 400.0, c(p.muted), 440.0))
+                        .child(el().h(14.0))
+                        .child(row().gap(12.0).child(secondary("close", w.get(Key::Close).to_string(), &p, BIG, press_close)).child(primary("try-again", w.get(Key::TryAgain).to_string(), &p, BIG, press_try_again))),
+                ),
+            )
         }
         Screen::Done => page(el().w_full().h_full().child(corner_lockup()).child(
-            col()
-                .w_full()
-                .h_full()
-                .center()
-                .pt(30.0)
-                .gap(12.0)
-                .child(plate(56.0, c(p.accent), &CHECK, c(p.on_accent)))
-                .child(el().h(6.0))
-                .child(centered(w.get(Key::DoneHeading), 26.0, 700.0, c(p.ink), 440.0))
-                .child(centered(w.get(Key::DoneBody), 14.0, 400.0, c(p.muted), 440.0)),
+            col().w_full().h_full().center().pt(30.0).gap(12.0).child(plate(56.0, c(p.accent), &CHECK, c(p.on_accent))).child(el().h(6.0)).child(centered(w.get(Key::DoneHeading), 26.0, 700.0, c(p.ink), 440.0)).child(centered(
+                w.get(Key::DoneBody),
+                14.0,
+                400.0,
+                c(p.muted),
+                440.0,
+            )),
         )),
         Screen::Remove => page(
-            el()
-                .w_full()
+            el().w_full()
                 .h_full()
                 .child(corner_lockup())
                 .child(col().absolute(36.0, 120.0).child(para(w.get(Key::RemoveHeading), 26.0, 700.0, c(p.ink), 540.0)).child(el().h(12.0)).child(para(w.get(Key::RemoveBody), 14.0, 400.0, c(p.muted), 540.0)))
-                .child(
-                    el().absolute(SIZE.0 - 36.0 - 292.0, SIZE.1 - 36.0 - 38.0).child(
-                        row()
-                            .gap(12.0)
-                            .child(focused("cancel", w.get(Key::Cancel).to_string(), &p, BIG, press_cancel))
-                            .child(primary("remove", w.get(Key::RemoveYes).to_string(), &p, BIG, press_remove)),
-                    ),
-                ),
+                .child(el().absolute(SIZE.0 - 36.0 - 292.0, SIZE.1 - 36.0 - 38.0).child(row().gap(12.0).child(focused("cancel", w.get(Key::Cancel).to_string(), &p, BIG, press_cancel)).child(primary(
+                    "remove",
+                    w.get(Key::RemoveYes).to_string(),
+                    &p,
+                    BIG,
+                    press_remove,
+                )))),
         ),
         Screen::CloseFirst => {
             let ring = el().size(88.0, 88.0).center().child(el().absolute(0.0, 0.0).child(arc(88.0, 3.0, 1.0, c(p.line)))).child(el().absolute(0.0, 0.0).child(arc(88.0, 3.0, 0.25, c(p.accent)))).child(pic(mark, 38.0));

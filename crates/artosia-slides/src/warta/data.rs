@@ -24,8 +24,6 @@ pub const SEP: &str = " \u{b7} ";
 const MONTHS: [&str; 12] = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const DAYS: [&str; 7] = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
-
-
 /// The fixed words a style writes: the slide's own, in the window's language, else the design's Indonesian.
 pub struct Words {
     pub warta: String,
@@ -143,11 +141,7 @@ impl Words {
 
     /// Two days as a range in words: "8\u{2013}14 November" in one month, "29 Nov \u{2013} 5 Des" across two.
     pub fn range(&self, from: Date, to: Date) -> String {
-        if from.year == to.year && from.month == to.month {
-            self.in_month(&days_of(from, to), self.month(to.month))
-        } else {
-            format!("{} \u{2013} {}", self.day_short(from), self.day_short(to))
-        }
+        if from.year == to.year && from.month == to.month { self.in_month(&days_of(from, to), self.month(to.month)) } else { format!("{} \u{2013} {}", self.day_short(from), self.day_short(to)) }
     }
 
     /// The same range with its year: "15\u{2013}21 November 2026", "2026年11月29日 \u{2013} 12月5日".
@@ -300,7 +294,12 @@ impl Data {
                         month = cells.get(1).and_then(|cell| cell.split_whitespace().nth(1)).unwrap_or("").to_string();
                     }
                     let date = slide.dates.get(at).copied();
-                    names.push(Name { day: date.map_or_else(|| cells.get(1).map_or(0, |cell| leading_number(cell)), |date| date.day), month: date.map_or_else(String::new, |date| words.month_short(date.month)), name: cells.first().cloned().unwrap_or_default(), hl: slide.marked.contains(&at) });
+                    names.push(Name {
+                        day: date.map_or_else(|| cells.get(1).map_or(0, |cell| leading_number(cell)), |date| date.day),
+                        month: date.map_or_else(String::new, |date| words.month_short(date.month)),
+                        name: cells.first().cloned().unwrap_or_default(),
+                        hl: slide.marked.contains(&at),
+                    });
                 }
                 // The page's heading names its own months, never only its first row's.
                 if let (Some(first), Some(last)) = (slide.dates.first(), slide.dates.last()) {
@@ -453,7 +452,12 @@ mod tests {
         assert_eq!(design.range(day(11, 29), day(12, 5)), "29 Nov \u{2013} 5 Des");
         assert_eq!(design.range(day(11, 15), day(11, 15)), "15 November");
         // A window in English writes English months and the church news line in English.
-        let english = Words::of(&NoticeWords { months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map(String::from).to_vec(), months_short: artosia_core::cldr::short("en").months.to_vec(), church_news: "Church news".into(), ..NoticeWords::default() });
+        let english = Words::of(&NoticeWords {
+            months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map(String::from).to_vec(),
+            months_short: artosia_core::cldr::short("en").months.to_vec(),
+            church_news: "Church news".into(),
+            ..NoticeWords::default()
+        });
         assert_eq!(english.range(day(11, 29), day(12, 5)), "29 Nov \u{2013} 5 Dec");
         assert_eq!(english.warta, "Church news");
         assert_eq!(english.holder, HOLDER_LABEL, "an empty word keeps the design's");
@@ -511,7 +515,19 @@ mod tests {
         let dates = vec![day(11, 29), day(11, 30), day(12, 1), day(12, 2)];
         let slide = Slide { notice: NoticeKind::Birthdays, text: "A\t1\nB\t1\nC\t1\nD\t1".into(), dates, ..Slide::default() };
         let data = Data::of(&slide);
-        let shape = |runs: Vec<Vec<Slot>>| runs.iter().map(|c| c.iter().map(|s| match s { Slot::Head(m) => m.clone(), Slot::Name(i) => i.to_string() }).collect::<Vec<_>>().join(",")).collect::<Vec<_>>();
+        let shape = |runs: Vec<Vec<Slot>>| {
+            runs.iter()
+                .map(|c| {
+                    c.iter()
+                        .map(|s| match s {
+                            Slot::Head(m) => m.clone(),
+                            Slot::Name(i) => i.to_string(),
+                        })
+                        .collect::<Vec<_>>()
+                        .join(",")
+                })
+                .collect::<Vec<_>>()
+        };
         // The heading opens each column and again where the month turns inside one.
         assert_eq!(shape(data.month_runs(3, 2)), ["November,0,1,Desember,2", "Desember,3"]);
         // A page inside one month has no headings.

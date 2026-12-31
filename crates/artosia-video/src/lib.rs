@@ -13,9 +13,9 @@ mod tap;
 
 pub use camera::{CameraLoop, Cameras, is_address};
 pub use error::VideoError;
+pub use limits::{Screen, set_limits, set_screen};
 pub use looper::{VideoLoop, VideoOptions};
 pub use poster::{Poster, poster};
-pub use limits::{Screen, set_limits, set_screen};
 pub use tap::{set_every as set_tap_every, set_tap, want as want_taps};
 
 use std::sync::OnceLock;

@@ -40,9 +40,7 @@ pub struct Encode {
 }
 
 fn make(factory: &str) -> Result<gst::Element, String> {
-    gst::ElementFactory::make(factory)
-        .build()
-        .map_err(|_| format!("GStreamer's {factory} is not installed."))
+    gst::ElementFactory::make(factory).build().map_err(|_| format!("GStreamer's {factory} is not installed."))
 }
 
 /// The element that reads one sound input: WASAPI on Windows, PulseAudio (or PipeWire's
@@ -83,21 +81,12 @@ fn aac_encoder() -> Result<gst::Element, String> {
 }
 
 impl Encode {
-    pub fn start(
-        kind: Kind,
-        args: &Args,
-        audio: &AudioSource,
-        hub: &Arc<Hub>,
-    ) -> Result<Self, String> {
+    pub fn start(kind: Kind, args: &Args, audio: &AudioSource, hub: &Arc<Hub>) -> Result<Self, String> {
         let pipeline = gst::Pipeline::with_name("encode");
 
         // Video.
         let vsrc = gst_app::AppSrc::builder()
-            .caps(
-                &capture::frame_caps(kind, args)
-                    .parse::<gst::Caps>()
-                    .map_err(|_| "Internal error: the frame caps do not parse.".to_string())?,
-            )
+            .caps(&capture::frame_caps(kind, args).parse::<gst::Caps>().map_err(|_| "Internal error: the frame caps do not parse.".to_string())?)
             .format(gst::Format::Time)
             .is_live(true)
             .do_timestamp(true)
@@ -108,16 +97,7 @@ impl Encode {
         let enc = encoder::make(kind, args)?;
         let vparse = make("h264parse")?;
         vparse.set_property("config-interval", -1i32);
-        let vfilter = gst::ElementFactory::make("capsfilter")
-            .property(
-                "caps",
-                gst::Caps::builder("video/x-h264")
-                    .field("stream-format", "byte-stream")
-                    .field("alignment", "au")
-                    .build(),
-            )
-            .build()
-            .map_err(|e| e.to_string())?;
+        let vfilter = gst::ElementFactory::make("capsfilter").property("caps", gst::Caps::builder("video/x-h264").field("stream-format", "byte-stream").field("alignment", "au").build()).build().map_err(|e| e.to_string())?;
         let vsink = gst_app::AppSink::builder().sync(false).build();
         {
             let hub = Arc::clone(hub);
@@ -134,16 +114,8 @@ impl Encode {
                     .build(),
             );
         }
-        let vchain: Vec<gst::Element> = vec![
-            vsrc.clone().upcast(),
-            enc.clone(),
-            vparse,
-            vfilter,
-            vsink.clone().upcast(),
-        ];
-        pipeline
-            .add_many(vchain.iter())
-            .map_err(|e| e.to_string())?;
+        let vchain: Vec<gst::Element> = vec![vsrc.clone().upcast(), enc.clone(), vparse, vfilter, vsink.clone().upcast()];
+        pipeline.add_many(vchain.iter()).map_err(|e| e.to_string())?;
         gst::Element::link_many(vchain.iter()).map_err(|e| e.to_string())?;
 
         // Audio.
@@ -160,16 +132,7 @@ impl Encode {
         };
         let aconv = make("audioconvert")?;
         let ares = make("audioresample")?;
-        let afilter = gst::ElementFactory::make("capsfilter")
-            .property(
-                "caps",
-                gst::Caps::builder("audio/x-raw")
-                    .field("rate", 48000i32)
-                    .field("channels", 2i32)
-                    .build(),
-            )
-            .build()
-            .map_err(|e| e.to_string())?;
+        let afilter = gst::ElementFactory::make("capsfilter").property("caps", gst::Caps::builder("audio/x-raw").field("rate", 48000i32).field("channels", 2i32).build()).build().map_err(|e| e.to_string())?;
         // An unplugged input gives silence and no error, and a mixer that is off the same: the
         // sound itself is the one thing that tells.
         if let Some(out) = afilter.static_pad("src") {
@@ -206,36 +169,13 @@ impl Encode {
                     .build(),
             );
         }
-        let achain: Vec<gst::Element> = vec![
-            asrc,
-            aconv,
-            ares,
-            afilter,
-            aqueue,
-            aenc,
-            aparse,
-            asink.clone().upcast(),
-        ];
-        pipeline
-            .add_many(achain.iter())
-            .map_err(|e| e.to_string())?;
+        let achain: Vec<gst::Element> = vec![asrc, aconv, ares, afilter, aqueue, aenc, aparse, asink.clone().upcast()];
+        pipeline.add_many(achain.iter()).map_err(|e| e.to_string())?;
         gst::Element::link_many(achain.iter()).map_err(|e| e.to_string())?;
 
         hub.set_encoder(enc, args.video_kbps);
-        let started = Encode {
-            pipeline,
-            vsrc,
-            kind,
-            audio_source: audio.clone(),
-        };
-        started
-            .pipeline
-            .set_state(gst::State::Playing)
-            .map_err(|_| {
-                started
-                    .bus_error()
-                    .unwrap_or_else(|| "The encoder would not start.".to_string())
-            })?;
+        let started = Encode { pipeline, vsrc, kind, audio_source: audio.clone() };
+        started.pipeline.set_state(gst::State::Playing).map_err(|_| started.bus_error().unwrap_or_else(|| "The encoder would not start.".to_string()))?;
         Ok(started)
     }
 
@@ -288,8 +228,7 @@ fn unshift(sample: gst::Sample) -> gst::Sample {
     let (Some(mut buffer), Some(caps)) = (sample.buffer_owned(), sample.caps_owned()) else {
         return sample;
     };
-    let needs = buffer.pts().is_some_and(|p| p >= ENCODER_SHIFT)
-        || buffer.dts().is_some_and(|d| d >= ENCODER_SHIFT);
+    let needs = buffer.pts().is_some_and(|p| p >= ENCODER_SHIFT) || buffer.dts().is_some_and(|d| d >= ENCODER_SHIFT);
     if !needs {
         return sample;
     }
@@ -308,13 +247,7 @@ fn unshift(sample: gst::Sample) -> gst::Sample {
 /// The same frame is sent again when no new one has arrived, so the stream keeps its frame
 /// rate when the window is still, or gone: viewers see the last picture. Repeats share the
 /// GPU texture, so they cost no copy.
-pub fn bridge_loop(
-    vsrc: gst_app::AppSrc,
-    latest: Arc<Latest>,
-    hub: Arc<Hub>,
-    fps: u32,
-    stop: Arc<AtomicBool>,
-) {
+pub fn bridge_loop(vsrc: gst_app::AppSrc, latest: Arc<Latest>, hub: Arc<Hub>, fps: u32, stop: Arc<AtomicBool>) {
     let period = Duration::from_nanos(1_000_000_000 / u64::from(fps.max(1)));
     let duration = gst::ClockTime::from_nseconds(period.as_nanos() as u64);
     let mut next = Instant::now();

@@ -15,11 +15,11 @@ use artosia_slides::audience::clock_text;
 use rune::{Color, Cursor, Cx, El, ScrollSpec, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{Kit, Menu, MenuItem, ScrollBar};
 
-use crate::ui::motion::OverWindow;
 use crate::state::{App, section_starts};
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
 use crate::ui::live;
+use crate::ui::motion::OverWindow;
 use crate::ui::widgets::{btn, chord, keycaps, state_pill, tile};
 
 /// The height of the keys under a picture.
@@ -150,11 +150,13 @@ fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Sli
         Hint::Live => icon(&icons::ON_AIR, 16.0).color(on_fill).help(t::LIVE()),
         Hint::Unseen => icon(&icons::OFF_AIR, 16.0).color(faint).help(t::STATE_OFF()),
         // One fixed-size button with its key beside it: the arrow points at the Live list.
-        Hint::Show | Hint::ShowNext => row().gap(6.0).center_y().child(keycaps(k, if hint == Hint::ShowNext { "Enter or Space" } else { "Enter" }, None)).child(btn(t::TIP_SHOW()).icon(&icons::SEND).icon_only().primary().small().build(k, move |s, tx| {
-            s.show(index);
-            crate::follow(s, tx);
-            tx.blur();
-        })),
+        Hint::Show | Hint::ShowNext => {
+            row().gap(6.0).center_y().child(keycaps(k, if hint == Hint::ShowNext { "Enter or Space" } else { "Enter" }, None)).child(btn(t::TIP_SHOW()).icon(&icons::SEND).icon_only().primary().small().build(k, move |s, tx| {
+                s.show(index);
+                crate::follow(s, tx);
+                tx.blur();
+            }))
+        }
     };
     let mut body = row()
         .w_full()
@@ -185,7 +187,11 @@ fn list_row(k: &Kit, key: &str, index: usize, number: Option<usize>, slide: &Sli
     }
     let line = body.hover(k.c.hover).cursor(Cursor::Pointer).on_press_tx(move |s: &mut App, tx: &mut Tx| {
         // In the Live list a click moves the projector. In Preview it only moves the ring.
-        if go_live { s.go_to(index) } else { s.select_at(index) }
+        if go_live {
+            s.go_to(index)
+        } else {
+            s.select_at(index)
+        }
         tx.blur();
     });
     col().key(format!("{key}-{index}")).role("button").label(spoken).w_full().child(line).child(hline())
@@ -261,17 +267,8 @@ fn pane(k: &Kit, p: Pane<'_>) -> El {
         }
         _ => list = list.child(p.empty),
     }
-    let mut frame = col()
-        .key(p.key.to_string())
-        .w(p.width)
-        .h_full()
-        .min_h(0.0)
-        .fill(theme::surf().raised)
-        .child(title_bar(k, p.name, p.keys, p.detail, p.tally, p.trailing))
-        .children(p.strip)
-        .child(list.scroll_bar(k))
-        .child(hline())
-        .child(p.footer);
+    let mut frame =
+        col().key(p.key.to_string()).w(p.width).h_full().min_h(0.0).fill(theme::surf().raised).child(title_bar(k, p.name, p.keys, p.detail, p.tally, p.trailing)).children(p.strip).child(list.scroll_bar(k)).child(hline()).child(p.footer);
     if let Some(ring) = p.ring {
         // A ring on every side marks the pane the keys act on. It is its own element, laid
         // over the rest: the pane's own border is drawn under its children.
@@ -310,7 +307,16 @@ pub(crate) fn picture(s: &App, state: &artosia_slides::frame::OutputState, width
         // picture at the foot of the other pages has room for the one word.
         let words = if width >= 300.0 { t::LIVE_NOTHING() } else { t::STATE_OFF() };
         frame = frame.child(el().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).fill(Color::BLACK.alpha(0.62))).child(
-            row().pin(None, Some(6.0), Some(6.0), None).h(20.0).px(6.0).gap(4.0).center_y().radius(6.0).fill(Color::BLACK.alpha(0.7)).child(icon(&icons::OFF_AIR, 12.0).color(Color::WHITE)).child(text(words).font(type_::TINY).color(Color::WHITE)),
+            row()
+                .pin(None, Some(6.0), Some(6.0), None)
+                .h(20.0)
+                .px(6.0)
+                .gap(4.0)
+                .center_y()
+                .radius(6.0)
+                .fill(Color::BLACK.alpha(0.7))
+                .child(icon(&icons::OFF_AIR, 12.0).color(Color::WHITE))
+                .child(text(words).font(type_::TINY).color(Color::WHITE)),
         );
     }
     frame
@@ -350,11 +356,20 @@ fn open_tools(s: &App, k: &Kit) -> Vec<El> {
 /// bring the plan item before or after into Preview. Each of those two carries the title of the item it
 /// brings, so what comes next is read off the button that fetches it.
 fn preview_controls(s: &App, k: &Kit) -> El {
-    let show = tile(t::BTN_SHOW()).icon(&icons::SEND).primary().share(1.4).keys("Enter").height(KEYS).help(t::TIP_SHOW()).disabled(!s.preview_waits()).build(k, |s, tx| {
-        s.enter();
-        crate::follow(s, tx);
-        tx.blur();
-    }).key("show-key");
+    let show = tile(t::BTN_SHOW())
+        .icon(&icons::SEND)
+        .primary()
+        .share(1.4)
+        .keys("Enter")
+        .height(KEYS)
+        .help(t::TIP_SHOW())
+        .disabled(!s.preview_waits())
+        .build(k, |s, tx| {
+            s.enter();
+            crate::follow(s, tx);
+            tx.blur();
+        })
+        .key("show-key");
     let walk = |forward: bool| {
         let (name, glyph, keys) = if forward { (t::BTN_NEXT_ITEM(), &icons::ITEM_AFTER, "Tab") } else { (t::BTN_PREVIOUS_ITEM(), &icons::ITEM_BEFORE, "Shift Tab") };
         let title = s.walk_title(forward);

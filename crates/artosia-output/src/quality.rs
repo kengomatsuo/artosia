@@ -71,12 +71,7 @@ impl Governor {
     pub fn setting(&self, screen_rate: u32, limit: VideoLimit) -> Setting {
         let step = STEPS[self.step];
         let least = |a: u32, b: u32| if a == 0 || b == 0 { a.max(b) } else { a.min(b) };
-        Setting {
-            effort: step.effort,
-            rate: if limit.rate > 0 { limit.rate } else { least(screen_rate, step.rate) },
-            height: if limit.height > 0 { limit.height } else { step.height },
-            pictures: step.pictures,
-        }
+        Setting { effort: step.effort, rate: if limit.rate > 0 { limit.rate } else { least(screen_rate, step.rate) }, height: if limit.height > 0 { limit.height } else { step.height }, pictures: step.pictures }
     }
 
     /// Looks at the counts once a second. True when the step changed.

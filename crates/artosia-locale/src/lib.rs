@@ -128,12 +128,7 @@ fn shell_languages() -> Vec<String> {
 /// tag a line, in quotes when it holds a hyphen (`"id-ID",`) and bare when it does not (`en,`).
 #[cfg(any(target_os = "macos", test))]
 fn apple_languages(printed: &str) -> Vec<String> {
-    printed
-        .lines()
-        .map(|line| line.trim().trim_end_matches(',').trim_matches('"'))
-        .filter(|tag| !tag.is_empty() && !matches!(*tag, "(" | ")"))
-        .map(str::to_string)
-        .collect()
+    printed.lines().map(|line| line.trim().trim_end_matches(',').trim_matches('"')).filter(|tag| !tag.is_empty() && !matches!(*tag, "(" | ")")).map(str::to_string).collect()
 }
 
 /// The country in what `defaults read -g AppleLocale` prints. `en_GB@rg=idzzzz` is a Mac whose
@@ -144,13 +139,7 @@ fn apple_languages(printed: &str) -> Vec<String> {
 fn apple_region(printed: &str) -> Option<String> {
     let printed = printed.trim();
     let (locale, keywords) = printed.split_once('@').unwrap_or((printed, ""));
-    keywords
-        .split(';')
-        .find_map(|pair| pair.strip_prefix("rg="))
-        .and_then(|value| value.get(..2))
-        .filter(|code| code.chars().all(|c| c.is_ascii_alphabetic()))
-        .map(str::to_ascii_uppercase)
-        .or_else(|| region_of(locale))
+    keywords.split(';').find_map(|pair| pair.strip_prefix("rg=")).and_then(|value| value.get(..2)).filter(|code| code.chars().all(|c| c.is_ascii_alphabetic())).map(str::to_ascii_uppercase).or_else(|| region_of(locale))
 }
 
 #[cfg(all(not(windows), not(target_os = "macos")))]

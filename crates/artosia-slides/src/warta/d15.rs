@@ -157,10 +157,10 @@ fn s02(sl: &mut Sheet, d: &Data) -> Fits {
         .map(|c| {
             let mut column = Vec::new();
             let mut last = None;
-            for i in c * per..((c + 1) * per).min(names.len()) {
-                if d.spans && last != Some(&names[i].month) {
-                    column.push(Row::Head(long_month(d, &names[i].month)));
-                    last = Some(&names[i].month);
+            for (i, name) in names.iter().enumerate().skip(c * per).take(per) {
+                if d.spans && last != Some(&name.month) {
+                    column.push(Row::Head(long_month(d, &name.month)));
+                    last = Some(&name.month);
                 }
                 column.push(Row::Name(i));
             }

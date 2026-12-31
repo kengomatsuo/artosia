@@ -94,20 +94,7 @@ impl Live {
         if !right && !gave_up {
             self.fixes += 1;
             let scale = at.scale.max(0.1) as f32;
-            trace(|| {
-                format!(
-                    "{}: window is {}x{} at {},{} (scale {scale}), screen is {}x{} at {},{}: fixing",
-                    name(role),
-                    size.0,
-                    size.1,
-                    at.position.0,
-                    at.position.1,
-                    want_size.0,
-                    want_size.1,
-                    want_at.0,
-                    want_at.1
-                )
-            });
+            trace(|| format!("{}: window is {}x{} at {},{} (scale {scale}), screen is {}x{} at {},{}: fixing", name(role), size.0, size.1, at.position.0, at.position.1, want_size.0, want_size.1, want_at.0, want_at.1));
             handle.set_position(want_at);
             handle.resize_instant((want_size.0 as f32 / scale, want_size.1 as f32 / scale));
             return;
@@ -172,10 +159,7 @@ fn video_live() -> bool {
 /// Records the windows the start list opens. Call on the event thread before they exist.
 pub fn init(plan: &Plan) {
     let live = |spot: &Spot| Live::new(None, spot.clone());
-    let slots = [
-        Slot { role: Role::Audience, current: plan.audience.as_ref().map(live), pending: None, waiting: None },
-        Slot { role: Role::Stage, current: plan.stage.as_ref().map(live), pending: None, waiting: None },
-    ];
+    let slots = [Slot { role: Role::Audience, current: plan.audience.as_ref().map(live), pending: None, waiting: None }, Slot { role: Role::Stage, current: plan.stage.as_ref().map(live), pending: None, waiting: None }];
     PLACER.with(|placer| *placer.borrow_mut() = Some(Placer { epoch: displays::epoch(), serial: 0, slots, quiet_since: None, awake: None }));
 }
 

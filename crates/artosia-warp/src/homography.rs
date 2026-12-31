@@ -72,11 +72,7 @@ pub fn try_homography(corners: [[f32; 2]; 4]) -> Result<Matrix, Degenerate> {
         }
         ((dx3 * dy2 - dx2 * dy3) / den, (dx1 * dy3 - dx3 * dy1) / den)
     };
-    let m = [
-        [x1 - x0 + g * x1, x3 - x0 + h * x3, x0],
-        [y1 - y0 + g * y1, y3 - y0 + h * y3, y0],
-        [g, h, 1.0],
-    ];
+    let m = [[x1 - x0 + g * x1, x3 - x0 + h * x3, x0], [y1 - y0 + g * y1, y3 - y0 + h * y3, y0], [g, h, 1.0]];
     Ok(m.map(|row| row.map(|v| v as f32)))
 }
 
@@ -92,11 +88,7 @@ pub fn inverse(m: &Matrix) -> Matrix {
     let a = m.map(|row| row.map(|v| v as f64));
     let cof = |r0: usize, r1: usize, c0: usize, c1: usize| a[r0][c0] * a[r1][c1] - a[r0][c1] * a[r1][c0];
     // Adjugate of a 3x3: the transposed cofactors.
-    let adj = [
-        [cof(1, 2, 1, 2), -cof(0, 2, 1, 2), cof(0, 1, 1, 2)],
-        [-cof(1, 2, 0, 2), cof(0, 2, 0, 2), -cof(0, 1, 0, 2)],
-        [cof(1, 2, 0, 1), -cof(0, 2, 0, 1), cof(0, 1, 0, 1)],
-    ];
+    let adj = [[cof(1, 2, 1, 2), -cof(0, 2, 1, 2), cof(0, 1, 1, 2)], [-cof(1, 2, 0, 2), cof(0, 2, 0, 2), -cof(0, 1, 0, 2)], [cof(1, 2, 0, 1), -cof(0, 2, 0, 1), cof(0, 1, 0, 1)]];
     // The quad's centre, as the screen sees it.
     let c = apply(m, 0.5, 0.5);
     let z = adj[2][0] * c[0] as f64 + adj[2][1] * c[1] as f64 + adj[2][2];

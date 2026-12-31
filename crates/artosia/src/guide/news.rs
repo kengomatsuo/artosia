@@ -6,10 +6,7 @@
 use super::lessons::Feature;
 
 /// The features a release brought, newest release first.
-pub const RELEASES: &[(&str, &[Feature])] = &[
-    ("0.1.36", &[Feature::Phone, Feature::WebSongs, Feature::Pptx]),
-    ("0.1.32", &[Feature::Calendar, Feature::People, Feature::Giving, Feature::WebSongs, Feature::Pptx]),
-];
+pub const RELEASES: &[(&str, &[Feature])] = &[("0.1.36", &[Feature::Phone, Feature::WebSongs, Feature::Pptx]), ("0.1.32", &[Feature::Calendar, Feature::People, Feature::Giving, Feature::WebSongs, Feature::Pptx])];
 
 fn parts(version: &str) -> (u32, u32, u32) {
     let mut numbers = version.trim().split('.').map(|part| part.parse::<u32>().unwrap_or(0));
@@ -21,8 +18,7 @@ fn parts(version: &str) -> (u32, u32, u32) {
 pub fn unseen(seen: &str, running: &str) -> Vec<Feature> {
     let running = parts(running);
     let releases = RELEASES.iter().filter(|(version, _)| parts(version) <= running);
-    let picked: Vec<&(&str, &[Feature])> =
-        if seen.trim().is_empty() { releases.take(1).collect() } else { releases.filter(|(version, _)| parts(version) > parts(seen)).collect() };
+    let picked: Vec<&(&str, &[Feature])> = if seen.trim().is_empty() { releases.take(1).collect() } else { releases.filter(|(version, _)| parts(version) > parts(seen)).collect() };
     picked.into_iter().flat_map(|(_, features)| features.iter().copied()).collect()
 }
 

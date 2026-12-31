@@ -157,7 +157,7 @@ const FACES: &[(&str, &[u8])] = &[
     ("Fraunces-400.ttf", include_bytes!("../assets/warta/fonts/Fraunces-400.ttf")),
     ("Fraunces-400i.ttf", include_bytes!("../assets/warta/fonts/Fraunces-400i.ttf")),
     ("Fraunces-600.ttf", include_bytes!("../assets/warta/fonts/Fraunces-600.ttf")),
-    ("HankenGrotesk-300.ttf",include_bytes!("../assets/warta/fonts/HankenGrotesk-300.ttf")),
+    ("HankenGrotesk-300.ttf", include_bytes!("../assets/warta/fonts/HankenGrotesk-300.ttf")),
     ("HankenGrotesk-500.ttf", include_bytes!("../assets/warta/fonts/HankenGrotesk-500.ttf")),
     ("HankenGrotesk-700.ttf", include_bytes!("../assets/warta/fonts/HankenGrotesk-700.ttf")),
     ("IBMPlexSansCondensed-500.ttf", include_bytes!("../assets/warta/fonts/IBMPlexSansCondensed-500.ttf")),
