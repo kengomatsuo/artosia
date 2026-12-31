@@ -539,16 +539,6 @@
   "back": "Check for updates",
   "why": "確認 as in other programs"
  },
- "CMD_UPDATE_DETAIL": {
-  "text": "起動時にも自動で確認します",
-  "back": "Also checks by itself at every start",
-  "why": "Reassurance"
- },
- "update_ready": {
-  "text": "Artosia {version}版の準備完了",
-  "back": "Artosia {version} is ready",
-  "why": "program's own words for update and projector, plain volunteer register"
- },
  "update_none": {
   "text": "{version}は最新版です",
   "back": "{version} is the newest version",
@@ -5805,25 +5795,65 @@
   "back": "Update ready",
   "why": "program's own words for update and projector, plain volunteer register"
  },
- "UPDATE_CARD_HINT": {
-  "text": "再起動は数秒で終わり、プロジェクターは自動で戻ります",
-  "back": "Restarting takes a few seconds; the projector comes back by itself",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_TITLE": {
+  "text": "更新があります",
+  "back": "Update available",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART": {
-  "text": "今すぐ再起動",
-  "back": "Restart now",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_NOW": {
+  "text": "今すぐ更新",
+  "back": "Update now",
+  "why": "the usual short name of this state or button"
  },
  "UPDATE_LATER": {
-  "text": "あとで",
-  "back": "Later",
-  "why": "program's own words for update and projector, plain volunteer register"
+  "text": "あとで知らせる",
+  "back": "Remind me later",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART_FAILED": {
-  "text": "再起動できませんでした。閉じてもう一度開くと更新されます",
-  "back": "Could not restart; close the program and open it again to update",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_SKIP": {
+  "text": "この版は飛ばす",
+  "back": "Skip this version",
+  "why": "the usual short name of this state or button"
+ },
+ "SETTINGS_UPDATES": {
+  "text": "起動時に更新を確認",
+  "back": "Check for updates at start",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_TITLE": {
+  "text": "Artosiaの更新",
+  "back": "Artosia update",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_WAIT": {
+  "text": "Artosiaを終了中…",
+  "back": "Closing Artosia…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_DOWNLOAD": {
+  "text": "ダウンロード中…",
+  "back": "Downloading…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_INSTALL": {
+  "text": "インストール中…",
+  "back": "Installing…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_DONE": {
+  "text": "更新完了",
+  "back": "Update complete",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_FAILED": {
+  "text": "更新できませんでした",
+  "back": "Update failed",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_OPEN": {
+  "text": "Artosiaを開く",
+  "back": "Open Artosia",
+  "why": "the usual short name of this state or button"
  },
  "KEYS_EDITING_ROWS[6].1": {
   "text": "スライド上の次の編集できる所へ、最後はボタンへ",

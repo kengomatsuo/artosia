@@ -1,6 +1,6 @@
 # artosia-update
 
-Self-update for Artosia: check a feed, download with resume, verify, swap the files in on the next start, roll back if the new build does not start. No UI. The feed is one URL.
+Self-update for Artosia: check a feed, download with resume, verify, swap the files in while the program is closed, roll back if the new build does not start. No UI: the operator's update window calls it (`docs/operator.md`, Updates). The feed is one URL.
 
 ## Decision
 
@@ -95,7 +95,7 @@ Each also has a `_with` form taking `&TrustedKeys`, which the tests use with a t
 
 ## How the swap works
 
-`apply_on_start` runs first in the operator's `main`.
+The operator's update window (`artosia.exe --update`) downloads and then calls `apply_on_start`; every start of the operator calls `finish_on_start`, which only finishes or undoes a swap.
 
 1. Nothing staged: returns at once (one directory check).
 2. A staged update: re-verifies the signature and every staged file's hash, writes a journal, renames each file being replaced to `<name>.artosia-old`, renames the staged file into place. A failure part way puts everything back.

@@ -17,14 +17,14 @@ pub fn net(error: ureq::Error) -> String {
     }
 }
 
-/// A file fetched the way the updater fetches one.
+/// An update, or a file fetched the way the updater fetches one.
 pub fn download(error: &artosia_update::UpdateError) -> String {
     use artosia_update::UpdateError;
     match error {
         UpdateError::Offline => t::WHY_OFFLINE().to_string(),
         UpdateError::Slow => t::WHY_SLOW().to_string(),
-        UpdateError::BadFile(_) => t::WHY_DAMAGED().to_string(),
-        UpdateError::Disk(_) => t::WHY_DISK().to_string(),
+        UpdateError::BadFile(_) | UpdateError::BadList(_) | UpdateError::BadSignature | UpdateError::WrongPlatform | UpdateError::BadVersion(_) => t::WHY_DAMAGED().to_string(),
+        UpdateError::Disk(_) | UpdateError::InstallFailed(_) | UpdateError::RestoreFailed(_) => t::WHY_DISK().to_string(),
         _ => t::WHY_BROKEN().to_string(),
     }
 }

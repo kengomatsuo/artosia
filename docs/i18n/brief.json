@@ -2184,46 +2184,6 @@
   "notes": "Row title: a short name for the action, the thing a person types or reads to find it."
  },
  {
-  "key": "CMD_UPDATE_DETAIL",
-  "kind": "const",
-  "screen": "Search panel, results list: a row for an action the program can do (not a song). Icon at the left, bold title, and a lighter line under it that says what the action does. The row shows when the typed words match the action or when the field is empty.",
-  "moment": "Under the update row.",
-  "role": "detail line",
-  "does": "Reassures that the program also does this check without being asked every time it opens.",
-  "budget": 48,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "update"
-  ],
-  "notes": "No full stop."
- },
- {
-  "key": "update_ready",
-  "kind": "sentence",
-  "screen": "The title of a small dialog that opens when a newer version of the program has been downloaded and is ready to install.",
-  "moment": "At start, or a few minutes after, when nothing is on the projector.",
-  "role": "dialog title",
-  "does": "Says the named version of the program is ready.",
-  "budget": 34,
-  "variables": [
-   {
-    "name": "version",
-    "example": "0.1.33",
-    "meaning": "The version number of the update."
-   }
-  ],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "update"
-  ],
-  "notes": "Keep the token {version} exactly; name the program Artosia."
- },
- {
   "key": "update_none",
   "kind": "sentence",
   "screen": "Main window, a toast near the bottom after the person asked for an update check.",
@@ -25099,10 +25059,10 @@
  {
   "key": "UPDATE_BUTTON",
   "kind": "const",
-  "screen": "The top bar, a filled button in the accent colour with a download icon, shown only while a downloaded update waits to be installed; it opens the update dialog.",
-  "moment": "The person notices it any time and may press it when it suits them.",
+  "screen": "The top bar, a filled button with a download icon, shown while a newer version is out and was not skipped; it opens the update dialog.",
+  "moment": "Any time.",
   "role": "top bar button",
-  "does": "Names the button that says an update is ready and opens it.",
+  "does": "Names the button that opens the offer of the newer version.",
   "budget": 14,
   "variables": [],
   "cases": [],
@@ -25111,34 +25071,50 @@
   "concepts": [
    "update"
   ],
-  "notes": "Two words at most."
+  "notes": "One or two words."
  },
  {
-  "key": "UPDATE_CARD_HINT",
+  "key": "UPDATE_TITLE",
   "kind": "const",
-  "screen": "The text in the update dialog, above the two buttons Later and Restart now.",
-  "moment": "The person decides whether to restart now, perhaps just before a service.",
-  "role": "explanation",
-  "does": "Reassures that a restart is brief and that whatever was on the projector returns without anyone doing anything.",
-  "budget": 80,
+  "screen": "The dialog that offers a newer version: the version's number, what is new in it, and the buttons.",
+  "moment": "A few seconds after the start, with nothing on the projector, or after the person asked.",
+  "role": "dialog title",
+  "does": "Says a newer version can be had.",
+  "budget": 30,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "update",
-   "projector"
+   "update"
   ],
-  "notes": "One or two short sentences."
+  "notes": "No full stop."
  },
  {
-  "key": "UPDATE_RESTART",
+  "key": "UPDATE_NOW",
   "kind": "const",
-  "screen": "The update dialog's main button.",
-  "moment": "The person wants the update installed now.",
+  "screen": "The dialog that offers a newer version: the version's number, what is new in it, and the buttons.",
+  "moment": "The person wants it.",
   "role": "button",
-  "does": "Names the button that closes the program, installs the update and opens it again.",
-  "budget": 16,
+  "does": "Closes the program and installs the newer version.",
+  "budget": 20,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "update"
+  ],
+  "notes": "A verb first."
+ },
+ {
+  "key": "UPDATE_LATER",
+  "kind": "const",
+  "screen": "The dialog that offers a newer version: the version's number, what is new in it, and the buttons.",
+  "moment": "The person has no time today.",
+  "role": "button",
+  "does": "Puts the offer away for four days.",
+  "budget": 22,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -25149,13 +25125,13 @@
   "notes": "Short."
  },
  {
-  "key": "UPDATE_LATER",
+  "key": "UPDATE_SKIP",
   "kind": "const",
-  "screen": "The update dialog's other button, beside the main one.",
-  "moment": "The person wants to keep working; the update keeps waiting and the top bar button stays.",
+  "screen": "The dialog that offers a newer version: the version's number, what is new in it, and the buttons.",
+  "moment": "The person does not want this one at all.",
   "role": "button",
-  "does": "Names the button that puts the update off for now.",
-  "budget": 10,
+  "does": "Never offers this one again; the one after it is offered as usual.",
+  "budget": 24,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -25163,16 +25139,16 @@
   "concepts": [
    "update"
   ],
-  "notes": "One word."
+  "notes": "Short."
  },
  {
-  "key": "UPDATE_RESTART_FAILED",
+  "key": "SETTINGS_UPDATES",
   "kind": "const",
-  "screen": "A toast at the foot of the window after Restart now did not work.",
-  "moment": "The program could not start its updated copy.",
-  "role": "toast",
-  "does": "Says the restart did not happen, and that quitting the program and starting it once more installs the update.",
-  "budget": 80,
+  "screen": "Settings, the part about the program, beside a switch.",
+  "moment": "The person decides if the program looks by itself.",
+  "role": "switch label",
+  "does": "Names the switch that lets the program look for a newer one each time it opens.",
+  "budget": 42,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -25180,7 +25156,126 @@
   "concepts": [
    "update"
   ],
-  "notes": "Plain; no exclamation."
+  "notes": "No full stop."
+ },
+ {
+  "key": "UPDATING_TITLE",
+  "kind": "const",
+  "screen": "The small window that installs a newer version while the program itself is closed: one line, a bar and one or two buttons.",
+  "moment": "While it installs.",
+  "role": "window title",
+  "does": "Names the window.",
+  "budget": 30,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "update"
+  ],
+  "notes": "Name the program Artosia."
+ },
+ {
+  "key": "UPDATING_WAIT",
+  "kind": "const",
+  "screen": "The small window that installs a newer version while the program itself is closed: one line, a bar and one or two buttons.",
+  "moment": "The first moment, before the program has gone.",
+  "role": "state",
+  "does": "Says the program is being closed.",
+  "budget": 30,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "update"
+  ],
+  "notes": "Ends with an ellipsis."
+ },
+ {
+  "key": "UPDATING_DOWNLOAD",
+  "kind": "const",
+  "screen": "The small window that installs a newer version while the program itself is closed: one line, a bar and one or two buttons.",
+  "moment": "The files are coming in; megabytes stand at the line's other end.",
+  "role": "state",
+  "does": "Says files are coming in.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "update"
+  ],
+  "notes": "One word if the language has it, with an ellipsis."
+ },
+ {
+  "key": "UPDATING_INSTALL",
+  "kind": "const",
+  "screen": "The small window that installs a newer version while the program itself is closed: one line, a bar and one or two buttons.",
+  "moment": "The files are being put in place.",
+  "role": "state",
+  "does": "Says the files are being put in place.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "update"
+  ],
+  "notes": "One word if the language has it, with an ellipsis."
+ },
+ {
+  "key": "UPDATE_DONE",
+  "kind": "const",
+  "screen": "The small window that installs a newer version while the program itself is closed: one line, a bar and one or two buttons.",
+  "moment": "Everything is in place.",
+  "role": "state",
+  "does": "Says it is finished.",
+  "budget": 30,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "update"
+  ],
+  "notes": "No full stop."
+ },
+ {
+  "key": "UPDATE_FAILED",
+  "kind": "const",
+  "screen": "The small window that installs a newer version while the program itself is closed: one line, a bar and one or two buttons.",
+  "moment": "It did not work; the reason follows after a colon.",
+  "role": "state",
+  "does": "Says it did not work.",
+  "budget": 30,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "update"
+  ],
+  "notes": "A colon and a reason may follow."
+ },
+ {
+  "key": "UPDATE_OPEN",
+  "kind": "const",
+  "screen": "The small window that installs a newer version while the program itself is closed: one line, a bar and one or two buttons.",
+  "moment": "It is finished, or did not work.",
+  "role": "button",
+  "does": "Opens the program.",
+  "budget": 24,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "update"
+  ],
+  "notes": "Name the program Artosia."
  },
  {
   "key": "SCREENS_SAME_PICTURE",

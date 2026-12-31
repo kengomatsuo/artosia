@@ -23,7 +23,7 @@ mod pptx_import;
 mod scene;
 mod sheets;
 mod web_songs;
-pub use sheets::SETTINGS_FIRST;
+pub use sheets::{ABOUT, SETTINGS_FIRST};
 mod shell;
 mod slide_edit;
 pub(crate) mod slides;
@@ -139,7 +139,7 @@ pub(crate) fn topbar(s: &App, k: &Kit, insets: rune::ChromeInsets) -> El {
                 .center_y()
                 .child(spacer())
                 // A downloaded update stays findable here until it is installed (UPDATEASK1).
-                .children(s.update_waiting.as_ref().map(|_| btn(t::UPDATE_BUTTON()).icon(&icons::IMPORT).primary().build(k, |s, _| s.update_card = true).key("update-button")))
+                .children(s.update_offer.as_ref().map(|_| btn(t::UPDATE_BUTTON()).icon(&icons::IMPORT).primary().build(k, |s, _| s.update_card = Some(crate::update::Asking::AtStart)).key("update-button")))
                 .child(text(artosia_slides::stage::wall_clock(s.now)).key("clock").font(type_::CLOCK).color(k.c.text_base)),
         )
 }

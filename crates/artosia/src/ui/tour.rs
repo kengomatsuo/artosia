@@ -7,7 +7,7 @@
 //! behind it can be pressed and nothing in it can reach the projector.
 
 use rune::{Align, Cx, El, Key, Side, Tx, col, el, icon, row, spacer, text};
-use rune_kit::Kit;
+use rune_kit::{Kit, ScrollBar};
 
 use crate::guide::clip::Clip;
 use crate::guide::lessons::Feature;
@@ -823,19 +823,33 @@ fn features_card(s: &App, k: &Kit, layer: &mut Vec<El>, of: FeatureList<'_>) {
     layer.push(crate::ui::motion::at_once(col().key("news-centre").absolute(0.0, 0.0).w_full().h_full().center().child(card)));
 }
 
-/// A downloaded update offered: what it is, that restarting is short, Later and Restart now
-/// (Sparkle's install and remind-later choices; the button in the top bar keeps it findable).
+/// A newer version offered as OBS Studio offers one (`OBSUpdate.cpp`): what is new in it, then
+/// Skip, Later and Update now, or Cancel and Update now after Check for a new version.
 fn update_card(s: &App, k: &Kit, layer: &mut Vec<El>) {
-    let (true, Some(version)) = (s.update_card, s.update_waiting.as_ref()) else { return };
-    let body = col().w_full().px(space::S4).pb(space::S4).gap(space::S4).child(crate::ui::widgets::wrapped(t::UPDATE_CARD_HINT()).font(type_::BODY).color(k.c.text_muted).wrap()).child(
-        row()
-            .w_full()
-            .gap(space::S2)
-            .child(rune::spacer())
-            .child(btn(t::UPDATE_LATER()).focusable().build(k, |s, _| s.update_card = false).key("update-later"))
-            .child(btn(t::UPDATE_RESTART()).icon(&icons::IMPORT).primary().focusable().build(k, |s, tx| s.restart_to_update(tx)).key("update-restart").autofocus()),
-    );
-    rune_kit::Dialog::new("update", t::update_ready(version)).open(true).width(440.0).fit().on_close(|s: &mut App| s.update_card = false).child(body).show(k, layer);
+    use crate::update::Asking;
+    let (Some(asking), Some(offer)) = (s.update_card, s.update_offer.as_ref()) else { return };
+    let notes =
+        col().key("update-notes").w_full().max_h(300.0).scroll(rune::ScrollSpec { stick_bottom: false }).scroll_edge_fade(crate::theme::size::FADE).child(rune_kit::Markdown::new(offer.notes.replace('\r', "")).build(k)).scroll_bar(k);
+    let mut buttons = row().w_full().gap(space::S2);
+    buttons = match asking {
+        Asking::AtStart => {
+            buttons.child(btn(t::UPDATE_SKIP()).ghost().focusable().build(k, |s, _| s.skip_update()).key("update-skip")).child(rune::spacer()).child(btn(t::UPDATE_LATER()).focusable().build(k, |s, _| s.update_later()).key("update-later"))
+        }
+        Asking::Checked => buttons.child(rune::spacer()).child(btn(t::BTN_CANCEL()).focusable().build(k, |s, _| s.update_card = None).key("update-cancel")),
+    };
+    let body = col()
+        .w_full()
+        .px(space::S4)
+        .pb(space::S4)
+        .gap(space::S4)
+        .child(text(format!("{} {}", t::APP_NAME(), offer.version)).font(type_::BODY_STRONG).color(k.c.text_base))
+        .children((!offer.notes.is_empty()).then_some(notes))
+        .child(buttons.child(btn(t::UPDATE_NOW()).icon(&icons::IMPORT).primary().focusable().build(k, |s, tx| s.update_now(tx)).key("update-now").autofocus()));
+    let closed = move |s: &mut App| match asking {
+        Asking::AtStart => s.update_later(),
+        Asking::Checked => s.update_card = None,
+    };
+    rune_kit::Dialog::new("update", t::UPDATE_TITLE()).open(true).width(560.0).fit().on_close(closed).child(body).show(k, layer);
 }
 
 /// What's new's width and its list's.

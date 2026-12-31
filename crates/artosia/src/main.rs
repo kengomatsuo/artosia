@@ -54,6 +54,7 @@ mod templates;
 mod theme;
 mod ui;
 mod update;
+mod updater;
 mod web_songs;
 mod why;
 
@@ -92,11 +93,6 @@ fn setup(s: &mut App, waker: Waker) {
     // A new church (a library with no settings file before this start) begins with the first
     // run, whose last page offers the tour. The first start on a library that has settings, and
     // every practice run, begins with the tour. A headless run never does unless a scene asks.
-    // A downloaded update is asked about at start, unless something else opens first.
-    if let Some(version) = crate::update::waiting() {
-        s.update_waiting = Some(version);
-        s.update_card = !rune::is_headless() && s.live.is_none();
-    }
     if s.first_run {
         s.start_first_run();
     } else if !rune::is_headless() && (!s.settings.toured || s.folder.is_none()) {
@@ -696,6 +692,11 @@ Until we reach the house
         s.sheet = Sheet::Settings;
     }),
     // The language drop-down of Settings, open: its list must stay inside the dialog and the window.
+    // The switch that turns the check for a newer version off.
+    ("settings-about", |s| {
+        s.sheet = Sheet::Settings;
+        s.settings_part = ui::ABOUT;
+    }),
     ("settings-language", |s| {
         s.sheet = Sheet::Settings;
         s.language_open = true;
@@ -1413,13 +1414,11 @@ Until we reach the house
             s.remove_plan_item(id);
         }
     }),
-    // The only notice of a new version: a toast after it was fetched in the background.
-    // UPDATEASK1: a downloaded update offered, and its button in the top bar.
-    ("update-card", |s| {
-        s.update_waiting = Some("0.1.33".to_string());
-        s.update_card = true;
-    }),
-    ("update-button", |s| s.update_waiting = Some("0.1.33".to_string())),
+    // UPDATEASK1: a newer version offered at a start, after a check somebody asked for, and its
+    // button in the top bar.
+    ("update-card", |s| s.offer_update(false, update::sample())),
+    ("update-checked", |s| s.offer_update(true, update::sample())),
+    ("update-button", |s| s.update_offer = Some(update::sample())),
 ];
 
 /// The port one Artosia holds so a second start finds it. The output process has the next one down.
@@ -1449,6 +1448,25 @@ fn claim_port(address: SocketAddr, patience: Duration) -> Option<TcpListener> {
     }
 }
 
+/// Answers every later start of Artosia for as long as this process lives: `show` brings the
+/// window that is open to the front.
+fn answer_starts(listener: &TcpListener, show: &dyn Fn()) {
+    for stream in listener.incoming().flatten() {
+        let mut line = String::new();
+        let Ok(reader) = stream.try_clone() else { continue };
+        let _ = reader.set_read_timeout(Some(Duration::from_millis(800)));
+        let mut reader = BufReader::new(reader);
+        let _ = reader.read_line(&mut line);
+        if line.trim() == "show" {
+            let mut stream = stream;
+            let _ = stream.write_all(format!("{INSTANCE_WORD}\n").as_bytes());
+            show();
+            // The files the second start was handed follow its answer, one a line.
+            handed::hand(handed::heard(reader));
+        }
+    }
+}
+
 /// Two Artosias on one library would fight over the projector and overwrite each other's
 /// plan, so the second start hands over to the first and leaves.
 fn claim_instance(handed: &[std::path::PathBuf]) -> Instance {
@@ -1456,8 +1474,8 @@ fn claim_instance(handed: &[std::path::PathBuf]) -> Instance {
         return Instance::Free;
     }
     let address = SocketAddr::from((Ipv4Addr::LOCALHOST, INSTANCE_PORT));
-    // The copy that pressed Restart now is closing: its claim is waited for, never asked for.
-    if let Some(listener) = claim_port(address, if update::was_asked() { Duration::from_secs(20) } else { Duration::ZERO }) {
+    // The update window is closing: its claim is waited for, never asked for.
+    if let Some(listener) = claim_port(address, if data::has_flag(update::AFTER_UPDATE) { Duration::from_secs(20) } else { Duration::ZERO }) {
         return Instance::First(listener);
     }
     let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(500)) else { return Instance::Free };
@@ -1482,13 +1500,16 @@ fn main() {
     if store::report_if_asked() {
         return;
     }
+    if data::has_flag(updater::FLAG) {
+        return updater::run();
+    }
     let handed = handed::from_args();
     let mut instance = claim_instance(&handed);
     if matches!(instance, Instance::Second) {
         return;
     }
-    // An update downloaded last time is swapped in before any window opens. This one then lets go
-    // of its claim, so the new program finds it free, starts that program and leaves.
+    // A version that never started well is undone before any window opens. This one then lets go
+    // of its claim, so the old program finds it free, starts that program and leaves.
     if let Some(program) = update::apply_before_window() {
         drop(instance);
         if artosia_update::relaunch(&program).is_ok() {
@@ -1516,22 +1537,7 @@ fn main() {
     handed::hand(handed);
     if let Instance::First(listener) = instance {
         let handle = app.handle();
-        std::thread::spawn(move || {
-            for stream in listener.incoming().flatten() {
-                let mut line = String::new();
-                let Ok(reader) = stream.try_clone() else { continue };
-                let _ = reader.set_read_timeout(Some(Duration::from_millis(800)));
-                let mut reader = BufReader::new(reader);
-                let _ = reader.read_line(&mut line);
-                if line.trim() == "show" {
-                    let mut stream = stream;
-                    let _ = stream.write_all(format!("{INSTANCE_WORD}\n").as_bytes());
-                    handle.open();
-                    // The files the second start was handed follow its answer, one a line.
-                    handed::hand(handed::heard(reader));
-                }
-            }
-        });
+        std::thread::spawn(move || answer_starts(&listener, &|| handle.open()));
     }
     app.run();
 }
@@ -1541,7 +1547,7 @@ mod claim_tests {
     use super::*;
 
     #[test]
-    fn the_copy_restart_now_starts_waits_for_the_one_that_is_closing() {
+    fn the_new_version_waits_for_the_window_that_installed_it() {
         let held = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap_or_else(|e| panic!("{e}"));
         let address = held.local_addr().unwrap_or_else(|e| panic!("{e}"));
         assert!(claim_port(address, Duration::ZERO).is_none(), "any other start does not wait");

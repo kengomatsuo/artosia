@@ -545,16 +545,6 @@
   "back": "Look for updates",
   "why": "Plural."
  },
- "CMD_UPDATE_DETAIL": {
-  "text": "También se comprueba solo al abrir",
-  "back": "It is also checked by itself on opening",
-  "why": "Reassures."
- },
- "update_ready": {
-  "text": "Artosia {version} está lista",
-  "back": "Artosia {version} is ready",
-  "why": "program's own words for update and projector, plain volunteer register"
- },
  "update_none": {
   "text": "Ya tienes la última versión ({version})",
   "back": "You already have the latest version ({version})",
@@ -5842,25 +5832,65 @@
   "back": "Update ready",
   "why": "program's own words for update and projector, plain volunteer register"
  },
- "UPDATE_CARD_HINT": {
-  "text": "Reiniciar tarda unos segundos. El proyector se enciende solo.",
-  "back": "Restarting takes a few seconds; the projector comes back by itself",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_TITLE": {
+  "text": "Actualización disponible",
+  "back": "Update available",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART": {
-  "text": "Reiniciar ya",
-  "back": "Restart now",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_NOW": {
+  "text": "Actualizar ahora",
+  "back": "Update now",
+  "why": "the usual short name of this state or button"
  },
  "UPDATE_LATER": {
-  "text": "Luego",
-  "back": "Later",
-  "why": "program's own words for update and projector, plain volunteer register"
+  "text": "Recordar luego",
+  "back": "Remind me later",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART_FAILED": {
-  "text": "No se pudo reiniciar. Cierra el programa y ábrelo otra vez para actualizar.",
-  "back": "Could not restart; close the program and open it again to update",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_SKIP": {
+  "text": "Omitir esta versión",
+  "back": "Skip this version",
+  "why": "the usual short name of this state or button"
+ },
+ "SETTINGS_UPDATES": {
+  "text": "Buscar actualizaciones al abrir",
+  "back": "Check for updates at start",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_TITLE": {
+  "text": "Actualización de Artosia",
+  "back": "Artosia update",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_WAIT": {
+  "text": "Cerrando Artosia…",
+  "back": "Closing Artosia…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_DOWNLOAD": {
+  "text": "Descargando…",
+  "back": "Downloading…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_INSTALL": {
+  "text": "Instalando…",
+  "back": "Installing…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_DONE": {
+  "text": "Actualización completa",
+  "back": "Update complete",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_FAILED": {
+  "text": "Error al actualizar",
+  "back": "Update failed",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_OPEN": {
+  "text": "Abrir Artosia",
+  "back": "Open Artosia",
+  "why": "the usual short name of this state or button"
  },
  "KEYS_EDITING_ROWS[6].1": {
   "text": "Pasa a la siguiente parte editable y a los botones",

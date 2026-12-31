@@ -3,10 +3,10 @@
 //! found under it, and Import. Nothing is written until Import.
 
 use rune::{Cursor, El, Key, KeyEvent, ScrollSpec, Tx, col, el, icon, row, spacer, text};
-use rune_kit::{Dialog, Kit, Progress, ScrollBar, SegmentedControl};
+use rune_kit::{Dialog, Kit, ScrollBar, SegmentedControl};
 
 use super::calendar::tick;
-use super::widgets::{btn, divider, enter_key, section_label, wrapped};
+use super::widgets::{btn, divider, enter_key, progress, section_label, wrapped};
 use crate::pptx_import::{Kind, Made, Pick, PptxImport};
 use crate::state::App;
 use crate::strings as t;
@@ -106,7 +106,7 @@ fn made_note(k: &Kit, import: &PptxImport) -> Option<El> {
                     .w_full()
                     .gap(space::S3)
                     .center_y()
-                    .child(el().grow(1.0).min_w(0.0).child(Progress::new((*done > 0).then(|| (*done as f32 / total as f32).clamp(0.0, 1.0))).label(t::PPTX_DRAWING()).build(k)))
+                    .child(el().grow(1.0).min_w(0.0).child(progress(k, (*done > 0).then(|| (*done as f32 / total as f32).clamp(0.0, 1.0)), Some(t::PPTX_DRAWING()))))
                     .child(btn(t::BTN_CANCEL()).icon(&icons::CLOSE).focusable().build(k, |s, _| s.stop_pptx_export()).key("pptx-stop")),
             )
         }

@@ -25,7 +25,7 @@ Updates and data. The Store edition never updates itself. It keeps the church's 
 
 ## Why the package needs runFullTrust (Submission options, restricted capabilities)
 
-Artosia is a classic Win32 desktop application packaged with MSIX. It needs full trust to draw its windows with Direct3D through a native UI library, to start its own helper executables from the package (the projector window and the live stream run as separate processes), to load the bundled GStreamer libraries for hardware video decoding, to read songs from other programs' files the user picks, to have an installed PowerPoint draw or play a presentation the user added, and to serve phones on the local network.
+Artosia is a classic Win32 desktop application packaged with MSIX. It needs full trust to draw with Direct3D through a native UI library, to start its own helper executables from the package (projector window, live stream), to load the bundled GStreamer libraries for video, to read song files of other programs the user picks, to have an installed PowerPoint draw or play a presentation the user added, and to serve phones the user lets in, on the local network or through encrypted outbound links.
 
 ## Fields
 

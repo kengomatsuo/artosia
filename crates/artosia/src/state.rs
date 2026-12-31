@@ -235,6 +235,13 @@ pub struct Settings {
     /// (GESTURES1, owner's pick 2026-11-15).
     #[serde(default = "yes")]
     pub double_click_shows: bool,
+    /// Each start looks for a newer version.
+    #[serde(default = "yes")]
+    pub update_check: bool,
+    /// The version Skip this version was pressed for: never offered again.
+    pub update_skipped: String,
+    /// The version Remind me later was pressed for, and when it is offered again (`App::now`).
+    pub update_later: Option<(String, f64)>,
     /// The plan column's width in points, as last dragged (GESTURES1).
     #[serde(default = "plan_width")]
     pub plan_width: f32,
@@ -299,6 +306,9 @@ impl Default for Settings {
             learn: true,
             letter_keys: true,
             double_click_shows: true,
+            update_check: true,
+            update_skipped: String::new(),
+            update_later: None,
             plan_width: crate::theme::size::PLAN,
             preview_share: 0.5,
             song_languages: Vec::new(),
@@ -654,8 +664,12 @@ pub enum Arrived {
     LyricsText(u64, Result<artosia_lyrics::Fetched, String>),
     /// Words heard in the room, or why listening cannot work.
     Heard(artosia_listen::Heard),
-    /// A check for a newer Artosia: the version now waiting, none, or why it failed.
-    Update(Result<Option<String>, String>),
+    /// A check for a newer Artosia: what is out, none, or why it failed. `asked` when a person
+    /// pressed the button.
+    Update {
+        asked: bool,
+        found: Result<Option<crate::update::Offer>, String>,
+    },
     /// The speech model's download ended.
     Model(Result<(), String>),
     /// The better speech model's download ended.
@@ -936,10 +950,10 @@ pub struct App {
     /// The pictures announcements carry, by path, for the previews.
     pub slide_pictures: HashMap<String, Image>,
     pub waker: Option<Waker>,
-    /// The version of a downloaded update waiting to be installed (UPDATEASK1).
-    pub update_waiting: Option<String>,
-    /// The card offering that update, Restart now or Later, is open.
-    pub update_card: bool,
+    /// A newer version that is out and was not skipped (UPDATEASK1).
+    pub update_offer: Option<crate::update::Offer>,
+    /// The dialog that offers it is open.
+    pub update_card: Option<crate::update::Asking>,
     /// Files are being dragged over the window (GESTURES1).
     pub drop_hover: bool,
     /// A divider being dragged: which, and its value when the press began.
@@ -1213,8 +1227,8 @@ impl App {
             slide_pictures: HashMap::new(),
             waker: None,
             church: None,
-            update_waiting: None,
-            update_card: false,
+            update_offer: None,
+            update_card: None,
             drop_hover: false,
             resizing: None,
             carried: None,

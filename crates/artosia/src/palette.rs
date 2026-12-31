@@ -278,7 +278,7 @@ impl Command {
             Command::ImportPptx => t::CMD_IMPORT_PPTX_DETAIL(),
             Command::ImportBirthdays => t::CMD_IMPORT_BIRTHDAYS_DETAIL(),
             Command::WebSongs => t::CMD_WEB_SONGS_DETAIL(),
-            Command::CheckUpdate => t::CMD_UPDATE_DETAIL(),
+            Command::CheckUpdate => t::SETTINGS_ABOUT(),
             Command::Listen => t::CMD_LISTEN_DETAIL(),
             Command::Stream => t::CMD_STREAM_DETAIL(),
             Command::BibleFile => t::CMD_BIBLE_FILE_DETAIL(),
@@ -598,7 +598,7 @@ impl App {
             || self.language_pick.is_some()
             || self.lessons.is_some()
             || self.news.is_some()
-            || (self.update_card && self.update_waiting.is_some())
+            || self.update_card.is_some()
             || self.calendar.form.is_some()
             || self.calendar.manage.is_some()
             || self.members.form.is_some()

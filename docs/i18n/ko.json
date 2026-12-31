@@ -539,16 +539,6 @@
   "back": "Check for updates",
   "why": ""
  },
- "CMD_UPDATE_DETAIL": {
-  "text": "프로그램을 열 때마다 자동으로도 확인해요",
-  "back": "It also checks by itself every time the program opens",
-  "why": ""
- },
- "update_ready": {
-  "text": "Artosia {version} 준비 완료",
-  "back": "Artosia {version} is ready",
-  "why": "program's own words for update and projector, plain volunteer register"
- },
  "update_none": {
   "text": "이미 최신 버전이에요 ({version})",
   "back": "Already the newest version ({version})",
@@ -5805,25 +5795,65 @@
   "back": "Update ready",
   "why": "program's own words for update and projector, plain volunteer register"
  },
- "UPDATE_CARD_HINT": {
-  "text": "다시 시작은 몇 초면 돼요. 프로젝터는 저절로 다시 켜져요",
-  "back": "Restarting takes a few seconds; the projector comes back by itself",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_TITLE": {
+  "text": "업데이트가 있어요",
+  "back": "Update available",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART": {
-  "text": "지금 다시 시작",
-  "back": "Restart now",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_NOW": {
+  "text": "지금 업데이트",
+  "back": "Update now",
+  "why": "the usual short name of this state or button"
  },
  "UPDATE_LATER": {
-  "text": "나중에",
-  "back": "Later",
-  "why": "program's own words for update and projector, plain volunteer register"
+  "text": "나중에 알림",
+  "back": "Remind me later",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART_FAILED": {
-  "text": "다시 시작하지 못했어요. 닫았다가 다시 열면 업데이트돼요",
-  "back": "Could not restart; close the program and open it again to update",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_SKIP": {
+  "text": "이 버전 건너뛰기",
+  "back": "Skip this version",
+  "why": "the usual short name of this state or button"
+ },
+ "SETTINGS_UPDATES": {
+  "text": "시작할 때 업데이트 확인",
+  "back": "Check for updates at start",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_TITLE": {
+  "text": "Artosia 업데이트",
+  "back": "Artosia update",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_WAIT": {
+  "text": "Artosia 닫는 중…",
+  "back": "Closing Artosia…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_DOWNLOAD": {
+  "text": "다운로드 중…",
+  "back": "Downloading…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_INSTALL": {
+  "text": "설치 중…",
+  "back": "Installing…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_DONE": {
+  "text": "업데이트 완료",
+  "back": "Update complete",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_FAILED": {
+  "text": "업데이트 실패",
+  "back": "Update failed",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_OPEN": {
+  "text": "Artosia 열기",
+  "back": "Open Artosia",
+  "why": "the usual short name of this state or button"
  },
  "KEYS_EDITING_ROWS[6].1": {
   "text": "다음으로 고칠 수 있는 부분으로, 마지막 뒤엔 버튼으로",

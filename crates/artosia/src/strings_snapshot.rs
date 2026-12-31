@@ -220,7 +220,6 @@ pub fn dump() -> String {
     line(out, "LYRICS_UNREADABLE", LYRICS_UNREADABLE());
     line(out, "lyrics_busy_for", &lyrics_busy_for(30));
     line(out, "CMD_UPDATE", CMD_UPDATE());
-    line(out, "CMD_UPDATE_DETAIL", CMD_UPDATE_DETAIL());
     line(out, "CMD_KEYS", CMD_KEYS());
     line(out, "CMD_KEYS_DETAIL", CMD_KEYS_DETAIL());
     line(out, "CMD_TOUR", CMD_TOUR());
@@ -551,7 +550,6 @@ pub fn dump() -> String {
     line(out, "stream_live(65, 0)", &stream_live(65, 0));
     line(out, "stream_live(65, 1)", &stream_live(65, 1));
     line(out, "stream_live(3725, 2)", &stream_live(3725, 2));
-    line(out, "update_ready(\"1.2.3\")", &update_ready("1.2.3"));
     line(out, "update_none(\"1.2.3\")", &update_none("1.2.3"));
     line(out, "output_failed(\"boom\")", &output_failed("boom"));
     line(out, "output_on_screen(2)", &output_on_screen(2));

@@ -539,16 +539,6 @@
   "back": "Check for updates",
   "why": "通用"
  },
- "CMD_UPDATE_DETAIL": {
-  "text": "程式每次開啟時也會自動檢查",
-  "back": "The program also checks by itself each time it opens",
-  "why": "安心"
- },
- "update_ready": {
-  "text": "Artosia {version} 已準備好",
-  "back": "Artosia {version} is ready",
-  "why": "program's own words for update and projector, plain volunteer register"
- },
  "update_none": {
   "text": "目前已是最新版 {version}",
   "back": "Already the newest version {version}",
@@ -5805,25 +5795,65 @@
   "back": "Update ready",
   "why": "program's own words for update and projector, plain volunteer register"
  },
- "UPDATE_CARD_HINT": {
-  "text": "重新啟動只要幾秒，投影機會自己回來",
-  "back": "Restarting takes a few seconds; the projector comes back by itself",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_TITLE": {
+  "text": "有可用更新",
+  "back": "Update available",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART": {
-  "text": "立即重新啟動",
-  "back": "Restart now",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_NOW": {
+  "text": "立即更新",
+  "back": "Update now",
+  "why": "the usual short name of this state or button"
  },
  "UPDATE_LATER": {
-  "text": "稍後",
-  "back": "Later",
-  "why": "program's own words for update and projector, plain volunteer register"
+  "text": "稍後提醒",
+  "back": "Remind me later",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART_FAILED": {
-  "text": "無法重新啟動。請關閉程式再重新開啟來更新",
-  "back": "Could not restart; close the program and open it again to update",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_SKIP": {
+  "text": "略過此版本",
+  "back": "Skip this version",
+  "why": "the usual short name of this state or button"
+ },
+ "SETTINGS_UPDATES": {
+  "text": "啟動時檢查更新",
+  "back": "Check for updates at start",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_TITLE": {
+  "text": "Artosia 更新",
+  "back": "Artosia update",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_WAIT": {
+  "text": "正在關閉 Artosia…",
+  "back": "Closing Artosia…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_DOWNLOAD": {
+  "text": "正在下載…",
+  "back": "Downloading…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_INSTALL": {
+  "text": "正在安裝…",
+  "back": "Installing…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_DONE": {
+  "text": "更新完成",
+  "back": "Update complete",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_FAILED": {
+  "text": "更新失敗",
+  "back": "Update failed",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_OPEN": {
+  "text": "開啟 Artosia",
+  "back": "Open Artosia",
+  "why": "the usual short name of this state or button"
  },
  "KEYS_EDITING_ROWS[6].1": {
   "text": "依序選取投影片上能修改的地方，最後輪到按鈕",

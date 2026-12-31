@@ -40,7 +40,7 @@ const PAGES: [(Sheet, Name, &rune::Icon); 6] = [
 
 /// The parts of the program's own settings, before those pages. About is the last part and the last row.
 const PARTS: [(Name, &rune::Icon); 4] = [(t::SETTINGS_GENERAL, &icons::SLIDERS), (t::KIND_BIBLE, &icons::BOOK), (t::SETTINGS_SONGS, &icons::SONG), (t::LEARN_SECTION, &rune_kit::glyphs::SEARCH)];
-const ABOUT: usize = PARTS.len();
+pub const ABOUT: usize = PARTS.len();
 
 fn is_page(sheet: Sheet) -> bool {
     PAGES.iter().any(|(own, ..)| *own == sheet)
@@ -415,27 +415,34 @@ fn settings(s: &App, k: &Kit, popups: &mut Vec<El>) -> El {
                 s.search();
             }))
             .child(row().w_full().h(36.0).center_y().child(btn(t::LEARN_FORGET()).focusable().disabled(s.store.history_rows() == 0).build(k, |s, _| s.forget_learning()))),
-        ABOUT => part.child(
-            // Three buttons and the version do not fit one line in every language: the row wraps.
-            row()
-                .w_full()
-                .min_h(36.0)
-                .gap(space::S3)
-                .center_y()
-                .flex_wrap()
-                .child(btn(t::CMD_TOUR()).icon(&icons::CHECK).focusable().build(k, |s, _| {
-                    s.sheet = Sheet::None;
-                    s.start_tour();
-                }))
-                .child(btn(t::CMD_LESSONS()).icon(&icons::PLAY).focusable().build(k, |s, _| s.open_lessons()))
-                .child(btn(t::CMD_FIRST_RUN()).icon(&icons::GLOBE).focusable().build(k, |s, _| {
-                    s.sheet = Sheet::None;
-                    s.start_onboarding();
-                }))
-                // The Store updates the program itself, so its edition offers no check of its own.
-                .children((!crate::store::packaged()).then(|| btn(t::CMD_UPDATE()).icon(&icons::IMPORT).focusable().build(k, |s, _| s.run(crate::palette::Command::CheckUpdate))))
-                .child(text(t::about_version(crate::update::VERSION)).font(type_::SMALL).color(k.c.text_muted)),
-        ),
+        ABOUT => part
+            .child(
+                // Three buttons and the version do not fit one line in every language: the row wraps.
+                row()
+                    .w_full()
+                    .min_h(36.0)
+                    .gap(space::S3)
+                    .center_y()
+                    .flex_wrap()
+                    .child(btn(t::CMD_TOUR()).icon(&icons::CHECK).focusable().build(k, |s, _| {
+                        s.sheet = Sheet::None;
+                        s.start_tour();
+                    }))
+                    .child(btn(t::CMD_LESSONS()).icon(&icons::PLAY).focusable().build(k, |s, _| s.open_lessons()))
+                    .child(btn(t::CMD_FIRST_RUN()).icon(&icons::GLOBE).focusable().build(k, |s, _| {
+                        s.sheet = Sheet::None;
+                        s.start_onboarding();
+                    }))
+                    // The Store updates the program itself, so its edition offers no check of its own.
+                    .children((!crate::store::packaged()).then(|| btn(t::CMD_UPDATE()).icon(&icons::IMPORT).focusable().build(k, |s, _| s.run(crate::palette::Command::CheckUpdate))))
+                    .child(text(t::about_version(crate::update::VERSION)).font(type_::SMALL).color(k.c.text_muted)),
+            )
+            .children((!crate::store::packaged()).then(|| {
+                switch_row(k, "update-check-switch", t::SETTINGS_UPDATES(), "", s.settings.update_check, |s| {
+                    s.settings.update_check = !s.settings.update_check;
+                    s.touch_settings();
+                })
+            })),
         _ => part
             .child(
                 el().key(SETTINGS_FIRST).w_full().child(setting(

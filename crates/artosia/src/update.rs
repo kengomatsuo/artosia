@@ -1,6 +1,6 @@
-//! Keeping Artosia up to date without a USB stick: a check in the background, a download
-//! beside the program, and the swap on the next start. `artosia-update` does the work and
-//! checks every file against a signature; this module decides when.
+//! Keeping Artosia up to date without a USB stick, the way OBS Studio does (its
+//! `AutoUpdateThread.cpp`): a start reads only the newest release's signed list and offers it;
+//! `updater.rs` installs it through `artosia-update`, which checks every file's signature.
 //!
 //! New versions come from the latest release on GitHub, and count only when signed by the
 //! key built into `artosia-update`. The `ARTOSIA_UPDATE_FEED` variable, or one line in
@@ -13,15 +13,39 @@ use std::sync::{Arc, Mutex};
 use artosia_update::{Applied, UpdateError};
 use rune::Waker;
 
-use crate::state::Arrived;
+use crate::state::{Appearance, Arrived};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Left beside the program by a start that swapped new files in, for the start after it.
 const MARKER: &str = "just-updated";
 
-/// What Restart now starts the next copy with.
-const APPLY: &str = "--apply-update";
+/// What the update window starts Artosia with, so the new copy waits for that window to close.
+pub const AFTER_UPDATE: &str = "--after-update";
+
+/// Seconds Remind me later lasts: four days, OBS Studio's own.
+pub const REMIND_AFTER: f64 = 4.0 * 86_400.0;
+
+/// A newer version that is out: its number, and what is new in it (Markdown).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Offer {
+    pub version: String,
+    pub notes: String,
+}
+
+/// Why the dialog is open, which decides its buttons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Asking {
+    /// By itself, or from the button in the top bar.
+    AtStart,
+    /// From Check for a new version, which always answers.
+    Checked,
+}
+
+/// The offer the headless scenes draw.
+pub fn sample() -> Offer {
+    Offer { version: "0.1.36".to_string(), notes: include_str!("../../../docs/releases/0.1.36.md").to_string() }
+}
 
 /// The folder the program runs from. None in a development build or a headless run, which
 /// must never rewrite themselves, and when packaged: the Store updates the program and its
@@ -55,37 +79,36 @@ pub fn feed() -> Option<String> {
 }
 
 /// Before the window opens: finishes or undoes an interrupted update and counts a trial start.
-/// A downloaded update is installed only on the start Restart now asked for (`--apply-update`);
-/// any other start leaves it waiting, and the window offers it (UPDATEASK1). The program to start
-/// in place of this one, before it opens a window; `main` lets go of its claim first.
+/// The program to start in place of this one when that brought the old version back; `main` lets
+/// go of its claim first.
 pub fn apply_before_window() -> Option<PathBuf> {
-    let folder = install_dir()?;
-    let outcome = if was_asked() { artosia_update::apply_on_start(&folder) } else { artosia_update::finish_on_start(&folder) };
-    let program = match outcome {
+    let program = match artosia_update::finish_on_start(&install_dir()?) {
         Ok(Applied::Updated { relaunch, .. }) | Ok(Applied::RolledBack { relaunch, .. }) => relaunch?,
         Ok(Applied::Nothing) | Err(_) => return None,
     };
-    if let Some(marker) = marker() {
-        let _ = std::fs::write(marker, VERSION);
-    }
+    mark_updated();
     Some(program)
 }
 
-/// This start came from Restart now, so the copy that was pressed may still be closing.
-pub fn was_asked() -> bool {
-    crate::data::has_flag(APPLY)
+/// The files changed: the next start replaces what the old version left running.
+pub fn mark_updated() {
+    if let Some(marker) = marker() {
+        let _ = std::fs::write(marker, VERSION);
+    }
 }
 
-/// The version of a downloaded update waiting to be installed, if any.
-pub fn waiting() -> Option<String> {
-    install_dir().and_then(|folder| artosia_update::staged_version(&folder))
-}
-
-/// Restart now: starts a copy that installs the waiting update before its window opens. The
-/// caller then quits; the copy waits for it to close first.
-pub fn restart_to_update() -> bool {
+/// Update now: opens the window that installs the newest version. The caller then quits, and
+/// that window waits for it to close.
+pub fn start_updater(appearance: Appearance) -> bool {
     let Ok(program) = std::env::current_exe() else { return false };
-    std::process::Command::new(program).arg(APPLY).spawn().is_ok()
+    let mut command = std::process::Command::new(program);
+    command.args([crate::updater::FLAG, "--language", crate::strings::language_code()]);
+    match appearance {
+        Appearance::Auto => {}
+        Appearance::Light => _ = command.arg("--light"),
+        Appearance::Dark => _ = command.arg("--dark"),
+    }
+    command.spawn().is_ok()
 }
 
 /// Set by `just_updated`, read once by `confirm`: this start is the first on a new version.
@@ -128,19 +151,18 @@ fn refresh_installed_apps(folder: &std::path::Path) -> Option<std::process::Chil
     command.spawn().ok()
 }
 
-/// Looks for a newer version on a worker and downloads it. `asked` is true when a person
-/// pressed the button, and then every outcome is reported, also "nothing new".
+/// Looks for a newer version on a worker. `asked` is true when a person pressed the button, and
+/// then every outcome is reported; a check at the start says only that there is one.
 pub fn check(inbox: Arc<Mutex<Vec<Arrived>>>, waker: Option<Waker>, asked: bool) {
     if crate::store::packaged() {
         return;
     }
     std::thread::spawn(move || {
-        let outcome = fetch();
-        let quiet = matches!(&outcome, Err(error) if error.is_quiet()) || matches!(outcome, Ok(None));
-        if asked || !quiet {
-            let report = outcome.map_err(|error| error.to_string());
+        let found = look();
+        if asked || matches!(found, Ok(Some(_))) {
+            let found = found.map_err(|error| crate::why::download(&error));
             if let Ok(mut inbox) = inbox.lock() {
-                inbox.push(Arrived::Update(report));
+                inbox.push(Arrived::Update { asked, found });
             }
             if let Some(wake) = waker {
                 wake();
@@ -149,18 +171,16 @@ pub fn check(inbox: Arc<Mutex<Vec<Arrived>>>, waker: Option<Waker>, asked: bool)
     });
 }
 
-/// The version now waiting beside the program, or None when this one is the newest.
-fn fetch() -> Result<Option<String>, UpdateError> {
+/// The newest release, or None when this one is it. Nothing is downloaded but its signed list.
+fn look() -> Result<Option<Offer>, UpdateError> {
     let (Some(folder), Some(feed)) = (install_dir(), feed()) else { return Err(UpdateError::NotSetUp) };
     let Some(release) = artosia_update::check(&feed, VERSION)? else { return Ok(None) };
-    let stage = artosia_update::staging_dir(&folder);
     // A Mac app opened from its disk image, or from Downloads before it was moved, runs from
     // a place nothing can be written to. Such a copy cannot update itself, and says nothing.
-    if cfg!(target_os = "macos") && std::fs::create_dir_all(&stage).is_err() {
+    if cfg!(target_os = "macos") && std::fs::create_dir_all(artosia_update::staging_dir(&folder)).is_err() {
         return Err(UpdateError::NotSetUp);
     }
-    let staged = artosia_update::download(&release, &stage, &|_, _| {})?;
-    Ok(Some(staged.version))
+    Ok(Some(Offer { version: release.version, notes: release.notes }))
 }
 
 #[cfg(test)]

@@ -7,14 +7,14 @@ use std::path::Path;
 
 use artosia_core::backdrops::{self, Entry, Kind};
 use rune::{Cursor, El, GrowthSpec, Icon, ScrollSpec, SurfaceFit, col, el, icon, row, spacer, text};
-use rune_kit::{Dialog, Kit, Progress, ScrollBar, TextInput};
+use rune_kit::{Dialog, Kit, ScrollBar, TextInput};
 
 use crate::backdrops::COLUMNS;
 use crate::state::App;
 use crate::strings as t;
 use crate::theme::{self, icons, space, type_};
 use crate::ui::motion::OverWindow;
-use crate::ui::widgets::btn;
+use crate::ui::widgets::{btn, progress};
 
 /// The width the panel is built for; a place that holds it gives it this much.
 pub(crate) const WIDTH: f32 = 640.0;
@@ -268,7 +268,7 @@ fn detail(s: &App, k: &Kit) -> El {
             .w_full()
             .gap(space::S3)
             .center_y()
-            .child(el().grow(1.0).min_w(0.0).child(Progress::new(fetch.fraction()).label(t::BACKDROPS_DOWNLOADING()).build(k)))
+            .child(el().grow(1.0).min_w(0.0).child(progress(k, fetch.fraction(), Some(t::BACKDROPS_DOWNLOADING()))))
             .child(btn(t::BTN_CANCEL()).icon(&icons::CLOSE).focusable().build(k, |s, _| s.cancel_backdrop()))
     } else {
         let busy = s.backdrops.fetch.is_some();

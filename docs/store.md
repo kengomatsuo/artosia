@@ -92,3 +92,8 @@ Not done: the Windows App Certification Kit was not run (it asks for an administ
 Store itself, so the firewall rule and the read-only install folder are proven only by the
 loose registration.
 
+## The update to 0.1.36 (submitted 2026-12-31)
+
+Submission 2 carries `Artosia-0.1.36-x64.msix`, the same version as GitHub and the homepage (owner, 2026-12-31: "release Artosia"). It was submitted at 22:16 WIB and Partner Center showed "In certification"; it publishes by itself when it passes. The whole of each listing was replaced through Import listings, the notes for the testers and the `runFullTrust` reason (500 characters at most) are those of `tools/store/submission.md`, and the age rating was left as it was.
+
+**Import listings does not reorder pictures that are already uploaded.** A file with the wanted order imports without a word and the next export still has the old order. The order is set on each listing's page by dragging one tile onto another, which swaps the two and saves at once; a script can send the page the drag events (`dragstart`, `dragenter`, `dragover`, `drop`, `dragend` on `.screenshot-swap-container`), four seconds between two swaps. The captions go blank on the page after a swap and are back when it is opened again. A fresh export then has to match the wanted file cell for cell; on 2026-12-31 it did, in all ten languages.

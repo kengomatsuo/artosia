@@ -539,16 +539,6 @@
   "back": "Check for updates",
   "why": "Plain"
  },
- "CMD_UPDATE_DETAIL": {
-  "text": "Phần mềm cũng tự kiểm tra mỗi lần mở",
-  "back": "The software also checks by itself each time it opens",
-  "why": "phần mềm is the program, apart from chương trình"
- },
- "update_ready": {
-  "text": "Artosia {version} đã sẵn sàng",
-  "back": "Artosia {version} is ready",
-  "why": "program's own words for update and projector, plain volunteer register"
- },
  "update_none": {
   "text": "Bạn đang dùng bản mới nhất ({version})",
   "back": "You are using the newest version ({version})",
@@ -5818,25 +5808,65 @@
   "back": "Update ready",
   "why": "program's own words for update and projector, plain volunteer register"
  },
- "UPDATE_CARD_HINT": {
-  "text": "Khởi động lại chỉ mất vài giây, máy chiếu tự bật lại.",
-  "back": "Restarting takes a few seconds; the projector comes back by itself",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_TITLE": {
+  "text": "Có bản cập nhật",
+  "back": "Update available",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART": {
-  "text": "Khởi động lại",
-  "back": "Restart now",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_NOW": {
+  "text": "Cập nhật ngay",
+  "back": "Update now",
+  "why": "the usual short name of this state or button"
  },
  "UPDATE_LATER": {
-  "text": "Để sau",
-  "back": "Later",
-  "why": "program's own words for update and projector, plain volunteer register"
+  "text": "Nhắc tôi sau",
+  "back": "Remind me later",
+  "why": "the usual short name of this state or button"
  },
- "UPDATE_RESTART_FAILED": {
-  "text": "Không khởi động lại được. Hãy đóng phần mềm rồi mở lại để cập nhật.",
-  "back": "Could not restart; close the program and open it again to update",
-  "why": "program's own words for update and projector, plain volunteer register"
+ "UPDATE_SKIP": {
+  "text": "Bỏ qua bản này",
+  "back": "Skip this version",
+  "why": "the usual short name of this state or button"
+ },
+ "SETTINGS_UPDATES": {
+  "text": "Kiểm tra cập nhật khi mở",
+  "back": "Check for updates at start",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_TITLE": {
+  "text": "Cập nhật Artosia",
+  "back": "Artosia update",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_WAIT": {
+  "text": "Đang đóng Artosia…",
+  "back": "Closing Artosia…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_DOWNLOAD": {
+  "text": "Đang tải…",
+  "back": "Downloading…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATING_INSTALL": {
+  "text": "Đang cài đặt…",
+  "back": "Installing…",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_DONE": {
+  "text": "Cập nhật xong",
+  "back": "Update complete",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_FAILED": {
+  "text": "Cập nhật thất bại",
+  "back": "Update failed",
+  "why": "the usual short name of this state or button"
+ },
+ "UPDATE_OPEN": {
+  "text": "Mở Artosia",
+  "back": "Open Artosia",
+  "why": "the usual short name of this state or button"
  },
  "KEYS_EDITING_ROWS[6].1": {
   "text": "Chọn phần kế tiếp trên trang, sau cùng là các nút",

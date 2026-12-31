@@ -2154,14 +2154,9 @@ impl App {
                 Arrived::RecordingsSaved(saved) => self.recordings_saved(saved),
                 Arrived::RecordingsMoved(moved) => self.recordings_moved(moved),
                 Arrived::Firewall(round, progress) => self.firewall_answered(round, progress),
-                Arrived::Update(Ok(Some(version))) => {
-                    // Offered at once when nothing is on the projector; during a service only
-                    // the Update ready button says so, and waits.
-                    self.update_card = self.live.is_none();
-                    self.update_waiting = Some(version);
-                }
-                Arrived::Update(Ok(None)) => self.say(t::update_none(crate::update::VERSION), None),
-                Arrived::Update(Err(problem)) => self.say(problem, None),
+                Arrived::Update { asked, found: Ok(Some(offer)) } => self.offer_update(asked, offer),
+                Arrived::Update { found: Ok(None), .. } => self.say(t::update_none(crate::update::VERSION), None),
+                Arrived::Update { found: Err(problem), .. } => self.say(t::as_sentence(&problem), None),
                 Arrived::LyricsText(round, fetched) => self.fill_editor(round, fetched),
             }
         }
@@ -2218,10 +2213,7 @@ impl App {
             // The window has been up for a few seconds: this version works and is kept.
             self.confirmed = true;
             crate::update::confirm();
-            // Only now is a newer version looked for. Confirming a version that was just swapped
-            // in empties the folder a download fills, so a check made at the start lost its
-            // download and the next version needed one more start (0.1.17 with 0.1.20 out).
-            if self.folder.is_some() {
+            if self.folder.is_some() && self.settings.update_check {
                 crate::update::check(self.inbox.clone(), self.waker.clone(), false);
             }
         }
@@ -2343,15 +2335,53 @@ impl App {
         changed
     }
 
-    /// Restart now on the update card: what waits is saved, a copy that installs the update
-    /// starts, and this one quits.
-    pub fn restart_to_update(&mut self, tx: &mut Tx) {
+    /// A newer version is out. A check at the start stays quiet about one that was skipped, and
+    /// opens the dialog only when nothing is on the projector and nothing else is open; the
+    /// button in the top bar offers it either way.
+    pub(crate) fn offer_update(&mut self, asked: bool, offer: crate::update::Offer) {
+        use crate::update::Asking;
+        if asked {
+            self.update_card = Some(Asking::Checked);
+        } else if self.settings.update_skipped == offer.version {
+            return;
+        } else {
+            let reminded = self.settings.update_later.as_ref().is_some_and(|(version, at)| *version == offer.version && self.now < *at);
+            // Opened by the update window after Cancel or a failure: it was just answered.
+            let answered = crate::data::has_flag(crate::update::AFTER_UPDATE);
+            let free = !answered && self.live.is_none() && self.tour.is_none() && self.onboard.is_none() && !self.palette.open && self.editor.is_none() && !self.under_a_dialog();
+            if free && !reminded {
+                self.update_card = Some(Asking::AtStart);
+            }
+        }
+        self.update_offer = Some(offer);
+    }
+
+    /// Update now: what waits is saved, the window that installs it opens, and this one closes.
+    pub fn update_now(&mut self, tx: &mut Tx) {
         self.save_pending();
-        if crate::update::restart_to_update() {
+        if crate::update::start_updater(self.settings.appearance) {
             tx.quit();
         } else {
-            self.update_card = false;
-            self.say(t::UPDATE_RESTART_FAILED().to_string(), None);
+            self.update_card = None;
+            self.say(t::UPDATE_FAILED().to_string(), None);
+        }
+    }
+
+    /// Remind me later: not offered by itself for `REMIND_AFTER`, unless a newer one comes out.
+    pub fn update_later(&mut self) {
+        self.update_card = None;
+        if let Some(offer) = &self.update_offer {
+            self.settings.update_later = Some((offer.version.clone(), self.now + crate::update::REMIND_AFTER));
+            self.touch_settings();
+        }
+    }
+
+    /// Skip this version: not offered again, the button in the top bar included.
+    pub fn skip_update(&mut self) {
+        self.update_card = None;
+        if let Some(offer) = self.update_offer.take() {
+            self.settings.update_skipped = offer.version;
+            self.touch_settings();
         }
     }
 

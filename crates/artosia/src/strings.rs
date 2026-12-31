@@ -404,17 +404,6 @@ text!(LISTEN_TEMPO_DOUBLE, "Double", "Double");
 text!(LISTEN_BEAT_BLINK, "Live marker follows the beat", "Live marker follows the beat");
 text!(LISTEN_BEAT_BLINK_HINT, "A gentle pulse, just for fun.", "A gentle pulse, just for fun.");
 text!(CMD_UPDATE, "Check for a new version", "Periksa pembaruan");
-text!(CMD_UPDATE_DETAIL, "Artosia also checks by itself at each start", "Artosia juga memeriksa sendiri saat dibuka");
-
-pub fn update_ready(version: &str) -> String {
-    if let Some(text) = say("update_ready", None, None, &[("version", text_arg(version))]) {
-        return text;
-    }
-    if indonesian() {
-        return format!("Artosia {version} siap");
-    }
-    format!("Artosia {version} is ready")
-}
 
 pub fn update_none(version: &str) -> String {
     if let Some(text) = say("update_none", None, None, &[("version", text_arg(version))]) {
@@ -802,11 +791,19 @@ text!(PART_REMOVED, "Part removed", "Bagian dihapus");
 text!(TOUR_END, "End tour", "Akhiri");
 text!(PART_TOO_LONG, "Too long for the screen", "Kepanjangan di proyektor");
 text!(PART_SPLIT, "Split", "Pisah");
-text!(UPDATE_BUTTON, "Update ready", "Pembaruan");
-text!(UPDATE_CARD_HINT, "Restarting takes a few seconds. The projector comes back on its own.", "Mulai ulang hanya butuh beberapa detik. Proyektor menyala lagi sendiri.");
-text!(UPDATE_RESTART, "Restart now", "Mulai ulang");
-text!(UPDATE_LATER, "Later", "Nanti");
-text!(UPDATE_RESTART_FAILED, "Could not restart. Close Artosia and open it again to update.", "Gagal memulai ulang. Tutup program lalu buka lagi untuk memperbarui.");
+text!(UPDATE_BUTTON, "Update", "Pembaruan");
+text!(UPDATE_TITLE, "Update available", "Pembaruan tersedia");
+text!(UPDATE_NOW, "Update now", "Perbarui sekarang");
+text!(UPDATE_LATER, "Remind me later", "Ingatkan nanti");
+text!(UPDATE_SKIP, "Skip this version", "Lewati versi ini");
+text!(SETTINGS_UPDATES, "Check for updates at start", "Cek pembaruan saat dibuka");
+text!(UPDATING_TITLE, "Artosia update", "Pembaruan Artosia");
+text!(UPDATING_WAIT, "Closing Artosia…", "Menutup Artosia…");
+text!(UPDATING_DOWNLOAD, "Downloading…", "Mengunduh…");
+text!(UPDATING_INSTALL, "Installing…", "Memasang…");
+text!(UPDATE_DONE, "Update complete", "Pembaruan selesai");
+text!(UPDATE_FAILED, "Update failed", "Gagal memperbarui");
+text!(UPDATE_OPEN, "Open Artosia", "Buka Artosia");
 text!(LOOK_MOVING, "Moving", "Latar bergerak");
 text!(LOOK_MOVING_COLOURS, "Colours", "Warna");
 text!(LOOK_MOVING_PACE, "Speed", "Kecepatan");

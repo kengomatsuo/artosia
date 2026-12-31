@@ -19,7 +19,23 @@ use crate::theme::{self, icons, type_};
 /// every dialog button for broken (2026-11-11). Hung on each element that asks for focus.
 pub fn enter_key(s: &mut App, ev: &rune::KeyEvent, tx: &mut Tx) -> bool {
     // The tour and the first run own Enter: it means the next card, or the page's primary button, even while another button holds the focus.
-    if ev.key != rune::Key::Enter || ev.mods != rune::Mods::default() || s.tour.is_some() || s.onboard.is_some() {
+    s.tour.is_none() && s.onboard.is_none() && press_on_enter(ev, tx)
+}
+
+/// A bar of how far something is, `share` in 0..=1, or sliding while that is not known, with
+/// `label` written over it. The kit's own keeps the place where the slide stopped when a
+/// share arrives, so each kind is an element of its own, and its grey fades into a light window.
+pub fn progress(k: &Kit, share: Option<f32>, label: Option<&str>) -> El {
+    let mut inked = k.clone();
+    inked.c.border_active = k.c.text_base;
+    let bar = rune_kit::Progress::new(share);
+    let bar = if let Some(label) = label { bar.label(label) } else { bar };
+    bar.build(&inked).key(if share.is_some() { "filled" } else { "sliding" })
+}
+
+/// The same for a window with a state of its own.
+pub fn press_on_enter(ev: &rune::KeyEvent, tx: &mut Tx) -> bool {
+    if ev.key != rune::Key::Enter || ev.mods != rune::Mods::default() {
         return false;
     }
     if !tx.key_repeat() {
@@ -148,6 +164,11 @@ impl Btn {
     }
 
     pub fn build(self, k: &Kit, press: impl Fn(&mut App, &mut Tx) + 'static) -> El {
+        self.build_for(k, enter_key, press)
+    }
+
+    /// The same button in a window with another state, whose Enter key is `enter`.
+    pub fn build_for<S: 'static>(self, k: &Kit, enter: fn(&mut S, &rune::KeyEvent, &mut Tx) -> bool, press: impl Fn(&mut S, &mut Tx) + 'static) -> El {
         let c = &k.c;
         let (fill, ink) = match self.kind {
             Kind::Plain => (c.layer_03, c.text_base),
@@ -218,9 +239,9 @@ impl Btn {
             return e.layer_opacity(0.45).disabled(true);
         }
         if self.focus {
-            e = e.focusable(true).on_key(crate::ui::widgets::enter_key);
+            e = e.focusable(true).on_key(enter);
         }
-        e.hover(hover).press(pressed).cursor(Cursor::Pointer).on_press_tx(move |s: &mut App, tx: &mut Tx| {
+        e.hover(hover).press(pressed).cursor(Cursor::Pointer).on_press_tx(move |s: &mut S, tx: &mut Tx| {
             press(s, tx);
         })
     }
