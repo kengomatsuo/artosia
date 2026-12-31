@@ -28,12 +28,12 @@ LANGUAGES = [
     ("fr", "fr"),
     ("vi", "vi"),
 ]
-CAPTIONS = ["caption_window", "caption_search", "caption_design", "caption_screens", "caption_notices", "caption_first_run"]
+CAPTIONS = ["caption_window", "caption_search", "caption_design", "caption_screens", "caption_notices", "caption_phone"]
 # A caption belongs to the picture in the same place. Where a listing's pictures were uploaded
 # in another order than the captions' (one upload had to be repeated on 2026-11-12), the order
 # they sit in on its page is written here.
 UPLOADED = {
-    "zh-hans": ["caption_window", "caption_search", "caption_design", "caption_screens", "caption_first_run", "caption_notices"],
+    "zh-hans": ["caption_window", "caption_search", "caption_design", "caption_screens", "caption_phone", "caption_notices"],
 }
 SHARED = {
     "CopyrightTrademarkInformation": "Copyright (C) 2026 Kenneth Johannes Fang. GPL-3.0-or-later",

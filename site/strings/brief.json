@@ -132,31 +132,31 @@
   },
   "search_alt": {
     "where": "screen reader text for that picture",
-    "does": "the search box with two words typed and four songs found, the matching words in blue",
+    "does": "the search box with two words typed and four songs found, the matching words in bold",
     "max": 110
   },
   "look_title": {
-    "where": "small heading beside a picture of the dialog where the look of the slides is chosen",
+    "where": "small heading beside a picture of the page where the look of the slides is chosen",
     "does": "you pick a look that is already made (you do not have to design one)",
     "max": 30
   },
   "look_text": {
     "where": "one or two sentences under that heading",
-    "does": "six looks are ready; behind the words you can put a colour, a picture, a looping video or a camera; there are 318 free backgrounds to choose from",
+    "does": "six looks are ready; behind the words you can put a colour, a picture, a looping video, a camera or one of eight moving backgrounds the program draws by itself; there are 309 free backdrops, pictures and videos, to choose from",
     "max": 150
   },
   "look_caption": {
     "where": "tiny grey label under that picture",
-    "does": "the program's own Indonesian name for its Design dialog",
+    "does": "the program's own Indonesian name for its Design page",
     "max": 14
   },
   "look_alt": {
     "where": "screen reader text for that picture",
-    "does": "the Design dialog with six ready looks and a preview of the words",
+    "does": "the Design page (the word your language uses for a window of the program) with six ready looks and a preview of the words",
     "max": 100
   },
   "screens_title": {
-    "where": "small heading beside a picture of the dialog for projector screens, where four corners of the picture can be moved",
+    "where": "small heading beside a picture of the page for projector screens, where four corners of the picture can be moved",
     "does": "the crooked picture on the wall can be straightened without leaving the desk",
     "max": 40
   },
@@ -167,16 +167,16 @@
   },
   "screens_caption": {
     "where": "tiny grey label under that picture",
-    "does": "the program's own Indonesian name for its Screens dialog",
+    "does": "the program's own Indonesian name for its Screens page",
     "max": 14
   },
   "screens_alt": {
     "where": "screen reader text for that picture",
-    "does": "the Screens dialog listing two screens, with four corners that can be moved",
+    "does": "the Screens page (the word your language uses for a window of the program) listing two screens, with the corners of the picture that can be moved",
     "max": 100
   },
   "notices_title": {
-    "where": "small heading beside a picture of the announcements editor",
+    "where": "small heading beside a picture of the Announcements page",
     "does": "announcements shown before the service starts",
     "max": 36
   },
@@ -192,7 +192,7 @@
   },
   "notices_alt": {
     "where": "screen reader text for that picture",
-    "does": "the announcements editor: a list of slides, and a birthdays slide shown in the small projector preview",
+    "does": "the Announcements page (the word your language uses for a window of the program): a list of slides, and a birthdays slide drawn as the projector will show it",
     "max": 120
   },
   "start_title": {
@@ -267,7 +267,7 @@
   },
   "fact_phone_text": {
     "where": "the fact under that label",
-    "does": "a web page opened on a phone on the same Wi-Fi can move the slides",
+    "does": "two facts: everyone can read along on their own phone, and whoever leads the service can change the slides from theirs; phones join from any network, not only the church's Wi-Fi",
     "max": 80
   },
   "fact_language_term": {

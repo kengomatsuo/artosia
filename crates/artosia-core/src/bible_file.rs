@@ -116,7 +116,7 @@ impl Collector {
         self.flush();
         let mut numbers = id.split(|c: char| !c.is_ascii_digit()).filter_map(|number| number.parse().ok());
         self.verse = numbers.next().unwrap_or(0);
-        self.last = numbers.last().unwrap_or(self.verse);
+        self.last = numbers.next_back().unwrap_or(self.verse);
     }
 
     pub(crate) fn start_chapter(&mut self, id: &str) {
@@ -570,7 +570,7 @@ fn read_limited(reader: impl Read) -> Result<Vec<u8>, ImportError> {
 /// A text file's words: UTF-16 when it opens with that mark, as older Windows programs write
 /// it, else UTF-8.
 pub(crate) fn text_of(bytes: Vec<u8>) -> String {
-    let wide = |read: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].chunks_exact(2).map(|pair| read([pair[0], pair[1]])).collect::<Vec<u16>>());
+    let wide = |read: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].as_chunks::<2>().0.iter().map(|pair| read(*pair)).collect::<Vec<u16>>());
     match bytes.get(..2) {
         Some([0xff, 0xfe]) => return wide(u16::from_le_bytes),
         Some([0xfe, 0xff]) => return wide(u16::from_be_bytes),

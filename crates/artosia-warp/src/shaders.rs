@@ -1,9 +1,4 @@
-//! Shaders ship compiled. On Windows wgpu hands every shader to FXC while the program runs, and the one
-//! that draws six of the live backgrounds took it 17 seconds, on the thread that draws. The bytecode is
-//! made on the build PC (`tools/make-shaders.sh`) and found here by the exact text FXC would be handed, so
-//! it is what FXC would have made. macOS and Linux have no such step.
-//!
-//! After a change to a shader, or to Rune or wgpu, run the tool again; a test fails until then.
+//! Shaders ship compiled (`tools/make-shaders.sh`): Windows' compiler took up to 17 seconds on the thread that draws.
 
 /// Uses the shipped bytecode in this program. First in `main`, before a window opens.
 ///
@@ -43,7 +38,7 @@ static MISSED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new())
 /// The shaders this program had to compile itself.
 #[cfg(windows)]
 pub fn missed() -> Vec<String> {
-    MISSED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
+    std::mem::take(&mut MISSED.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
 }
 
 /// Makes every pipeline of this crate, for the tool and the test.
@@ -56,10 +51,9 @@ pub fn make_every(device: &wgpu::Device, queue: &wgpu::Queue) {
 }
 
 #[cfg(all(test, windows))]
-#[allow(clippy::expect_used)]
 mod tests {
     #[test]
-    fn no_shader_of_ours_is_compiled_while_the_program_runs() {
+    fn no_shader_of_ours_is_compiled_while_the_program_runs() -> Result<(), wgpu::RequestDeviceError> {
         super::install();
         let mut options = wgpu::InstanceDescriptor::new_without_display_handle();
         options.backends = wgpu::Backends::DX12;
@@ -71,9 +65,10 @@ mod tests {
         assert!(!adapters.is_empty());
         for adapter in adapters {
             println!("{}", adapter.get_info().name);
-            let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("a device");
+            let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default()))?;
             super::make_every(&device, &queue);
         }
         assert_eq!(super::missed(), Vec::<String>::new(), "run tools/make-shaders.sh");
+        Ok(())
     }
 }

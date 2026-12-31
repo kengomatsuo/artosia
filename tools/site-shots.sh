@@ -28,10 +28,10 @@ cat > "$tmp/steps.json" <<'EOF'
 ]}
 EOF
 
-# cut <scene> <name> <x0> <y0> <x1> <y1>: a part of a 1280 by 800 window, in the proportions the homepage lays out
+# cut <scene> <name> <x0> <y0> <x1> <y1> [height]: a part of a window 1280 wide and 800 high, or as high as its page needs
 cut() {
-  "$exe" --scene "$1" --snap "$tmp/$1.png" --size 1280x800 "--$theme" $flag > /dev/null 2>&1
-  powershell -NoProfile -File tools/crop-png.ps1 -In "$tmp/$1.png" -Out "$out/$lang/$2-$theme.png" \
+  "$exe" --scene "$1" --snap "$tmp/$lang-$1.png" --size "1280x${7:-800}" "--$theme" $flag > /dev/null 2>&1
+  powershell -NoProfile -File tools/crop-png.ps1 -In "$tmp/$lang-$1.png" -Out "$out/$lang/$2-$theme.png" \
     -X0 "$3" -Y0 "$4" -X1 "$5" -Y1 "$6"
 }
 
@@ -42,10 +42,10 @@ for lang in $langs; do
       "$exe" --scene song --script "$tmp/steps.json" --at "mark:f$n" \
         --snap "$out/$lang/hero-$n-$theme.png" --size 1280x800 "--$theme" $flag > /dev/null 2>&1
     done
-    cut search-lyrics          search        0.1235 0.04 0.8765 0.82
-    cut look-styled            design        0.43   0.05 1      0.95
-    cut screens-two            screens       0.08   0.05 0.65   0.95
-    cut announcement-birthdays announcements 0.08   0.04 0.66   0.935
+    cut search-lyrics          search        0.1235 0     0.8765 0.78
+    cut look-styled            design        0.078  0.055 1      0.85
+    cut screens-two            screens       0.26   0.042 0.79   0.726 1100
+    cut announcement-birthdays announcements 0.078  0.055 1      0.85
   done
 done
 
