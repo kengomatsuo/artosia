@@ -52,9 +52,10 @@ if [ "$finish" = 1 ]; then
 else
     draft=true
     grep -q "^version = \"$version\"" crates/artosia/Cargo.toml || { echo "crates/artosia/Cargo.toml is not at $version"; exit 1; }
-    [ -z "$(git status --porcelain)" ] || { echo "Commit first: the release is built from what is committed"; exit 1; }
+    # The shared checkout as committed, with nobody's work open in it.
+    . "$HOME/.claude/scripts/at-commit.sh"; at_commit HEAD
     # Only the tag is pushed after the build, so another session's push to main meanwhile stops nothing.
-    git fetch -q origin main && git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "Push first: this commit is not on GitHub's main"; exit 1; }
+    git fetch -q "$(open_url .)" main && git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "Push first: this commit is not on GitHub's main"; exit 1; }
 fi
 
 if [ "$finish" = 0 ]; then
@@ -162,7 +163,7 @@ if [ "$finish" = 0 ]; then
     } > "$windows"
 
     git tag "v$version"
-    git push origin "v$version"
+    git push "$(open_url .)" "v$version"
     write_body
     gh release create "v$version" "$setup" "$zip" --draft --title "Artosia $version" --notes-file "$body"
     # About eighty files: a few at a time, so one slow upload does not fail the whole release.
