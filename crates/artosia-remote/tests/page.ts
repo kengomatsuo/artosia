@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const page = readFileSync(process.argv[2] ?? join(import.meta.dir, "../src/page.html"), "utf8");
-const chrome = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
+const chrome = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe", `${process.env.HOME}/.claude/scripts/headless-chrome`, "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
 if (!chrome) throw new Error("no Chrome found: set CHROME");
 
 // The computer: holds a question about the version it has, as the server does, and answers the rest at once.
