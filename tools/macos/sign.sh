@@ -9,7 +9,7 @@
 #
 #   ARTOSIA_MAC_IDENTITY     the signing identity, "Developer ID Application" by default
 #   ARTOSIA_NOTARY_PROFILE   the keychain profile `xcrun notarytool store-credentials` made;
-#                            "cutling-notary" by default, the one this Mac already holds
+#                            "cutling-notary" by default
 #
 # Apple's rules for a notarized program ("Resolving common notarization issues"): a Developer
 # ID Application certificate, the hardened runtime, a secure timestamp, and every program file

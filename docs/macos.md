@@ -18,7 +18,7 @@ The image is 55 MB and the app 123 MB in 85 files. The library (songs, Bibles, s
 |---|---|---|
 | One `.app` with GStreamer inside | Taken | A Mac has no GStreamer, and Homebrew's must not be mixed with the official one (GStreamer's page on building for macOS). The official runtime ran from a folder of our own with Apple's hardware decoder (`vtdec`), so a trimmed copy travels in the app. |
 | GStreamer under `Contents/Resources/gstreamer`, laid out as its framework is (`lib`, `lib/gstreamer-1.0`, `libexec/gstreamer-1.0`) | Taken | Every library and plugin finds the others by the run paths it was built with (`@loader_path/..`, `@loader_path/../lib`), so no library's name is rewritten. The projector program gets one run path more: `@executable_path/../Resources/gstreamer/lib`. Measured on macOS 27: `codesign --verify --deep --strict` accepts code in folders below `Resources`. |
-| Developer ID signature and notarization | Taken since 0.1.28 | The owner is in Apple's developer programme and the Mac's keychain holds the identity; Cutling ships the same way. See "Signing". Until 0.1.27 the app was signed ad hoc, which is enough for Apple silicon to run it and costs the first open: refused, then System Settings, Privacy & Security, Open Anyway. |
+| Developer ID signature and notarization | Taken since 0.1.28 | The owner is in Apple's developer programme; Cutling ships the same way. No Mac build can be signed until the identity and the notary profile are back: see "Signing". Until 0.1.27 the app was signed ad hoc, which is enough for Apple silicon to run it and costs the first open: refused, then System Settings, Privacy & Security, Open Anyway. |
 | A `.dmg` made by `hdiutil` | Taken | It is on every Mac, and it is what Zed, Lapce, Alacritty and FreeShow ship. |
 | Artosia's own updater, file by file | Taken | See "Updates" below: measured, an app keeps starting while its files are swapped and verifies again as the new release. Zed and Lapce replace the whole app; ours downloads only what changed, and GStreamer's 60 MB does not change between releases. |
 | A second projector program without video | Left | Windows and Linux carry one for a computer with no GStreamer. The Mac app has its own, so the program with video always starts. |
@@ -128,7 +128,9 @@ On a MacBook with Apple silicon, macOS 27.0.1, 16 GB, busy with other work throu
 
 ## Signing (2026-11-13)
 
-From 0.1.23 to 0.1.27 the app was signed ad hoc because the account of this edition said the owner pays for no Apple programme. That was written without looking: the Mac's keychain holds a Developer ID Application identity and a notary profile, and Cutling, the owner's own app, has shipped signed and notarized from the same Mac all along (`deploy.sh dist` in its repository). The owner said so on 2026-11-13.
+From 0.1.23 to 0.1.27 the app was signed ad hoc because the account of this edition said the owner pays for no Apple programme. That was written without looking: Cutling, the owner's own app, had shipped signed and notarized all along (`deploy.sh dist` in its repository). The owner said so on 2026-11-13.
+
+The Developer ID Application identity lies in the previous Mac's keychain file, `~/Library/Keychains/old-mac/login.keychain-db`, outside the keychain search list, and the notary profile `cutling-notary` is missing. No Mac build can be signed until the identity is imported into the login keychain and the profile stored again; `sign.sh` checks the profile first and stops without it.
 
 `tools/macos/sign.sh` does for Artosia what Cutling's script does for an Xcode app:
 
@@ -139,7 +141,7 @@ From 0.1.23 to 0.1.27 the app was signed ad hoc because the account of this edit
 | Notarize the app | `ditto -c -k --keepParent` to a ZIP, `xcrun notarytool submit --keychain-profile cutling-notary --wait`, `xcrun stapler staple Artosia.app` | The notary service takes a ZIP or a disk image, and a ticket can be stapled to an app, never to a ZIP ("Customizing the notarization workflow"). The stapled app is what the update list is made from, so a copy that updates itself holds its ticket too. |
 | Notarize the image | The image is made from the stapled app, signed, submitted the same way and stapled | A Mac with no network then opens both. |
 
-The profile `cutling-notary` is the owner's one notary credential on this Mac, made for Cutling with `notarytool store-credentials`; it names the Apple account, not an app.
+The profile `cutling-notary` is the owner's one notary credential, made for Cutling with `notarytool store-credentials`; it names the Apple account, not an app.
 
 **The keychain is closed to a shell that came in over SSH**: `codesign` ends with `errSecInternalComponent` and `notarytool` with `keychainLocked`, and opening it takes the Mac's password, which nobody but its owner types. So `tools/macos/in-login-session.sh` writes the call into a `.command` file and opens it with Terminal, where the person signed in at the Mac has the keychain open, and waits for it. A release therefore opens one Terminal window on the Mac, and needs somebody signed in there.
 

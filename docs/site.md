@@ -57,12 +57,11 @@ shows only when its download exists: no row, no link and no word for it otherwis
   which always answers with the newest release's setup ([setup.md](setup.md)). The zip of the same
   release is the second way, in the Windows row, for a computer with no internet. The Linux row
   leads with the one-line install and a copy button ([linux.md](linux.md)); its link is
-  `Artosia-linux-x86_64.tar.gz` (every release from 0.1.22, [linux.md](linux.md)); the Mac link is
-  `Artosia-macos-aarch64.dmg` (Apple silicon, every release from 0.1.23, [macos.md](macos.md)).
-  Both name the release the page was built for (`releases/download/v<version>/`), never `latest`:
-  a release whose Linux build failed carries Windows only (`tools/publish.sh`), and `latest` would
-  then answer 404. `tools/publish-site.sh` refuses to build from a release with no Linux package,
-  so the page keeps its last deploy and its links keep working.
+  `Artosia-linux-x86_64.tar.gz` ([linux.md](linux.md)); the Mac link is
+  `Artosia-macos-aarch64.dmg` (Apple silicon, [macos.md](macos.md)).
+  Each names the newest release that carries its file (`newest_with` in `tools/publish-site.sh`),
+  never `latest`: a release can go out without either (`tools/publish.sh`), and `latest` would
+  then answer 404. The README sends Linux and Mac readers to this page for the same reason.
 - Each download button and link carries its system's mark before the words (`{{icon:windows}}`, `{{icon:apple}}`, `{{icon:linux}}` in
   `page.html`; the build puts the SVG of `site/img/icons/` in, drawn in the words' colour), as Audacity's download page does; a mark
   alone, as FreeShow and VLC have it, was left because it cannot be read aloud. The three are Font Awesome Free 6.7.2 (CC BY 4.0;
