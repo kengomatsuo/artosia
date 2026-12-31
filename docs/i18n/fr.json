@@ -225,14 +225,14 @@
   "why": "says the choice"
  },
  "CMD_REMOTE": {
-  "text": "Télécommande",
-  "back": "Remote control",
-  "why": "word volunteers say"
+  "text": "Téléphone",
+  "back": "Phone",
+  "why": "The device word, the same as the status bar button"
  },
  "CMD_REMOTE_DETAIL": {
-  "text": "Un téléphone du même Wi-Fi change les diapos",
-  "back": "A phone on the same Wi-Fi changes the slides",
-  "why": "'sur ce Wi-Fi' read as translated"
+  "text": "Suivre le culte ou le conduire depuis un téléphone",
+  "back": "Follow the service or lead it from a phone",
+  "why": "Suivre as on the projector's invitation"
  },
  "CMD_IMPORT_FOLDER": {
   "text": "Importer un dossier de chants",
@@ -746,9 +746,9 @@
   "why": "state"
  },
  "REMOTE_ON": {
-  "text": "Télécommande activée",
-  "back": "Remote control on",
-  "why": "activé"
+  "text": "Téléphones autorisés",
+  "back": "Phones allowed",
+  "why": "The state of the switch, in its own word"
  },
  "output_on_screen": {
   "text": "Projecteur sur l'écran {number}",
@@ -1955,19 +1955,14 @@
   "why": "multiplication sign, not the letter x"
  },
  "REMOTE_SWITCH": {
-  "text": "Télécommande activée",
-  "back": "Remote control on",
-  "why": "same name as the dialog"
+  "text": "Autoriser les téléphones",
+  "back": "Allow phones",
+  "why": "The same words as the drawn label"
  },
  "REMOTE_SWITCH_DETAIL": {
-  "text": "Un téléphone du même Wi-Fi peut changer les diapos",
-  "back": "A phone on the same Wi-Fi can change the slides",
-  "why": "'sur ce Wi-Fi' read as translated"
- },
- "REMOTE_SCAN": {
-  "text": "Scannez le code ou tapez l'adresse",
-  "back": "Scan the code or type the address",
-  "why": "vous"
+  "text": "Autoriser les téléphones",
+  "back": "Allow phones",
+  "why": "Infinitive label, a permission"
  },
  "REMOTE_PIN": {
   "text": "Code PIN",
@@ -1980,9 +1975,9 @@
   "why": "names no button"
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "Le pare-feu bloque les téléphones. Désactivez puis réactivez la télécommande.",
-  "back": "The firewall blocks the phones. Switch the remote off and on again.",
-  "why": "does not blame"
+  "text": "Le pare-feu bloque les téléphones. Désactivez puis réactivez ce bouton pour autoriser.",
+  "back": "The firewall blocks the phones. Switch this button off then on again to allow.",
+  "why": "Points at the switch, which this table calls bouton"
  },
  "phones": {
   "text": {
@@ -1994,9 +1989,9 @@
   "why": "zero is its own statement"
  },
  "remote_failed": {
-  "text": "La télécommande n'a pas démarré : {problem}",
-  "back": "The remote did not start: {problem}",
-  "why": "reason after a colon"
+  "text": "Les téléphones ne peuvent pas se connecter : {problem}",
+  "back": "The phones cannot connect: {problem}",
+  "why": "Phones as subject, reason after the colon"
  },
  "IMPORT_FOUND": {
   "text": "Chants et Bibles seront copiés ici. EasiSlides n'est pas modifié.",
@@ -5248,9 +5243,9 @@
   "why": "purpose of the page"
  },
  "HELP_PHONE": {
-  "text": "Changez de diapo avec un téléphone, d'où vous voulez. Il n'y a rien à installer, son navigateur Internet suffit.",
-  "back": "Change slide with a phone, from wherever you like. There is nothing to install, its internet browser is enough.",
-  "why": "freedom, no install"
+  "text": "Chacun suit les textes sur son téléphone, et la personne qui conduit change les diapos et corrige les textes depuis le sien. Rien à installer.",
+  "back": "Everyone follows the texts on their phone, and the person who leads changes the slides and corrects the texts from theirs. Nothing to install.",
+  "why": "Readers, then the leader, then nothing to install"
  },
  "HELP_LISTEN": {
   "text": "Artosia écoute la salle et propose le chant ou le verset reconnu. C'est toujours vous qui décidez de projeter.",
@@ -5273,19 +5268,19 @@
   "why": "button and place"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "Le téléphone doit être sur le même Wi-Fi que l'ordinateur. Il pourra alors changer de diapo et chercher un chant.",
-  "back": "The phone must be on the same Wi-Fi as the computer. It can then change slide and look for a song.",
-  "why": "condition, then ability"
+  "text": "Les téléphones peuvent ensuite suivre les textes ou changer de diapo.",
+  "back": "Phones can then follow the texts or change slide.",
+  "why": "No Wi-Fi condition any more"
  },
  "GUIDE_PHONE_SWITCH": {
-  "text": "Activez la télécommande, puis scannez le code",
-  "back": "Turn on the remote control, then scan the code",
-  "why": "two acts"
+  "text": "Activez ce bouton, puis scannez l'un des codes",
+  "back": "Switch on this button, then scan one of the codes",
+  "why": "The switch is pointed at, no longer called by the old feature name"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Une page web s'ouvre sur le téléphone. Tapez-y le code PIN affiché ici, et tout est prêt.",
-  "back": "A web page opens on the phone. Type the PIN shown here, and all is ready.",
-  "why": "Number of digits removed"
+  "text": "Le code de gauche permet à tous de suivre. Celui de droite est pour la personne qui conduit le culte.",
+  "back": "The left code lets everyone follow. The right one is for the person who leads the service.",
+  "why": "Tells the two codes apart by side"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "Cliquez sur « Écoute », en bas de la fenêtre",
@@ -5763,15 +5758,10 @@
   "back": "Editing",
   "why": "Noun parallel to Pilotage"
  },
- "PHONE_EDIT_PIN": {
-  "text": "Second code pour modifier",
-  "back": "Second code for changing",
-  "why": "Label"
- },
- "PHONE_EDIT_RULE": {
-  "text": "Un téléphone ne modifie rien sans votre accord. Éteindre la télécommande annule l'accord.",
-  "back": "A phone changes nothing without your consent. Turning the remote off cancels the consent.",
-  "why": "telegram style made into sentences"
+ "PHONE_CONTROL_EDIT": {
+  "text": "Pilotage et édition",
+  "back": "Control and editing",
+  "why": "The two words of the row's switch"
  },
  "PHONE_EDIT_BUSY": {
   "text": "Changement du téléphone refusé, vous modifiez déjà ce texte ici",
@@ -5793,6 +5783,21 @@
    "kind": "Phone {number}, {kind}"
   },
   "why": "Table's word"
+ },
+ "PHONE_REMOVE": {
+  "text": "Retirer",
+  "back": "Take away",
+  "why": "The table's mild verb; Supprimer deletes a song"
+ },
+ "phone_remove": {
+  "text": "Retirer {name}",
+  "back": "Take away {name}",
+  "why": "Verb of the button, then the row's name"
+ },
+ "phone_removed": {
+  "text": "Retiré : {name}",
+  "back": "Taken away: {name}",
+  "why": "Participle before a colon, as the other notices with Undo have it"
  },
  "STYLE_GREIGE": {
   "text": "Bulletin",
@@ -6628,32 +6633,17 @@
  "PHONE_WATCH": {
   "text": "Lecture",
   "back": "Reading",
-  "why": "Noun like Pilotage and Édition"
- },
- "PHONE_CODE_FOR": {
-  "text": "Droits du téléphone qui scanne",
-  "back": "Rights of the phone that scans",
-  "why": "Short heading over the choices"
- },
- "PHONE_WATCH_SWITCH": {
-  "text": "Chacun peut suivre les textes sur son téléphone",
-  "back": "Everyone can follow the texts on their phone",
-  "why": "Suivre is what one does in church"
- },
- "PHONE_WATCH_HINT": {
-  "text": "Pas de code PIN à taper. Chacun choisit sa langue de lecture.",
-  "back": "No PIN to type. Everyone chooses their reading language.",
-  "why": "Code PIN as in the dialog"
+  "why": "The noun of the count beside it, and a noun like the title of the card beside it"
  },
  "PHONE_SHOW_CODE": {
-  "text": "Projeter le code QR",
-  "back": "Project the QR code",
-  "why": "The table's verb projeter"
+  "text": "Projeter pour la salle",
+  "back": "Project for the room",
+  "why": "Projeter is the one verb for showing to the room"
  },
  "PHONE_HIDE_CODE": {
-  "text": "Retirer le code QR",
-  "back": "Remove the QR code",
-  "why": "Retirer as for messages"
+  "text": "Retirer du projecteur",
+  "back": "Take off the projector",
+  "why": "Retirer as the old button said"
  },
  "watchers": {
   "text": {
@@ -6679,20 +6669,20 @@
   "back": "Connect even without the church Wi-Fi",
   "why": "Names the freedom"
  },
- "PHONE_FAR_HINT": {
-  "text": "Cet ordinateur doit avoir Internet. Les envois sont verrouillés : seul un téléphone ayant le code les ouvre.",
-  "back": "This computer must have Internet. What is sent is locked: only a phone with the code opens it.",
-  "why": "Verrouillés is an everyday word"
- },
  "PHONE_FAR_WAITING": {
-  "text": "Ouverture de la connexion Internet",
-  "back": "Opening the Internet connection",
-  "why": "Passing state"
+  "text": "Connexion en cours",
+  "back": "Connection in progress",
+  "why": "In progress"
+ },
+ "PHONE_FAR_READY": {
+  "text": "Connecté",
+  "back": "Connected",
+  "why": "Finished form"
  },
  "PHONE_FAR_LOST": {
-  "text": "Cet ordinateur n'a pas Internet. Seuls les téléphones sur le Wi-Fi de l'église marchent. Nouvelle tentative.",
-  "back": "This computer has no Internet. Only phones on the church Wi-Fi work. New attempt.",
-  "why": "Calm, says what still works"
+  "text": "Pas d'Internet. Les codes ne marchent que sur le Wi-Fi de l'église.",
+  "back": "No internet. The codes only work on the church's Wi-Fi.",
+  "why": "Two calm sentences"
  },
  "JOIN_FAR": {
   "text": "Scannez ce code avec votre téléphone",
@@ -6730,9 +6720,9 @@
   "why": "Clause after a colon"
  },
  "WHY_PLACE_TAKEN": {
-  "text": "un autre logiciel la bloque, redémarrez l'ordinateur",
-  "back": "another program blocks it, restart the computer",
-  "why": "La is the télécommande of the sentence"
+  "text": "un autre logiciel bloque l'accès, redémarrez l'ordinateur",
+  "back": "another program blocks the way in, restart the computer",
+  "why": "No pronoun pointing back: the sentence before the colon now has phones as its subject"
  },
  "WHY_NO_NETWORK": {
   "text": "l'ordinateur a refusé d'ouvrir la connexion",
@@ -6925,6 +6915,16 @@
   "back": "As the page has it",
   "why": "No full stop"
  },
+ "WEB_MAKE_CHORUS": {
+  "text": "Marquer comme refrain",
+  "back": "Make it the chorus",
+  "why": "The table's own name for the part"
+ },
+ "WEB_MAKE_VERSE": {
+  "text": "Marquer comme couplet",
+  "back": "Make it a verse",
+  "why": "The table's own name for the part"
+ },
  "WEB_MEND_SPELLING": {
   "text": "Corriger l’orthographe",
   "back": "Correct the spelling",
@@ -6994,8 +6994,8 @@
   "why": "Plain fact, with the song and lyrics words of the table"
  },
  "PHONE_ON_WIFI": {
-  "text": "Sur le Wi-Fi de l’église, même sans internet",
-  "back": "On the church's Wi-Fi, also without internet",
-  "why": "Label over the second address"
+  "text": "Wi-Fi de l'église",
+  "back": "The church's Wi-Fi",
+  "why": "No preposition, to stay inside twenty characters"
  }
 }

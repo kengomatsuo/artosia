@@ -220,14 +220,14 @@
   "why": "显示器 is the hardware"
  },
  "CMD_REMOTE": {
-  "text": "手机遥控",
-  "back": "Phone remote",
-  "why": "遥控 is what people say"
+  "text": "手机",
+  "back": "Phone",
+  "why": "The device word, the same as the status bar button"
  },
  "CMD_REMOTE_DETAIL": {
-  "text": "同一个Wi-Fi下的手机可以切换幻灯片",
-  "back": "Phones on the same Wi-Fi can change the slides",
-  "why": "full sentence"
+  "text": "用手机一起看歌词，或遥控整场聚会",
+  "back": "Use a phone to read the words together, or remote-control the whole service",
+  "why": "一起看 as on the projector's invitation; 遥控 is the table's word for control"
  },
  "CMD_IMPORT_FOLDER": {
   "text": "导入文件夹中的诗歌",
@@ -742,9 +742,9 @@
   "why": "plain"
  },
  "REMOTE_ON": {
-  "text": "手机遥控已开启",
-  "back": "The phone remote is on",
-  "why": "开/关"
+  "text": "手机可以连接了",
+  "back": "Phones can connect now",
+  "why": "A state; 连接 as in the count of phones"
  },
  "output_on_screen": {
   "text": "投影屏在显示器{number}上",
@@ -1951,19 +1951,14 @@
   "why": "plain"
  },
  "REMOTE_SWITCH": {
-  "text": "手机遥控",
-  "back": "Phone remote",
-  "why": "same as dialog title"
+  "text": "允许手机连接",
+  "back": "Allow phones to connect",
+  "why": "The same words as the drawn label"
  },
  "REMOTE_SWITCH_DETAIL": {
-  "text": "同一个Wi-Fi下的手机可以切换幻灯片",
-  "back": "Phones on the same Wi-Fi can change the slides",
-  "why": "full sentence"
- },
- "REMOTE_SCAN": {
-  "text": "用手机扫描二维码，或输入下面的网址",
-  "back": "Scan the square code with the phone, or type the address below",
-  "why": "instruction"
+  "text": "允许手机连接",
+  "back": "Allow phones to connect",
+  "why": "A permission, no network condition"
  },
  "REMOTE_PIN": {
   "text": "PIN码",
@@ -1976,9 +1971,9 @@
   "why": "names no button"
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "电脑的防火墙正在拒绝手机连接。把手机遥控关掉再打开，会重新弹出权限窗口。",
-  "back": "The computer's firewall is turning phones away. Switch the phone remote off and on again and the permission window comes back.",
-  "why": "not blaming"
+  "text": "电脑的防火墙正在拒绝手机连接。把这个开关关掉再打开，会重新弹出权限窗口。",
+  "back": "The computer's firewall is refusing phone connections. Turn this switch off and on again, and the permission window pops up again.",
+  "why": "Points at the switch instead of naming it"
  },
  "phones": {
   "text": {
@@ -1989,9 +1984,9 @@
   "why": "zero is its own statement"
  },
  "remote_failed": {
-  "text": "手机遥控无法启动：{problem}",
-  "back": "The phone remote could not start: {problem}",
-  "why": "reason after colon"
+  "text": "手机无法连接：{problem}",
+  "back": "Phones cannot connect: {problem}",
+  "why": "Phones as subject, reason after the colon"
  },
  "IMPORT_FOUND": {
   "text": "旧程序里的诗歌和圣经都会复制过来，旧程序保持不变。",
@@ -5205,9 +5200,9 @@
   "why": "显示器 is the only word for the hardware"
  },
  "HELP_PHONE": {
-  "text": "拿着手机，走到哪里都能切换幻灯片。不用装应用，用手机浏览器打开就行。",
-  "back": "With a phone in hand you can change slides wherever you go. No app to install, just open it in the phone's browser.",
-  "why": "freedom, then ease"
+  "text": "会众可以用自己的手机一起看，带领的人可以用手机切换幻灯片、修改文字。手机不用装应用，有浏览器就行。",
+  "back": "The congregation can read along on their own phones, and the person leading can switch slides and change text from a phone. The phone needs no app, a browser is enough.",
+  "why": "Readers, then the leader, then nothing to install"
  },
  "HELP_LISTEN": {
   "text": "Artosia听现场的声音，推荐正在唱的诗歌或正在读的经文。要不要上屏，由你决定。",
@@ -5230,19 +5225,19 @@
   "why": "quotes the button"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "手机和电脑要连同一个Wi-Fi。连上后，手机能切换幻灯片、搜索诗歌、发通知。",
-  "back": "Phone and computer must be on the same Wi-Fi. Once connected, the phone can change slides, search songs and send notices.",
-  "why": "condition, then gain"
+  "text": "打开后，手机可以一起看，也可以切换幻灯片。",
+  "back": "Once it is open, phones can read along, and can also switch the slides.",
+  "why": "No Wi-Fi condition any more"
  },
  "GUIDE_PHONE_SWITCH": {
-  "text": "打开“手机遥控”，再用手机扫二维码",
-  "back": "Turn on \"Phone remote\", then scan the QR code with the phone",
-  "why": "扫二维码 is what everyone says"
+  "text": "打开开关，再用手机扫其中一个二维码",
+  "back": "Turn on the switch, then scan one of the QR codes with a phone",
+  "why": "The switch is no longer called by the old feature name"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "手机上会打开一个网页。输入电脑上显示的数字，就能开始遥控。",
-  "back": "A web page opens on the phone. Enter the digits shown on the computer to start.",
-  "why": "Number of digits removed"
+  "text": "左边的二维码给大家一起看。右边的给带领的人用。",
+  "back": "The QR code on the left is for everyone to read along. The one on the right is for the person who leads.",
+  "why": "Tells the two codes apart by side"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "点窗口底部的“语音识别”",
@@ -5709,15 +5704,10 @@
   "back": "Can edit",
   "why": "level above, same 编辑 as the Edit button"
  },
- "PHONE_EDIT_PIN": {
-  "text": "编辑专用PIN码",
-  "back": "PIN code just for editing",
-  "why": "PIN码 is the existing label"
- },
- "PHONE_EDIT_RULE": {
-  "text": "在这里允许之前，手机不能改文字。关闭手机遥控，所有手机的权限都会收回。",
-  "back": "Until you allow it here, a phone cannot change the words. Turn the phone remote off and every phone loses its permission.",
-  "why": "文字 is the everyday word for slide words"
+ "PHONE_CONTROL_EDIT": {
+  "text": "遥控和编辑",
+  "back": "Control and edit",
+  "why": "The two words of the row's switch, without 只 and 可"
  },
  "PHONE_EDIT_BUSY": {
   "text": "手机的修改已丢弃，因为这里正在编辑同一项",
@@ -5736,6 +5726,21 @@
   },
   "back": "Phone {number} / Phone {number}, {kind}",
   "why": "phone word, number, then kind after a comma"
+ },
+ "PHONE_REMOVE": {
+  "text": "移除",
+  "back": "Remove",
+  "why": "Mild, not 删除 which deletes a song"
+ },
+ "phone_remove": {
+  "text": "移除{name}",
+  "back": "Remove {name}",
+  "why": "The name starts with 手机, so no space is needed"
+ },
+ "phone_removed": {
+  "text": "已移除{name}",
+  "back": "Removed {name}",
+  "why": "已 for the finished act, like the other notices with Undo"
  },
  "STYLE_GREIGE": {
   "text": "素纸",
@@ -6569,34 +6574,19 @@
   "why": "Same form as the logo state"
  },
  "PHONE_WATCH": {
-  "text": "只阅读",
-  "back": "Only read",
-  "why": "Parallel to 只遥控 and 可编辑"
- },
- "PHONE_CODE_FOR": {
-  "text": "扫码手机的权限",
-  "back": "Rights of the phone that scans",
-  "why": "权限 is the table's word"
- },
- "PHONE_WATCH_SWITCH": {
-  "text": "让会众用自己的手机看歌词和经文",
-  "back": "Let the congregation read lyrics and scripture on their own phones",
-  "why": "会众 as in the table"
- },
- "PHONE_WATCH_HINT": {
-  "text": "这些手机不需要PIN码，每个人自己选择阅读的语言",
-  "back": "These phones need no PIN, everyone chooses their reading language",
-  "why": "One line, two facts"
+  "text": "一起看",
+  "back": "Read together",
+  "why": "The words of the projector's invitation"
  },
  "PHONE_SHOW_CODE": {
-  "text": "把二维码上屏",
-  "back": "Put the QR code on screen",
-  "why": "The table's verb 上屏"
+  "text": "上屏给全场看",
+  "back": "Put on screen for the whole room",
+  "why": "上屏 is the one verb for showing to the room"
  },
  "PHONE_HIDE_CODE": {
-  "text": "隐藏二维码",
-  "back": "Hide the QR code",
-  "why": "隐藏 as for messages"
+  "text": "从投影屏上撤下",
+  "back": "Take down from the projector screen",
+  "why": "The table's phrase for taking something off the projector"
  },
  "watchers": {
   "text": {
@@ -6621,20 +6611,20 @@
   "back": "Phones can join without the church Wi-Fi",
   "why": "Names the freedom"
  },
- "PHONE_FAR_HINT": {
-  "text": "这台电脑需要连上网络。发出的内容会上锁，只有扫过二维码的手机才能打开。",
-  "back": "This computer needs to be online. What is sent is locked, only a phone that scanned the QR code can open it.",
-  "why": "上锁 is an everyday word"
- },
  "PHONE_FAR_WAITING": {
-  "text": "正在准备网络连接",
-  "back": "Preparing the internet connection",
-  "why": "Passing state"
+  "text": "正在连接",
+  "back": "Connecting",
+  "why": "In progress"
+ },
+ "PHONE_FAR_READY": {
+  "text": "已连接",
+  "back": "Connected",
+  "why": "Finished form, as in the count of phones"
  },
  "PHONE_FAR_LOST": {
-  "text": "这台电脑没有连上网络，目前只有连着教会Wi-Fi的手机能用。程序正在重试。",
-  "back": "This computer is not online, for now only phones on the church Wi-Fi work. The program is retrying.",
-  "why": "Table phrases"
+  "text": "没有网络。这些二维码只能在教会Wi-Fi下使用。",
+  "back": "No internet. These QR codes can only be used on the church Wi-Fi.",
+  "why": "网络 is the table's word for the internet"
  },
  "JOIN_FAR": {
   "text": "请用手机相机扫描二维码",
@@ -6865,6 +6855,16 @@
   "back": "As the page has it",
   "why": "No full stop"
  },
+ "WEB_MAKE_CHORUS": {
+  "text": "设为副歌",
+  "back": "Make it the chorus",
+  "why": "The table's own name for the part"
+ },
+ "WEB_MAKE_VERSE": {
+  "text": "设为主歌",
+  "back": "Make it a verse",
+  "why": "The table's own name for the part"
+ },
  "WEB_MEND_SPELLING": {
   "text": "改正拼写",
   "back": "Correct the spelling",
@@ -6933,8 +6933,8 @@
   "why": "Plain fact, with the song and lyrics words of the table"
  },
  "PHONE_ON_WIFI": {
-  "text": "连教会 Wi-Fi 时，没有网络也能用",
-  "back": "On the church's Wi-Fi, also without internet",
-  "why": "Label over the second address"
+  "text": "在教会Wi-Fi下",
+  "back": "On the church Wi-Fi",
+  "why": "Label over the address"
  }
 }

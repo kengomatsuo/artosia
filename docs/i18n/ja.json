@@ -220,14 +220,14 @@
   "why": "ステージ for the band"
  },
  "CMD_REMOTE": {
-  "text": "スマホリモコン",
-  "back": "Phone remote",
-  "why": "リモコン is what volunteers say"
+  "text": "スマホ",
+  "back": "Phone",
+  "why": "The device word, the same as the status bar button"
  },
  "CMD_REMOTE_DETAIL": {
-  "text": "同じWi-Fiのスマホでスライドを操作できます",
-  "back": "Phones on the same Wi-Fi can control the slides",
-  "why": "Full sentence"
+  "text": "スマホで一緒に読んだり、礼拝を進めたりできます",
+  "back": "With a phone you can read along or move the service forward",
+  "why": "一緒に読む as on the projector's invitation"
  },
  "CMD_IMPORT_FOLDER": {
   "text": "フォルダーから曲を取り込む",
@@ -740,9 +740,9 @@
   "why": "Standard phrase"
  },
  "REMOTE_ON": {
-  "text": "スマホリモコン オン",
-  "back": "Phone remote on",
-  "why": "オン pair"
+  "text": "スマホを接続できます",
+  "back": "Phones can be connected",
+  "why": "A state"
  },
  "output_on_screen": {
   "text": "モニター{number}に映しています",
@@ -1949,19 +1949,14 @@
   "why": "拡大率 for system zoom"
  },
  "REMOTE_SWITCH": {
-  "text": "スマホリモコン",
-  "back": "Phone remote",
-  "why": "Same as the dialog title"
+  "text": "スマホの接続を許可",
+  "back": "Allow phones to connect",
+  "why": "The same words as the drawn label"
  },
  "REMOTE_SWITCH_DETAIL": {
-  "text": "同じWi-Fiのスマホでスライドを操作できます",
-  "back": "Phones on the same Wi-Fi can control the slides",
-  "why": "Full sentence"
- },
- "REMOTE_SCAN": {
-  "text": "スマホでQRコードを読むかアドレスを入力",
-  "back": "Read the QR code with the phone or type the address",
-  "why": "QR code is what people say"
+  "text": "スマホの接続を許可",
+  "back": "Allow phones to connect",
+  "why": "Noun-ending label, a permission"
  },
  "REMOTE_PIN": {
   "text": "PIN",
@@ -1974,9 +1969,9 @@
   "why": "Round 23, rewritten from the reader marks"
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "パソコンの安全機能が接続を止めています。オフにしてオンにすると、許可の確認が表示されます。",
-  "back": "The computer's safety function is stopping the connection. Turn off and on and the permission request appears.",
-  "why": "No ファイアウォール"
+  "text": "パソコンの安全機能が接続を止めています。一度オフにして入れ直すと、許可の確認が出ます。",
+  "back": "The computer's safety function is stopping connections. Turn it off once and on again, and the permission check appears.",
+  "why": "The switch is right above, so it is not named"
  },
  "phones": {
   "text": {
@@ -1987,9 +1982,9 @@
   "why": "台 counts devices"
  },
  "remote_failed": {
-  "text": "スマホリモコンを始められませんでした：{problem}",
-  "back": "Could not start the phone remote: {problem}",
-  "why": "Reason after a colon"
+  "text": "スマホを接続できません：{problem}",
+  "back": "Phones cannot be connected: {problem}",
+  "why": "Phones as the thing spoken of, reason after the colon"
  },
  "IMPORT_FOUND": {
   "text": "EasiSlidesの曲と聖書をすべてコピーします。EasiSlides側はそのままです。",
@@ -5203,9 +5198,9 @@
   "why": "Job as people say it"
  },
  "HELP_PHONE": {
-  "text": "会場のどこからでも、スマホでスライドを送れます。何も入れなくても、いつものインターネットの画面で使えます。",
-  "back": "Move slides by phone from anywhere in the room. Nothing to install, it works in the usual internet screen.",
-  "why": "No word for browser"
+  "text": "会場の皆さんは自分のスマホで一緒に読め、進行役はスマホでスライドを送り、文字も直せます。何も入れずに、いつものインターネットの画面で使えます。",
+  "back": "Everyone in the room can read along on their own phone, and whoever runs the service sends slides and also corrects text from a phone. Nothing is installed; it works in the usual internet screen.",
+  "why": "進行役 for whoever leads; the table's own phrase for the browser"
  },
  "HELP_LISTEN": {
   "text": "会場の音を聞き取り、歌っている曲や読んでいる聖書箇所を候補に出します。映すかどうかは、いつも自分で決めます。",
@@ -5228,9 +5223,9 @@
   "why": "Button by name"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "スマホを、このパソコンと同じWi-Fiにつないでください。スライドを進めたり、曲を探したりできます。",
-  "back": "Please connect the phone to the same Wi-Fi as this computer. You can move slides and look for songs.",
-  "why": "Condition, then gain"
+  "text": "スマホで一緒に読んだり、スライドを進めたりできるようになります。",
+  "back": "Phones become able to read along or move the slides forward.",
+  "why": "No Wi-Fi condition any more"
  },
  "GUIDE_PHONE_SWITCH": {
   "text": "オンにして、スマホのカメラをQRコードに向けましょう",
@@ -5238,9 +5233,9 @@
   "why": "QR code is everyday Japanese"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "スマホにページが開いたら、この画面に出ている数字を入れます。すぐにスライドを動かせます。",
-  "back": "When the page opens on the phone, enter the number on this screen. You can move slides at once.",
-  "why": "Number of digits removed"
+  "text": "左のQRコードは、皆さんが一緒に読むためのものです。右は進行役が使います。",
+  "back": "The QR code on the left is for everyone to read along. The right one is used by whoever runs the service.",
+  "why": "Tells the two codes apart by side"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "画面の下にある「曲の認識」を押しましょう",
@@ -5707,15 +5702,10 @@
   "back": "Editing allowed",
   "why": "one word above operating"
  },
- "PHONE_EDIT_PIN": {
-  "text": "編集用の別のPIN",
-  "back": "Another PIN for editing",
-  "why": "PIN is the existing label"
- },
- "PHONE_EDIT_RULE": {
-  "text": "許可するまで、文字は変えられません。スマホリモコンをオフにすると、許可はすべて外れます。",
-  "back": "Until you allow it, words cannot be changed. When the phone remote is turned off, all permissions come off.",
-  "why": "plain polite register, 文字 for slide words"
+ "PHONE_CONTROL_EDIT": {
+  "text": "操作と編集",
+  "back": "Control and edit",
+  "why": "The two words of the row's switch, without のみ and 可"
  },
  "PHONE_EDIT_BUSY": {
   "text": "スマホの変更は反映されませんでした。こちらで同じ内容を編集中です",
@@ -5734,6 +5724,21 @@
   },
   "back": "Phone {number} / Phone {number}, {kind}",
   "why": "phone word, number, kind after a comma"
+ },
+ "PHONE_REMOVE": {
+  "text": "外す",
+  "back": "Take off",
+  "why": "Mild, the table's word for taking something out; 削除 would sound like erasing"
+ },
+ "phone_remove": {
+  "text": "{name}を外す",
+  "back": "Take off {name}",
+  "why": "Name first, then the verb of the button"
+ },
+ "phone_removed": {
+  "text": "{name}を外しました",
+  "back": "Took off {name}",
+  "why": "Polite past like the other notices with Undo"
  },
  "STYLE_GREIGE": {
   "text": "印刷物風",
@@ -6567,34 +6572,19 @@
   "why": "Same form as the logo state"
  },
  "PHONE_WATCH": {
-  "text": "閲覧のみ",
-  "back": "Viewing only",
-  "why": "Parallel to 操作のみ and 編集可"
- },
- "PHONE_CODE_FOR": {
-  "text": "読み取ったスマホにできること",
-  "back": "What a phone that scanned can do",
-  "why": "Plain heading over the choices"
- },
- "PHONE_WATCH_SWITCH": {
-  "text": "会場の全員が自分のスマホで読めるようにする",
-  "back": "Let everyone in the room read on their own phone",
-  "why": "A setting label that says for all"
- },
- "PHONE_WATCH_HINT": {
-  "text": "PINはいりません。読む言語は一人ひとりが選べます。",
-  "back": "No PIN needed. Each person can choose the reading language.",
-  "why": "Two short polite sentences"
+  "text": "一緒に読む",
+  "back": "Read together",
+  "why": "The words of the projector's invitation"
  },
  "PHONE_SHOW_CODE": {
-  "text": "QRコードを会場に映す",
-  "back": "Show the QR code to the room",
-  "why": "The table's verb 映す"
+  "text": "プロジェクターに映す",
+  "back": "Show on the projector",
+  "why": "映す is the one verb for showing to the room"
  },
  "PHONE_HIDE_CODE": {
-  "text": "QRコードを消す",
-  "back": "Clear the QR code",
-  "why": "消す as for messages"
+  "text": "プロジェクターから消す",
+  "back": "Clear from the projector",
+  "why": "消す as the old button said"
  },
  "watchers": {
   "text": {
@@ -6619,20 +6609,20 @@
   "back": "Let phones connect even without the church Wi-Fi",
   "why": "A setting label naming the freedom"
  },
- "PHONE_FAR_HINT": {
-  "text": "このパソコンにネット接続が必要です。送る内容には鍵がかかり、QRコードを読んだスマホだけが開けます。",
-  "back": "This computer needs an internet connection. What is sent is locked, only a phone that read the QR code can open it.",
-  "why": "鍵がかかる instead of a technical word"
- },
  "PHONE_FAR_WAITING": {
-  "text": "インターネット接続を準備中",
-  "back": "Preparing the internet connection",
-  "why": "Passing state"
+  "text": "接続を準備中",
+  "back": "Preparing the connection",
+  "why": "準備中 keeps it apart from 接続中, which the table uses for phones already joined"
+ },
+ "PHONE_FAR_READY": {
+  "text": "つながりました",
+  "back": "It is connected",
+  "why": "つながる as in the count of phones"
  },
  "PHONE_FAR_LOST": {
-  "text": "インターネットに未接続です。今は教会のWi-Fiのスマホだけ使えます。再接続を試しています。",
-  "back": "Not connected to the internet. For now only phones on the church Wi-Fi work. Trying to reconnect.",
-  "why": "Table phrases"
+  "text": "インターネットに未接続です。QRコードは教会のWi-Fiでだけ使えます。",
+  "back": "Not connected to the internet. The QR codes can be used only on the church Wi-Fi.",
+  "why": "Two calm sentences"
  },
  "JOIN_FAR": {
   "text": "スマホのカメラをQRコードに向けてください",
@@ -6863,6 +6853,16 @@
   "back": "As the page has it",
   "why": "No full stop"
  },
+ "WEB_MAKE_CHORUS": {
+  "text": "サビにする",
+  "back": "Make it the chorus",
+  "why": "The table's own name for the part"
+ },
+ "WEB_MAKE_VERSE": {
+  "text": "番にする",
+  "back": "Make it a verse",
+  "why": "The table's own name for the part"
+ },
  "WEB_MEND_SPELLING": {
   "text": "表記を直す",
   "back": "Correct the spelling",
@@ -6931,8 +6931,8 @@
   "why": "Plain fact, with the song and lyrics words of the table"
  },
  "PHONE_ON_WIFI": {
-  "text": "教会のWi-Fiなら、ネットなしでも",
-  "back": "On the church's Wi-Fi, also without internet",
-  "why": "Label over the second address"
+  "text": "教会のWi-Fiで",
+  "back": "On the church Wi-Fi",
+  "why": "Label over the address"
  }
 }

@@ -210,14 +210,14 @@
   "why": "monitor for hardware"
  },
  "CMD_REMOTE": {
-  "text": "Remote ponsel",
-  "back": "Phone remote",
-  "why": "'remote' is what volunteers say for a remote control"
+  "text": "Ponsel",
+  "back": "Phone",
+  "why": "The device word, the same as the status bar button"
  },
  "CMD_REMOTE_DETAIL": {
-  "text": "Ponsel di Wi-Fi yang sama bisa mengganti slide",
-  "back": "A phone on the same Wi-Fi can change the slides",
-  "why": "Full sentence; Wi-Fi spelled so"
+  "text": "Ikut baca atau kendalikan ibadah dari ponsel",
+  "back": "Read along or control the service from a phone",
+  "why": "Reading along first; 'kendali' is the table's word for control"
  },
  "CMD_IMPORT_FOLDER": {
   "text": "Ambil lagu dari folder",
@@ -648,9 +648,9 @@
   "why": "State"
  },
  "REMOTE_ON": {
-  "text": "Remote ponsel menyala",
-  "back": "The phone remote is on",
-  "why": "New name"
+  "text": "Ponsel bisa tersambung",
+  "back": "Phones can connect",
+  "why": "A state; 'tersambung' as in the count of phones"
  },
  "output_on_screen": {
   "text": "Proyektor di monitor {number}",
@@ -1862,14 +1862,14 @@
   "why": "replaces zoom"
  },
  "REMOTE_SWITCH": {
-  "text": "Remote ponsel",
-  "back": "Phone remote",
-  "why": "Same name as the dialog"
+  "text": "Izinkan ponsel tersambung",
+  "back": "Allow phones to connect",
+  "why": "The same words as the drawn label"
  },
  "REMOTE_SWITCH_DETAIL": {
-  "text": "Ponsel di Wi-Fi yang sama bisa mengganti slide",
-  "back": "A phone on the same Wi-Fi can change the slides",
-  "why": "Full sentence"
+  "text": "Izinkan ponsel tersambung",
+  "back": "Allow phones to connect",
+  "why": "A permission, no network condition"
  },
  "REMOTE_FIREWALL_ASKING": {
   "text": "Windows akan minta izin sekali, agar ponsel bisa tersambung",
@@ -1877,14 +1877,9 @@
   "why": "Names no button, since an administrator gets a password box; says once"
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "Pengaman komputer menolak ponsel. Matikan lalu nyalakan lagi Remote ponsel dan beri izin.",
-  "back": "The computer's guard turns the phone away. Turn Phone remote off and on again and give permission.",
-  "why": "replaces firewall"
- },
- "REMOTE_SCAN": {
-  "text": "Arahkan kamera ponsel ke sini atau ketik alamatnya",
-  "back": "Point the phone's camera here or type the address",
-  "why": "replaces scan"
+  "text": "Pengaman komputer menolak ponsel. Matikan lalu nyalakan lagi, dan beri izin.",
+  "back": "The computer's guard refuses phones. Switch off then on again, and give permission.",
+  "why": "The switch is not named; it is the one right above"
  },
  "REMOTE_PIN": {
   "text": "PIN",
@@ -1900,9 +1895,9 @@
   "why": "Zero is a full statement"
  },
  "remote_failed": {
-  "text": "Remote ponsel gagal menyala: {problem}",
-  "back": "The phone remote failed to start: {problem}",
-  "why": "New name"
+  "text": "Ponsel tidak bisa tersambung: {problem}",
+  "back": "Phones cannot connect: {problem}",
+  "why": "Phones as subject, reason after the colon"
  },
  "IMPORT_FOUND": {
   "text": "Lagu dan Alkitab dari EasiSlides disalin ke sini. Aslinya tidak diubah.",
@@ -5157,9 +5152,9 @@
   "why": "purpose per display"
  },
  "HELP_PHONE": {
-  "text": "Ganti slide dari ponsel sambil berdiri di mana saja. Tidak perlu memasang aplikasi, cukup buka halamannya di ponsel.",
-  "back": "Change slides from a phone standing anywhere. No app to install, just open the page on the phone.",
-  "why": "freedom, nothing to install"
+  "text": "Jemaat ikut baca di ponsel masing-masing, dan pemimpin bisa ganti slide dan ubah teks dari ponselnya. Tidak perlu memasang aplikasi.",
+  "back": "The congregation reads along on their own phones, and the leader can change slides and change text from his phone. No need to install an app.",
+  "why": "Readers, then the leader, then nothing to install"
  },
  "HELP_LISTEN": {
   "text": "Artosia mendengarkan ibadah, lalu menyarankan lagu atau ayat yang cocok. Mau ditayangkan atau tidak, kamu yang menentukan.",
@@ -5182,9 +5177,9 @@
   "why": "one press"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "Ponsel dan komputer harus memakai Wi-Fi yang sama. Setelah itu ponsel bisa mengganti slide dan mencari lagu.",
-  "back": "Phone and computer must use the same Wi-Fi. After that the phone can change slides and search for songs.",
-  "why": "condition, then ability"
+  "text": "Setelah itu ponsel bisa ikut baca, atau mengganti slide.",
+  "back": "After that phones can read along, or change the slides.",
+  "why": "No Wi-Fi condition any more"
  },
  "GUIDE_PHONE_SWITCH": {
   "text": "Nyalakan ini, lalu arahkan kamera ponsel ke kodenya",
@@ -5192,9 +5187,9 @@
   "why": "two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "Sebuah halaman terbuka di ponsel. Ketik PIN yang tertulis di sini, lalu ponsel siap dipakai.",
-  "back": "A page opens on the phone. Type the PIN written here, then the phone is ready.",
-  "why": "Number of digits removed"
+  "text": "Kode kiri untuk jemaat ikut baca. Kode kanan untuk yang memimpin.",
+  "back": "The left code is for the congregation to read along. The right code is for the one who leads.",
+  "why": "Tells the two codes apart by side"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "Klik tombol ini di bagian bawah jendela",
@@ -5669,15 +5664,10 @@
   "back": "Change",
   "why": "Same word as the computer's Ubah button"
  },
- "PHONE_EDIT_PIN": {
-  "text": "PIN kedua untuk ubah teks",
-  "back": "Second PIN for changing text",
-  "why": "Label; teks is the table's word for slide words"
- },
- "PHONE_EDIT_RULE": {
-  "text": "Ponsel baru bisa ubah teks setelah diizinkan di sini. Remote ponsel mati, izinnya dicabut.",
-  "back": "A phone can change text only after being allowed here. Phone remote off, its permission is withdrawn.",
-  "why": "replaces same name as the feature"
+ "PHONE_CONTROL_EDIT": {
+  "text": "Kendali dan ubah",
+  "back": "Control and edit",
+  "why": "The two words of the row's switch"
  },
  "PHONE_EDIT_BUSY": {
   "text": "Perubahan ponsel dibuang karena sedang diubah di komputer ini",
@@ -5699,6 +5689,21 @@
    "kind": "Phone {number}, {kind}"
   },
   "why": "Word for phone first, number, then the kind after a comma"
+ },
+ "PHONE_REMOVE": {
+  "text": "Lepas",
+  "back": "Release",
+  "why": "Mild, not 'hapus' which deletes a song"
+ },
+ "phone_remove": {
+  "text": "Lepas {name}",
+  "back": "Release {name}",
+  "why": "Verb of the button, then the row's name"
+ },
+ "phone_removed": {
+  "text": "{name} dilepas",
+  "back": "{name} released",
+  "why": "Passive past like the other notices with Undo"
  },
  "STYLE_GREIGE": {
   "text": "Warta",
@@ -6535,34 +6540,19 @@
   "why": "Same shape as the logo state, with the table's verb tayang"
  },
  "PHONE_WATCH": {
-  "text": "Baca saja",
-  "back": "Only read",
-  "why": "Beside Kendali and Ubah it says this phone only reads"
- },
- "PHONE_CODE_FOR": {
-  "text": "Izin ponsel yang scan kode",
-  "back": "Permission of the phone that scans the code",
-  "why": "Volunteers say scan; izin is the table's word for what a phone may do"
- },
- "PHONE_WATCH_SWITCH": {
-  "text": "Semua jemaat ikut baca di ponsel masing-masing",
-  "back": "The whole congregation reads along on their own phones",
-  "why": "Ikut baca is the everyday phrase for reading along"
- },
- "PHONE_WATCH_HINT": {
-  "text": "Ponsel jemaat tidak perlu PIN. Bahasanya dipilih sendiri oleh tiap orang.",
-  "back": "The congregation's phones need no PIN. Each person picks the language.",
-  "why": "Two plain facts, PIN as in the same dialog"
+  "text": "Ikut baca",
+  "back": "Read along",
+  "why": "The words of the count beside it and of the projector's invitation"
  },
  "PHONE_SHOW_CODE": {
-  "text": "Tayangkan kode QR di proyektor",
-  "back": "Show the QR code on the projector",
-  "why": "The table's verb and noun for the projector"
+  "text": "Tayangkan di proyektor",
+  "back": "Show on the projector",
+  "why": "'Tayang' is the one verb for showing to the room"
  },
  "PHONE_HIDE_CODE": {
-  "text": "Sembunyikan kode QR",
-  "back": "Hide the QR code",
-  "why": "Same verb as hiding a message"
+  "text": "Sembunyikan dari proyektor",
+  "back": "Hide from the projector",
+  "why": "Opposite of its sibling"
  },
  "watchers": {
   "text": {
@@ -6587,20 +6577,20 @@
   "back": "Phones can connect without the church Wi-Fi",
   "why": "Names the freedom; tersambung as in the dialog"
  },
- "PHONE_FAR_HINT": {
-  "text": "Komputer ini harus tersambung ke internet. Kiriman ke ponsel dikunci, hanya terbuka dengan kode QR ini.",
-  "back": "This computer must be connected to the internet. What is sent to phones is locked and opens only with this QR code.",
-  "why": "Dikunci is plain, no technical word"
- },
  "PHONE_FAR_WAITING": {
-  "text": "Menyiapkan sambungan internet",
-  "back": "Preparing the internet connection",
-  "why": "Passing state, no action asked"
+  "text": "Menyambungkan",
+  "back": "Connecting",
+  "why": "Active form, in progress"
+ },
+ "PHONE_FAR_READY": {
+  "text": "Tersambung",
+  "back": "Connected",
+  "why": "Finished form of the same verb"
  },
  "PHONE_FAR_LOST": {
-  "text": "Komputer ini tidak ada internet. Hanya ponsel di Wi-Fi gereja yang bisa. Masih dicoba terus.",
-  "back": "This computer has no internet. Only phones on the church Wi-Fi can. Still being tried.",
-  "why": "Spoken and calm"
+  "text": "Tidak ada internet. Kode hanya untuk ponsel di Wi-Fi gereja.",
+  "back": "No internet. The codes are only for phones on the church Wi-Fi.",
+  "why": "Two calm sentences, nothing to do"
  },
  "JOIN_FAR": {
   "text": "Arahkan kamera ponsel ke kode ini",
@@ -6831,6 +6821,16 @@
   "back": "As the page has it",
   "why": "No full stop"
  },
+ "WEB_MAKE_CHORUS": {
+  "text": "Jadikan Reff",
+  "back": "Make it the chorus",
+  "why": "The table's own name for the part"
+ },
+ "WEB_MAKE_VERSE": {
+  "text": "Jadikan Bait",
+  "back": "Make it a verse",
+  "why": "The table's own name for the part"
+ },
  "WEB_MEND_SPELLING": {
   "text": "Perbaiki ejaan",
   "back": "Correct the spelling",
@@ -6899,8 +6899,8 @@
   "why": "Plain fact, with the song and lyrics words of the table"
  },
  "PHONE_ON_WIFI": {
-  "text": "Lewat Wi-Fi gereja, bisa tanpa internet",
-  "back": "On the church's Wi-Fi, also without internet",
-  "why": "Label over the second address"
+  "text": "Di Wi-Fi gereja",
+  "back": "On the church Wi-Fi",
+  "why": "Label over the address"
  }
 }

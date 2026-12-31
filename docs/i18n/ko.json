@@ -220,14 +220,14 @@
   "why": ""
  },
  "CMD_REMOTE": {
-  "text": "휴대폰 리모컨",
-  "back": "Phone remote",
-  "why": "리모컨 is what volunteers say"
+  "text": "휴대폰",
+  "back": "Phone",
+  "why": "The device word, the same as the status bar button"
  },
  "CMD_REMOTE_DETAIL": {
-  "text": "같은 Wi-Fi의 휴대폰으로 슬라이드를 넘겨요",
-  "back": "A phone on the same Wi-Fi can change the slides",
-  "why": ""
+  "text": "휴대폰으로 함께 읽거나 예배를 진행해요",
+  "back": "Read along or run the service with a phone",
+  "why": "함께 읽다 as on the projector's invitation"
  },
  "CMD_IMPORT_FOLDER": {
   "text": "폴더에서 곡 가져오기",
@@ -740,9 +740,9 @@
   "why": ""
  },
  "REMOTE_ON": {
-  "text": "휴대폰 리모컨이 켜져 있어요",
-  "back": "The phone remote is on",
-  "why": ""
+  "text": "휴대폰을 연결할 수 있어요",
+  "back": "Phones can be connected",
+  "why": "A state in the table's polite ending"
  },
  "output_on_screen": {
   "text": "프로젝터가 {number}번 모니터에 있어요",
@@ -1949,19 +1949,14 @@
   "why": ""
  },
  "REMOTE_SWITCH": {
-  "text": "휴대폰 리모컨",
-  "back": "Phone remote",
-  "why": "same as the dialog title"
+  "text": "휴대폰 연결 허용",
+  "back": "Allow phone connection",
+  "why": "The same words as the drawn label"
  },
  "REMOTE_SWITCH_DETAIL": {
-  "text": "같은 Wi-Fi의 휴대폰으로 슬라이드를 넘길 수 있어요",
-  "back": "Phones on the same Wi-Fi can change the slides",
-  "why": ""
- },
- "REMOTE_SCAN": {
-  "text": "휴대폰 카메라로 QR 코드를 찍거나 주소를 입력하세요",
-  "back": "Take the QR code with the phone camera or type the address",
-  "why": "Bare 코드 was unclear"
+  "text": "휴대폰 연결 허용",
+  "back": "Allow phone connection",
+  "why": "Noun-ending label, a permission"
  },
  "REMOTE_PIN": {
   "text": "PIN",
@@ -1974,9 +1969,9 @@
   "why": ""
  },
  "REMOTE_FIREWALL_REFUSED": {
-  "text": "방화벽이 휴대폰 연결을 막고 있어요. 휴대폰 리모컨을 껐다 켜면 허용 창이 다시 나와요.",
-  "back": "The firewall is blocking phones. Switching the phone remote off and on brings the permission window back.",
-  "why": ""
+  "text": "방화벽이 휴대폰 연결을 막고 있어요. 이 스위치를 껐다 켜면 허용 창이 다시 나와요.",
+  "back": "The firewall is blocking phone connections. Turn this switch off and on and the permission window comes up again.",
+  "why": "Points at the switch instead of naming it"
  },
  "phones": {
   "text": {
@@ -1987,9 +1982,9 @@
   "why": ""
  },
  "remote_failed": {
-  "text": "휴대폰 리모컨을 시작하지 못했어요: {problem}",
-  "back": "Could not start the phone remote: {problem}",
-  "why": ""
+  "text": "휴대폰을 연결할 수 없어요: {problem}",
+  "back": "Phones cannot be connected: {problem}",
+  "why": "Phones as the thing spoken of, reason after the colon"
  },
  "IMPORT_FOUND": {
   "text": "EasiSlides의 곡과 성경을 모두 복사해 와요. 원본은 그대로예요.",
@@ -5203,9 +5198,9 @@
   "why": "Purpose"
  },
  "HELP_PHONE": {
-  "text": "휴대폰을 들고 예배당 어디서나 슬라이드를 넘길 수 있어요. 따로 설치할 것 없이 인터넷 창만 열면 돼요.",
-  "back": "You can turn slides from anywhere in the sanctuary with a phone in hand. Nothing to install, just open an internet window.",
-  "why": "Freedom, no install"
+  "text": "교인들은 각자 휴대폰으로 함께 읽고, 인도자는 자기 휴대폰으로 슬라이드를 넘기고 글자도 고쳐요. 따로 설치할 것 없이 인터넷 창만 열면 돼요.",
+  "back": "Church members read along each on their own phone, and the leader turns slides and also corrects text from his own phone. Nothing to install, just open an internet window.",
+  "why": "인도자 is what churches call whoever leads; 인터넷 창 is the table's word for the browser"
  },
  "HELP_LISTEN": {
   "text": "Artosia가 예배 소리를 듣고 지금 부르는 곡이나 읽는 구절을 알려 줘요. 프로젝터에 띄울지는 늘 직접 정해요.",
@@ -5228,9 +5223,9 @@
   "why": "Place and name"
  },
  "GUIDE_PHONE_OPEN_MORE": {
-  "text": "휴대폰과 컴퓨터가 같은 Wi-Fi에 연결돼 있어야 해요. 그러면 휴대폰으로 슬라이드를 넘기고 곡도 찾을 수 있어요.",
-  "back": "The phone and the computer must be on the same Wi-Fi. Then you can turn slides and also find songs with the phone.",
-  "why": "Condition, then use"
+  "text": "그러면 휴대폰으로 함께 읽거나 슬라이드를 넘길 수 있어요.",
+  "back": "Then with a phone you can read along or turn the slides.",
+  "why": "No Wi-Fi condition any more"
  },
  "GUIDE_PHONE_SWITCH": {
   "text": "스위치를 켜고 휴대폰 카메라로 QR 코드를 찍으세요",
@@ -5238,9 +5233,9 @@
   "why": "Two actions"
  },
  "GUIDE_PHONE_SWITCH_MORE": {
-  "text": "휴대폰에 페이지가 열리면 이 화면에 보이는 번호를 입력하세요. 그러면 바로 슬라이드를 넘길 수 있어요.",
-  "back": "When the page opens on the phone, enter the number on this screen. Then you can change slides at once.",
-  "why": "Number of digits removed"
+  "text": "왼쪽 QR 코드는 누구나 함께 읽을 때 써요. 오른쪽은 인도자가 써요.",
+  "back": "The QR code on the left is used by anyone to read along. The right one is used by the leader.",
+  "why": "Tells the two codes apart by side"
  },
  "GUIDE_LISTEN_OPEN": {
   "text": "창 아래쪽의 ‘마이크’를 누르세요",
@@ -5707,15 +5702,10 @@
   "back": "Up to editing",
   "why": "one word above operating"
  },
- "PHONE_EDIT_PIN": {
-  "text": "편집용 추가 PIN",
-  "back": "Extra PIN for editing",
-  "why": "PIN is the existing label"
- },
- "PHONE_EDIT_RULE": {
-  "text": "여기서 허용하기 전에는 휴대폰이 글자를 못 바꿔요. 리모컨을 끄면 허용이 모두 취소돼요.",
-  "back": "Until you allow it here, a phone cannot change the letters. If you turn the remote off, every permission is cancelled.",
-  "why": "글자 is the everyday word for slide text"
+ "PHONE_CONTROL_EDIT": {
+  "text": "조작과 편집",
+  "back": "Control and edit",
+  "why": "The two words of the row's switch, without 만 and 까지"
  },
  "PHONE_EDIT_BUSY": {
   "text": "휴대폰의 변경은 버렸어요. 여기서 같은 내용을 편집 중이에요",
@@ -5734,6 +5724,21 @@
   },
   "back": "Phone {number} / Phone {number}, {kind}",
   "why": "phone word, number, kind after a comma"
+ },
+ "PHONE_REMOVE": {
+  "text": "연결 끊기",
+  "back": "Cut the connection",
+  "why": "Says what happens to the phone; 삭제 would sound like erasing"
+ },
+ "phone_remove": {
+  "text": "{name} 연결 끊기",
+  "back": "Cut the connection of {name}",
+  "why": "Name first, no particle, since the name may end in Latin letters"
+ },
+ "phone_removed": {
+  "text": "{name} 연결을 끊었어요",
+  "back": "Cut the connection of {name}",
+  "why": "Past in the table's polite ending"
  },
  "STYLE_GREIGE": {
   "text": "주보",
@@ -6567,34 +6572,19 @@
   "why": "Same form as the logo state"
  },
  "PHONE_WATCH": {
-  "text": "읽기만",
-  "back": "Reading only",
-  "why": "Parallel to 조작만 and 편집까지"
- },
- "PHONE_CODE_FOR": {
-  "text": "QR 코드를 찍은 휴대폰의 권한",
-  "back": "Rights of the phone that scanned the QR code",
-  "why": "찍다 is the table's verb for scanning"
- },
- "PHONE_WATCH_SWITCH": {
-  "text": "모두가 자기 휴대폰으로 가사와 말씀 읽기",
-  "back": "Everyone reads lyrics and scripture on their own phone",
-  "why": "말씀 is the church word for scripture"
- },
- "PHONE_WATCH_HINT": {
-  "text": "PIN은 필요 없어요. 읽을 언어는 각자 골라요.",
-  "back": "No PIN needed. Each person picks the reading language.",
-  "why": "Table's 해요 style"
+  "text": "함께 읽기",
+  "back": "Reading together",
+  "why": "The words of the projector's invitation, as a noun-ending title"
  },
  "PHONE_SHOW_CODE": {
-  "text": "프로젝터에 QR 코드 띄우기",
-  "back": "Put the QR code up on the projector",
-  "why": "The table's verb 띄우다"
+  "text": "프로젝터에 띄우기",
+  "back": "Put up on the projector",
+  "why": "띄우다 is the one verb for showing to the room"
  },
  "PHONE_HIDE_CODE": {
-  "text": "프로젝터의 QR 코드 숨기기",
-  "back": "Hide the QR code on the projector",
-  "why": "숨기기 as for messages"
+  "text": "프로젝터에서 숨기기",
+  "back": "Hide from the projector",
+  "why": "숨기기 as the old button said"
  },
  "watchers": {
   "text": {
@@ -6619,20 +6609,20 @@
   "back": "Connect phones even when not on the church Wi-Fi",
   "why": "Names the freedom"
  },
- "PHONE_FAR_HINT": {
-  "text": "이 컴퓨터가 인터넷에 연결돼 있어야 해요. 보내는 내용은 잠겨 있어 QR 코드를 찍은 휴대폰만 열 수 있어요.",
-  "back": "This computer has to be connected to the internet. What is sent is locked, so only a phone that scanned the QR code can open it.",
-  "why": "잠겨 있다 is an everyday word"
- },
  "PHONE_FAR_WAITING": {
-  "text": "인터넷 연결을 준비하고 있어요",
-  "back": "Preparing the internet connection",
-  "why": "Passing state"
+  "text": "연결 중",
+  "back": "Connecting",
+  "why": "중 for something in progress, as the count of readers has it"
+ },
+ "PHONE_FAR_READY": {
+  "text": "연결됨",
+  "back": "Connected",
+  "why": "The form the count of phones ends with"
  },
  "PHONE_FAR_LOST": {
-  "text": "컴퓨터가 인터넷에 연결돼 있지 않아요. 지금은 교회 Wi-Fi를 쓰는 휴대폰만 돼요. 다시 시도하고 있어요.",
-  "back": "The computer is not connected to the internet. For now only phones using the church Wi-Fi work. Trying again.",
-  "why": "Table phrases, calm"
+  "text": "인터넷이 없어요. 지금 QR 코드는 교회 Wi-Fi에서만 돼요.",
+  "back": "There is no internet. Right now the QR codes work only on the church Wi-Fi.",
+  "why": "Two calm sentences"
  },
  "JOIN_FAR": {
   "text": "휴대폰 카메라로 QR 코드를 찍어 주세요",
@@ -6863,6 +6853,16 @@
   "back": "As the page has it",
   "why": "No full stop"
  },
+ "WEB_MAKE_CHORUS": {
+  "text": "후렴으로 바꾸기",
+  "back": "Make it the chorus",
+  "why": "The table's own name for the part"
+ },
+ "WEB_MAKE_VERSE": {
+  "text": "절로 바꾸기",
+  "back": "Make it a verse",
+  "why": "The table's own name for the part"
+ },
  "WEB_MEND_SPELLING": {
   "text": "맞춤법 고치기",
   "back": "Correct the spelling",
@@ -6931,8 +6931,8 @@
   "why": "Plain fact, with the song and lyrics words of the table"
  },
  "PHONE_ON_WIFI": {
-  "text": "교회 와이파이에서는 인터넷 없이도",
-  "back": "On the church's Wi-Fi, also without internet",
-  "why": "Label over the second address"
+  "text": "교회 Wi-Fi에서",
+  "back": "On the church Wi-Fi",
+  "why": "Label over the address"
  }
 }

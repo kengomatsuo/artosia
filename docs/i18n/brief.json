@@ -778,11 +778,11 @@
  {
   "key": "CMD_REMOTE",
   "kind": "const",
-  "screen": "Search panel, results list: a row for an action the program can do (not a song). Icon at the left, bold title, and a lighter line under it that says what the action does. The row shows when the typed words match the action or when the field is empty.",
-  "moment": "The person wants to run the slides from a phone.",
-  "role": "row title",
-  "does": "Names the feature of controlling the program from a phone. Also the title of its dialog.",
-  "budget": 22,
+  "screen": "Three places: the title of the Phone page in Settings, that page's row in the list of Settings pages at its left, and the bold title of its row in the search panel's results.",
+  "moment": "The person wants people's phones to take part in the service.",
+  "role": "page title, list row and search row title",
+  "does": "Names the page where phones are let in, to read along or to lead. It is the device's own word, the very one on the status bar button that opens the page.",
+  "budget": 16,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -790,16 +790,16 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "The name of the feature that turns a phone into a remote control for the slides. Use the word volunteers actually say for a remote control; a bookish word for 'control' is wrong. The top bar's button is its short form."
+  "notes": "One word: the device, as volunteers call it. Never a word for a remote control, because most phones that join only read. The same text as BTN_PHONE."
  },
  {
   "key": "CMD_REMOTE_DETAIL",
   "kind": "const",
   "screen": "Search panel, results list: a row for an action the program can do (not a song). Icon at the left, bold title, and a lighter line under it that says what the action does. The row shows when the typed words match the action or when the field is empty.",
-  "moment": "Under the phone remote row.",
+  "moment": "Under the Phone row in the search results.",
   "role": "detail line",
-  "does": "Says a phone joined to the same wireless network as the computer can move the slides.",
-  "budget": 48,
+  "does": "Says the two things a phone is good for there: reading along with what is showing, or running the service.",
+  "budget": 56,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -807,7 +807,7 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "A full natural sentence: phones on the same Wi-Fi can change the slides. Wi-Fi is written Wi-Fi."
+  "notes": "One line, no full stop. Reading along comes first, because most phones do only that. No condition about the network: phones join from anywhere."
  },
  {
   "key": "CMD_IMPORT_FOLDER",
@@ -2840,9 +2840,9 @@
   "key": "BTN_PHONE",
   "kind": "const",
   "screen": "Main window, top bar: from left to right the logo, a wide search box, then the icon-and-word buttons Design, Screens, Phone, Stream, Listen and Settings. A button is about 70 points wide. Fourth position, with a phone icon.",
-  "moment": "The person wants to connect a phone as a remote.",
+  "moment": "The person wants phones to take part: to read along or to lead.",
   "role": "top bar button",
-  "does": "Names the button that opens the phone remote dialog.",
+  "does": "Names the button that opens the Phone page of Settings.",
   "budget": 10,
   "variables": [],
   "cases": [],
@@ -2851,7 +2851,7 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "One word, ten characters at most. It names the device, the dialog's title names the feature."
+  "notes": "One word, ten characters at most: the device, as volunteers call it. The page it opens and that page's command in search carry this same word (CMD_REMOTE)."
  },
  {
   "key": "HINT_KEYS",
@@ -3039,11 +3039,11 @@
  {
   "key": "REMOTE_ON",
   "kind": "const",
-  "screen": "Main window, status bar: the thin strip along the bottom edge, a small coloured dot then one line of grey text on the left; the Keys button is at the far right. Appears next to the projector status.",
-  "moment": "A phone can connect right now because the remote is switched on.",
+  "screen": "Main window, status bar along the foot: the tip that shows when the pointer rests on the Phone button, while phones are allowed in.",
+  "moment": "The first switch of the Phone page is on.",
   "role": "status",
-  "does": "States that the phone remote is switched on.",
-  "budget": 32,
+  "does": "States that phones are able to join right now.",
+  "budget": 30,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -3051,7 +3051,7 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "A state, no full stop."
+  "notes": "A state, no full stop. It speaks of phones, never of a remote being on."
  },
  {
   "key": "output_on_screen",
@@ -6411,6 +6411,42 @@
   "notes": "Small grey text at the start of a line, followed by buttons such as Gema SABDA and Songbase. No colon, no full stop."
  },
  {
+  "key": "WEB_MAKE_CHORUS",
+  "kind": "const",
+  "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
+  "moment": "The website did not say which part is which, so the program guessed; the pointer rests on a part it called a verse.",
+  "role": "tooltip and button",
+  "does": "Turns that part of the song into the one everybody repeats.",
+  "budget": 26,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "lyrics_service"
+  ],
+  "notes": "Shown beside the pointer. Use the same word for the part as section.chorus and section.verse. No full stop."
+ },
+ {
+  "key": "WEB_MAKE_VERSE",
+  "kind": "const",
+  "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
+  "moment": "The website did not say which part is which, so the program guessed; the pointer rests on a part it called the chorus.",
+  "role": "tooltip and button",
+  "does": "Turns that part back into an ordinary numbered one.",
+  "budget": 26,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "song",
+   "lyrics_service"
+  ],
+  "notes": "Shown beside the pointer. Use the same word for the part as section.chorus and section.verse. No full stop."
+ },
+ {
   "key": "WEB_MEND_SPELLING",
   "kind": "const",
   "screen": "Songs from the internet dialog, opened over the main window: a field at the top left with the results of the search under it (each a song title with where it comes from), the picked song's words on the right as the program will show them (each part with a coloured name chip), a line under it saying where the words came from, a reminder about licences, and at the bottom a button that opens the person's own browser, Cancel and a primary Import button with its key.",
@@ -9155,11 +9191,11 @@
  {
   "key": "REMOTE_SWITCH",
   "kind": "const",
-  "screen": "Phone remote dialog: label for the switch row at the top (a dialog about 520 points wide), and the name a screen reader gives the switch.",
-  "moment": "The person turns the phone remote on or off.",
-  "role": "switch label",
-  "does": "Names the switch that turns the phone remote feature on and off.",
-  "budget": 22,
+  "screen": "Settings, the Phone page: the name a screen reader gives the first switch. It is not drawn.",
+  "moment": "The person opens the computer to phones, or closes it.",
+  "role": "switch name for a screen reader",
+  "does": "Names the switch that opens the computer to phones or closes it to all of them.",
+  "budget": 32,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -9167,16 +9203,16 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "The same name as the dialog's title."
+  "notes": "The very words of the label drawn beside this switch (REMOTE_SWITCH_DETAIL)."
  },
  {
   "key": "REMOTE_SWITCH_DETAIL",
   "kind": "const",
-  "screen": "Phone remote dialog, grey line beside the switch.",
-  "moment": "The person wonders what the switch does.",
-  "role": "explanatory text",
-  "does": "Says phones on the same wireless network as this computer will be able to move the slides.",
-  "budget": 50,
+  "screen": "Settings, the Phone page: the label of the first switch row, right under the help row. A second switch row follows, then two square codes side by side.",
+  "moment": "The person decides whether any phone may reach this computer.",
+  "role": "switch label",
+  "does": "Names the switch that opens the computer to phones or closes it to all of them. While it is off there are no codes, no PIN and no phones.",
+  "budget": 32,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -9184,30 +9220,13 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "A full natural sentence: phones on the same Wi-Fi can change the slides. Wi-Fi is written Wi-Fi."
- },
- {
-  "key": "REMOTE_SCAN",
-  "kind": "const",
-  "screen": "Phone remote dialog, small bold heading over a square code and a web address, shown when the switch is on.",
-  "moment": "The person wants to connect a phone.",
-  "role": "heading and instruction",
-  "does": "Tells the person to point the phone's camera at the square code, or to type the web address shown, to connect.",
-  "budget": 50,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "An instruction."
+  "notes": "A label that reads as a permission being given; no full stop. No condition about the network. Switching it off sends every phone away, and a new PIN is made."
  },
  {
   "key": "REMOTE_PIN",
   "kind": "const",
-  "screen": "Phone remote dialog, small bold heading over a four-digit number.",
-  "moment": "The phone asks for a number when it connects.",
+  "screen": "Settings, the Phone page, second card: a small label over a number of six figures, drawn large in two groups of three.",
+  "moment": "The phone asks for a number after it scanned the code for whoever leads.",
   "role": "heading",
   "does": "Names the short number that the phone asks for.",
   "budget": 10,
@@ -9223,8 +9242,8 @@
  {
   "key": "REMOTE_FIREWALL_ASKING",
   "kind": "const",
-  "screen": "Phone remote dialog, a grey line under the switch row, above the address card.",
-  "moment": "The person has just switched the phone remote on, and the computer's own security box (a Windows window, which may ask for permission or for an administrator's password) is about to appear or is open.",
+  "screen": "Settings, the Phone page: a grey line under the label of the first switch.",
+  "moment": "The person has just turned the first switch on, and the computer's own security box (a Windows window, which may ask for permission or for an administrator's password) is about to appear or is open.",
   "role": "notice before a system box",
   "does": "Prepares the person for one system window that asks permission, once, so that phones can reach the computer, without saying which button to press because a person who is not an administrator is asked for a password instead.",
   "budget": 70,
@@ -9240,10 +9259,10 @@
  {
   "key": "REMOTE_FIREWALL_REFUSED",
   "kind": "const",
-  "screen": "Phone remote dialog, a line in the warning colour under the switch row, above the address card.",
-  "moment": "The system box was answered No, closed, or could not be shown, so the computer's firewall is still blocking phones, while the remote itself is running. Also the first thing seen when Artosia started with the remote already on and no permission given earlier.",
+  "screen": "Settings, the Phone page: a line in the warning colour with an alert icon, under the label of the first switch.",
+  "moment": "The system box was answered No, closed, or could not be shown, so the computer's firewall is still blocking phones. Also the first thing seen when Artosia started with phones allowed and no permission given earlier.",
   "role": "warning",
-  "does": "Warns that the computer's firewall is turning phones away, and says that switching the phone remote off and then on again brings the permission box back.",
+  "does": "Warns that the computer's firewall is turning phones away, and says that flipping the switch right above this line off and then on again brings the permission box back.",
   "budget": 90,
   "variables": [],
   "cases": [],
@@ -9252,12 +9271,12 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "Two short sentences. The first is the problem and the second the way out, which is a switch the person already knows, not a system setting. Do not blame the person."
+  "notes": "Two short sentences. The first is the problem and the second the way out. The switch is pointed at (this one) and never called by a name. Do not blame the person."
  },
  {
   "key": "phones",
   "kind": "sentence",
-  "screen": "Phone remote dialog, a line under the web address.",
+  "screen": "Settings, the Phone page, second card: the heading over the list of phones that joined with the code for whoever leads.",
   "moment": "Phones are connected or not.",
   "role": "status",
   "does": "Says how many phones are connected now, including none.",
@@ -9274,10 +9293,10 @@
  {
   "key": "remote_failed",
   "kind": "sentence",
-  "screen": "Main window, a toast in the warning colour.",
-  "moment": "The phone remote could not start.",
+  "screen": "Settings, the Phone page: a line in the warning colour with an alert icon, under the label of the first switch, where the firewall warning also goes.",
+  "moment": "The first switch was turned on, but the computer could not open itself to phones.",
   "role": "error",
-  "does": "Says the phone remote did not start and gives the reason.",
+  "does": "Says that no phone is able to join, and gives the reason.",
   "budget": 80,
   "variables": [
    {
@@ -9293,14 +9312,14 @@
    "phone_remote",
    "notice"
   ],
-  "notes": "The reason follows a colon."
+  "notes": "The reason follows a colon and is a clause that starts in lower case. It speaks of phones, never of a remote that did not start."
  },
  {
   "key": "PHONE_PAIRED",
   "kind": "const",
-  "screen": "Phone remote dialog, a small heading over the list of phones that joined, below the address and number.",
+  "screen": "Settings, the Phone page: the name a screen reader gives the list of phones that joined with the code for whoever leads. It is not drawn.",
   "moment": "At least one phone has joined and the person looks at who may do what.",
-  "role": "heading",
+  "role": "list name for a screen reader",
   "does": "Names the group of phones that are currently joined to this computer.",
   "budget": 20,
   "variables": [],
@@ -9315,11 +9334,11 @@
  {
   "key": "PHONE_WATCH",
   "kind": "const",
-  "screen": "Phone remote dialog, the first of three choices in a switch; the other two are PHONE_CONTROL and PHONE_EDIT.",
-  "moment": "The person picks who a square code is meant for.",
-  "role": "choice in a switch",
-  "does": "Chooses the code for people in the pews, whose phones only read the words that are showing and can press nothing.",
-  "budget": 12,
+  "screen": "Settings, the Phone page: the title of the first of two cards that stand side by side. This card holds the square code for people in the pews, a count of phones at the right of the title, and a button under the code.",
+  "moment": "The person looks for the code that the whole room may scan.",
+  "role": "card title",
+  "does": "Names what a phone does with this code: it reads along with what is showing, can press nothing, and needs no PIN.",
+  "budget": 14,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -9327,29 +9346,12 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "One word that contrasts with the two that may do something."
- },
- {
-  "key": "PHONE_CODE_FOR",
-  "kind": "const",
-  "screen": "Phone remote dialog, small bold heading over the switch of three choices.",
-  "moment": "The person is about to let someone scan a square code.",
-  "role": "heading",
-  "does": "Names what the three choices under it decide: how much a phone that scans the code may do.",
-  "budget": 36,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "A heading, not a question."
+  "notes": "One or two words for reading along with the room, fourteen characters at most. The count beside it and the invitation on the projector already have a word for this; use it. It contrasts with the title of the card beside it, whose phones may change things."
  },
  {
   "key": "PHONE_FAR",
   "kind": "const",
-  "screen": "Phone remote dialog, the label of a switch row over the square code; it counts for all three choices.",
+  "screen": "Settings, the Phone page: the label of the second switch row, over the two square codes; it counts for both.",
   "moment": "The people's phones are not on the church's wireless network, or it has none.",
   "role": "setting",
   "does": "Turns on that phones may join from any connection, such as their own mobile data, and not only from the church's network.",
@@ -9364,45 +9366,28 @@
   "notes": "A label. Names the freedom gained, not the technique."
  },
  {
-  "key": "PHONE_FAR_HINT",
-  "kind": "const",
-  "screen": "Phone remote dialog, a grey line under that switch while it is on.",
-  "moment": "The switch was just turned on.",
-  "role": "helper text",
-  "does": "States two facts: this computer has to be online for it, and what is sent is locked so that only a phone with the code can open it.",
-  "budget": 110,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "Two short sentences. No technical words such as server or encryption."
- },
- {
   "key": "PHONE_ON_WIFI",
   "kind": "const",
-  "screen": "Phone remote dialog, a grey line under that switch while it is on.",
-  "moment": "Phones may join from any network, and the person wonders what happens when the internet stops.",
+  "screen": "Settings, the Phone page, second card: a small grey label over a web address made of figures, under the code and left of the PIN.",
+  "moment": "A phone's camera will not read the code, and someone on the church's wireless network types the address by hand.",
   "role": "label",
-  "does": "Names the second address, shown right under it, which works inside the building and does not need the internet.",
-  "budget": 60,
+  "does": "Says where the address under it works: on the church's own wireless network.",
+  "budget": 20,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [],
-  "notes": "A short label above an address, not a sentence."
+  "notes": "A short label above an address, not a sentence. Wi-Fi is written Wi-Fi. Twenty characters at most, so the shortest natural form."
  },
  {
   "key": "PHONE_FAR_WAITING",
   "kind": "const",
-  "screen": "Phone remote dialog, a grey line in place of the count of phones.",
-  "moment": "The switch was turned on a moment ago.",
+  "screen": "Settings, the Phone page: a small grey line under the label of the second switch, the one that lets phones join from any network.",
+  "moment": "That switch is on and the way over the internet is still being opened. It takes a few seconds.",
   "role": "state",
-  "does": "Says that the way over the internet is being opened.",
-  "budget": 40,
+  "does": "Says that the link is being made right now.",
+  "budget": 20,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -9410,16 +9395,33 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "A state that passes by itself."
+  "notes": "One or two words, twenty characters at most. A state that passes by itself: no full stop. Its sibling says the link is made, so the two must not read alike."
+ },
+ {
+  "key": "PHONE_FAR_READY",
+  "kind": "const",
+  "screen": "Settings, the Phone page: a small grey line under the label of the second switch, the one that lets phones join from any network.",
+  "moment": "The way over the internet is open, so both codes work from any network.",
+  "role": "state",
+  "does": "Says that the link is made.",
+  "budget": 20,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One or two words, twenty characters at most: the finished form of the state before it. No full stop."
  },
  {
   "key": "PHONE_FAR_LOST",
   "kind": "const",
-  "screen": "Phone remote dialog, a yellow line under the switch.",
-  "moment": "This computer lost its internet, or never had it.",
+  "screen": "Settings, the Phone page: the same line under the label of the second switch, now in the warning colour with an alert icon.",
+  "moment": "This computer lost its internet, or never had it. Both square codes have changed by themselves into ones that work inside the building.",
   "role": "warning",
-  "does": "Says that this computer is offline, so only phones on the church's own network still work, and that it keeps trying.",
-  "budget": 110,
+  "does": "Says that there is no internet, and that the codes on this page now serve only phones joined to the church's own wireless network.",
+  "budget": 70,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -9427,82 +9429,50 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "One or two short sentences, calm."
- },
- {
-  "key": "PHONE_WATCH_SWITCH",
-  "kind": "const",
-  "screen": "Phone remote dialog, the label of a switch row, seen when the choice for people in the pews is picked.",
-  "moment": "The church has never opened this to the pews, or wants to close it.",
-  "role": "setting",
-  "does": "Turns on that everybody in the room may read the words of the service on their own phone.",
-  "budget": 50,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "A label. Says that it is for all, and that they read along."
- },
- {
-  "key": "PHONE_WATCH_HINT",
-  "kind": "const",
-  "screen": "Phone remote dialog, a grey line under the code for people in the pews.",
-  "moment": "The code for the pews is shown.",
-  "role": "helper text",
-  "does": "States two facts: these phones need no number, and each person chooses the language they read in.",
-  "budget": 90,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "One or two short sentences."
+  "notes": "Two short sentences, calm. Nothing for the person to do: the codes changed by themselves and change back when the internet returns. Wi-Fi is written Wi-Fi."
  },
  {
   "key": "PHONE_SHOW_CODE",
   "kind": "const",
-  "screen": "Phone remote dialog, a button under the code for people in the pews.",
+  "screen": "Settings, the Phone page: a button with a projector icon under the code of the first card, the one for people in the pews.",
   "moment": "The person wants the whole room to scan it.",
   "role": "button",
   "does": "Puts this square code large on the wall in place of the words, until something else is sent there.",
-  "budget": 34,
+  "budget": 28,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
    "phone_remote",
-   "projector"
+   "projector",
+   "on_projector"
   ],
-  "notes": "A command."
+  "notes": "A command. The button sits right under the code, so the text need not name the code; it says where the code goes."
  },
  {
   "key": "PHONE_HIDE_CODE",
   "kind": "const",
-  "screen": "Phone remote dialog, the same button while the square code is on the wall.",
+  "screen": "Settings, the Phone page: the same button while the square code is on the wall; it is drawn lit.",
   "moment": "Everyone has scanned it.",
   "role": "button",
   "does": "Takes the square code away from the wall, so what was there before shows again.",
-  "budget": 34,
+  "budget": 28,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
    "phone_remote",
-   "projector"
+   "projector",
+   "on_projector"
   ],
-  "notes": "A command."
+  "notes": "A command, the opposite of its sibling, and like it need not name the code."
  },
  {
   "key": "watchers",
   "kind": "sentence",
-  "screen": "Phone remote dialog, a small grey line beside the code for people in the pews.",
+  "screen": "Settings, the Phone page, first card: a small grey line at the right of the card's title, over the code for people in the pews.",
   "moment": "People have scanned the code.",
   "role": "status",
   "does": "Says how many phones are reading along now.",
@@ -9535,7 +9505,7 @@
   "key": "JOIN_WIFI",
   "kind": "const",
   "screen": "The projector: the smaller line under the big square code.",
-  "moment": "A person holds up a phone that may still be on mobile data.",
+  "moment": "This computer has no internet, or joining from any network is switched off, so a phone has to be on the church's own network before it scans.",
   "role": "instruction on the wall",
   "does": "Tells the room the two steps in order: be on the church's own wireless network, then point the camera at the code.",
   "budget": 56,
@@ -9564,7 +9534,7 @@
  {
   "key": "PHONE_CONTROL",
   "kind": "const",
-  "screen": "Phone remote dialog, the left half of a two-part switch on each phone's row.",
+  "screen": "Settings, the Phone page, second card: the left half of a two-part switch on each phone's row.",
   "moment": "The person decides what one joined phone may do.",
   "role": "choice in a two-part switch",
   "does": "Chooses that the phone may only move slides and press the projector switches, and change nothing in the program's own words or lists.",
@@ -9581,7 +9551,7 @@
  {
   "key": "PHONE_EDIT",
   "kind": "const",
-  "screen": "Phone remote dialog, the right half of a two-part switch on each phone's row.",
+  "screen": "Settings, the Phone page, second card: the right half of a two-part switch on each phone's row.",
   "moment": "The person decides what one joined phone may do.",
   "role": "choice in a two-part switch",
   "does": "Chooses that the phone may also change the words of announcements, the birthday list and the events of the week.",
@@ -9597,13 +9567,13 @@
   "notes": "One word, the level above the other half."
  },
  {
-  "key": "PHONE_EDIT_PIN",
+  "key": "PHONE_CONTROL_EDIT",
   "kind": "const",
-  "screen": "Phone remote dialog, the label of a switch row under the list of phones.",
-  "moment": "The person wants a phone to join already allowed to change words, without pressing anything for it here.",
-  "role": "setting",
-  "does": "Names an extra number, different from the first, that gives a phone permission to change words when it is typed while joining.",
-  "budget": 30,
+  "screen": "Settings, the Phone page: the title of the second of two cards that stand side by side. This card holds the square code for whoever leads, the PIN that code asks for, and the list of phones that joined with it.",
+  "moment": "The person looks for the code to hand to the one who leads the service.",
+  "role": "card title",
+  "does": "Names the two things a phone may do after scanning this code and typing the PIN: move the slides, and change words.",
+  "budget": 22,
   "variables": [],
   "cases": [],
   "counts": "",
@@ -9611,24 +9581,7 @@
   "concepts": [
    "phone_remote"
   ],
-  "notes": "A label, not a sentence."
- },
- {
-  "key": "PHONE_EDIT_RULE",
-  "kind": "const",
-  "screen": "Phone remote dialog, a grey line at the foot, under the list of phones.",
-  "moment": "The person reads how permission to change words behaves.",
-  "role": "helper text",
-  "does": "States two rules together: no phone may change words until the person allows it here, and turning the whole phone remote off takes every permission back.",
-  "budget": 90,
-  "variables": [],
-  "cases": [],
-  "counts": "",
-  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
-  "concepts": [
-   "phone_remote"
-  ],
-  "notes": "Two short sentences."
+  "notes": "The two words of the two-part switch on each phone's row (PHONE_CONTROL and PHONE_EDIT), joined by the language's word for and. Where those two carry an extra word such as only or also, leave it out here."
  },
  {
   "key": "PHONE_EDIT_BUSY",
@@ -9667,7 +9620,7 @@
  {
   "key": "phone_label",
   "kind": "sentence",
-  "screen": "Phone remote dialog, the name on each phone's row in the list of joined phones.",
+  "screen": "Settings, the Phone page, second card: the name on each phone's row in the list of joined phones.",
   "moment": "A phone has joined and the person must tell it from another one.",
   "role": "name of a row",
   "does": "Names one joined phone by the order in which it joined, with the kind of phone when its browser told us.",
@@ -9700,6 +9653,71 @@
    "phone_remote"
   ],
   "notes": "The word for a phone comes first, then its number, then the kind after a comma."
+ },
+ {
+  "key": "PHONE_REMOVE",
+  "kind": "const",
+  "screen": "Settings, the Phone page, second card: a small plain button at the end of each row of the list of joined phones, after the two-part switch.",
+  "moment": "A phone should no longer take part: its owner left, it was lent out, or nobody knows whose it is.",
+  "role": "button",
+  "does": "Sends that one phone away: it loses its row and what it was allowed to do, and a new PIN is made, so that a photograph of the old code lets nobody in. The other phones stay.",
+  "budget": 10,
+  "variables": [],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "One short verb, ten characters at most. Mild: nothing is erased and an Undo follows, so not the word for deleting a song, and not a word that sounds like punishing a person."
+ },
+ {
+  "key": "phone_remove",
+  "kind": "sentence",
+  "screen": "Settings, the Phone page: the name a screen reader gives the button at the end of a phone's row, and the tip that shows when the pointer rests on it.",
+  "moment": "The person is about to send one phone away and must know which.",
+  "role": "button name and tip",
+  "does": "Names the press that sends away the phone whose name is inserted.",
+  "budget": 48,
+  "variables": [
+   {
+    "name": "name",
+    "example": "Phone 2, Android",
+    "meaning": "The row's own name as the list shows it: the word for a phone, its number, and its kind when known."
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote"
+  ],
+  "notes": "The verb of the button with the name, in the order the language likes. The name already begins with the word for a phone, so that word is not said twice."
+ },
+ {
+  "key": "phone_removed",
+  "kind": "sentence",
+  "screen": "A notice over the foot of the window, with an Undo button beside it.",
+  "moment": "The person has just sent one phone away.",
+  "role": "toast",
+  "does": "Confirms that the named phone was sent away, while Undo still brings it back with the PIN as it was.",
+  "budget": 50,
+  "variables": [
+   {
+    "name": "name",
+    "example": "Phone 2, Android",
+    "meaning": "The row's own name as the list shows it: the word for a phone, its number, and its kind when known."
+   }
+  ],
+  "cases": [],
+  "counts": "",
+  "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
+  "concepts": [
+   "phone_remote",
+   "undo",
+   "notice"
+  ],
+  "notes": "Short, past tense; the name leads or follows as the language likes. The verb of the button."
  },
  {
   "key": "IMPORT_FOUND",
@@ -15129,8 +15147,8 @@
  {
   "key": "WHY_PLACE_TAKEN",
   "kind": "const",
-  "screen": "The Phone dialog, a line in the warning colour. It ends the sentence that says the phone remote could not start.",
-  "moment": "The phone remote was switched on, but something else already runs in the place it needs.",
+  "screen": "The Phone page of Settings, a line in the warning colour. It ends the sentence that says phones cannot connect.",
+  "moment": "The first switch was turned on, but something else already runs in the place it needs.",
   "role": "reason inside a sentence",
   "does": "Gives the reason, a second program already holds what is needed, and what helps: starting the computer again.",
   "budget": 60,
@@ -15139,13 +15157,13 @@
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [],
-  "notes": "A clause that follows a colon."
+  "notes": "A clause that follows a colon. The sentence before the colon has phones as its subject, so no pronoun here may point back at a remote."
  },
  {
   "key": "WHY_NO_NETWORK",
   "kind": "const",
-  "screen": "The Phone dialog, a line in the warning colour. It ends the sentence that says the phone remote could not start.",
-  "moment": "The phone remote was switched on and the computer refused it a network connection.",
+  "screen": "The Phone page of Settings, a line in the warning colour. It ends the sentence that says phones cannot connect.",
+  "moment": "The first switch was turned on and the computer refused it a network connection.",
   "role": "reason inside a sentence",
   "does": "Gives the reason: the computer would not open a connection.",
   "budget": 50,
@@ -23449,16 +23467,16 @@
   "screen": "Two places: the card a question mark opens, and the card at the start of the lesson, under a looping film.",
   "moment": "The person opened the page or its lesson.",
   "role": "explanation",
-  "does": "Says a phone can step through slides from anywhere, and that nothing has to be installed on it: its web browser is enough.",
-  "budget": 130,
+  "does": "Says that everybody in the room can read along on a phone of their own, that the person leading moves the slides and corrects text from a phone too, and that nothing has to be installed: a web browser is enough.",
+  "budget": 150,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [
-   "on_projector"
+   "phone_remote"
   ],
-  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+  "notes": "At most two short sentences: the readers first, then the leader, then that nothing is installed. Two sentences each end with a full stop."
  },
  {
   "key": "HELP_LISTEN",
@@ -23535,14 +23553,14 @@
   "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
   "moment": "The film above is playing.",
   "role": "lighter line: what then happens and how it works",
-  "does": "Says the one condition, the same wireless network, and what the phone will be able to do.",
+  "does": "Says what phones will be able to do once the page is open and switched on: read along with what is showing, or move the slides.",
   "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [],
-  "notes": "At most two short sentences. Say what happens, in the order it happens. No full stop at the very end is needed for a single sentence, but two sentences each end with one."
+  "notes": "One short sentence. No condition about the network: phones join from anywhere. Say what happens, in the order it happens."
  },
  {
   "key": "GUIDE_PHONE_SWITCH",
@@ -23550,14 +23568,14 @@
   "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
   "moment": "The film above is playing.",
   "role": "bold line: what to do",
-  "does": "Asks for two actions: the switch, then pointing a phone's camera at the square code that appears.",
+  "does": "Asks for two actions: the switch, then pointing a phone's camera at one of the two square codes that appear.",
   "budget": 52,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [],
-  "notes": "A few words. No full stop at the end."
+  "notes": "A few words. No full stop at the end. The switch is pointed at, never called by a name."
  },
  {
   "key": "GUIDE_PHONE_SWITCH_MORE",
@@ -23565,14 +23583,14 @@
   "screen": "A teaching card beside the ringed part of the window. A looping film fills the top of the card and plays exactly this; under it a bold line, a lighter line and the buttons.",
   "moment": "The film above is playing.",
   "role": "lighter line: what then happens and how it works",
-  "does": "Says that the camera leads to a web page on that phone, that the figures shown here are typed there, and that it is then joined.",
+  "does": "Tells the two square codes apart by where they stand: the one at the left lets anybody read along, the one at the right belongs to the person who leads.",
   "budget": 140,
   "variables": [],
   "cases": [],
   "counts": "",
   "register": "The program speaks to a church volunteer at the console: any age, in the middle of a service, with no time to read. Plain, short, polite and familiar, the way one volunteer talks to another. No honorific for the reader, no jargon, no slang.",
   "concepts": [],
-  "notes": "CHANGED on 2026-12-30: the PIN now has six figures and its length must not be named. Correct any language that says four."
+  "notes": "Two short sentences, each ending with a full stop. Left and right as the page draws them. Neither the PIN nor its length is named."
  },
  {
   "key": "GUIDE_LISTEN_OPEN",
