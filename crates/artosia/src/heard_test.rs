@@ -107,7 +107,7 @@ fn music_playing_on_this_computer_names_its_song() {
 /// the nearest three, and what was offered and when: titles and counts, never the words.
 ///
 /// ARTOSIA_DATA=<library folder> ARTOSIA_HEARD=<folder of label.tsv> ARTOSIA_TRUTH="label=words of the title;..." \
-///   cargo test --release -p artosia kept_readings -- --ignored --nocapture
+///   cargo test --release -p artosia --features speech kept_readings -- --ignored --nocapture
 #[test]
 #[ignore = "needs a library and readings kept outside the repository"]
 fn kept_readings_name_their_song() {

@@ -9,7 +9,7 @@ The rule behind all of it: **a writer never sees the source string and is never 
 - `brief.json`: one entry for every text the operator window's table must hold, in the order of `strings.rs`. Fields: `key`, `kind`, `screen` (which window and where the text sits), `moment` (what the person just did), `role`, `does` (the job, never the English wording), `budget` (characters that really fit), `variables` (each with a made-up example), `cases`, `counts`, `register`, `concepts`, `notes`.
 - `brief-phone.json`: the same for the phone page (`STR` in `crates/artosia-remote/src/page.html`) and its section labels.
 - `concepts.md`: the things the product is made of, described in plain English and never named in any language.
-- `id.json`: the Indonesian table, in the shape every table has. It is rewritten from the briefs in the next round; until then it is the table the program ships.
+- `id.json`: the Indonesian table, in the shape every table has.
 - `<code>.json`: the operator table of each further language (`zh-Hans`, `zh-Hant`, `ko`, `ja`, `es`, `pt-BR`, `fr`, `vi`), in the shape of `id.json`.
 - `phone-<code>.json`: the phone page's table of each language. The setup's tables are `crates/artosia-setup/strings-<code>.json` and the homepage's `site/strings/<code>.json`, each with its own brief.
 - `../../tools/check-brief.py`: the check that every key the code reads has an entry.
@@ -60,10 +60,9 @@ Ten languages are listed: English, Indonesian, Simplified Chinese (`zh-Hans`), T
 
 The language is a code (`en`, `id`, `zh-Hans` and so on) in the settings, chosen in Settings, in the search, `--language <code>` or `--indonesian`. A settings file from before the code (`"indonesian": true`) still loads and means `id`.
 
-- English and Indonesian are written in `strings.rs` today, as `text!(NAME, "English", "Indonesian")` and sentence functions with an `if indonesian()` branch. Indonesian moves to a table, `docs/i18n/id.json`, when the new table exists; a separate change swaps `strings.rs` over.
-- Any other language is a table, `docs/i18n/<code>.json`: a key to `{"text": ...}`. `text` is a string with named placeholders (`{count}`), or plural forms (`zero`, `one`, `other`), or named cases (`some_lost`) that are each a string or plural forms. Arrays use the key `KEYS_SHOWING_ROWS[4].1`; section names are `section.verse`, `section.chorus` and so on with `section_numbered`; a counted noun inside a sentence is `noun.songs` with its own forms. The cases each sentence reads are the `cases` of its brief entry.
-- Some sentence functions do not call `say(...)` yet (the habit, start-section and Bible-download sentences, `birthdays_cover_week`, `birthdays_cover_month`, `names_today`). Their brief entries name the variables the function will pass; the change that swaps the tables adds the `say` calls with exactly those names.
-- A key the table lacks is English. The plural rule of each language is `plural_category` in `crates/artosia/src/languages.rs`.
+- English is written in `strings.rs`. The Indonesian beside it there (`text!(NAME, "English", "Indonesian")` and the `if indonesian()` branches) shows only for a key `docs/i18n/id.json` lacks.
+- Every other language, Indonesian included, is a table, `docs/i18n/<code>.json`: a key to `{"text": ...}`. `text` is a string with named placeholders (`{count}`), or plural forms (`zero`, `one`, `other`), or named cases (`some_lost`) that are each a string or plural forms. Arrays use the key `KEYS_SHOWING_ROWS[4].1`; section names are `section.verse`, `section.chorus` and so on with `section_numbered`; a counted noun inside a sentence is `noun.songs` with its own forms. The cases each sentence reads are the `cases` of its brief entry.
+- A key the table lacks is English, in every language but Indonesian. The plural rule of each language is `plural_category` in `crates/artosia/src/languages.rs`.
 - `languages.rs` holds the one list, `LANGUAGES`: code, the language's own name, its table, the words that find it in the search.
 - The phone page has its own tables, `docs/i18n/phone-<code>.json`, listed in `EXTRA_LANGUAGES` in `crates/artosia-remote/src/languages.rs`. A phone table has the shape of an operator table (the keys of `STR.en`, and `label.verse`, `label.numbered` and their neighbours for the names of a song's parts); the server flattens it when it serves the page (`flat`). A code the page does not know shows English.
 - The setup lists its tables in `crates/artosia-setup/src/strings.rs` and the homepage in `LANGUAGES` of `tools/build-site.py`.

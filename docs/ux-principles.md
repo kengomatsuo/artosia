@@ -6,13 +6,13 @@ The owner tested the window on 2026-11-11 and wrote: "You're not making an app f
 
 | Rule | Source | In Artosia |
 |---|---|---|
-| Buttons of one set are one size; the preferred one differs by style | Apple, Buttons: "Use style, not size, to visually distinguish the preferred choice among multiple options" | The strip under each list is a grid of tiles (`ui/widgets.rs` `Tile`). Next and Prev are the same size; Next is filled |
-| A button's size never comes from its words | The owner: "Inconsistent button sizing due to different word length on different languages bad" | A tile's width is its share of the strip (`ui/shell.rs` `Foot`), so English and Indonesian draw the same strip |
+| Buttons of one set are one size; the preferred one differs by style | Apple, Buttons: "Use style, not size, to visually distinguish the preferred choice among multiple options" | The strip under each list is one line of tiles (`ui/widgets.rs` `Tile`). Show and Next are filled, and as the keys pressed most they also take more of the line: Next two shares (`ui/live.rs` `NEXT`), Show 1.4 (`ui/shell.rs`), every other tile one |
+| A button's size never comes from its words | The owner: "Inconsistent button sizing due to different word length on different languages bad" | A tile's width is its share of the strip (`Tile::share`), so English and Indonesian draw the same strip |
 | A label is one word | Microsoft, Command bar: "Button labels should be short, preferably a single word" | Tile labels have a budget of 8 characters in `docs/i18n/brief.json` |
 | Every button carries an icon | The owner: "Many buttons not have icons"; Apple, Toolbars: "Prefer simple, recognizable symbols" | Tiles, the tools in a pane's title and the top bar all carry one |
 | A state is shown by how the control looks, and named by what is then true | The owner: "it can be represented by the status with different display style if on/off" | No text, Black, Logo and Live are lit while on. None is named by a verb |
 | One prominent button per view | Apple, Buttons: "Keep the number of prominent buttons to one or two per view" | Show under Preview, Next under Live |
-| A hit area of 44 points where it can be | Apple, Buttons: "a hit region of at least 44x44 pt" | Tiles are 56 to 92 points high (`Foot::tile`) |
+| A hit area of 44 points where it can be | Apple, Buttons: "a hit region of at least 44x44 pt" | Tiles are 60 points high under a picture (`ui/shell.rs` `KEYS`) and 68 in the bar of the other pages (`ui/live.rs` `bar`) |
 
 ## Keys
 
@@ -44,7 +44,7 @@ The owner tested the window on 2026-11-11 and wrote: "You're not making an app f
 |---|---|---|
 | No dialog ends in half a row | Both readers took a row cut by the fold for a defect | Design shows one part at a time (background, words, logo); Settings fits a 768 point window; the keys sheet scrolls under a title that stays |
 | What a pane holds is never cut to make room for buttons | Fourth blind test: "Q..." for a song's title on the target screen | The title has a line of its own under the pane's name (`ui/shell.rs` `title_bar`) |
-| What a person switches between is in view, never behind a title | The owner asked where the plan picker was; EasiSlides shows its worship list's box at the list, ProPresenter and FreeShow list playlists and projects beside the items | Every plan is a row under the plan, one press apart, with its own menu; the title drops nothing down |
+| What a person switches between is in view, never behind a title | The owner asked where the plan picker was; EasiSlides shows its worship list's box at the list, ProPresenter and FreeShow list playlists and projects beside the items | Every plan is a row under the plan, one press apart, with its own menu; the title drops the same list down (owner, 2026-11-11) |
 | What can be picked is never typed | The owner: "you love textfields too much"; Microsoft, Guidelines for date and time controls: a time picker "to pick a single time value"; NN/g, Date-Input Form Fields: pickers for "events close to the present time" | A plan's day, hour and minute are chips; only its optional name is a field |
 | A heading looks unlike what it heads | The owner could not tell Pujian and Firman from the songs under them | A plan divider is a name with a rule and room above it, its items set in under it |
 | Cancel leaves nothing behind | Found while pressing the plus: an empty "New plan" stayed after Cancel | A new plan exists only once Save is pressed |

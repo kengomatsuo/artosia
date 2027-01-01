@@ -62,7 +62,7 @@ The stack survey and RAM measurements behind this choice are in [research.md](re
 
 The Microsoft Store edition is a package built by `tools/store-package.sh <version>` from the same programs; its account is [store.md](store.md).
 
-A bare `cargo build` builds everything but `artosia-video` (`default-members` in the root `Cargo.toml`), so a machine without GStreamer still builds and runs Artosia with colour and picture backgrounds.
+A bare `cargo build` builds everything but `artosia-video`, `artosia-stream` and `artosia-setup` (`default-members` in the root `Cargo.toml`), so a machine without GStreamer still builds and runs Artosia with colour and picture backgrounds.
 
 - `spikes/` — throwaway experiments, each with its own `Cargo.toml`, outside the workspace
 - `tools/` — `snap.sh` (render operator scenes), `ram/measure.ps1` and `ram/measure-cpu.ps1`, `grab-window.ps1` (capture one real window), `make-fixture.sh` (test video), `make-bible-asset.py` (pack a public-domain Bible)

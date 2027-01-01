@@ -22,7 +22,7 @@ tools/publish.sh <version> "<notes>"          # release PC: builds and publishes
 tools/publish.sh <version> --finish           # release PC: uploads what a stopped release lacks
 tools/store-package.sh <version>              # Microsoft Store package
 tools/package-macos.sh <version>              # on a Mac; publish.sh runs it over ssh
-tools/package-linux.sh <version>              # on Linux; paused, no builder
+tools/package-linux.sh <version>              # on Linux; publish.sh runs it in the release PC's Debian
 tools/site-shots.sh                           # the homepage's pictures, rendered from the real programs
 tools/publish-site.sh                         # builds the homepage and deploys it with wrangler
 ```
