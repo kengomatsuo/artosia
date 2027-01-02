@@ -97,7 +97,7 @@ The host gave each connection about 170 kB a second and dropped one HTTP/2 strea
 `tools/publish.sh` reaches the Mac from Windows itself over Tailscale (`Host mac` in the PC's
 `~/.ssh/config`), as `tools/publish-site.sh` does.
 
-1. On the Mac, from the release's tag: `tools/package-macos.sh <version>`, which builds the two programs, puts the app together, signs it inside out (every library, plugin and helper, the projector program, then the app), verifies the seal and makes the disk image. Then `artosia-release build --platform macos-aarch64` makes the update folder there, where every file keeps its executable mark, under a throwaway key.
+1. On the Mac, from main while its version is the release's: `tools/package-macos.sh <version>`, which builds the two programs, puts the app together, signs it inside out (every library, plugin and helper, the projector program, then the app), verifies the seal and makes the disk image. Then `artosia-release build --platform macos-aarch64` makes the update folder there, where every file keeps its executable mark, under a throwaway key.
 2. The update folder and the image come back as one tar stream, and `artosia-release sign` signs the list again on the release PC after checking every file against it. The real signing key never leaves the PC.
 3. The image, `manifest-macos-aarch64.json`, its signature and the files (`macos-aarch64__...`) are uploaded beside the other systems' ([linux.md](linux.md) has the naming).
 

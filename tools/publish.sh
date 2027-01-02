@@ -201,7 +201,7 @@ else
 fi
 
 # The Mac edition: built on the Mac, reached from Windows over Tailscale (`Host mac` in
-# ~/.ssh/config), from the release's tag (docs/macos.md). The Mac makes its update folder too,
+# ~/.ssh/config), from main as it is pushed (docs/macos.md). The Mac makes its update folder too,
 # where each file keeps its mode, under a throwaway key; only the list comes back to be signed
 # here, so the real key never leaves this PC. When the Mac cannot be reached, or its build
 # fails, the release carries no Mac files and says so.
@@ -240,7 +240,7 @@ built_on_mac() {
 if [ -f "$builds/$version/macos.md" ] && has_asset Artosia-macos-aarch64.dmg && has_asset manifest-macos-aarch64.json; then
     echo "The release already carries the Mac edition."
 elif ssh -o BatchMode=yes mac true 2>/dev/null; then
-    # The Mac's own build folder, from main's tools/build-dir.sh: the tag built below may predate it.
+    # The Mac's own build folder, from the pushed main's tools/build-dir.sh.
     # GitHub is the remote `github` there; its `origin` is GitLab.
     mac_builds="$(ssh -o BatchMode=yes mac "cd ~/Repositories/artosia && git fetch -q github && git show github/main:tools/build-dir.sh | bash")"
     remote="$mac_builds/$version/macos"
@@ -257,14 +257,13 @@ elif ssh -o BatchMode=yes mac true 2>/dev/null; then
         && ssh -o BatchMode=yes mac "export PATH=\$HOME/.cargo/bin:\$(echo \$HOME/.rustup/toolchains/*-aarch64-apple-darwin/bin | tr ' ' ':'):\$HOME/.bun/bin:/opt/homebrew/bin:\$PATH
             cd ~/Repositories/artosia || exit 1
             git diff --quiet HEAD || { echo The clone on the Mac has changes that are not committed: a release is built from what is committed; exit 1; }
-            git fetch -q github --tags --force && git checkout -q --detach v$version \
-                && git show github/main:tools/package-macos.sh > tools/package-macos.sh \
+            git merge -q --ff-only github/main \
                 && nice -n 19 bash tools/package-macos.sh $version --out '$remote' \
                 && cargo build --release -q -p artosia-update --bin artosia-release \
                 && rm -f /tmp/artosia-throwaway.key && target/release/artosia-release keygen /tmp/artosia-throwaway.key >/dev/null \
                 && rm -rf '$remote/feed' \
                 && target/release/artosia-release build --dir '$remote/Artosia.app/Contents' --version $version --platform macos-aarch64 --out '$remote/feed' --notes-file '$mac_builds/notes-$version.txt' --key-file /tmp/artosia-throwaway.key
-            built=\$?; rm -f /tmp/artosia-throwaway.key; git checkout -q -- tools/package-macos.sh; git checkout -q main && git merge -q --ff-only github/main; exit \$built"; }; } \
+            built=\$?; rm -f /tmp/artosia-throwaway.key; exit \$built"; }; } \
         && copy_from_mac \
         && target/release-tool/release/artosia-release.exe sign --dir "$mac/feed" --platform macos-aarch64 --key-file "$key"; then
         gh release upload "v$version" "$mac/Artosia-macos-aarch64.dmg" --clobber
