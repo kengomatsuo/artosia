@@ -4,7 +4,7 @@
 #
 #   tools/macos/sign.sh <Artosia.app> <Artosia-macos-aarch64.dmg>
 #
-# It must run where the login keychain is open (a Terminal of the person signed in; over SSH
+# It must run where the login keychain is open (the session of the person signed in; over SSH
 # the keychain is locked, and tools/macos/in-login-session.sh carries it across).
 #
 #   ARTOSIA_MAC_IDENTITY     the signing identity, "Developer ID Application" by default

@@ -15,7 +15,7 @@
 # GStreamer is the official packages unpacked into a folder of our own (docs/macos.md), named
 # by ARTOSIA_GSTREAMER_ROOT or found at ~/artosia-gst/root. The signing is tools/macos/sign.sh,
 # after Cutling's `deploy.sh dist`; it needs the login keychain, which a shell that came in
-# over SSH cannot use, so tools/macos/in-login-session.sh hands it to a Terminal of the person
+# over SSH cannot use, so tools/macos/in-login-session.sh runs it in the session of the person
 # signed in. A Mac with no Developer ID in its keychain stops here; ARTOSIA_MAC_ADHOC=1 signs ad hoc,
 # for a trial: macOS refuses that app's first open until the person presses Open Anyway.
 set -euo pipefail
