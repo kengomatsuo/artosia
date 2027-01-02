@@ -15,7 +15,7 @@
 # GStreamer is the official packages unpacked into a folder of our own (docs/macos.md), named
 # by ARTOSIA_GSTREAMER_ROOT or found at ~/artosia-gst/root. The signing is tools/macos/sign.sh,
 # after Cutling's `deploy.sh dist`; it needs the login keychain, which a shell that came in
-# over SSH cannot use, so tools/macos/in-login-session.sh hands it to a Terminal of the person
+# over SSH cannot use, so tools/macos/in-login-session.sh runs it in the session of the person
 # signed in. A Mac with no Developer ID in its keychain stops here; ARTOSIA_MAC_ADHOC=1 signs ad hoc,
 # for a trial: macOS refuses that app's first open until the person presses Open Anyway.
 set -euo pipefail
@@ -39,7 +39,7 @@ grep -q "^version = \"$version\"" crates/artosia/Cargo.toml || { echo "crates/ar
 out="${out:-$("$root/tools/build-dir.sh")/$version/macos}"
 echo "Building into $out"
 # An SSH shell cannot check a certificate's trust, so `find-identity -v` lists none there; the
-# login keychain is asked by its path, without -v, for the identity the signing Terminal uses.
+# login keychain is asked by its path, without -v, for the identity the signing job here uses.
 if [ "${ARTOSIA_MAC_ADHOC:-}" != 1 ]; then
     security find-identity -p codesigning "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null | grep -q "Developer ID Application" \
         || { echo "Stopped: no Developer ID in this Mac's login keychain (ARTOSIA_MAC_ADHOC=1 signs ad hoc, for a trial)."; exit 1; }

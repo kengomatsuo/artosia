@@ -143,7 +143,7 @@ The Developer ID Application identity lies in the previous Mac's keychain file, 
 
 The profile `cutling-notary` is the owner's one notary credential, made for Cutling with `notarytool store-credentials`; it names the Apple account, not an app.
 
-**The keychain is closed to a shell that came in over SSH**: `codesign` ends with `errSecInternalComponent` and `notarytool` with `keychainLocked`, and opening it takes the Mac's password, which nobody but its owner types. So `tools/macos/in-login-session.sh` writes the call into a `.command` file and opens it with Terminal, where the person signed in at the Mac has the keychain open, and waits for it. A release therefore opens one Terminal window on the Mac, and needs somebody signed in there.
+**The keychain is closed to a shell that came in over SSH**: `codesign` ends with `errSecInternalComponent` and `notarytool` with `keychainLocked`, and opening it takes the Mac's password, which nobody but its owner types. So `tools/macos/in-login-session.sh` has launchd run the call as a job in the login session of the person signed in at the Mac, where the keychain is open, and waits for it. No window opens, and a release needs somebody signed in there.
 
 Rehearsed on 2026-11-13 on a copy of the 0.1.26 app, published nowhere:
 
