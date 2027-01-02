@@ -39,7 +39,7 @@ grep -q "^version = \"$version\"" crates/artosia/Cargo.toml || { echo "crates/ar
 out="${out:-$("$root/tools/build-dir.sh")/$version/macos}"
 echo "Building into $out"
 # An SSH shell cannot check a certificate's trust, so `find-identity -v` lists none there; the
-# login keychain is asked by its path, without -v, for the identity the signing Terminal uses.
+# login keychain is asked by its path, without -v, for the identity the signing job here uses.
 if [ "${ARTOSIA_MAC_ADHOC:-}" != 1 ]; then
     security find-identity -p codesigning "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null | grep -q "Developer ID Application" \
         || { echo "Stopped: no Developer ID in this Mac's login keychain (ARTOSIA_MAC_ADHOC=1 signs ad hoc, for a trial)."; exit 1; }
