@@ -164,7 +164,7 @@ if [ "$finish" = 0 ]; then
     } > "$windows"
 
     git tag "v$version"
-    git push "$(open_url .)" "v$version"
+    git push "$(open_url .)" "refs/tags/v$version"
     write_body
     gh release create "v$version" "$setup" "$zip" --draft --title "Artosia $version" --notes-file "$body"
     # About eighty files: a few at a time, so one slow upload does not fail the whole release.
